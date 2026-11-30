@@ -15,6 +15,12 @@ import FullScreenLoader from "../components/shared/FullScreenLoader";
 import LoadingState from "../components/shared/LoadingState";
 import EmptyState from "../components/shared/EmptyState";
 import HeaderActionButton from "../components/shared/HeaderActionButton";
+import Autocomplete from "../components/shared/Autocomplete";
+import {
+  buildMemberOptions,
+  filterMemberOption,
+  renderMemberOption,
+} from "../utils/memberAutocompleteUtils";
 import ScheduleViewSwitcher from "../components/v2/ScheduleViewSwitcher";
 import { useV2Ui } from "../hooks/useV2Ui";
 import { getCurrentWeekInfo, getWeekDates, formatDate, getWeekNumber, getLocalDateString, isShiftOver } from "../utils/dateUtils";
@@ -157,6 +163,24 @@ const WeeklySchedule = () => {
   const totalPayment = extraWorkEntries.reduce((sum, entry) => sum + (entry.paymentAmount || 0), 0);
 
   const [deleteExtraWork] = useDeleteExtraWorkMutation();
+
+  const extraWorkFilterMembers = useMemo(
+    () =>
+      members?.filter((m) => {
+        if (m.isActive === false || m.role === "Admin") return false;
+        if (!extraWorkFilters.storeId) return true;
+        return m.assignedStores?.some(
+          (s) => String(s._id) === String(extraWorkFilters.storeId) && s.isActive
+        );
+      }) ?? [],
+    [members, extraWorkFilters.storeId]
+  );
+
+  const extraWorkMemberFilterOptions = useMemo(
+    () => buildMemberOptions(extraWorkFilterMembers),
+    [extraWorkFilterMembers]
+  );
+
   const isInitialByStoreLoad =
     (allMembersLoading && weekResult === undefined) ||
     (templatesLoading && templatesResult === undefined) ||
@@ -599,22 +623,16 @@ const WeeklySchedule = () => {
                         ) : null}
                         <div>
                           <label className="block text-xs text-[#ababab] mb-2">Filter by Member</label>
-                          <select
+                          <Autocomplete
+                            name="memberId"
                             value={extraWorkFilters.memberId}
                             onChange={(e) => handleFilterChange("memberId", e.target.value)}
-                            className="w-full px-3 py-2 bg-[#262626] border border-[#3a3a3a] rounded-lg text-[#f5f5f5] text-sm focus:outline-none focus:border-[#4ECDC4]"
-                          >
-                            <option value="">All Members</option>
-                            {members?.filter((m) => {
-                              if (m.isActive === false || m.role === "Admin") return false;
-                              if (!extraWorkFilters.storeId) return true;
-                              return m.assignedStores?.some(
-                                (s) => String(s._id) === String(extraWorkFilters.storeId) && s.isActive
-                              );
-                            }).map(member => (
-                              <option key={member._id} value={member._id}>{member.name}</option>
-                            ))}
-                          </select>
+                            options={extraWorkMemberFilterOptions}
+                            placeholder="All members — search to filter..."
+                            filterOption={filterMemberOption}
+                            renderOption={renderMemberOption}
+                            noOptionsText="No members found"
+                          />
                         </div>
                         <div>
                           <label className="block text-xs text-[#ababab] mb-2">Start Date</label>

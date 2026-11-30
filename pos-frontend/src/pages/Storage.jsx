@@ -3,11 +3,13 @@ import { useSelector } from "react-redux";
 import { skipToken } from "@reduxjs/toolkit/query/react";
 import PropTypes from "prop-types";
 import { IoMdAdd } from "react-icons/io";
-import { MdInput, MdOutput, MdSettings, MdBusiness, MdInventory, MdToday, MdDateRange, MdCalendarMonth, MdFilterList, MdSearch, MdSwapHoriz } from "react-icons/md";
+import { MdInput, MdOutput, MdSettings, MdBusiness, MdInventory, MdToday, MdDateRange, MdCalendarMonth, MdFilterList, MdSearch, MdSwapHoriz, MdFileDownload } from "react-icons/md";
 import {
   useGetStorageItemsQuery,
   useGetStorageImportsQuery,
   useGetStorageExportsQuery,
+  useLazyGetStorageImportsQuery,
+  useLazyGetStorageExportsQuery,
   useCancelStorageImportMutation,
   useCancelStorageExportMutation,
 } from "../redux/api/endpoints";
@@ -31,6 +33,34 @@ import { getStoredUser } from "../utils/auth";
 import { canManageStore } from "../constants";
 import { logger } from "../utils/logger";
 import { getDateRangeByPeriodVietnam } from "../utils/dateUtils";
+import {
+  exportStorageExportsXls,
+  exportStorageImportsXls,
+  exportStorageStockXls,
+} from "../utils/storageXlsExport";
+
+const XLS_PAGE_SIZE = 200;
+
+const fetchAllQueryPages = async (trigger, baseParams) => {
+  const all = [];
+  let page = 1;
+  let pages = 1;
+
+  while (page <= pages) {
+    const result = await trigger({
+      ...baseParams,
+      page,
+      limit: XLS_PAGE_SIZE,
+    }).unwrap();
+    const items = unwrapList(result);
+    all.push(...items);
+    pages = result?.pagination?.pages || 1;
+    if (items.length === 0) break;
+    page += 1;
+  }
+
+  return all;
+};
 
 const thClass = "px-4 py-3 text-left text-xs font-medium text-[#ababab] uppercase tracking-wider";
 const tdClass = "px-4 py-3 text-sm text-[#f5f5f5] whitespace-nowrap";
@@ -359,6 +389,7 @@ const Storage = () => {
   const [showDateFilter, setShowDateFilter] = useState(true);
   const [stockSearchInput, setStockSearchInput] = useState("");
   const [debouncedStockSearch, setDebouncedStockSearch] = useState("");
+  const [isExportingXls, setIsExportingXls] = useState(false);
 
   const dateFilterOptions = useMemo(() => [
     { value: "today", label: "Today", icon: <MdToday /> },
@@ -420,6 +451,8 @@ const Storage = () => {
   const exports = unwrapList(exportsResult);
   const [cancelStorageImport] = useCancelStorageImportMutation();
   const [cancelStorageExport] = useCancelStorageExportMutation();
+  const [triggerGetStorageImports] = useLazyGetStorageImportsQuery();
+  const [triggerGetStorageExports] = useLazyGetStorageExportsQuery();
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -516,6 +549,78 @@ const Storage = () => {
 
   const handleModalSuccess = useCallback(() => {}, []);
 
+  const storeName = activeStore?.name || "store";
+  const canExportXls = activeTab !== "transfers"
+    && (activeTab === "stock" || Boolean(dateParams))
+    && !isExportingXls;
+
+  const handleExportXls = useCallback(async () => {
+    if (activeTab === "transfers") return;
+
+    try {
+      setIsExportingXls(true);
+
+      if (activeTab === "stock") {
+        const items = filteredStockItems.filter((item) => item.isActive);
+        if (items.length === 0) {
+          enqueueSnackbar("No stock items to export", { variant: "info" });
+          return;
+        }
+        exportStorageStockXls({ items, storeName });
+        enqueueSnackbar(`Exported ${items.length} stock items`, { variant: "success" });
+        return;
+      }
+
+      if (!dateParams) {
+        enqueueSnackbar("Select both start and end dates to export", { variant: "info" });
+        return;
+      }
+
+      if (activeTab === "imports") {
+        const allImports = await fetchAllQueryPages(triggerGetStorageImports, dateParams);
+        if (allImports.length === 0) {
+          enqueueSnackbar("No imports to export", { variant: "info" });
+          return;
+        }
+        exportStorageImportsXls({
+          imports: allImports,
+          storeName,
+          startDate: dateParams.startDate,
+          endDate: dateParams.endDate,
+        });
+        enqueueSnackbar(`Exported ${allImports.length} imports`, { variant: "success" });
+        return;
+      }
+
+      if (activeTab === "exports") {
+        const allExports = await fetchAllQueryPages(triggerGetStorageExports, dateParams);
+        if (allExports.length === 0) {
+          enqueueSnackbar("No exports to export", { variant: "info" });
+          return;
+        }
+        exportStorageExportsXls({
+          exports: allExports,
+          storeName,
+          startDate: dateParams.startDate,
+          endDate: dateParams.endDate,
+        });
+        enqueueSnackbar(`Exported ${allExports.length} exports`, { variant: "success" });
+      }
+    } catch (err) {
+      logger.error("Error exporting storage XLS:", err);
+      enqueueSnackbar(err?.data || "Failed to export XLS", { variant: "error" });
+    } finally {
+      setIsExportingXls(false);
+    }
+  }, [
+    activeTab,
+    dateParams,
+    filteredStockItems,
+    storeName,
+    triggerGetStorageExports,
+    triggerGetStorageImports,
+  ]);
+
   if (storageItemsLoading && storageItems.length === 0 && activeTab === "stock") return <FullScreenLoader />;
   if (importsLoading && imports.length === 0 && activeTab === "imports") return <FullScreenLoader />;
   if (exportsLoading && exports.length === 0 && activeTab === "exports") return <FullScreenLoader />;
@@ -544,6 +649,17 @@ const Storage = () => {
                 label="Date"
                 hideLabelOnMobile
               />
+            ) : null}
+            {activeTab !== "transfers" ? (
+              <HeaderActionButton
+                variant="secondary"
+                icon={<MdFileDownload size={16} />}
+                onClick={handleExportXls}
+                disabled={!canExportXls}
+                className="disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isExportingXls ? "Exporting..." : "Export XLS"}
+              </HeaderActionButton>
             ) : null}
             {isAdmin ? (
               <>

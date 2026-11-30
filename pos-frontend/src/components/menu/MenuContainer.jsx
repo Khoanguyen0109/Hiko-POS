@@ -176,7 +176,7 @@ const MenuContainer = () => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder={isToppingCategory ? "Tìm topping..." : "Tìm món..."}
-            className="w-full bg-[#2a2a2a] text-[#f5f5f5] pl-10 pr-10 py-2.5 rounded-xl border-none focus:outline-none focus:ring-1 focus:ring-brand transition-colors text-sm"
+            className="w-full bg-[#2a2a2a] text-[#f5f5f5] pl-10 pr-10 py-2.5 rounded-xl border-none focus:outline-none focus:ring-1 focus:ring-brand transition-colors text-base sm:text-sm"
           />
           {searchTerm && (
             <button

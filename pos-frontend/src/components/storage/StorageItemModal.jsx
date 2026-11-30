@@ -1,10 +1,15 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
+import { useSelector } from "react-redux";
 import { MdSave, MdCancel, MdInventory, MdCategory, MdScale, MdTrendingUp } from "react-icons/md";
 import BottomSheet from "../shared/BottomSheet";
+import StoreApplicabilitySection from "./StoreApplicabilitySelect";
 import {
   useCreateStorageItemMutation,
   useUpdateStorageItemMutation,
+  useGetAllStoresQuery,
+  useGetMyStoresQuery,
 } from "../../redux/api/endpoints";
+import { unwrapList } from "../../redux/api/queryResult";
 import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import { PACKAGING_UNITS } from "../../utils/recipeCost";
@@ -21,6 +26,24 @@ const StorageItemModal = ({
 }) => {
   const [createStorageItem] = useCreateStorageItemMutation();
   const [updateStorageItem] = useUpdateStorageItemMutation();
+  const { role } = useSelector((state) => state.user);
+  const { activeStore } = useSelector((state) => state.store);
+  const isAdmin = role === "Admin";
+  const { data: allStoresResult, isLoading: allStoresLoading } = useGetAllStoresQuery(undefined, {
+    skip: !isOpen || !isAdmin,
+  });
+  const { data: myStoresResult, isLoading: myStoresLoading } = useGetMyStoresQuery(undefined, {
+    skip: !isOpen || isAdmin,
+  });
+  const availableStores = useMemo(() => {
+    const list = unwrapList(isAdmin ? allStoresResult : myStoresResult);
+    return list.filter((store) => {
+      if (store.isActive === false) return false;
+      if (isAdmin) return true;
+      return store.role === "Owner" || store.role === "Manager";
+    });
+  }, [allStoresResult, isAdmin, myStoresResult]);
+  const storesLoading = isAdmin ? allStoresLoading : myStoresLoading;
   const initialFormData = useMemo(() => ({
     name: "",
     code: "",
@@ -37,6 +60,7 @@ const StorageItemModal = ({
   }), []);
 
   const [formData, setFormData] = useState(initialFormData);
+  const [selectedStoreIds, setSelectedStoreIds] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -60,6 +84,27 @@ const StorageItemModal = ({
       setFormData(initialFormData);
     }
   }, [item, mode, initialFormData]);
+
+  useEffect(() => {
+    if (!isOpen || mode !== "create") return;
+    if (activeStore?._id) {
+      setSelectedStoreIds([activeStore._id]);
+    }
+  }, [isOpen, mode, activeStore?._id]);
+
+  const toggleStoreSelection = useCallback((storeId) => {
+    setSelectedStoreIds((prev) => {
+      if (prev.includes(storeId)) {
+        if (prev.length === 1) return prev;
+        return prev.filter((id) => id !== storeId);
+      }
+      return [...prev, storeId];
+    });
+  }, []);
+
+  const handleSelectAllStores = useCallback(() => {
+    setSelectedStoreIds(availableStores.map((store) => store._id));
+  }, [availableStores]);
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -110,8 +155,18 @@ const StorageItemModal = ({
       return;
     }
 
+    if (mode === "create" && selectedStoreIds.length === 0) {
+      setError("Select at least one store");
+      setLoading(false);
+      return;
+    }
+
     try {
       const submitData = { ...formData };
+
+      if (mode === "create") {
+        submitData.storeIds = selectedStoreIds;
+      }
 
       if (!isPackagingUnit) {
         delete submitData.contentQuantity;
@@ -131,8 +186,17 @@ const StorageItemModal = ({
 
       if (mode === "create") {
         setFormData(initialFormData);
+        if (activeStore?._id) {
+          setSelectedStoreIds([activeStore._id]);
+        }
         setError("");
-        enqueueSnackbar("Storage item created successfully!", { variant: "success" });
+        const storeCount = result?.meta?.storeCount || selectedStoreIds.length;
+        enqueueSnackbar(
+          storeCount > 1
+            ? `Storage item created in ${storeCount} stores`
+            : "Storage item created successfully!",
+          { variant: "success" }
+        );
       } else {
         enqueueSnackbar("Storage item updated successfully!", { variant: "success" });
       }
@@ -275,6 +339,16 @@ const StorageItemModal = ({
               </div>
             </div>
           </div>
+
+          {mode === "create" ? (
+            <StoreApplicabilitySection
+              stores={availableStores}
+              selectedStoreIds={selectedStoreIds}
+              onToggle={toggleStoreSelection}
+              onSelectAll={handleSelectAllStores}
+              loading={storesLoading}
+            />
+          ) : null}
 
           {isPackagingUnit && (
             <div className="space-y-4">
@@ -474,7 +548,12 @@ const StorageItemModal = ({
               </button>
               <button
                 type="submit"
-                disabled={loading || !formData.name.trim() || !formData.code.trim()}
+                disabled={
+                  loading
+                  || !formData.name.trim()
+                  || !formData.code.trim()
+                  || (mode === "create" && selectedStoreIds.length === 0)
+                }
                 className="px-6 py-2 bg-brand text-[#f5f5f5] rounded-lg hover:bg-brand-hover transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
               >
                 <MdSave />

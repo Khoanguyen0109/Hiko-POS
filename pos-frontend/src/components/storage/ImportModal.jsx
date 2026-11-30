@@ -237,8 +237,50 @@ const ImportModal = ({
             )}
           </div>
 
+          {/* Source */}
+          <div>
+            <label className="block text-[#ababab] text-sm mb-2">
+              Source <span className="text-red-500">*</span>
+            </label>
+            <div className="rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+              <select
+                name="source"
+                value={formData.source}
+                onChange={handleInputChange}
+                required
+                className="bg-transparent w-full text-white focus:outline-none"
+              >
+                {IMPORT_SOURCES.map(({ value, label }) => (
+                  <option key={value} value={value} className="bg-[#1f1f1f]">
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {isFromStore && (
+              <div className="mt-2 flex items-start gap-2 text-xs text-[#ababab]">
+                <MdInfo className="mt-0.5 shrink-0 text-brand" size={14} />
+                <span>
+                  Internal transfer from another store. No expense will be created.
+                  Stock is valued at this item&apos;s average cost.
+                </span>
+              </div>
+            )}
+          </div>
+
+          {isFromStore && (
+            <RelatedStoreSelect
+              name="sourceStore"
+              value={formData.sourceStore}
+              onChange={handleInputChange}
+              stores={otherStores}
+              label="From Store"
+              placeholder="Select source store"
+            />
+          )}
+
           {/* Quantity and Unit Cost */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className={`grid grid-cols-1 gap-4 ${isFromStore ? "" : "md:grid-cols-2"}`}>
             <div>
               <label className="block text-[#ababab] text-sm mb-2">
                 Quantity <span className="text-red-500">*</span>
@@ -296,48 +338,6 @@ const ImportModal = ({
               Auto-calculated: {formData.quantity || 0} × {formData.unitCost || 0}
             </p>
           </div>
-          )}
-
-          {/* Source */}
-          <div>
-            <label className="block text-[#ababab] text-sm mb-2">
-              Source <span className="text-red-500">*</span>
-            </label>
-            <div className="rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
-              <select
-                name="source"
-                value={formData.source}
-                onChange={handleInputChange}
-                required
-                className="bg-transparent w-full text-white focus:outline-none"
-              >
-                {IMPORT_SOURCES.map(({ value, label }) => (
-                  <option key={value} value={value} className="bg-[#1f1f1f]">
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            {isFromStore && (
-              <div className="mt-2 flex items-start gap-2 text-xs text-[#ababab]">
-                <MdInfo className="mt-0.5 shrink-0 text-brand" size={14} />
-                <span>
-                  Internal transfer from another store. No expense will be created.
-                  Stock is valued at this item&apos;s average cost.
-                </span>
-              </div>
-            )}
-          </div>
-
-          {isFromStore && (
-            <RelatedStoreSelect
-              name="sourceStore"
-              value={formData.sourceStore}
-              onChange={handleInputChange}
-              stores={otherStores}
-              label="From Store"
-              placeholder="Select source store"
-            />
           )}
 
           {/* Supplier Selection */}

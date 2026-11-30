@@ -5,6 +5,9 @@ import mongoose from "mongoose";
 import StorageItem from "../models/storageItemModel.js";
 import StorageImport from "../models/storageImportModel.js";
 import StorageExport from "../models/storageExportModel.js";
+import Store from "../models/storeModel.js";
+import StoreUser from "../models/storeUserModel.js";
+import { userRoles } from "../constants/user.js";
 import { getDateRangeVietnam } from "../utils/dateUtils.js";
 import { resolveAnalyticsStoreScope } from "../utils/analyticsStoreScope.js";
 import { PACKAGING_UNITS } from "../utils/unitConversion.js";
@@ -56,6 +59,116 @@ function applyPackageContentFields(
     item.contentUnit = "";
 }
 
+type StorageItemCreateFields = {
+    name: string;
+    code: string;
+    description?: string;
+    category: string;
+    unit: string;
+    minStock: number;
+    maxStock: number;
+    averageCost: number;
+    lastPurchaseCost: number;
+    contentQuantity?: number;
+    contentUnit?: string;
+};
+
+function packageContentFields(unit: string, contentQuantity?: number, contentUnit?: string) {
+    const isPackaging = PACKAGING_UNITS.includes(unit as typeof PACKAGING_UNITS[number]);
+    if (isPackaging && contentQuantity && contentQuantity > 0 && contentUnit) {
+        return {
+            contentQuantity,
+            contentUnit: contentUnit as ContentUnit,
+        };
+    }
+    return {
+        contentQuantity: 0,
+        contentUnit: "",
+    };
+}
+
+async function resolveStorageItemTargetStores(req, rawStoreIds: unknown) {
+    let requestedIds: mongoose.Types.ObjectId[] = [];
+
+    if (Array.isArray(rawStoreIds) && rawStoreIds.length > 0) {
+        const unique = new Set<string>();
+        for (const raw of rawStoreIds) {
+            const id = String(raw);
+            if (!mongoose.Types.ObjectId.isValid(id)) {
+                throw createHttpError(400, "Invalid store ID in storeIds");
+            }
+            unique.add(id);
+        }
+        requestedIds = [...unique].map((id) => new mongoose.Types.ObjectId(id));
+    } else {
+        requestedIds = [req.store._id];
+    }
+
+    if (req.user.role === userRoles.ADMIN) {
+        const stores = await Store.find({
+            _id: { $in: requestedIds },
+            isActive: true,
+        }).select("_id");
+        const found = new Set(stores.map((store) => store._id.toString()));
+        const missing = requestedIds.filter((id) => !found.has(id.toString()));
+        if (missing.length > 0) {
+            throw createHttpError(400, "One or more selected stores are invalid or inactive");
+        }
+        return stores.map((store) => store._id);
+    }
+
+    const assignments = await StoreUser.find({
+        user: req.user._id,
+        store: { $in: requestedIds },
+        isActive: true,
+        role: { $in: ["Owner", "Manager"] },
+    }).select("store");
+
+    const allowed = new Set(assignments.map((row) => row.store.toString()));
+    const denied = requestedIds.filter((id) => !allowed.has(id.toString()));
+    if (denied.length > 0) {
+        throw createHttpError(403, "You cannot create items for one or more selected stores");
+    }
+
+    const activeStores = await Store.find({
+        _id: { $in: requestedIds },
+        isActive: true,
+    }).select("_id");
+    if (activeStores.length !== requestedIds.length) {
+        throw createHttpError(400, "One or more selected stores are invalid or inactive");
+    }
+
+    return activeStores.map((store) => store._id);
+}
+
+function buildStorageItemDoc(
+    storeId: mongoose.Types.ObjectId,
+    fields: StorageItemCreateFields,
+    userId: mongoose.Types.ObjectId | undefined,
+    userName: string | undefined
+) {
+    const packageFields = packageContentFields(
+        fields.unit,
+        fields.contentQuantity,
+        fields.contentUnit
+    );
+
+    return {
+        store: storeId,
+        name: fields.name,
+        code: fields.code,
+        description: fields.description,
+        category: fields.category,
+        unit: fields.unit,
+        minStock: fields.minStock,
+        maxStock: fields.maxStock,
+        averageCost: fields.averageCost,
+        lastPurchaseCost: fields.lastPurchaseCost,
+        ...packageFields,
+        createdBy: userId && userName ? { userId, userName } : undefined,
+    };
+}
+
 // Add storage item
 const addStorageItem = async (req, res, next) => {
     try {
@@ -71,7 +184,8 @@ const addStorageItem = async (req, res, next) => {
             averageCost,
             lastPurchaseCost,
             contentQuantity,
-            contentUnit
+            contentUnit,
+            storeIds,
         } = req.body;
 
         // Validate required fields
@@ -87,18 +201,40 @@ const addStorageItem = async (req, res, next) => {
             return next(createHttpError(400, "Unit is required"));
         }
 
+        const trimmedName = name.trim();
+        const normalizedCode = code.trim().toUpperCase();
+
+        let targetStoreIds: mongoose.Types.ObjectId[];
+        try {
+            targetStoreIds = await resolveStorageItemTargetStores(req, storeIds);
+        } catch (storeError) {
+            return next(storeError);
+        }
+
         // Check if storage item with same name or code exists (among non-deleted)
-        const existingItem = await StorageItem.findOne({
-            store: req.store._id,
+        const existingItems = await StorageItem.find({
+            store: { $in: targetStoreIds },
             isActive: true,
             $or: [
-                { name: name.trim() },
-                { code: code.trim().toUpperCase() }
-            ]
-        });
+                { name: trimmedName },
+                { code: normalizedCode },
+            ],
+        }).populate("store", "name code");
 
-        if (existingItem) {
-            return next(createHttpError(400, "Storage item with this name or code already exists"));
+        if (existingItems.length > 0) {
+            const storeLabels = [...new Set(
+                existingItems.map((item) => {
+                    const storeDoc = item.store as { name?: string; code?: string } | null;
+                    if (storeDoc?.name) {
+                        return storeDoc.code ? `${storeDoc.name} (${storeDoc.code})` : storeDoc.name;
+                    }
+                    return "selected store";
+                })
+            )];
+            return next(createHttpError(
+                400,
+                `Storage item with this name or code already exists at: ${storeLabels.join(", ")}`
+            ));
         }
 
         // Validate unit enum
@@ -133,11 +269,9 @@ const addStorageItem = async (req, res, next) => {
             return next(createHttpError(400, "Last purchase cost must be a non-negative number"));
         }
 
-        // Create storage item
-        const storageItem = new StorageItem({
-            store: req.store._id,
-            name: name.trim(),
-            code: code.trim().toUpperCase(),
+        const itemFields: StorageItemCreateFields = {
+            name: trimmedName,
+            code: normalizedCode,
             description: description ? description.trim() : undefined,
             category: category || "Ingredient",
             unit,
@@ -145,17 +279,25 @@ const addStorageItem = async (req, res, next) => {
             maxStock: maxStock || 1000,
             averageCost: averageCost || 0,
             lastPurchaseCost: lastPurchaseCost || 0,
-            createdBy: userId && userName ? { userId, userName } : undefined
-        });
+            contentQuantity,
+            contentUnit,
+        };
 
-        applyPackageContentFields(storageItem, unit, contentQuantity, contentUnit);
+        const docs = targetStoreIds.map((storeId) =>
+            buildStorageItemDoc(storeId, itemFields, userId, userName)
+        );
 
-        await storageItem.save();
+        const createdItems = await StorageItem.insertMany(docs);
+        const storeCount = createdItems.length;
 
         res.status(201).json({
             success: true,
-            message: "Storage item created successfully!",
-            data: storageItem
+            message: storeCount === 1
+                ? "Storage item created successfully!"
+                : `Storage item created in ${storeCount} stores`,
+            data: createdItems[0],
+            created: createdItems,
+            meta: { storeCount },
         });
     } catch (error) {
         next(error);

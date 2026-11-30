@@ -3,6 +3,12 @@ import { useSelector } from "react-redux";
 import { enqueueSnackbar } from "notistack";
 import { MdAccessTime, MdAttachMoney, MdStore } from "react-icons/md";
 import BottomSheet from "../shared/BottomSheet";
+import Autocomplete from "../shared/Autocomplete";
+import {
+  buildMemberOptions,
+  filterMemberOption,
+  renderMemberOption,
+} from "../../utils/memberAutocompleteUtils";
 import {
   useGetAllMembersQuery,
   useGetAllStoresQuery,
@@ -146,6 +152,10 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
       (s) => String(s._id) === String(formData.storeId) && s.isActive
     );
   }) || [];
+  const memberOptions = useMemo(
+    () => buildMemberOptions(activeMembers, { showHourlyRate: true }),
+    [activeMembers]
+  );
   const activeStores = (role === "Admin" ? allStores : assignedStores)?.filter((store) => store.isActive !== false) || [];
   const workTypes = [
     { value: "overtime", label: "Overtime" },
@@ -205,21 +215,18 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
                 <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
                   Member <span className="text-red-400">*</span>
                 </label>
-                <select
+                <Autocomplete
                   name="memberId"
                   value={formData.memberId}
                   onChange={handleChange}
-                  required
+                  options={memberOptions}
+                  placeholder="Search member by name..."
+                  filterOption={filterMemberOption}
+                  renderOption={renderMemberOption}
                   disabled={!!memberId}
-                  className="w-full px-4 py-2 bg-[#1e1e1e] border border-[#3a3a3a] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-[#4ECDC4] disabled:opacity-50"
-                >
-                  <option value="">Select a member</option>
-                  {activeMembers.map(member => (
-                    <option key={member._id} value={member._id}>
-                      {member.name} {member.salary ? `($${member.salary}/hr)` : ""}
-                    </option>
-                  ))}
-                </select>
+                  required
+                  noOptionsText="No members found"
+                />
               </div>
 
               {/* Store Selection */}
