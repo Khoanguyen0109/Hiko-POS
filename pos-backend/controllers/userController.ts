@@ -9,6 +9,19 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import config from "../config/config.js";
 
+const toSessionStore = (store, role) => ({
+    _id: store._id,
+    name: store.name,
+    code: store.code,
+    address: store.address,
+    phone: store.phone || "",
+    bankName: store.bankName || "",
+    bankAccountNumber: store.bankAccountNumber || "",
+    bankAccountName: store.bankAccountName || "",
+    bankQrImage: store.bankQrImage || "",
+    role
+});
+
 const register = async (req, res, next) => {
     try {
 
@@ -83,13 +96,7 @@ const login = async (req, res, next) => {
         let stores = [];
         if (isUserPresent.role === 'Admin') {
             const allStores = await Store.find({ isActive: true }).lean();
-            stores = allStores.map(s => ({
-                _id: s._id,
-                name: s.name,
-                code: s.code,
-                address: s.address,
-                role: "Owner"
-            }));
+            stores = allStores.map(s => toSessionStore(s, "Owner"));
         } else {
             const storeUsers = await StoreUser.find({
                 user: isUserPresent._id,
@@ -101,13 +108,7 @@ const login = async (req, res, next) => {
 
             stores = storeUsers
                 .filter(su => su.store)
-                .map(su => ({
-                    _id: su.store._id,
-                    name: su.store.name,
-                    code: su.store.code,
-                    address: su.store.address,
-                    role: su.role
-                }));
+                .map(su => toSessionStore(su.store, su.role));
         }
 
         res.status(200).json({
@@ -146,13 +147,7 @@ const getUserData = async (req, res, next) => {
         let stores = [];
         if (user.role === 'Admin') {
             const allStores = await Store.find({ isActive: true }).lean();
-            stores = allStores.map(s => ({
-                _id: s._id,
-                name: s.name,
-                code: s.code,
-                address: s.address,
-                role: "Owner"
-            }));
+            stores = allStores.map(s => toSessionStore(s, "Owner"));
         } else {
             const storeUsers = await StoreUser.find({
                 user: user._id,
@@ -164,13 +159,7 @@ const getUserData = async (req, res, next) => {
 
             stores = storeUsers
                 .filter(su => su.store)
-                .map(su => ({
-                    _id: su.store._id,
-                    name: su.store.name,
-                    code: su.store.code,
-                    address: su.store.address,
-                    role: su.role
-                }));
+                .map(su => toSessionStore(su.store, su.role));
         }
         
         res.status(200).json({

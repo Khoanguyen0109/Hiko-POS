@@ -6,7 +6,16 @@ import { formatVND } from "../../utils";
 
 const DEFAULT_QR_SRC = "/bank-qr.png";
 
-const BankingQrModal = ({ isOpen, onClose, amount, qrSrc = DEFAULT_QR_SRC }) => {
+const BankingQrModal = ({
+  isOpen,
+  onClose,
+  amount,
+  qrSrc = DEFAULT_QR_SRC,
+  storeName = "",
+  bankName = "",
+  bankAccountNumber = "",
+  bankAccountName = "",
+}) => {
   const [imageSrc, setImageSrc] = useState(qrSrc || DEFAULT_QR_SRC);
 
   useEffect(() => {
@@ -67,8 +76,18 @@ const BankingQrModal = ({ isOpen, onClose, amount, qrSrc = DEFAULT_QR_SRC }) => 
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+          {storeName ? (
+            <p className="text-sm font-medium text-[#f5f5f5]">{storeName}</p>
+          ) : null}
           <p className="text-xs text-[#ababab]">Amount to transfer</p>
           <p className="mt-1 text-2xl font-bold text-brand">{formatVND(amount)}</p>
+          {bankName || bankAccountNumber || bankAccountName ? (
+            <div className="mt-3 space-y-0.5 text-sm text-[#ababab]">
+              {bankName ? <p>{bankName}</p> : null}
+              {bankAccountNumber ? <p>{bankAccountNumber}</p> : null}
+              {bankAccountName ? <p>{bankAccountName}</p> : null}
+            </div>
+          ) : null}
           <div className="mt-4 overflow-hidden rounded-xl border border-[#343434] bg-white p-2">
             <img
               src={imageSrc}
@@ -103,6 +122,10 @@ BankingQrModal.propTypes = {
   onClose: PropTypes.func.isRequired,
   amount: PropTypes.number.isRequired,
   qrSrc: PropTypes.string,
+  storeName: PropTypes.string,
+  bankName: PropTypes.string,
+  bankAccountNumber: PropTypes.string,
+  bankAccountName: PropTypes.string,
 };
 
 export default BankingQrModal;

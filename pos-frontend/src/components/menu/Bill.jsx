@@ -21,6 +21,7 @@ import { useState, useRef, useEffect, useCallback, forwardRef, useImperativeHand
 import { useReactToPrint } from "react-to-print";
 import ThermalReceiptTemplate from "../print/ThermalReceiptTemplate";
 import { formatVND } from "../../utils";
+import { resolveStoreBankQrSrc } from "../../constants/storeBankQr";
 import { calculateFreeToppingDiscount, isItemEligibleForPromotion } from "../../utils/promotionUtils";
 import { logger } from "../../utils/logger";
 import { useV2Ui } from "../../hooks/useV2Ui";
@@ -48,7 +49,7 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
   const appliedReward = useSelector((state) => state.rewards.appliedReward);
   const customerRewards = useSelector((state) => state.rewards.customerRewards);
   const activeStore = useSelector((state) => state.store.activeStore);
-  const bankQrSrc = activeStore?.bankQrImage || "/bank-qr.png";
+  const bankQrSrc = resolveStoreBankQrSrc(activeStore);
 
   const getRewardDiscountAmount = () => {
     if (!appliedReward) return 0;
@@ -431,6 +432,10 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
         isOpen={Boolean(bankingQr)}
         amount={bankingQr?.amount ?? 0}
         qrSrc={bankQrSrc}
+        storeName={activeStore?.name || ""}
+        bankName={activeStore?.bankName || ""}
+        bankAccountNumber={activeStore?.bankAccountNumber || ""}
+        bankAccountName={activeStore?.bankAccountName || ""}
         onClose={closeBankingQr}
       />
     </>

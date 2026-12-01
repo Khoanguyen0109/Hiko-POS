@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import {
   MdSave,
   MdStore,
@@ -14,9 +15,12 @@ import {
   useCreateStoreMutation,
   useUpdateStoreMutation,
 } from "../../redux/api/endpoints";
+import { setActiveStore, setStores } from "../../redux/slices/storeSlice";
 import PropTypes from "prop-types";
 
 const StoreModal = ({ isOpen, onClose, mode, store }) => {
+  const dispatch = useDispatch();
+  const { activeStore, stores } = useSelector((state) => state.store);
   const [createStore, { isLoading: createLoading }] = useCreateStoreMutation();
   const [updateStore, { isLoading: updateLoading }] = useUpdateStoreMutation();
 
@@ -158,7 +162,20 @@ const StoreModal = ({ isOpen, onClose, mode, store }) => {
           return;
         }
 
-        await updateStore(updateData).unwrap();
+        const saved = await updateStore(updateData).unwrap();
+        if (saved?._id) {
+          const nextStores = stores.map((item) =>
+            String(item._id) === String(saved._id)
+              ? { ...item, ...saved, role: item.role }
+              : item
+          );
+          dispatch(setStores(nextStores));
+          if (String(activeStore?._id) === String(saved._id)) {
+            dispatch(
+              setActiveStore({ ...activeStore, ...saved, role: activeStore.role })
+            );
+          }
+        }
         enqueueSnackbar("Store updated successfully!", { variant: "success" });
       } else {
         const createData = {
@@ -322,9 +339,18 @@ const StoreModal = ({ isOpen, onClose, mode, store }) => {
                     target: { name: "bankQrImage", value: e.target.value },
                   })
                 }
-                placeholder="https://hikomatcha.vn/qr/techcombank-hiko.jpg"
-                helpText="Paste a link to the transfer QR image"
+                placeholder="/bank-qr-hvb.jpg"
+                helpText="Image shown when this store taps Show QR"
               />
+              {formData.bankQrImage ? (
+                <div className="overflow-hidden rounded-lg border border-[#343434] bg-white p-2">
+                  <img
+                    src={formData.bankQrImage}
+                    alt={`${formData.name || "Store"} transfer QR`}
+                    className="mx-auto max-h-48 w-full object-contain"
+                  />
+                </div>
+              ) : null}
             </div>
           </div>
 
