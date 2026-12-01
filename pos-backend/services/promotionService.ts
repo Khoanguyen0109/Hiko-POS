@@ -87,21 +87,135 @@ class PromotionService {
     /**
      * Check if an item is eligible for a specific promotion
      */
+    static refId(ref) {
+        if (ref == null) return '';
+        if (typeof ref === 'object') {
+            if (ref._id != null) return String(ref._id);
+            return String(ref);
+        }
+        return String(ref);
+    }
+
     static isItemEligibleForPromotion(item, promotion) {
+        if (!promotion) return false;
         if (promotion.applicableItems === 'all_order') {
             return true;
         } else if (promotion.applicableItems === 'specific_dishes') {
             if (!item.dishId) return false;
-            return promotion.specificDishes?.some(dishId => 
-                dishId.toString() === item.dishId.toString()
-            );
+            const itemId = this.refId(item.dishId);
+            return (promotion.specificDishes || []).some((dishId) => this.refId(dishId) === itemId);
         } else if (promotion.applicableItems === 'categories') {
-            return promotion.categories?.some(categoryId => 
-                categoryId.toString() === item.category?.toString() || 
-                categoryId.name === item.category
-            );
+            const itemCategory = item.category == null ? '' : String(item.category);
+            return (promotion.categories || []).some((category) => {
+                const categoryName = typeof category === 'object' && category?.name
+                    ? String(category.name)
+                    : '';
+                if (categoryName && categoryName.toLowerCase() === itemCategory.toLowerCase()) {
+                    return true;
+                }
+                const categoryId = this.refId(category);
+                return Boolean(categoryId) && categoryId === itemCategory;
+            });
         }
         return false;
+    }
+
+    /**
+     * Apply an explicitly selected Happy Hour promotion using catalog line prices.
+     * Ignores the client isHappyHourItem flag, which drops the discount and fails bill checks.
+     */
+    static applyHappyHourToItems(orderItems, promotions) {
+        const happyHourPromotions = (promotions || []).filter(
+            (promotion) => promotion?.type === 'happy_hour'
+        );
+
+        if (happyHourPromotions.length === 0) {
+            return orderItems;
+        }
+
+        const now = this.getCurrentVietnamTime();
+
+        return orderItems.map((item) => {
+            const quantity = item.quantity || 1;
+            const perUnit = item.originalPricePerQuantity
+                ?? ((item.originalPrice || item.price) / quantity);
+            const lineOriginal = perUnit * quantity;
+            const next = {
+                ...item,
+                originalPricePerQuantity: perUnit,
+                originalPrice: lineOriginal,
+                pricePerQuantity: perUnit,
+                price: lineOriginal,
+                isHappyHourItem: false,
+                happyHourDiscount: 0,
+                promotionsApplied: (item.promotionsApplied || []).filter(
+                    (applied) => applied?.promotionType !== 'happy_hour'
+                ),
+            };
+
+            for (const promotion of happyHourPromotions) {
+                const discount = this.calculateItemHappyHourDiscount(next, promotion);
+                if (discount <= 0) continue;
+
+                next.isHappyHourItem = true;
+                next.happyHourDiscount = discount;
+                if (promotion.discountType === 'uniform_price' && promotion.discount?.uniformPrice) {
+                    next.pricePerQuantity = promotion.discount.uniformPrice;
+                    next.price = promotion.discount.uniformPrice * next.quantity;
+                } else {
+                    next.price = Math.max(0, lineOriginal - discount);
+                    next.pricePerQuantity = next.quantity > 0 ? next.price / next.quantity : next.price;
+                }
+
+                next.promotionsApplied = [
+                    {
+                        promotionId: promotion._id || promotion.promotionId,
+                        promotionName: promotion.name,
+                        promotionType: 'happy_hour',
+                        discountType: promotion.discountType || 'percentage',
+                        discountAmount: discount,
+                        discountPercentage: promotion.discount?.percentage || null,
+                        uniformPrice: promotion.discount?.uniformPrice || null,
+                        appliedAt: now,
+                    },
+                ];
+                break;
+            }
+
+            return next;
+        });
+    }
+
+    static async applyExplicitHappyHour(orderItems, appliedPromotions) {
+        const refs = (appliedPromotions || []).filter(
+            (promotion) => promotion?.type === 'happy_hour' && promotion.promotionId
+        );
+        if (refs.length === 0) return orderItems;
+
+        const promotions = await Promotion.find({
+            _id: { $in: refs.map((promotion) => promotion.promotionId) },
+        })
+            .populate('categories', 'name')
+            .populate('specificDishes', '_id name');
+
+        if (promotions.length === 0) return orderItems;
+
+        const priced = this.applyHappyHourToItems(orderItems, promotions);
+        for (const ref of refs) {
+            const promoId = String(ref.promotionId);
+            const matched = priced.filter((item) =>
+                (item.promotionsApplied || []).some(
+                    (applied) => String(applied.promotionId) === promoId
+                )
+            );
+            ref.discountAmount = matched.reduce(
+                (sum, item) => sum + (item.happyHourDiscount || 0),
+                0
+            );
+            ref.appliedToItems = matched.map((item) => item.dishId || item.toppingId);
+        }
+
+        return priced;
     }
 
     /**
@@ -377,7 +491,9 @@ class PromotionService {
                 
                 if (happyHourPromo) {
                     // Get the promotion details
-                    const promotion = await Promotion.findById(happyHourPromo.promotionId);
+                    const promotion = await Promotion.findById(happyHourPromo.promotionId)
+                        .populate('categories', 'name')
+                        .populate('specificDishes', '_id name');
                     if (promotion) {
                         const expectedDiscount = this.calculateItemHappyHourDiscount(item, promotion);
                         const actualDiscount = item.originalPrice - item.price;

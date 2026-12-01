@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { calculateFreeToppingDiscount } from "../../utils/promotionUtils";
+import { calculateFreeToppingDiscount, isItemEligibleForPromotion } from "../../utils/promotionUtils";
 
 const initialState = {
     items: [],
@@ -47,6 +47,9 @@ const cartSlice = createSlice({
             if (item) {
                 item.quantity = quantity;
                 item.price = price;
+                if (item.originalPricePerQuantity) {
+                    item.originalPrice = item.originalPricePerQuantity * quantity;
+                }
             }
             // Recalculate pricing when quantities are updated
             cartSlice.caseReducers.calculatePricing(state);
@@ -214,28 +217,7 @@ const cartSlice = createSlice({
 
         isItemEligibleForHappyHour: (state, item, coupon) => {
             if (!coupon || coupon.type !== 'happy_hour') return false;
-
-            // Check applicability
-            if (coupon.applicableItems === 'all_order') {
-                return true;
-            } else if (coupon.applicableItems === 'specific_dishes') {
-                return coupon.specificDishes?.some(dishId => 
-                    dishId === item.dishId || dishId._id === item.dishId
-                );
-            } else if (coupon.applicableItems === 'categories') {
-                return coupon.categories?.some(category => {
-                    // Handle both ObjectId and populated category objects
-                    if (typeof category === 'object' && category.name) {
-                        // Category is populated with name
-                        return category.name.toLowerCase() === item.category?.toLowerCase();
-                    } else {
-                        // Category is ObjectId - check if item.category matches ID or name
-                        return category._id === item.category || category === item.category;
-                    }
-                });
-            }
-
-            return false;
+            return isItemEligibleForPromotion(item, coupon);
         },
 
         removeAllItems: (state) => {

@@ -300,9 +300,16 @@ const addOrder = async (req, res, next) => {
     // Validate and process items
     const processedItems = await processOrderItems(items as OrderItemInput[], String(req.store._id));
 
-    // No automatic promotion application - frontend handles all promotion logic
+    // Reprice Happy Hour from the stored promotion. The client flag is often false
+    // for populated dish/category refs, which kept catalog prices and failed the bill check.
     let finalProcessedItems = processedItems;
     let finalAppliedPromotions = appliedPromotions || [];
+    if (finalAppliedPromotions.some((promotion) => promotion?.type === "happy_hour")) {
+      finalProcessedItems = await PromotionService.applyExplicitHappyHour(
+        processedItems,
+        finalAppliedPromotions
+      );
+    }
     
     // Only validate promotions if they were explicitly provided by frontend
     if (appliedPromotions && appliedPromotions.length > 0) {
@@ -364,37 +371,29 @@ const addOrder = async (req, res, next) => {
     // Simplified validation - frontend controls all promotion logic
     if (bills.subtotal !== undefined) {
       if (Math.abs(calculatedBills.subtotal - bills.subtotal) > 0.01) {
-        const error = createHttpError(
-          400,
-          `Bill subtotal (${bills.subtotal}) does not match calculated subtotal (${calculatedBills.subtotal})`
-        );
-        return next(error);
+        const message = `Bill subtotal (${bills.subtotal}) does not match calculated subtotal (${calculatedBills.subtotal})`;
+        console.warn(message);
+        return next(createHttpError(400, message));
       }
       if (Math.abs(bills.total - expectedTotal) > 0.01) {
-        const error = createHttpError(
-          400,
-          `Bill total (${bills.total}) does not match calculated total (${expectedTotal})`
-        );
-        return next(error);
+        const message = `Bill total (${bills.total}) does not match calculated total (${expectedTotal})`;
+        console.warn(message);
+        return next(createHttpError(400, message));
       }
       if (
         finalAppliedPromotions &&
         finalAppliedPromotions.length > 0 &&
         Math.abs(calculatedBills.promotionDiscount - (bills.promotionDiscount || 0)) > 0.01
       ) {
-        const error = createHttpError(
-          400,
-          `Bill promotion discount (${bills.promotionDiscount || 0}) does not match calculated discount (${calculatedBills.promotionDiscount})`
-        );
-        return next(error);
+        const message = `Bill promotion discount (${bills.promotionDiscount || 0}) does not match calculated discount (${calculatedBills.promotionDiscount})`;
+        console.warn(message);
+        return next(createHttpError(400, message));
       }
     } else {
       if (Math.abs(bills.total - expectedTotal) > 0.01) {
-        const error = createHttpError(
-          400,
-          `Bill total (${bills.total}) does not match calculated total (${expectedTotal})`
-        );
-        return next(error);
+        const message = `Bill total (${bills.total}) does not match calculated total (${expectedTotal})`;
+        console.warn(message);
+        return next(createHttpError(400, message));
       }
     }
 

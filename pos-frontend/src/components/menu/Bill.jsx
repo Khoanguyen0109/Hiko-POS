@@ -21,7 +21,7 @@ import { useState, useRef, useEffect, useCallback, forwardRef, useImperativeHand
 import { useReactToPrint } from "react-to-print";
 import ThermalReceiptTemplate from "../print/ThermalReceiptTemplate";
 import { formatVND } from "../../utils";
-import { calculateFreeToppingDiscount } from "../../utils/promotionUtils";
+import { calculateFreeToppingDiscount, isItemEligibleForPromotion } from "../../utils/promotionUtils";
 import { logger } from "../../utils/logger";
 import { useV2Ui } from "../../hooks/useV2Ui";
 import PropTypes from "prop-types";
@@ -164,27 +164,16 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
       // Add Happy Hour tracking if applicable
       isHappyHourItem:
         appliedCoupon?.type === "happy_hour" &&
-        (appliedCoupon.applicableItems === "all_order" ||
-          appliedCoupon.specificDishes?.some(
-            (dishId) => dishId === item.dishId
-          ) ||
-          appliedCoupon.categories?.some(
-            (categoryId) => categoryId === item.category
-          )),
+        isItemEligibleForPromotion(item, appliedCoupon),
       happyHourDiscount:
-        appliedCoupon?.type === "happy_hour"
+        appliedCoupon?.type === "happy_hour" &&
+        isItemEligibleForPromotion(item, appliedCoupon)
           ? (item.originalPrice || item.price) - item.price
           : 0,
       // Add promotion details if Happy Hour is applied
       promotionsApplied:
         appliedCoupon?.type === "happy_hour" &&
-        (appliedCoupon.applicableItems === "all_order" ||
-          appliedCoupon.specificDishes?.some(
-            (dishId) => dishId === item.dishId
-          ) ||
-          appliedCoupon.categories?.some(
-            (categoryId) => categoryId === item.category
-          ))
+        isItemEligibleForPromotion(item, appliedCoupon)
           ? [
               {
                 promotionId: appliedCoupon._id,

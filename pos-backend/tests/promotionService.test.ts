@@ -158,6 +158,48 @@ describe('PromotionService', () => {
       expect(result).toBe(true);
     });
 
+    test('should match a populated specific dish object', () => {
+      const dishId = new mongoose.Types.ObjectId();
+      const item = { dishId, category: 'Tea' };
+      const promotion = {
+        applicableItems: 'specific_dishes',
+        specificDishes: [{ _id: dishId, name: 'Tra sua' }]
+      };
+
+      expect(PromotionService.isItemEligibleForPromotion(item, promotion)).toBe(true);
+    });
+
+    test('should apply happy hour from catalog price when the client flag is missing', () => {
+      const dishId = new mongoose.Types.ObjectId();
+      const items = [{
+        dishId,
+        name: 'Tra sua',
+        quantity: 1,
+        originalPricePerQuantity: 45000,
+        pricePerQuantity: 45000,
+        originalPrice: 45000,
+        price: 45000,
+        isHappyHourItem: false,
+        happyHourDiscount: 0,
+        promotionsApplied: [],
+        category: 'Tea'
+      }];
+      const promotion = {
+        _id: new mongoose.Types.ObjectId(),
+        name: 'Free1vs1',
+        type: 'happy_hour',
+        discountType: 'percentage',
+        discount: { percentage: 20 },
+        applicableItems: 'specific_dishes',
+        specificDishes: [{ _id: dishId, name: 'Tra sua' }]
+      };
+
+      const [priced] = PromotionService.applyHappyHourToItems(items, [promotion]);
+      expect(priced.isHappyHourItem).toBe(true);
+      expect(priced.price).toBe(36000);
+      expect(priced.happyHourDiscount).toBe(9000);
+    });
+
     test('should check item eligibility for specific dishes', () => {
       const dishId = new mongoose.Types.ObjectId();
       const item = {
