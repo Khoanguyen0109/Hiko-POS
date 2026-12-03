@@ -53,7 +53,7 @@ const CartInfo = () => {
 
   return (
     <div className="px-3 py-2">
-      <h1 className="text-base text-[#e4e4e4] font-semibold tracking-wide">
+      <h1 className="text-xs text-[#e4e4e4] font-semibold tracking-wide">
         Order Details
       </h1>
       <div

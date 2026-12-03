@@ -296,8 +296,8 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
 
       {/* Detailed Bill Breakdown */}
       <div className="px-5 mt-2">
-        <div className="bg-[#262626] rounded-lg p-3 border border-[#343434]">
-          <div className="space-y-2">
+        <div className="bg-[#262626] rounded-md px-3 py-1.5 border border-[#343434]">
+          <div className="space-y-1.5">
             {/* Discount */}
             {appliedCoupon && discount > 0 && (
               <>
@@ -328,13 +328,13 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
 
             {/* Final Total */}
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-[#f5f5f5] text-sm font-bold">Total</p>
-                <p className="text-[#ababab] text-xs">
-                  {cartData.items?.length || 0} items
-                </p>
-              </div>
-              <h1 className="text-brand text-lg font-bold">
+              <p className="text-[#f5f5f5] text-sm font-bold">
+                Total{" "}
+                <span className="text-[#ababab] text-xs font-normal">
+                  ({cartData.items?.length || 0} items)
+                </span>
+              </p>
+              <h1 className="text-brand text-base font-bold">
                 {formatVND(totalWithReward)}
               </h1>
             </div>

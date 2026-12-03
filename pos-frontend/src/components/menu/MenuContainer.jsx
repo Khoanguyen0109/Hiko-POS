@@ -121,7 +121,14 @@ const MenuContainer = () => {
     enqueueSnackbar(`${topping.name} đã thêm vào giỏ!`, { variant: "success" });
   };
 
-  const activeCategories = [...categories.filter((cat) => cat.isActive)].reverse();
+  const categoryIdsWithDishes = new Set(
+    dishes.filter((dish) => dish.isAvailable).map((dish) => dish.category?._id)
+  );
+  const activeCategories = [
+    ...categories.filter(
+      (cat) => cat.isActive && categoryIdsWithDishes.has(cat._id)
+    ),
+  ].reverse();
   const isToppingCategory = selectedCategory === POS_TOPPING_CATEGORY;
   const visibleToppings = toppings.filter((topping) => {
     if (!searchTerm.trim()) return true;
@@ -160,6 +167,7 @@ const MenuContainer = () => {
               </button>
             );
           })}
+          {(toppings.length > 0 || isToppingCategory) && (
           <button
             type="button"
             onClick={() =>
@@ -174,6 +182,7 @@ const MenuContainer = () => {
             <span>{getCategoryEmoji("topping")}</span>
             <span>Topping</span>
           </button>
+          )}
         </div>
       </div>
 

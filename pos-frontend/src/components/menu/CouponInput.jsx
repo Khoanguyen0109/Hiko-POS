@@ -1,13 +1,60 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { applyCoupon, removeCoupon, getAppliedCoupon } from '../../redux/slices/cartSlice';
 import { useGetPromotionsQuery } from '../../redux/api/endpoints';
 import { unwrapList } from '../../redux/api/queryResult';
 import { MdLocalOffer as TagIcon, MdCheck as CheckIcon, MdClose as XIcon, MdPercent as PercentIcon, MdExpandMore as ExpandMoreIcon, MdExpandLess as ExpandLessIcon, MdAccessTime as ClockIcon } from 'react-icons/md';
 
+const VIETNAM_TIMEZONE = 'Asia/Ho_Chi_Minh';
+
+const getVietnamClock = (date) => {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: VIETNAM_TIMEZONE,
+    weekday: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date);
+  const getPart = (type) => parts.find((part) => part.type === type)?.value;
+  return {
+    weekday: getPart('weekday').toLowerCase(),
+    minutesOfDay: Number(getPart('hour')) * 60 + Number(getPart('minute')),
+  };
+};
+
+const toMinutes = (time) => {
+  const [hours, minutes] = time.split(':').map(Number);
+  return hours * 60 + minutes;
+};
+
+const isHappyHourActive = (promotion, date) => {
+  const { weekday, minutesOfDay } = getVietnamClock(date);
+  const daysOfWeek = promotion.conditions?.daysOfWeek || [];
+  if (daysOfWeek.length > 0 && !daysOfWeek.includes(weekday)) return false;
+
+  const timeSlots = promotion.conditions?.timeSlots || [];
+  if (timeSlots.length === 0) return true;
+
+  return timeSlots.some((slot) => {
+    if (!slot.start || !slot.end) return false;
+    const startTime = toMinutes(slot.start);
+    const endTime = toMinutes(slot.end);
+    if (startTime > endTime) {
+      return minutesOfDay >= startTime || minutesOfDay <= endTime;
+    }
+    return minutesOfDay >= startTime && minutesOfDay <= endTime;
+  });
+};
+
 const CouponSelector = () => {
   const dispatch = useDispatch();
   const [isAccordionOpen, setIsAccordionOpen] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const intervalId = setInterval(() => setNow(new Date()), 60 * 1000);
+    return () => clearInterval(intervalId);
+  }, []);
   
   const { data: promotionsResult, isLoading: loading } = useGetPromotionsQuery({
     isActive: true,
@@ -18,9 +65,11 @@ const CouponSelector = () => {
   
   // Filter active coupons that are currently valid (including happy hour)
   const activeCoupons = promotions.filter(promotion => {
-    const now = new Date();
     const startDate = new Date(promotion.startDate);
     const endDate = new Date(promotion.endDate);
+    if (promotion.type === 'happy_hour' && !isHappyHourActive(promotion, now)) {
+      return false;
+    }
     
     return promotion.isActive && 
            now >= startDate && 

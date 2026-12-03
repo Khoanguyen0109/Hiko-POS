@@ -8,35 +8,35 @@ const VENDOR_OPTIONS = [
     value: "None",
     label: "None",
     icon: MdStore,
-    activeClass: "bg-blue-600 text-white border-2 border-blue-400 shadow-lg",
+    activeClass: "bg-blue-600 text-white border-blue-400 shadow-lg",
     hoverClass: "hover:border-blue-500",
   },
   {
     value: "Grab",
     label: "Grab",
     icon: MdStore,
-    activeClass: "bg-blue-600 text-white border-2 border-blue-400 shadow-lg",
+    activeClass: "bg-blue-600 text-white border-blue-400 shadow-lg",
     hoverClass: "hover:border-blue-500",
   },
   {
     value: "Shopee",
     label: "Shopee",
     icon: MdStorefront,
-    activeClass: "bg-orange-600 text-white border-2 border-orange-400 shadow-lg",
+    activeClass: "bg-orange-600 text-white border-orange-400 shadow-lg",
     hoverClass: "hover:border-orange-500",
   },
   {
     value: "BeFood",
     label: "BeFood",
     icon: MdStore,
-    activeClass: "bg-purple-600 text-white border-2 border-purple-400 shadow-lg",
+    activeClass: "bg-purple-600 text-white border-purple-400 shadow-lg",
     hoverClass: "hover:border-purple-500",
   },
   {
     value: "XanhSM",
     label: "XanhSM",
     icon: MdStore,
-    activeClass: "bg-teal-600 text-white border-2 border-teal-400 shadow-lg",
+    activeClass: "bg-teal-600 text-white border-teal-400 shadow-lg",
     hoverClass: "hover:border-teal-500",
   },
 ];
@@ -49,9 +49,9 @@ const OrderTypePicker = () => {
   });
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1.5">
       <label className="text-xs font-medium text-[#ababab]">Order type</label>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {VENDOR_OPTIONS.map((option) => {
           const Icon = option.icon;
           const isActive = selectedVendor === option.value;
@@ -62,13 +62,13 @@ const OrderTypePicker = () => {
               type="button"
               disabled={loading}
               onClick={() => dispatch(setThirdPartyVendor(option.value))}
-              className={`flex min-h-[40px] items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium transition-all ${
+              className={`flex min-h-[28px] items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-all ${
                 isActive
                   ? option.activeClass
                   : `border-[#343434] bg-[#262626] text-[#f5f5f5] ${option.hoverClass}`
               } disabled:cursor-not-allowed disabled:opacity-50`}
             >
-              <Icon size={14} />
+              <Icon size={12} />
               {option.label}
             </button>
           );
