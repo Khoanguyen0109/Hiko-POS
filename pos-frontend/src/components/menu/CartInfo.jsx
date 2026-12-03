@@ -74,6 +74,11 @@ const CartInfo = () => {
                     <h1 className="text-[#f5f5f5] font-semibold text-sm leading-tight truncate">
                       {item.name}
                     </h1>
+                    {item.variant && (
+                      <p className="text-[#ababab] text-xs mt-0.5">
+                        Size: {item.variant.size}
+                      </p>
+                    )}
                     {item.category && (
                       <p className="text-[#ababab] text-xs mt-0.5">
                         {item.category}
@@ -168,19 +173,9 @@ const CartInfo = () => {
                   </div>
                 </div>
 
-                {/* Variant and Toppings info if available */}
-                {(item.variant || item.toppings) && (
+                {/* Toppings info if available */}
+                {item.toppings?.length > 0 && (
                   <div className="mt-2 pt-2 border-t border-[#343434]">
-                    {/* Size variant info */}
-                    {item.variant && (
-                      <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[#ababab] text-xs">
-                          Size: {item.variant.size}
-                        </span>
-                      </div>
-                    )}
-                    
-                    {/* Toppings info */}
                     {item.toppings && item.toppings.length > 0 && (
                       <div className="space-y-1">
                         <div className="flex items-center gap-2 mb-1.5">

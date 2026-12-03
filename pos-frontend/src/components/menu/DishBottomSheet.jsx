@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { MdAdd, MdRemove } from "react-icons/md";
+import { MdAdd, MdClose, MdRemove } from "react-icons/md";
 import { useDispatch } from "react-redux";
 import { addItems } from "../../redux/slices/cartSlice";
 import { useGetToppingsByCategoryQuery } from "../../redux/api/endpoints/catalogEndpoints";
@@ -199,9 +199,17 @@ const DishBottomSheet = ({
         }}
       >
         <div className="bg-[#1a1a1a] rounded-t-2xl w-full max-w-lg max-h-[85vh] flex flex-col">
-          {/* Drag Handle */}
-          <div className="flex justify-center pt-3 pb-1 cursor-grab active:cursor-grabbing">
-            <div className="w-10 h-1 rounded-full bg-[#555]" />
+          {/* Drag handle + close */}
+          <div className="relative flex shrink-0 justify-center px-3 pt-3 pb-1 cursor-grab active:cursor-grabbing">
+            <div className="h-1 w-10 rounded-full bg-[#555]" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={onClose}
+              className="absolute right-2 top-1.5 rounded-lg p-2 text-[#ababab] transition-colors hover:bg-[#262626] hover:text-[#f5f5f5]"
+              aria-label="Close"
+            >
+              <MdClose size={20} />
+            </button>
           </div>
 
           {/* Scrollable Content */}

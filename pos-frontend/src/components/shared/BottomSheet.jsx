@@ -68,15 +68,27 @@ const BottomSheet = ({
         transition={{ type: "spring", damping: 30, stiffness: 300 }}
         onClick={(event) => event.stopPropagation()}
       >
-        {showDragHandle ? (
-          <div className="flex shrink-0 justify-center pt-3 pb-1">
-            <div className="h-1 w-10 rounded-full bg-[#555]" aria-hidden="true" />
+        {showDragHandle || showCloseButton ? (
+          <div className="relative flex shrink-0 justify-center px-3 pt-3 pb-1">
+            {showDragHandle ? (
+              <div className="h-1 w-10 rounded-full bg-[#555]" aria-hidden="true" />
+            ) : null}
+            {showCloseButton ? (
+              <button
+                type="button"
+                onClick={onClose}
+                className="absolute right-2 top-1.5 shrink-0 rounded-lg p-2 text-[#ababab] transition-colors hover:bg-[#262626] hover:text-[#f5f5f5]"
+                aria-label="Close"
+              >
+                <MdClose size={20} />
+              </button>
+            ) : null}
           </div>
         ) : null}
 
-        {title || showCloseButton ? (
+        {title ? (
           <div
-            className={`flex shrink-0 items-center justify-between border-b border-[#343434] px-4 py-3 ${headerClassName}`}
+            className={`flex shrink-0 items-center border-b border-[#343434] px-4 py-3 ${headerClassName}`}
           >
             <div className="min-w-0 flex-1 pr-2">
               {typeof title === "string" ? (
@@ -85,16 +97,6 @@ const BottomSheet = ({
                 title
               )}
             </div>
-            {showCloseButton ? (
-              <button
-                type="button"
-                onClick={onClose}
-                className="shrink-0 rounded-lg p-2 text-[#ababab] transition-colors hover:bg-[#262626] hover:text-[#f5f5f5]"
-                aria-label="Close"
-              >
-                <MdClose size={20} />
-              </button>
-            ) : null}
           </div>
         ) : null}
 

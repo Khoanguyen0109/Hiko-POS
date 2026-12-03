@@ -122,6 +122,7 @@ const MenuContainer = () => {
 
   return (
     <>
+      <div className="sticky top-0 z-30 bg-[#1f1f1f] pt-2">
       {/* Category Tabs */}
       <div className="px-4 sm:px-6 pb-3">
         <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
@@ -187,6 +188,7 @@ const MenuContainer = () => {
             </button>
           )}
         </div>
+      </div>
       </div>
 
       {/* Dish Grid */}
@@ -282,7 +284,7 @@ const MenuContainer = () => {
                 >
                   {/* Image Area */}
                   <div
-                    className="relative w-full aspect-[4/3] flex items-center justify-center overflow-hidden"
+                    className="relative w-full aspect-[8/3] sm:aspect-[4/3] flex items-center justify-center overflow-hidden"
                     style={{ backgroundColor: bgColor }}
                   >
                     <img

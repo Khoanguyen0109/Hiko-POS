@@ -52,7 +52,7 @@ const MenuOrder = () => {
               type="button"
               onClick={() => setCartDrawerOpen(true)}
               aria-label="Open cart"
-              className="relative flex min-h-[40px] items-center gap-2 rounded-full border border-[#343434] bg-[#262626] px-3 py-1.5 text-[#f5f5f5] lg:hidden"
+              className="relative flex min-h-[40px] items-center gap-2 px-1 py-1.5 text-[#f5f5f5] lg:hidden"
             >
               <FiShoppingCart size={18} />
               <span className="text-sm font-medium">Cart</span>

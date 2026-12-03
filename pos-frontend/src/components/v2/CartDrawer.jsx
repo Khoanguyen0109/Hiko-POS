@@ -58,21 +58,20 @@ const CartDrawer = ({ isOpen, onClose }) => {
         aria-label="Cart"
         className="absolute inset-x-0 bottom-0 flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden rounded-t-2xl border border-[#343434] bg-[#1a1a1a] shadow-2xl"
       >
-        <div className="flex shrink-0 flex-col items-center border-b border-[#343434] px-4 pt-3 pb-2">
-          <div
-            className="mb-3 h-1 w-10 rounded-full bg-[#555]"
-            aria-hidden="true"
-          />
-          <div className="flex w-full items-center justify-between">
-            <h2 className="text-base font-semibold text-[#f5f5f5]">Cart</h2>
+        <div className="shrink-0 border-b border-[#343434]">
+          <div className="relative flex justify-center px-3 pt-3 pb-1">
+            <div className="h-1 w-10 rounded-full bg-[#555]" aria-hidden="true" />
             <button
               type="button"
               onClick={requestClose}
-              className="rounded-lg p-2 text-[#ababab] hover:bg-[#262626] hover:text-[#f5f5f5]"
+              className="absolute right-2 top-1.5 rounded-lg p-2 text-[#ababab] hover:bg-[#262626] hover:text-[#f5f5f5]"
               aria-label="Close"
             >
               <MdClose size={20} />
             </button>
+          </div>
+          <div className="px-4 pb-2">
+            <h2 className="text-base font-semibold text-[#f5f5f5]">Cart</h2>
           </div>
         </div>
 
