@@ -134,7 +134,7 @@ const MenuContainer = () => {
 
   return (
     <>
-      <div className="sticky top-0 z-30 bg-[#1f1f1f] pt-2">
+      <div className="sticky top-[var(--app-header-height,0px)] z-30 bg-[#1f1f1f] pt-2">
       {/* Category Tabs */}
       <div className="px-4 sm:px-6 pb-3">
         <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">

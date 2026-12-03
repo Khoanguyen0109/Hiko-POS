@@ -1,6 +1,4 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { MdMenu } from "react-icons/md";
 import { FiShoppingCart } from "react-icons/fi";
 import MenuContainer from "../components/menu/MenuContainer";
 import CustomerLookup from "../components/menu/CustomerLookup";
@@ -13,7 +11,6 @@ import { useSelector } from "react-redux";
 import { useV2Ui } from "../hooks/useV2Ui";
 
 const MenuOrder = () => {
-  const navigate = useNavigate();
   const { v2UiEnabled } = useV2Ui();
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
   const cartItems = useSelector((state) => state.cart);
@@ -33,38 +30,6 @@ const MenuOrder = () => {
     <section className="bg-[#1f1f1f] pb-20 flex flex-col lg:flex-row gap-3 min-h-screen relative">
       {/* Left Div - Menu Container */}
       <div className="flex-1 lg:flex-[3]">
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-4">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => navigate(-1)}
-              className="text-[#f5f5f5] p-1"
-            >
-              <MdMenu size={24} />
-            </button>
-            <h1 className="text-[#f5f5f5] text-lg sm:text-xl font-bold">
-              Matcha POS
-            </h1>
-          </div>
-
-          {useV2MobileCart && (
-            <button
-              type="button"
-              onClick={() => setCartDrawerOpen(true)}
-              aria-label="Open cart"
-              className="relative flex min-h-[40px] items-center gap-2 px-1 py-1.5 text-[#f5f5f5] lg:hidden"
-            >
-              <FiShoppingCart size={18} />
-              <span className="text-sm font-medium">Cart</span>
-              {itemCount > 0 && (
-                <span className="flex min-w-[1.125rem] h-[18px] items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-[#f5f5f5]">
-                  {itemCount > 99 ? "99+" : itemCount}
-                </span>
-              )}
-            </button>
-          )}
-        </div>
-
         <MenuContainer />
       </div>
 

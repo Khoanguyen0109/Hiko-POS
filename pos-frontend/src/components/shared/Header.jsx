@@ -17,6 +17,25 @@ const Header = () => {
   const navigate = useNavigate();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const userMenuRef = useRef(null);
+  const headerRef = useRef(null);
+
+  useEffect(() => {
+    const headerElement = headerRef.current;
+    if (!headerElement) return undefined;
+
+    const rootStyle = document.documentElement.style;
+    const updateHeaderHeight = () => {
+      rootStyle.setProperty("--app-header-height", `${headerElement.offsetHeight}px`);
+    };
+    updateHeaderHeight();
+
+    const resizeObserver = new ResizeObserver(updateHeaderHeight);
+    resizeObserver.observe(headerElement);
+    return () => {
+      resizeObserver.disconnect();
+      rootStyle.removeProperty("--app-header-height");
+    };
+  }, []);
 
   const handleLogout = () => {
     dispatch(logoutUser())
@@ -59,7 +78,7 @@ const Header = () => {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 flex justify-between items-center py-4 px-4 md:px-8 bg-[#1a1a1a]/95 backdrop-blur-sm border-b border-[#1a1a1a]">
+    <header ref={headerRef} className="sticky top-0 z-40 flex justify-between items-center py-4 px-4 md:px-8 bg-[#1a1a1a]/95 backdrop-blur-sm border-b border-[#1a1a1a]">
       <StoreSwitcher />
 
       {/* LOGGED USER DETAILS */}
