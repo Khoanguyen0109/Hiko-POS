@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useDispatch } from "react-redux";
 import { enqueueSnackbar } from "notistack";
 import { MdSearch, MdClose, MdRestaurantMenu } from "react-icons/md";
@@ -54,7 +54,7 @@ const MenuContainer = () => {
     useGetCategoriesQuery();
   const { data: dishesResult, isLoading: dishesLoading } = useGetDishesQuery();
   const { data: toppingsResult, isLoading: toppingsLoading } = useGetToppingsQuery();
-  const categories = unwrapList(categoriesResult);
+  const categories = useMemo(() => unwrapList(categoriesResult), [categoriesResult]);
   const dishes = unwrapList(dishesResult);
   const toppings = unwrapList(toppingsResult).filter((topping) => topping.isAvailable);
 
@@ -84,9 +84,21 @@ const MenuContainer = () => {
         );
       }
 
-      setFilteredDishes([...filtered].reverse());
+      const categoryOrder = new Map(
+        [...categories.filter((cat) => cat.isActive)]
+          .reverse()
+          .map((category, index) => [category._id, index])
+      );
+      const getCategoryRank = (dish) =>
+        categoryOrder.get(dish.category?._id) ?? Number.MAX_SAFE_INTEGER;
+
+      setFilteredDishes(
+        [...filtered]
+          .reverse()
+          .sort((first, second) => getCategoryRank(first) - getCategoryRank(second))
+      );
     }
-  }, [selectedCategory, dishes, searchTerm]);
+  }, [selectedCategory, dishes, categories, searchTerm]);
 
   const handleCategorySelect = (category) => {
     setSelectedCategory(category);
