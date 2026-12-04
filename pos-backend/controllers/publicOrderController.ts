@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import Store from "../models/storeModel.js";
 import Dish from "../models/dishModel.js";
 import DishStore from "../models/dishStoreModel.js";
+import ToppingStore from "../models/toppingStoreModel.js";
 import "../models/toppingModel.js";
 import Customer from "../models/customerModel.js";
 import Order from "../models/orderModel.js";
@@ -14,6 +15,11 @@ import {
     resolveDishForStore,
     resolveDishUnitPrice,
 } from "../utils/resolveDishForStore.js";
+import {
+    isToppingVisibleAtStore,
+    overlayByToppingId,
+    resolveToppingUnitPrice,
+} from "../utils/resolveToppingForStore.js";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const MAX_QUANTITY = 20;
@@ -63,6 +69,29 @@ interface RequestItem {
     quantity?: unknown;
     toppingIds?: unknown;
     toppings?: unknown;
+}
+
+async function toppingOverlayMapFor(storeId: string, dishes: Array<{ compatibleToppings?: ToppingDoc[] }>) {
+    const toppingIds = dishes.flatMap((dish) =>
+        (dish.compatibleToppings || []).map((topping) => topping._id).filter(Boolean)
+    );
+    if (toppingIds.length === 0) return new Map();
+    const overlays = await ToppingStore.find({
+        store: storeId,
+        topping: { $in: toppingIds },
+    }).lean();
+    return overlayByToppingId(overlays);
+}
+
+function publicTopping(topping: ToppingDoc, overlayMap: Map<string, { isAvailable?: boolean; price?: number | null; cost?: number | null }>) {
+    const overlay = overlayMap.get(topping._id.toString()) || null;
+    if (!isToppingVisibleAtStore(topping, overlay)) return null;
+    return {
+        id: topping._id,
+        name: topping.name,
+        price: resolveToppingUnitPrice(topping, overlay).price,
+        category: topping.category || "",
+    };
 }
 
 function asString(value: unknown): string {
@@ -163,6 +192,7 @@ const getPublicMenu = async (req, res, next) => {
             dish: { $in: dishes.map((dish) => dish._id) },
         }).lean();
         const overlayMap = overlayByDishId(overlays);
+        const toppingOverlays = await toppingOverlayMapFor(storeId, dishes as unknown as Array<{ compatibleToppings?: ToppingDoc[] }>);
 
         const grouped = new Map<string, { id: string; name: string; color: string; dishes: unknown[] }>();
 
@@ -177,14 +207,8 @@ const getPublicMenu = async (req, res, next) => {
             if (category.isActive === false) continue;
 
             const toppings = (dish.compatibleToppings || [])
-                .filter((topping) => topping.isAvailable !== false)
-                .filter((topping) => !topping.store || topping.store.toString() === storeId)
-                .map((topping) => ({
-                    id: topping._id,
-                    name: topping.name,
-                    price: topping.price,
-                    category: topping.category || "",
-                }));
+                .map((topping) => publicTopping(topping, toppingOverlays))
+                .filter((topping) => topping !== null);
 
             const resolved = resolveDishForStore(dish, overlay);
             const sizes = resolved.sizeVariants.map((variant) => ({
@@ -266,6 +290,7 @@ const createPublicOrder = async (req, res, next) => {
             dish: { $in: dishes.map((dish) => dish._id) },
         }).lean();
         const overlayMap = overlayByDishId(overlays);
+        const toppingOverlays = await toppingOverlayMapFor(storeId, dishes as unknown as Array<{ compatibleToppings?: ToppingDoc[] }>);
 
         const orderItems = items.map((item, index) => {
             const dishId = asString(item.dishId);
@@ -292,9 +317,9 @@ const createPublicOrder = async (req, res, next) => {
 
             const allowedToppings = new Map(
                 (dish.allowToppings ? dish.compatibleToppings || [] : [])
-                    .filter((topping) => topping?._id && topping.isAvailable !== false)
-                    .filter((topping) => !topping.store || topping.store.toString() === storeId)
-                    .map((topping) => [topping._id.toString(), topping])
+                    .map((topping) => publicTopping(topping, toppingOverlays))
+                    .filter((topping) => topping !== null)
+                    .map((topping) => [topping.id.toString(), topping])
             );
             const toppings = requestedToppings(item).map((requested) => {
                 if (!Number.isInteger(requested.quantity) || requested.quantity < 1 || requested.quantity > MAX_TOPPING_QUANTITY) {
@@ -305,7 +330,7 @@ const createPublicOrder = async (req, res, next) => {
                     throw createHttpError(400, `Topping không dùng cho món này (dòng ${index + 1})`);
                 }
                 return {
-                    toppingId: topping._id,
+                    toppingId: topping.id,
                     name: topping.name,
                     price: topping.price,
                     quantity: requested.quantity,

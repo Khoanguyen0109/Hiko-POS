@@ -33,7 +33,6 @@ import Table from "../models/tableModel.js";
 import Category from "../models/categoryModel.js";
 import Dish from "../models/dishModel.js";
 import Customer from "../models/customerModel.js";
-import Topping from "../models/toppingModel.js";
 import Promotion from "../models/promotionModel.js";
 import Payment from "../models/paymentModel.js";
 import { Spending, SpendingCategory, Vendor } from "../models/spendingModel.js";
@@ -131,7 +130,6 @@ async function migrate() {
             { model: Category, name: "Categories" },
             { model: Dish, name: "Dishes" },
             { model: Customer, name: "Customers" },
-            { model: Topping, name: "Toppings" },
             { model: Promotion, name: "Promotions" },
             { model: Payment, name: "Payments" },
             { model: Spending, name: "Spending" },

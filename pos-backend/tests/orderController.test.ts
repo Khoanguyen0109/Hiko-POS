@@ -8,6 +8,7 @@ import Dish from "../models/dishModel.js";
 import Category from "../models/categoryModel.js";
 import Store from "../models/storeModel.js";
 import Topping from "../models/toppingModel.js";
+import ToppingStore from "../models/toppingStoreModel.js";
 import * as orderController from "../controllers/orderController.js";
 import globalErrorHandler from "../middlewares/globalErrorHandler.js";
 
@@ -171,7 +172,7 @@ describe('Order Controller', () => {
         expect(String(line.toppingId)).toBe(String(topping._id));
       });
 
-      test('should reject a standalone topping that is not on this store menu', async () => {
+      test('should sell an old topping that still points at another store', async () => {
         const otherStore = await Store.create({
           name: 'Other Store',
           code: 'OS' + Date.now(),
@@ -195,14 +196,69 @@ describe('Order Controller', () => {
               itemType: 'topping',
               toppingId: topping._id,
               name: 'Cheese foam',
-              pricePerQuantity: 12000,
+              pricePerQuantity: 1,
               quantity: 1,
-              price: 12000,
+              price: 1,
+            }],
+          })
+          .expect(201);
+
+        expect(response.body.data.items[0].price).toBe(12000);
+      });
+
+      test('should use the store topping price and reject a topping disabled at this store', async () => {
+        const topping = await Topping.create({
+          name: 'Oreo',
+          price: 8000,
+          category: 'Kem',
+          isAvailable: true,
+        });
+        await ToppingStore.create({
+          store: testStore._id,
+          topping: topping._id,
+          isAvailable: true,
+          price: 15000,
+        });
+
+        const priced = await request(app)
+          .post('/api/order')
+          .send({
+            customerDetails: { name: 'Topping Guest', guests: 1 },
+            orderStatus: 'pending',
+            bills: { total: 15000, tax: 0, totalWithTax: 15000 },
+            items: [{
+              itemType: 'topping',
+              toppingId: topping._id,
+              name: 'Oreo',
+              pricePerQuantity: 1,
+              quantity: 1,
+              price: 1,
+            }],
+          })
+          .expect(201);
+        expect(priced.body.data.items[0].price).toBe(15000);
+
+        await ToppingStore.updateOne(
+          { store: testStore._id, topping: topping._id },
+          { isAvailable: false }
+        );
+        const rejected = await request(app)
+          .post('/api/order')
+          .send({
+            customerDetails: { name: 'Topping Guest', guests: 1 },
+            orderStatus: 'pending',
+            bills: { total: 15000, tax: 0, totalWithTax: 15000 },
+            items: [{
+              itemType: 'topping',
+              toppingId: topping._id,
+              name: 'Oreo',
+              pricePerQuantity: 15000,
+              quantity: 1,
+              price: 15000,
             }],
           })
           .expect(400);
-
-        expect(response.body.message || response.body).toEqual(
+        expect(rejected.body.message || rejected.body).toEqual(
           expect.stringMatching(/not available/i)
         );
       });

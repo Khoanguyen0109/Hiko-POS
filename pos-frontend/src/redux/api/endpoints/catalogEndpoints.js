@@ -191,6 +191,46 @@ export const catalogApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: (_r, _e, id) => invalidatesList("Topping", id),
     }),
+    getToppingStore: build.query({
+      query: (toppingId) => ({
+        url: `/api/topping/${toppingId}/store`,
+        method: "GET",
+      }),
+      providesTags: (_r, _e, id) => [{ type: "Topping", id: `STORE-${id}` }],
+      ...catalogQueryOptions,
+    }),
+    getToppingStores: build.query({
+      query: (toppingId) => ({
+        url: `/api/topping/${toppingId}/stores`,
+        method: "GET",
+      }),
+      providesTags: (_r, _e, id) => [{ type: "Topping", id: `STORES-${id}` }],
+      ...catalogQueryOptions,
+    }),
+    saveToppingStores: build.mutation({
+      query: ({ toppingId, overlays }) => ({
+        url: `/api/topping/${toppingId}/stores`,
+        method: "PUT",
+        data: { overlays },
+      }),
+      invalidatesTags: (_r, _e, { toppingId }) => [
+        ...invalidatesList("Topping", toppingId),
+        { type: "Topping", id: `STORE-${toppingId}` },
+        { type: "Topping", id: `STORES-${toppingId}` },
+      ],
+    }),
+    upsertToppingStore: build.mutation({
+      query: ({ toppingId, ...data }) => ({
+        url: `/api/topping/${toppingId}/store`,
+        method: "PUT",
+        data,
+      }),
+      invalidatesTags: (_r, _e, { toppingId }) => [
+        ...invalidatesList("Topping", toppingId),
+        { type: "Topping", id: `STORE-${toppingId}` },
+        { type: "Topping", id: `STORES-${toppingId}` },
+      ],
+    }),
   }),
 });
 
@@ -206,6 +246,8 @@ export const {
   useGetToppingsQuery,
   useGetToppingsByCategoryQuery,
   useGetToppingByIdQuery,
+  useGetToppingStoreQuery,
+  useGetToppingStoresQuery,
   useCreateCategoryMutation,
   useUpdateCategoryMutation,
   useDeleteCategoryMutation,
@@ -220,4 +262,6 @@ export const {
   useUpdateToppingMutation,
   useDeleteToppingMutation,
   useToggleToppingAvailabilityMutation,
+  useSaveToppingStoresMutation,
+  useUpsertToppingStoreMutation,
 } = catalogApi;

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useSelector } from "react-redux";
 import { enqueueSnackbar } from "notistack";
 import { MdAdd, MdEdit, MdDelete, MdToggleOn, MdToggleOff, MdMenuBook } from "react-icons/md";
 import {
@@ -7,14 +8,39 @@ import {
   useUpdateToppingMutation,
   useDeleteToppingMutation,
   useToggleToppingAvailabilityMutation,
+  useGetToppingStoreQuery,
+  useGetToppingStoresQuery,
+  useSaveToppingStoresMutation,
+  useUpsertToppingStoreMutation,
 } from "../redux/api/endpoints/catalogEndpoints";
+import { useGetAllStoresQuery } from "../redux/api/endpoints/peopleEndpoints";
 import { unwrapList } from "../redux/api/queryResult";
+import { canManageStore } from "../constants";
 import { formatVND } from "../utils";
 import Modal from "../components/shared/Modal";
 import DeleteConfirmationModal from "../components/shared/DeleteConfirmationModal";
 import ToppingRecipeModal from "../components/toppings/ToppingRecipeModal";
 
+const storeIdOf = (store) => store?._id || store?.id;
+
+const buildStoreRows = (stores, overlays) =>
+  stores.map((store) => {
+    const storeId = String(storeIdOf(store));
+    const overlay = (overlays || []).find((row) => String(row.storeId) === storeId);
+    return {
+      storeId,
+      name: store.name,
+      code: store.code || "",
+      enabled: overlay ? overlay.isAvailable !== false : true,
+      price: typeof overlay?.price === "number" ? String(overlay.price) : "",
+    };
+  });
+
 const Toppings = () => {
+  const role = useSelector((state) => state.user.role);
+  const isAdmin = role === "Admin";
+  const canManage = canManageStore(role);
+  const activeStore = useSelector((state) => state.store.activeStore);
   const [showModal, setShowModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showRecipeModal, setShowRecipeModal] = useState(false);
@@ -29,8 +55,10 @@ const Toppings = () => {
     price: "",
     category: "Kem"
   });
+  const [storeRows, setStoreRows] = useState([]);
 
   const categories = ["Kem", "Matcha"];
+  const editingId = showModal && isEditing ? selectedTopping?._id : undefined;
 
   const { data: toppingsResult, isLoading, error } = useGetToppingsQuery({
     category: filterCategory || undefined,
@@ -41,6 +69,17 @@ const Toppings = () => {
   const [updateTopping] = useUpdateToppingMutation();
   const [deleteTopping] = useDeleteToppingMutation();
   const [toggleToppingAvailability] = useToggleToppingAvailabilityMutation();
+  const { data: storesResult, isLoading: storesLoading } = useGetAllStoresQuery(undefined, {
+    skip: !isAdmin,
+  });
+  const { data: toppingStores, isLoading: toppingStoresLoading } = useGetToppingStoresQuery(editingId, {
+    skip: !editingId || !isAdmin,
+  });
+  const { data: toppingStore, isLoading: currentStoreLoading } = useGetToppingStoreQuery(editingId, {
+    skip: !editingId || isAdmin || !canManage,
+  });
+  const [saveToppingStores, { isLoading: isSavingStores }] = useSaveToppingStoresMutation();
+  const [upsertToppingStore, { isLoading: isSavingCurrentStore }] = useUpsertToppingStoreMutation();
 
   useEffect(() => {
     if (error) {
@@ -55,7 +94,7 @@ const Toppings = () => {
       setFormData({
         name: topping.name,
         description: topping.description || "",
-        price: topping.price.toString(),
+        price: String(topping.catalogPrice ?? topping.price),
         category: topping.category
       });
     } else {
@@ -68,6 +107,7 @@ const Toppings = () => {
         category: "Kem"
       });
     }
+    setStoreRows([]);
     setShowModal(true);
   };
 
@@ -77,8 +117,55 @@ const Toppings = () => {
     setIsEditing(false);
   };
 
+  useEffect(() => {
+    if (!showModal || !isAdmin) return;
+    const list = unwrapList(storesResult).filter((store) => store.isActive !== false);
+    if (list.length === 0) return;
+    setStoreRows(buildStoreRows(list, Array.isArray(toppingStores) ? toppingStores : []));
+  }, [showModal, isAdmin, storesResult, toppingStores]);
+
+  useEffect(() => {
+    if (!showModal || !canManage || isAdmin || !activeStore?._id) return;
+    const overlay = toppingStore
+      ? [{
+          storeId: activeStore._id,
+          isAvailable: toppingStore.isAvailable !== false,
+          price: toppingStore.price,
+        }]
+      : [];
+    setStoreRows(buildStoreRows([activeStore], overlay));
+  }, [showModal, canManage, isAdmin, activeStore, toppingStore]);
+
+  const saveStoreSettings = async (toppingId) => {
+    if (!canManage || !toppingId) return;
+    const overlays = storeRows.map((row) => {
+      const hasPrice = row.price !== "" && row.price != null && !Number.isNaN(Number(row.price));
+      if (row.enabled && !hasPrice) {
+        return { storeId: row.storeId, inherit: true };
+      }
+      return {
+        storeId: row.storeId,
+        inherit: false,
+        isAvailable: row.enabled,
+        price: hasPrice ? Number(row.price) : null,
+      };
+    });
+    if (isAdmin && overlays.length > 0) {
+      await saveToppingStores({ toppingId, overlays }).unwrap();
+    } else if (overlays[0]) {
+      const overlay = { ...overlays[0] };
+      delete overlay.storeId;
+      await upsertToppingStore({ toppingId, ...overlay }).unwrap();
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (canManage && storeRows.some((row) => row.price !== "" && Number(row.price) < 0)) {
+      enqueueSnackbar("Store prices must be non-negative", { variant: "error" });
+      return;
+    }
     
     const toppingData = {
       name: formData.name.trim(),
@@ -93,9 +180,11 @@ const Toppings = () => {
           toppingId: selectedTopping._id,
           ...toppingData,
         }).unwrap();
+        await saveStoreSettings(selectedTopping._id);
         enqueueSnackbar("Topping updated successfully!", { variant: "success" });
       } else {
-        await createTopping(toppingData).unwrap();
+        const created = await createTopping(toppingData).unwrap();
+        await saveStoreSettings(created?._id);
         enqueueSnackbar("Topping created successfully!", { variant: "success" });
       }
       handleCloseModal();
@@ -306,6 +395,65 @@ const Toppings = () => {
               </select>
             </div>
 
+            {canManage && (
+              <div className="space-y-3 rounded-lg border border-[#343434] p-3">
+                <p className="text-sm font-medium text-[#f5f5f5]">
+                  {isAdmin ? "Price by store" : "Price at this store"}
+                </p>
+                <p className="text-xs text-[#ababab]">
+                  Empty price uses the catalog price. Uncheck a store to hide the topping there.
+                </p>
+                {(isAdmin ? storesLoading || (Boolean(editingId) && toppingStoresLoading) : currentStoreLoading) ? (
+                  <p className="text-xs text-[#ababab]">Loading stores...</p>
+                ) : storeRows.length === 0 ? (
+                  <p className="text-xs text-[#ababab]">No active stores.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {storeRows.map((row) => (
+                      <div key={row.storeId} className="rounded-lg bg-[#262626] p-3 space-y-2">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-[#f5f5f5]">{row.name}</p>
+                            {row.code ? <p className="text-xs text-[#ababab]">{row.code}</p> : null}
+                          </div>
+                          <label className="flex shrink-0 items-center gap-2 text-xs text-[#ababab]">
+                            <input
+                              type="checkbox"
+                              checked={row.enabled}
+                              onChange={(e) => {
+                                const enabled = e.target.checked;
+                                setStoreRows((prev) =>
+                                  prev.map((item) =>
+                                    item.storeId === row.storeId ? { ...item, enabled } : item
+                                  )
+                                );
+                              }}
+                            />
+                            Sell here
+                          </label>
+                        </div>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={row.price}
+                          placeholder={formData.price || "Inherit"}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            setStoreRows((prev) =>
+                              prev.map((item) =>
+                                item.storeId === row.storeId ? { ...item, price: value } : item
+                              )
+                            );
+                          }}
+                          className="w-full px-3 py-2 bg-[#1f1f1f] border border-[#343434] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-brand"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="flex gap-3 pt-4">
               <button
@@ -317,9 +465,10 @@ const Toppings = () => {
               </button>
               <button
                 type="submit"
-                className="flex-1 px-4 py-2 bg-brand text-[#f5f5f5] rounded-lg font-semibold hover:bg-brand-hover transition-colors"
+                disabled={isSavingStores || isSavingCurrentStore}
+                className="flex-1 px-4 py-2 bg-brand text-[#f5f5f5] rounded-lg font-semibold hover:bg-brand-hover transition-colors disabled:opacity-50"
               >
-                {isEditing ? "Update" : "Create"}
+                {isSavingStores || isSavingCurrentStore ? "Saving..." : isEditing ? "Update" : "Create"}
               </button>
             </div>
           </form>

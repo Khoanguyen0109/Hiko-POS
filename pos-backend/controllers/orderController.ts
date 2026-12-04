@@ -9,6 +9,7 @@ import Order from "../models/orderModel.js";
 import Dish from "../models/dishModel.js";
 import DishStore from "../models/dishStoreModel.js";
 import Topping from "../models/toppingModel.js";
+import ToppingStore from "../models/toppingStoreModel.js";
 import RewardProgram from "../models/rewardProgramModel.js";
 import PromotionService from "../services/promotionService.js";
 import Promotion from "../models/promotionModel.js";
@@ -21,6 +22,11 @@ import {
   overlayByDishId,
   resolveDishUnitPrice,
 } from "../utils/resolveDishForStore.js";
+import {
+  isToppingVisibleAtStore,
+  overlayByToppingId,
+  resolveToppingUnitPrice,
+} from "../utils/resolveToppingForStore.js";
 
 function toRewardItems(orderItems = []) {
   return orderItems
@@ -114,10 +120,26 @@ const processOrderItems = async (
     ),
   ];
 
-  const toppingDocs = standaloneToppingIds.length
-    ? await Topping.find({ _id: { $in: standaloneToppingIds }, store: storeId }).lean()
+  const nestedToppingIds = [
+    ...new Set(
+      items.flatMap((item) =>
+        Array.isArray(item.toppings)
+          ? item.toppings
+              .filter((topping) => topping.toppingId && mongoose.Types.ObjectId.isValid(topping.toppingId))
+              .map((topping) => topping.toppingId.toString())
+          : []
+      )
+    ),
+  ];
+  const allToppingIds = [...new Set([...standaloneToppingIds, ...nestedToppingIds])];
+  const toppingDocs = allToppingIds.length
+    ? await Topping.find({ _id: { $in: allToppingIds } }).lean()
     : [];
   const toppingById = new Map(toppingDocs.map((topping) => [topping._id.toString(), topping]));
+  const toppingOverlays = allToppingIds.length
+    ? await ToppingStore.find({ store: storeId, topping: { $in: allToppingIds } }).lean()
+    : [];
+  const toppingOverlayMap = overlayByToppingId(toppingOverlays);
 
   const dishes = await Dish.find({ _id: { $in: dishIds } })
     .populate("category", "name")
@@ -139,11 +161,12 @@ const processOrderItems = async (
       }
 
       const topping = toppingById.get(item.toppingId.toString());
-      if (!topping || !topping.isAvailable) {
+      const toppingOverlay = toppingOverlayMap.get(item.toppingId.toString());
+      if (!topping || !isToppingVisibleAtStore(topping, toppingOverlay)) {
         throw createHttpError(400, `Topping is not available at this store for item at index ${index}`);
       }
 
-      const catalogPerQuantity = topping.price;
+      const catalogPerQuantity = resolveToppingUnitPrice(topping, toppingOverlay).price;
       const catalogLineTotal = catalogPerQuantity * item.quantity;
       const hasItemDiscount =
         Boolean(item.isHappyHourItem) ||
@@ -205,16 +228,18 @@ const processOrderItems = async (
         if (!topping.name || typeof topping.name !== 'string') {
           throw createHttpError(400, `Topping name is required for item ${index}, topping ${toppingIndex}`);
         }
-        if (typeof topping.price !== 'number' || topping.price < 0) {
-          throw createHttpError(400, `Valid topping price is required for item ${index}, topping ${toppingIndex}`);
-        }
         if (typeof topping.quantity !== 'number' || topping.quantity < 1) {
           throw createHttpError(400, `Valid topping quantity is required for item ${index}, topping ${toppingIndex}`);
         }
+        const toppingDoc = toppingById.get(topping.toppingId.toString());
+        const toppingOverlay = toppingOverlayMap.get(topping.toppingId.toString());
+        if (!toppingDoc || !isToppingVisibleAtStore(toppingDoc, toppingOverlay)) {
+          throw createHttpError(400, `Topping is not available at this store for item at index ${index}`);
+        }
         toppings.push({
-          toppingId: topping.toppingId,
+          toppingId: toppingDoc._id,
           name: topping.name.trim(),
-          price: topping.price,
+          price: resolveToppingUnitPrice(toppingDoc, toppingOverlay).price,
           quantity: topping.quantity
         });
       }

@@ -4,8 +4,9 @@ const toppingSchema = new mongoose.Schema({
     store: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Store",
-        required: true,
-        index: true
+        required: false,
+        index: true,
+        default: null
     },
     name: {
         type: String,
