@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router-dom";
 import { skipToken } from "@reduxjs/toolkit/query/react";
 import {
@@ -21,6 +22,7 @@ import {
   MdPerson,
   MdCardGiftcard,
   MdSearch,
+  MdQrCode2,
 } from "react-icons/md";
 import {
   FaBan,
@@ -46,6 +48,8 @@ import BackButton from "../components/shared/BackButton";
 import OrderItemEditor from "../components/orders/OrderItemEditor";
 import OrderAddItemsModal from "../components/orders/OrderAddItemsModal";
 import RewardCategoryCounts from "../components/menu/RewardCategoryCounts";
+import BankingQrModal from "../components/v2/BankingQrModal";
+import { resolveStoreBankQrSrc } from "../constants/storeBankQr";
 import PropTypes from "prop-types";
 
 const OrderDetail = () => {
@@ -78,7 +82,10 @@ const OrderDetail = () => {
   const [isEditMode, setIsEditMode] = useState(false);
   const [editableItems, setEditableItems] = useState([]);
   const [showAddItemsModal, setShowAddItemsModal] = useState(false);
+  const [showBankingQr, setShowBankingQr] = useState(false);
   const loading = isUpdating || isUpdatingItems || isDeleting;
+  const activeStore = useSelector((state) => state.store.activeStore);
+  const bankQrSrc = resolveStoreBankQrSrc(activeStore);
 
   // Get user role for admin checking
   const user = getStoredUser();
@@ -949,6 +956,17 @@ const OrderDetail = () => {
                 <MdAccountBalance size={14} />
                 Banking
               </button>
+              {order.orderStatus !== "cancelled" && (
+                <button
+                  type="button"
+                  onClick={() => setShowBankingQr(true)}
+                  disabled={loading}
+                  className="px-3 py-2 rounded-md font-medium transition-all text-xs flex items-center gap-1.5 bg-[#262626] text-[#f5f5f5] border border-[#343434] hover:border-brand"
+                >
+                  <MdQrCode2 size={14} />
+                  Show QR
+                </button>
+              )}
               <button
                 onClick={() => handleStatusUpdate("cancelled", null)}
                 disabled={loading}
@@ -1373,6 +1391,17 @@ const OrderDetail = () => {
           onAddItem={handleAddItem}
         />
       )}
+
+      <BankingQrModal
+        isOpen={showBankingQr}
+        amount={getOrderDisplayTotal(order)}
+        qrSrc={bankQrSrc}
+        storeName={activeStore?.name || ""}
+        bankName={activeStore?.bankName || ""}
+        bankAccountNumber={activeStore?.bankAccountNumber || ""}
+        bankAccountName={activeStore?.bankAccountName || ""}
+        onClose={() => setShowBankingQr(false)}
+      />
     </div>
   );
 };
