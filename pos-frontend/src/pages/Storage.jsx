@@ -3,7 +3,7 @@ import { useSelector } from "react-redux";
 import { skipToken } from "@reduxjs/toolkit/query/react";
 import PropTypes from "prop-types";
 import { IoMdAdd } from "react-icons/io";
-import { MdInput, MdOutput, MdSettings, MdBusiness, MdInventory, MdToday, MdDateRange, MdCalendarMonth, MdFilterList, MdSearch, MdSwapHoriz, MdFileDownload } from "react-icons/md";
+import { MdInput, MdOutput, MdSettings, MdBusiness, MdInventory, MdToday, MdDateRange, MdCalendarMonth, MdFilterList, MdSearch, MdSwapHoriz, MdFileDownload, MdCompareArrows } from "react-icons/md";
 import {
   useGetStorageItemsQuery,
   useGetStorageImportsQuery,
@@ -30,7 +30,7 @@ import { useNavigate } from "react-router-dom";
 import StorageStockCard from "../components/v2/StorageStockCard";
 import { useV2Ui } from "../hooks/useV2Ui";
 import { getStoredUser } from "../utils/auth";
-import { canManageStore } from "../constants";
+import { ROUTES, canManageStore } from "../constants";
 import { logger } from "../utils/logger";
 import { getDateRangeByPeriodVietnam } from "../utils/dateUtils";
 import {
@@ -678,6 +678,13 @@ const Storage = () => {
                   onClick={() => navigate("/storage/suppliers")}
                 >
                   Suppliers
+                </HeaderActionButton>
+                <HeaderActionButton
+                  variant="secondary"
+                  icon={<MdCompareArrows size={16} />}
+                  onClick={() => navigate(ROUTES.STORAGE_OVERVIEW)}
+                >
+                  Overview
                 </HeaderActionButton>
               </>
             ) : null}

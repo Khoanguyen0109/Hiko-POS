@@ -577,7 +577,7 @@ export const PROTECTED_ROUTES = [
   {
     path: ROUTES.STORAGE_OVERVIEW,
     componentName: "StorageOverview",
-    adminOnly: true
+    storeManager: true
   },
   {
     path: ROUTES.STORAGE_ITEMS,

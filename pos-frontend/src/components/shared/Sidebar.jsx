@@ -195,6 +195,11 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
                 icon: <MdBusiness size={18} />,
                 label: "Suppliers",
               },
+              {
+                path: ROUTES.STORAGE_OVERVIEW,
+                icon: <MdCompareArrows size={18} />,
+                label: "Storage overview",
+              },
             ]
           : []),
       ],
@@ -301,12 +306,6 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
                 icon: <MdStore size={18} />,
                 label: "Stores",
               },
-              {
-                path: ROUTES.STORAGE_OVERVIEW,
-                icon: <MdCompareArrows size={18} />,
-                label: "Storage overview",
-                desktopOnly: true,
-              },
             ],
           },
         ]
@@ -396,7 +395,7 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
                     key={item.path}
                     label={item.label}
                     disabled={isOpen}
-                    className={`w-full ${item.desktopOnly ? "hidden lg:block" : ""}`}
+                    className="w-full"
                   >
                     <button
                       onClick={() => handleNav(item.path)}

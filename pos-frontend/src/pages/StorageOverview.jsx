@@ -281,7 +281,6 @@ MovementTable.propTypes = {
 };
 
 const StorageOverview = () => {
-  const [desktop, setDesktop] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
   const [tab, setTab] = useState("comparison");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
@@ -290,27 +289,19 @@ const StorageOverview = () => {
   const [from, setFrom] = useState(defaultFromDate);
   const [to, setTo] = useState(() => getLocalDateString(new Date()));
 
-  useEffect(() => {
-    const media = window.matchMedia("(min-width: 1024px)");
-    const apply = () => setDesktop(media.matches);
-    apply();
-    media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
-  }, []);
-
   const rangeInvalid = from > to;
   const {
     data: overview,
     isLoading: overviewLoading,
     error: overviewError,
-  } = useGetStorageOverviewQuery(undefined, { skip: !desktop });
+  } = useGetStorageOverviewQuery();
   const {
     data: mismatches,
     isLoading: mismatchLoading,
     error: mismatchError,
   } = useGetTransferMismatchesQuery(
     { from, to },
-    { skip: !desktop || rangeInvalid || tab !== "mismatches" }
+    { skip: rangeInvalid || tab !== "mismatches" }
   );
 
   const stores = useMemo(() => overview?.stores ?? [], [overview]);
@@ -341,11 +332,6 @@ const StorageOverview = () => {
 
   return (
     <div className="min-h-screen bg-[#1a1a1a]">
-      <div className="px-6 py-16 text-center text-[#f5f5f5] lg:hidden">
-        Open this page on a desktop.
-      </div>
-
-      <div className="hidden lg:block">
         <FeaturePageHeader
           title="Storage overview"
           tabs={tabs}
@@ -590,7 +576,6 @@ const StorageOverview = () => {
             ) : null}
           </div>
         )}
-      </div>
 
       <ItemConfigSheet selection={selection} onClose={() => setSelection(null)} />
     </div>

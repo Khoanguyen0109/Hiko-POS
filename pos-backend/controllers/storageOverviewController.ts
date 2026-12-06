@@ -5,7 +5,8 @@ import StorageItem from "../models/storageItemModel.js";
 import StorageImport from "../models/storageImportModel.js";
 import StorageExport from "../models/storageExportModel.js";
 import Store from "../models/storeModel.js";
-import { resolveAnalyticsStoreScope } from "../utils/analyticsStoreScope.js";
+import StoreUser from "../models/storeUserModel.js";
+import { userRoles } from "../constants/user.js";
 import { formatVietnamTime, getDateRangeVietnam } from "../utils/dateUtils.js";
 import { pairTransfers, type TransferLeg } from "../services/transferReconcileService.js";
 
@@ -84,6 +85,57 @@ interface MovementDoc {
     createdAt?: Date;
 }
 
+interface OverviewStoreRow {
+    _id: string;
+    name: string;
+    code: string;
+}
+
+interface OverviewStoreScope {
+    stores: OverviewStoreRow[];
+    storeIds: mongoose.Types.ObjectId[];
+}
+
+async function resolveOverviewStores(req: Request): Promise<OverviewStoreScope> {
+    const role = req.user?.role;
+    if (role !== userRoles.ADMIN && role !== userRoles.STORE_MANAGER) {
+        throw createHttpError(403, "Access denied.");
+    }
+
+    const storeQuery = role === userRoles.ADMIN
+        ? { isActive: true }
+        : await assignedStoreQuery(req);
+
+    if (!storeQuery) {
+        return { stores: [], storeIds: [] };
+    }
+
+    const docs = await Store.find(storeQuery)
+        .select("_id name code")
+        .sort({ name: 1 })
+        .lean<Array<{ _id: mongoose.Types.ObjectId; name: string; code: string }>>();
+
+    return {
+        stores: docs.map((store) => ({
+            _id: idString(store._id),
+            name: store.name,
+            code: store.code,
+        })),
+        storeIds: docs.map((store) => store._id),
+    };
+}
+
+async function assignedStoreQuery(req: Request): Promise<{ _id: { $in: mongoose.Types.ObjectId[] }; isActive: true } | null> {
+    const assignments = await StoreUser.find({
+        user: req.user?._id,
+        isActive: true,
+    }).select("store").lean<Array<{ store: mongoose.Types.ObjectId }>>();
+
+    const storeIds = assignments.map((row) => row.store).filter(Boolean);
+    if (storeIds.length === 0) return null;
+    return { _id: { $in: storeIds }, isActive: true };
+}
+
 function idString(value: IdLike | string | undefined | null): string {
     if (value === undefined || value === null) return "";
     return typeof value === "string" ? value : value.toString();
@@ -96,13 +148,8 @@ function finiteNumber(value: unknown): number | null {
 
 const getStorageOverview = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        req.query.scope = "all";
-        const storeScope = await resolveAnalyticsStoreScope(req);
-        const stores = storeScope.stores.map((store) => ({
-            _id: idString(store._id),
-            name: store.name,
-            code: store.code,
-        }));
+        const storeScope = await resolveOverviewStores(req);
+        const stores = storeScope.stores;
 
         if (storeScope.storeIds.length === 0) {
             res.status(200).json({ success: true, data: { stores, items: [] } });
@@ -257,6 +304,13 @@ const patchStorageOverviewItem = async (req: Request, res: Response, next: NextF
             return;
         }
 
+        const storeScope = await resolveOverviewStores(req);
+        const allowedStoreIds = new Set(storeScope.storeIds.map((storeId) => storeId.toString()));
+        if (!allowedStoreIds.has(idString(item.store))) {
+            next(createHttpError(403, "You cannot edit an item for this store"));
+            return;
+        }
+
         const { minStock, maxStock, isActive } = req.body ?? {};
         const hasMin = minStock !== undefined;
         const hasMax = maxStock !== undefined;
@@ -352,19 +406,37 @@ function ageHours(date: string): number {
 const getTransferMismatches = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const range = resolveMismatchRange(req.query.from, req.query.to);
+        const storeScope = await resolveOverviewStores(req);
+        if (storeScope.storeIds.length === 0) {
+            res.status(200).json({
+                success: true,
+                data: {
+                    from: range.from,
+                    to: range.to,
+                    notReceived: [],
+                    importWithoutExport: [],
+                    quantityDiffers: [],
+                    matched: [],
+                },
+            });
+            return;
+        }
 
+        const visibleStores = { $in: storeScope.storeIds };
         const [exports, imports] = await Promise.all([
             StorageExport.find({
                 reason: "to_store",
                 status: "completed",
                 exportDate: { $gte: range.start, $lte: range.end },
-                destinationStore: { $exists: true, $ne: null },
+                store: visibleStores,
+                destinationStore: visibleStores,
             }).lean<MovementDoc[]>(),
             StorageImport.find({
                 source: "from_store",
                 status: "completed",
                 importDate: { $gte: range.start, $lte: range.end },
-                sourceStore: { $exists: true, $ne: null },
+                store: visibleStores,
+                sourceStore: visibleStores,
             }).lean<MovementDoc[]>(),
         ]);
 
