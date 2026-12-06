@@ -86,7 +86,7 @@ const ImportList = memo(({ imports, loading, onCancel }) => {
 
   return (
     <div className="overflow-x-auto rounded-lg border border-[#343434]">
-      <table className="w-full min-w-[700px]">
+      <table className="w-full min-w-[820px]">
         <thead className="bg-[#262626]">
           <tr>
             <th className={`${thClass} sticky left-0 bg-[#262626] z-[1]`}>Item</th>
@@ -95,6 +95,7 @@ const ImportList = memo(({ imports, loading, onCancel }) => {
             <th className={thClass}>Total</th>
             <th className={thClass}>Source</th>
             <th className={thClass}>Supplier</th>
+            <th className={thClass}>Imported By</th>
             <th className={thClass}>Date</th>
             <th className={thClass}>Status</th>
             <th className={`${thClass} text-right`}>Action</th>
@@ -111,6 +112,7 @@ const ImportList = memo(({ imports, loading, onCancel }) => {
               <td className={`${tdClass} text-brand font-semibold`}>{r.totalCost?.toLocaleString("vi-VN")}</td>
               <td className={tdClass}>{IMPORT_SOURCE_LABELS[r.source] || r.source || "Supplier"}</td>
               <td className={tdClass}>{r.supplierName || "—"}</td>
+              <td className={tdClass}>{r.importedBy?.userName || r.importedBy?.userId?.name || "N/A"}</td>
               <td className={tdClass}>{new Date(r.importDate).toLocaleDateString("vi-VN")}</td>
               <td className={tdClass}><RecordStatusBadge status={r.status} /></td>
               <td className={`${tdClass} text-right`}>
