@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
-import { MdInventory, MdWarning } from "react-icons/md";
+import { MdInventory, MdWarning, MdInput, MdOutput } from "react-icons/md";
 import { enqueueSnackbar } from "notistack";
 import {
   useCreateStorageItemMutation,
@@ -14,6 +14,8 @@ import FullScreenLoader from "../components/shared/FullScreenLoader";
 import ErrorBanner from "../components/shared/ErrorBanner";
 import EmptyState from "../components/shared/EmptyState";
 import BottomSheet from "../components/shared/BottomSheet";
+import ImportModal from "../components/storage/ImportModal";
+import ExportModal from "../components/storage/ExportModal";
 
 const thClass = "px-4 py-3 text-left text-xs font-medium text-[#ababab] uppercase tracking-wider";
 const tdClass = "px-4 py-3 text-sm text-[#f5f5f5] whitespace-nowrap";
@@ -288,6 +290,8 @@ const StorageOverview = () => {
   const [selection, setSelection] = useState(null);
   const [from, setFrom] = useState(defaultFromDate);
   const [to, setTo] = useState(() => getLocalDateString(new Date()));
+  const [importOpen, setImportOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
 
   const rangeInvalid = from > to;
   const {
@@ -578,6 +582,36 @@ const StorageOverview = () => {
         )}
 
       <ItemConfigSheet selection={selection} onClose={() => setSelection(null)} />
+
+      <div className="fixed bottom-24 right-4 z-30 flex flex-col items-end gap-2">
+        <button
+          type="button"
+          onClick={() => setImportOpen(true)}
+          className="flex min-h-[48px] items-center gap-2 rounded-full border border-[#343434] bg-[#262626] px-4 py-2 text-sm font-semibold text-[#f5f5f5] shadow-lg"
+        >
+          <MdInput size={18} />
+          Import
+        </button>
+        <button
+          type="button"
+          onClick={() => setExportOpen(true)}
+          className="flex min-h-[48px] items-center gap-2 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-[#f5f5f5] shadow-lg"
+        >
+          <MdOutput size={18} />
+          Export
+        </button>
+      </div>
+
+      <ImportModal
+        isOpen={importOpen}
+        onClose={() => setImportOpen(false)}
+        mode="create"
+      />
+      <ExportModal
+        isOpen={exportOpen}
+        onClose={() => setExportOpen(false)}
+        mode="create"
+      />
     </div>
   );
 };

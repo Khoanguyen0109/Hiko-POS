@@ -1,5 +1,5 @@
 import express from "express";
-import { addStorageItem, getStorageItems, getStorageItemById, updateStorageItem, deleteStorageItem, getLowStockItems } from "../controllers/storageItemController.js";
+import { addStorageItem, getStorageItems, getStorageItemById, updateStorageItem, deleteStorageItem, getLowStockItems, getStorageItemStores } from "../controllers/storageItemController.js";
 
 import { isVerifiedUser, canManageStore } from "../middlewares/tokenVerification.js";
 import { storeContext } from "../middlewares/storeContext.js";
@@ -10,6 +10,9 @@ router.get("/low-stock", isVerifiedUser, storeContext, getLowStockItems);
 
 // Get all storage items
 router.get("/", isVerifiedUser, storeContext, getStorageItems);
+
+// Copies of one item code across the caller's stores. Must stay before /:id.
+router.get("/by-code/:code/stores", isVerifiedUser, storeContext, canManageStore, getStorageItemStores);
 
 // Get storage item by ID
 router.get("/:id", isVerifiedUser, storeContext, getStorageItemById);

@@ -10,6 +10,7 @@ import StoreUser from "../models/storeUserModel.js";
 import { userRoles } from "../constants/user.js";
 import { getDateRangeVietnam } from "../utils/dateUtils.js";
 import { resolveAnalyticsStoreScope } from "../utils/analyticsStoreScope.js";
+import { resolveOverviewStores } from "./storageOverviewController.js";
 import { PACKAGING_UNITS } from "../utils/unitConversion.js";
 
 const VALID_UNITS = ["kg", "g", "liter", "ml", "piece", "pack", "box", "bag"];
@@ -121,7 +122,6 @@ async function resolveStorageItemTargetStores(req, rawStoreIds: unknown) {
         user: req.user._id,
         store: { $in: requestedIds },
         isActive: true,
-        role: { $in: ["Owner", "Manager"] },
     }).select("store");
 
     const allowed = new Set(assignments.map((row) => row.store.toString()));
@@ -796,6 +796,50 @@ const getStorageAnalytics = async (req, res, next) => {
     }
 };
 
+const getStorageItemStores = async (req, res, next) => {
+    try {
+        const rawCode = req.params.code;
+        const code = String(Array.isArray(rawCode) ? rawCode[0] : rawCode || "").trim().toUpperCase();
+        if (!code) {
+            return next(createHttpError(400, "Item code is required"));
+        }
+
+        const scope = await resolveOverviewStores(req);
+        const docs = scope.storeIds.length === 0
+            ? []
+            : await StorageItem.find({
+                store: { $in: scope.storeIds },
+                code,
+            }).select("store isActive").lean<Array<{ _id: mongoose.Types.ObjectId; store: mongoose.Types.ObjectId; isActive?: boolean }>>();
+
+        const byStore = new Map<string, { _id: mongoose.Types.ObjectId; isActive?: boolean }>();
+        for (const doc of docs) {
+            const storeId = doc.store.toString();
+            const current = byStore.get(storeId);
+            if (!current || (doc.isActive !== false && current.isActive === false)) {
+                byStore.set(storeId, doc);
+            }
+        }
+
+        res.status(200).json({
+            success: true,
+            data: scope.stores.map((store) => {
+                const copy = byStore.get(store._id);
+                const isActive = copy ? copy.isActive !== false : false;
+                return {
+                    storeId: store._id,
+                    store: { _id: store._id, name: store.name, code: store.code },
+                    exists: Boolean(copy),
+                    isActive,
+                    itemId: copy ? copy._id.toString() : null,
+                };
+            }),
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 export {
     addStorageItem,
     getStorageItems,
@@ -803,5 +847,6 @@ export {
     updateStorageItem,
     deleteStorageItem,
     getLowStockItems,
-    getStorageAnalytics
+    getStorageAnalytics,
+    getStorageItemStores,
 };

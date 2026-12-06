@@ -45,8 +45,7 @@ const ExportModal = ({
     storageItemId: "",
     quantity: 0,
     reason: DEFAULT_EXPORT_REASON,
-    destinationStore: "",
-    notes: ""
+    destinationStore: ""
   }), []);
 
   const [formData, setFormData] = useState(initialFormData);
@@ -82,8 +81,7 @@ const ExportModal = ({
         storageItemId: exportRecord.storageItemId?._id || exportRecord.storageItemId || "",
         quantity: exportRecord.quantity || 0,
         reason: validReason,
-        destinationStore: exportRecord.destinationStore?._id || exportRecord.destinationStore || "",
-        notes: exportRecord.notes || ""
+        destinationStore: exportRecord.destinationStore?._id || exportRecord.destinationStore || ""
       });
     } else if (mode === "create") {
       setFormData(initialFormData);
@@ -139,8 +137,7 @@ const ExportModal = ({
         storageItemId: formData.storageItemId,
         quantity: formData.quantity,
         reason: formData.reason,
-        destinationStore: formData.reason === "to_store" ? formData.destinationStore : undefined,
-        notes: formData.notes || undefined
+        destinationStore: formData.reason === "to_store" ? formData.destinationStore : undefined
       };
 
       const result = mode === "create"
@@ -277,23 +274,6 @@ const ExportModal = ({
               placeholder="Select destination store"
             />
           )}
-
-          {/* Notes */}
-          <div>
-            <label className="block text-[#ababab] text-sm mb-2">
-              Notes
-            </label>
-            <div className="rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
-              <textarea
-                name="notes"
-                value={formData.notes}
-                onChange={handleInputChange}
-                rows="3"
-                className="bg-transparent flex-1 text-white focus:outline-none resize-none w-full"
-                placeholder="Additional notes about this export"
-              />
-            </div>
-          </div>
 
           {/* Actions */}
           <div className="flex items-center justify-end gap-4 pt-6 border-t border-[#343434]">

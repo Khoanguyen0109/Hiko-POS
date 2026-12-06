@@ -1,13 +1,14 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useSelector } from "react-redux";
 import { MdSave, MdCancel, MdInventory, MdCategory, MdScale, MdTrendingUp } from "react-icons/md";
 import BottomSheet from "../shared/BottomSheet";
-import StoreApplicabilitySection from "./StoreApplicabilitySelect";
 import {
   useCreateStorageItemMutation,
   useUpdateStorageItemMutation,
   useGetAllStoresQuery,
   useGetMyStoresQuery,
+  useGetStorageItemStoresQuery,
+  usePatchStorageOverviewItemMutation,
 } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
 import { enqueueSnackbar } from "notistack";
@@ -26,24 +27,27 @@ const StorageItemModal = ({
 }) => {
   const [createStorageItem] = useCreateStorageItemMutation();
   const [updateStorageItem] = useUpdateStorageItemMutation();
+  const [patchStorageOverviewItem] = usePatchStorageOverviewItemMutation();
   const { role } = useSelector((state) => state.user);
   const { activeStore } = useSelector((state) => state.store);
   const isAdmin = role === "Admin";
+  const itemCode = mode !== "create" ? item?.code : undefined;
   const { data: allStoresResult, isLoading: allStoresLoading } = useGetAllStoresQuery(undefined, {
-    skip: !isOpen || !isAdmin,
+    skip: !isOpen || !isAdmin || mode !== "create",
   });
   const { data: myStoresResult, isLoading: myStoresLoading } = useGetMyStoresQuery(undefined, {
-    skip: !isOpen || isAdmin,
+    skip: !isOpen || isAdmin || mode !== "create",
+  });
+  const { data: storeCopies, isLoading: copiesLoading } = useGetStorageItemStoresQuery(itemCode, {
+    skip: !isOpen || !itemCode,
   });
   const availableStores = useMemo(() => {
     const list = unwrapList(isAdmin ? allStoresResult : myStoresResult);
-    return list.filter((store) => {
-      if (store.isActive === false) return false;
-      if (isAdmin) return true;
-      return store.role === "Owner" || store.role === "Manager";
-    });
+    return list.filter((store) => store.isActive !== false);
   }, [allStoresResult, isAdmin, myStoresResult]);
-  const storesLoading = isAdmin ? allStoresLoading : myStoresLoading;
+  const storesLoading = mode === "create"
+    ? (isAdmin ? allStoresLoading : myStoresLoading)
+    : copiesLoading;
   const initialFormData = useMemo(() => ({
     name: "",
     code: "",
@@ -60,7 +64,7 @@ const StorageItemModal = ({
   }), []);
 
   const [formData, setFormData] = useState(initialFormData);
-  const [selectedStoreIds, setSelectedStoreIds] = useState([]);
+  const [storeRows, setStoreRows] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -86,25 +90,28 @@ const StorageItemModal = ({
   }, [item, mode, initialFormData]);
 
   useEffect(() => {
-    if (!isOpen || mode !== "create") return;
-    if (activeStore?._id) {
-      setSelectedStoreIds([activeStore._id]);
-    }
-  }, [isOpen, mode, activeStore?._id]);
+    if (!isOpen || mode !== "create" || availableStores.length === 0) return;
+    setStoreRows(availableStores.map((store) => ({
+      storeId: String(store._id),
+      name: store.name,
+      code: store.code || "",
+      enabled: true,
+      itemId: null,
+      wasActive: false,
+    })));
+  }, [isOpen, mode, availableStores]);
 
-  const toggleStoreSelection = useCallback((storeId) => {
-    setSelectedStoreIds((prev) => {
-      if (prev.includes(storeId)) {
-        if (prev.length === 1) return prev;
-        return prev.filter((id) => id !== storeId);
-      }
-      return [...prev, storeId];
-    });
-  }, []);
-
-  const handleSelectAllStores = useCallback(() => {
-    setSelectedStoreIds(availableStores.map((store) => store._id));
-  }, [availableStores]);
+  useEffect(() => {
+    if (!isOpen || mode === "create" || !Array.isArray(storeCopies)) return;
+    setStoreRows(storeCopies.map((row) => ({
+      storeId: String(row.storeId),
+      name: row.store?.name || "",
+      code: row.store?.code || "",
+      enabled: Boolean(row.exists && row.isActive),
+      itemId: row.itemId || null,
+      wasActive: Boolean(row.exists && row.isActive),
+    })));
+  }, [isOpen, mode, storeCopies]);
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -155,7 +162,8 @@ const StorageItemModal = ({
       return;
     }
 
-    if (mode === "create" && selectedStoreIds.length === 0) {
+    const enabledStoreIds = storeRows.filter((row) => row.enabled).map((row) => row.storeId);
+    if (storeRows.length > 0 && enabledStoreIds.length === 0) {
       setError("Select at least one store");
       setLoading(false);
       return;
@@ -163,9 +171,14 @@ const StorageItemModal = ({
 
     try {
       const submitData = { ...formData };
+      const currentStoreId = String(activeStore?._id || "");
+      const currentRow = storeRows.find((row) => row.storeId === currentStoreId);
 
       if (mode === "create") {
-        submitData.storeIds = selectedStoreIds;
+        submitData.storeIds = enabledStoreIds;
+        submitData.isActive = true;
+      } else if (currentRow) {
+        submitData.isActive = currentRow.enabled;
       }
 
       if (!isPackagingUnit) {
@@ -184,13 +197,35 @@ const StorageItemModal = ({
         ? await createStorageItem(submitData).unwrap()
         : await updateStorageItem({ id: item._id, ...submitData }).unwrap();
 
+      if (mode !== "create") {
+        await Promise.all(storeRows.map(async (row) => {
+          if (row.storeId === currentStoreId) return;
+          if (row.enabled && !row.itemId) {
+            await createStorageItem({
+              name: submitData.name,
+              code: submitData.code,
+              description: submitData.description,
+              category: submitData.category,
+              unit: submitData.unit,
+              minStock: submitData.minStock,
+              maxStock: submitData.maxStock,
+              contentQuantity: submitData.contentQuantity,
+              contentUnit: submitData.contentUnit,
+              isActive: true,
+              storeIds: [row.storeId],
+            }).unwrap();
+            return;
+          }
+          if (row.itemId && row.enabled !== row.wasActive) {
+            await patchStorageOverviewItem({ id: row.itemId, isActive: row.enabled }).unwrap();
+          }
+        }));
+      }
+
       if (mode === "create") {
         setFormData(initialFormData);
-        if (activeStore?._id) {
-          setSelectedStoreIds([activeStore._id]);
-        }
         setError("");
-        const storeCount = result?.meta?.storeCount || selectedStoreIds.length;
+        const storeCount = result?.meta?.storeCount || enabledStoreIds.length;
         enqueueSnackbar(
           storeCount > 1
             ? `Storage item created in ${storeCount} stores`
@@ -340,15 +375,45 @@ const StorageItemModal = ({
             </div>
           </div>
 
-          {mode === "create" ? (
-            <StoreApplicabilitySection
-              stores={availableStores}
-              selectedStoreIds={selectedStoreIds}
-              onToggle={toggleStoreSelection}
-              onSelectAll={handleSelectAllStores}
-              loading={storesLoading}
-            />
-          ) : null}
+          <div className="space-y-3 rounded-lg border border-[#343434] p-4">
+            <p className="text-sm font-medium text-[#f5f5f5]">
+              {isAdmin ? "Active by store" : "Active at your stores"}
+            </p>
+            <p className="text-xs text-[#ababab]">
+              Uncheck a store to hide this item there. Checking a store that does not have it yet adds a copy with stock 0.
+            </p>
+            {storesLoading ? (
+              <p className="text-xs text-[#ababab]">Loading stores...</p>
+            ) : storeRows.length === 0 ? (
+              <p className="text-xs text-[#ababab]">No active stores.</p>
+            ) : (
+              <div className="max-h-52 space-y-2 overflow-y-auto pr-1">
+                {storeRows.map((row) => (
+                  <div key={row.storeId} className="flex items-center justify-between gap-3 rounded-lg bg-[#1f1f1f] p-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-[#f5f5f5]">{row.name}</p>
+                      {row.code ? <p className="text-xs text-[#ababab]">{row.code}</p> : null}
+                    </div>
+                    <label className="flex shrink-0 items-center gap-2 text-xs text-[#ababab]">
+                      <input
+                        type="checkbox"
+                        checked={row.enabled}
+                        disabled={isViewMode}
+                        onChange={(event) => {
+                          const enabled = event.target.checked;
+                          setStoreRows((prev) => prev.map((entry) => (
+                            entry.storeId === row.storeId ? { ...entry, enabled } : entry
+                          )));
+                        }}
+                        className="h-4 w-4 rounded border-[#343434] bg-[#262626] text-brand focus:ring-brand"
+                      />
+                      Active here
+                    </label>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
           {isPackagingUnit && (
             <div className="space-y-4">
@@ -521,21 +586,6 @@ const StorageItemModal = ({
             </div>
           </div>
 
-          {/* Active Status */}
-          <div className="flex items-center">
-            <label className="flex items-center text-[#ababab] text-sm">
-              <input
-                type="checkbox"
-                name="isActive"
-                checked={formData.isActive}
-                onChange={handleInputChange}
-                disabled={isViewMode}
-                className="mr-2 rounded focus:ring-brand focus:ring-2"
-              />
-              Active Item
-            </label>
-          </div>
-
           {/* Actions */}
           {!isViewMode && (
             <div className="flex items-center justify-end gap-4 pt-6 border-t border-[#343434]">
@@ -552,7 +602,7 @@ const StorageItemModal = ({
                   loading
                   || !formData.name.trim()
                   || !formData.code.trim()
-                  || (mode === "create" && selectedStoreIds.length === 0)
+                  || (storeRows.length > 0 && storeRows.every((row) => !row.enabled))
                 }
                 className="px-6 py-2 bg-brand text-[#f5f5f5] rounded-lg hover:bg-brand-hover transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
               >

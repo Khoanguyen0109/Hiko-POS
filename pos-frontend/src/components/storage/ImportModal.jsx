@@ -73,8 +73,7 @@ const ImportModal = ({
     source: DEFAULT_IMPORT_SOURCE,
     sourceStore: "",
     supplierId: "",
-    supplierInvoice: "",
-    notes: ""
+    supplierInvoice: ""
   }), []);
 
   const [formData, setFormData] = useState(initialFormData);
@@ -119,8 +118,7 @@ const ImportModal = ({
           : DEFAULT_IMPORT_SOURCE,
         sourceStore: importRecord.sourceStore?._id || importRecord.sourceStore || "",
         supplierId: importRecord.supplierId?._id || importRecord.supplierId || "",
-        supplierInvoice: importRecord.supplierInvoice || "",
-        notes: importRecord.notes || ""
+        supplierInvoice: importRecord.supplierInvoice || ""
       });
     } else if (mode === "create") {
       setFormData(initialFormData);
@@ -202,8 +200,7 @@ const ImportModal = ({
         source: formData.source,
         sourceStore: isFromStore ? formData.sourceStore : undefined,
         supplierId: isFromStore ? undefined : (formData.supplierId || undefined),
-        supplierInvoice: isFromStore ? undefined : (formData.supplierInvoice || undefined),
-        notes: formData.notes || undefined
+        supplierInvoice: isFromStore ? undefined : (formData.supplierInvoice || undefined)
       };
 
       const result = mode === "create"
@@ -429,23 +426,6 @@ const ImportModal = ({
           </div>
           </>
           )}
-
-          {/* Notes */}
-          <div>
-            <label className="block text-[#ababab] text-sm mb-2">
-              Notes
-            </label>
-            <div className="rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
-              <textarea
-                name="notes"
-                value={formData.notes}
-                onChange={handleInputChange}
-                rows="3"
-                className="bg-transparent flex-1 text-white focus:outline-none resize-none w-full"
-                placeholder="Additional notes"
-              />
-            </div>
-          </div>
 
           {/* Actions */}
           <div className="flex items-center justify-end gap-4 pt-6 border-t border-[#343434]">

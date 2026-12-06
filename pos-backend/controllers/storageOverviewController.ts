@@ -528,4 +528,4 @@ const getTransferMismatches = async (req: Request, res: Response, next: NextFunc
     }
 };
 
-export { getStorageOverview, patchStorageOverviewItem, getTransferMismatches };
+export { getStorageOverview, patchStorageOverviewItem, getTransferMismatches, resolveOverviewStores };

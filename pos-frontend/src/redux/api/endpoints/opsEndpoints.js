@@ -593,6 +593,13 @@ export const opsApi = baseApi.injectEndpoints({
       }),
       providesTags: (_result, _error, id) => [{ type: "StorageItem", id }],
     }),
+    getStorageItemStores: build.query({
+      query: (code) => ({
+        url: `/api/storage/item/by-code/${encodeURIComponent(code)}/stores`,
+        method: "GET",
+      }),
+      providesTags: [{ type: "StorageItem", id: "LIST" }],
+    }),
     createStorageItem: build.mutation({
       query: (data) => ({ url: "/api/storage/item", method: "POST", data }),
       invalidatesTags: [
@@ -1028,6 +1035,7 @@ export const {
   useDeleteSupplierMutation,
   useGetStorageItemsQuery,
   useGetStorageItemByIdQuery,
+  useGetStorageItemStoresQuery,
   useCreateStorageItemMutation,
   useUpdateStorageItemMutation,
   useDeleteStorageItemMutation,
