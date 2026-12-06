@@ -21,6 +21,11 @@ const storageOverviewTags = [
   { type: "StorageExport", id: "MISMATCH" },
 ];
 
+const withStoreHeader = (storeId) =>
+  storeId
+    ? { skipStoreHeader: true, headers: { "X-Store-Id": storeId } }
+    : {};
+
 const cleanParams = (params = {}) => {
   const queryParams = {};
   Object.entries(params).forEach(([key, value]) => {
@@ -578,11 +583,15 @@ export const opsApi = baseApi.injectEndpoints({
 
     // ── Storage items ──────────────────────────────────────────
     getStorageItems: build.query({
-      query: (params = {}) => ({
-        url: "/api/storage/item",
-        method: "GET",
-        params: cleanParams(params),
-      }),
+      query: (params = {}) => {
+        const { storeId, ...filters } = params && typeof params === "object" ? params : {};
+        return {
+          url: "/api/storage/item",
+          method: "GET",
+          params: cleanParams(filters),
+          ...withStoreHeader(storeId),
+        };
+      },
       providesTags: (result) => providesList("StorageItem", result),
       ...CATALOG_CACHE,
     }),
@@ -656,7 +665,15 @@ export const opsApi = baseApi.injectEndpoints({
       providesTags: (_result, _error, id) => [{ type: "StorageImport", id }],
     }),
     createStorageImport: build.mutation({
-      query: (data) => ({ url: "/api/storage/import", method: "POST", data }),
+      query: (payload) => {
+        const { storeId, ...data } = payload || {};
+        return {
+          url: "/api/storage/import",
+          method: "POST",
+          data,
+          ...withStoreHeader(storeId),
+        };
+      },
       invalidatesTags: [
         { type: "StorageImport", id: "LIST" },
         { type: "StorageItem", id: "LIST" },
@@ -710,7 +727,15 @@ export const opsApi = baseApi.injectEndpoints({
       providesTags: (_result, _error, id) => [{ type: "StorageExport", id }],
     }),
     createStorageExport: build.mutation({
-      query: (data) => ({ url: "/api/storage/export", method: "POST", data }),
+      query: (payload) => {
+        const { storeId, ...data } = payload || {};
+        return {
+          url: "/api/storage/export",
+          method: "POST",
+          data,
+          ...withStoreHeader(storeId),
+        };
+      },
       invalidatesTags: [
         { type: "StorageExport", id: "LIST" },
         { type: "StorageItem", id: "LIST" },

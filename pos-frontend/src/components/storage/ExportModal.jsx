@@ -31,10 +31,15 @@ const ExportModal = ({
   onClose, 
   mode = "create", 
   exportRecord = null, 
-  onSuccess 
+  onSuccess,
+  store = null,
 }) => {
   const { activeStore } = useSelector((state) => state.store);
-  const { data: itemsResult } = useGetStorageItemsQuery({ isActive: true }, { skip: !isOpen });
+  const targetStore = store?._id ? store : activeStore;
+  const { data: itemsResult } = useGetStorageItemsQuery(
+    { isActive: true, ...(store?._id ? { storeId: store._id } : {}) },
+    { skip: !isOpen }
+  );
   const { data: storesResult } = useGetAllStoresQuery(undefined, { skip: !isOpen });
   const storageItems = unwrapList(itemsResult);
   const allStores = unwrapList(storesResult);
@@ -64,9 +69,9 @@ const ExportModal = ({
 
   const otherStores = useMemo(
     () => (allStores || []).filter(
-      (store) => store.isActive !== false && store._id !== activeStore?._id
+      (entry) => entry.isActive !== false && entry._id !== targetStore?._id
     ),
-    [allStores, activeStore]
+    [allStores, targetStore]
   );
 
   const isToStore = formData.reason === "to_store";
@@ -86,7 +91,7 @@ const ExportModal = ({
     } else if (mode === "create") {
       setFormData(initialFormData);
     }
-  }, [exportRecord, mode, initialFormData]);
+  }, [exportRecord, mode, initialFormData, store?._id]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -141,7 +146,9 @@ const ExportModal = ({
       };
 
       const result = mode === "create"
-        ? await createStorageExport(submitData).unwrap()
+        ? await createStorageExport(
+            store?._id ? { ...submitData, storeId: store._id } : submitData
+          ).unwrap()
         : await updateStorageExport({ id: exportRecord._id, ...submitData }).unwrap();
 
       if (mode === "create") {
@@ -166,7 +173,11 @@ const ExportModal = ({
     <BottomSheet
       isOpen={isOpen}
       onClose={onClose}
-      title={mode === "create" ? "Create Export" : "Edit Export"}
+      title={
+        mode === "create"
+          ? `Create Export${store?.name ? ` · ${store.name}` : ""}`
+          : "Edit Export"
+      }
       size="lg"
       bodyClassName="p-4 sm:p-6"
     >
@@ -303,7 +314,11 @@ ExportModal.propTypes = {
   onClose: PropTypes.func.isRequired,
   mode: PropTypes.oneOf(["create", "edit"]),
   exportRecord: PropTypes.object,
-  onSuccess: PropTypes.func
+  onSuccess: PropTypes.func,
+  store: PropTypes.shape({
+    _id: PropTypes.string,
+    name: PropTypes.string,
+  }),
 };
 
 export default ExportModal;

@@ -54,10 +54,15 @@ const ImportModal = ({
   onClose, 
   mode = "create", 
   importRecord = null, 
-  onSuccess 
+  onSuccess,
+  store = null,
 }) => {
   const { activeStore } = useSelector((state) => state.store);
-  const { data: itemsResult } = useGetStorageItemsQuery({ isActive: true }, { skip: !isOpen });
+  const targetStore = store?._id ? store : activeStore;
+  const { data: itemsResult } = useGetStorageItemsQuery(
+    { isActive: true, ...(store?._id ? { storeId: store._id } : {}) },
+    { skip: !isOpen }
+  );
   const { data: suppliersResult } = useGetActiveSuppliersQuery(undefined, { skip: !isOpen });
   const { data: storesResult } = useGetAllStoresQuery(undefined, { skip: !isOpen });
   const storageItems = unwrapList(itemsResult);
@@ -102,9 +107,9 @@ const ImportModal = ({
 
   const otherStores = useMemo(
     () => (allStores || []).filter(
-      (store) => store.isActive !== false && store._id !== activeStore?._id
+      (entry) => entry.isActive !== false && entry._id !== targetStore?._id
     ),
-    [allStores, activeStore]
+    [allStores, targetStore]
   );
 
   useEffect(() => {
@@ -123,7 +128,7 @@ const ImportModal = ({
     } else if (mode === "create") {
       setFormData(initialFormData);
     }
-  }, [importRecord, mode, initialFormData]);
+  }, [importRecord, mode, initialFormData, store?._id]);
 
   const isFromStore = formData.source === "from_store";
   const priceLimit = useMemo(() => {
@@ -204,7 +209,9 @@ const ImportModal = ({
       };
 
       const result = mode === "create"
-        ? await createStorageImport(submitData).unwrap()
+        ? await createStorageImport(
+            store?._id ? { ...submitData, storeId: store._id } : submitData
+          ).unwrap()
         : await updateStorageImport({ id: importRecord._id, ...submitData }).unwrap();
 
       if (mode === "create") {
@@ -231,7 +238,11 @@ const ImportModal = ({
     <BottomSheet
       isOpen={isOpen}
       onClose={onClose}
-      title={mode === "create" ? "Create Import" : "Edit Import"}
+      title={
+        mode === "create"
+          ? `Create Import${store?.name ? ` · ${store.name}` : ""}`
+          : "Edit Import"
+      }
       size="lg"
     >
       {error && (
@@ -462,7 +473,11 @@ ImportModal.propTypes = {
   onClose: PropTypes.func.isRequired,
   mode: PropTypes.oneOf(["create", "edit"]),
   importRecord: PropTypes.object,
-  onSuccess: PropTypes.func
+  onSuccess: PropTypes.func,
+  store: PropTypes.shape({
+    _id: PropTypes.string,
+    name: PropTypes.string,
+  }),
 };
 
 export default ImportModal;
