@@ -15,6 +15,12 @@ const SEARCH_CACHE = {
   keepUnusedDataFor: 15,
 };
 
+const storageOverviewTags = [
+  { type: "StorageItem", id: "OVERVIEW" },
+  { type: "StorageImport", id: "MISMATCH" },
+  { type: "StorageExport", id: "MISMATCH" },
+];
+
 const cleanParams = (params = {}) => {
   const queryParams = {};
   Object.entries(params).forEach(([key, value]) => {
@@ -593,6 +599,7 @@ export const opsApi = baseApi.injectEndpoints({
         { type: "StorageItem", id: "LIST" },
         { type: "StorageItem", id: "ANALYTICS" },
         { type: "StorageItem", id: "VARIANCE" },
+        ...storageOverviewTags,
       ],
     }),
     updateStorageItem: build.mutation({
@@ -605,6 +612,7 @@ export const opsApi = baseApi.injectEndpoints({
         ...invalidatesList("StorageItem", id),
         { type: "StorageItem", id: "ANALYTICS" },
         { type: "StorageItem", id: "VARIANCE" },
+        ...storageOverviewTags,
       ],
     }),
     deleteStorageItem: build.mutation({
@@ -616,6 +624,7 @@ export const opsApi = baseApi.injectEndpoints({
         ...invalidatesList("StorageItem", id),
         { type: "StorageItem", id: "ANALYTICS" },
         { type: "StorageItem", id: "VARIANCE" },
+        ...storageOverviewTags,
       ],
     }),
     getLowStockItems: build.query({
@@ -646,6 +655,7 @@ export const opsApi = baseApi.injectEndpoints({
         { type: "StorageItem", id: "LIST" },
         { type: "StorageItem", id: "ANALYTICS" },
         { type: "StorageItem", id: "VARIANCE" },
+        ...storageOverviewTags,
       ],
     }),
     updateStorageImport: build.mutation({
@@ -659,6 +669,7 @@ export const opsApi = baseApi.injectEndpoints({
         { type: "StorageItem", id: "LIST" },
         { type: "StorageItem", id: "ANALYTICS" },
         { type: "StorageItem", id: "VARIANCE" },
+        ...storageOverviewTags,
       ],
     }),
     cancelStorageImport: build.mutation({
@@ -671,6 +682,7 @@ export const opsApi = baseApi.injectEndpoints({
         { type: "StorageItem", id: "LIST" },
         { type: "StorageItem", id: "ANALYTICS" },
         { type: "StorageItem", id: "VARIANCE" },
+        ...storageOverviewTags,
       ],
     }),
 
@@ -697,6 +709,7 @@ export const opsApi = baseApi.injectEndpoints({
         { type: "StorageItem", id: "LIST" },
         { type: "StorageItem", id: "ANALYTICS" },
         { type: "StorageItem", id: "VARIANCE" },
+        ...storageOverviewTags,
       ],
     }),
     updateStorageExport: build.mutation({
@@ -710,6 +723,7 @@ export const opsApi = baseApi.injectEndpoints({
         { type: "StorageItem", id: "LIST" },
         { type: "StorageItem", id: "ANALYTICS" },
         { type: "StorageItem", id: "VARIANCE" },
+        ...storageOverviewTags,
       ],
     }),
     cancelStorageExport: build.mutation({
@@ -722,6 +736,7 @@ export const opsApi = baseApi.injectEndpoints({
         { type: "StorageItem", id: "LIST" },
         { type: "StorageItem", id: "ANALYTICS" },
         { type: "StorageItem", id: "VARIANCE" },
+        ...storageOverviewTags,
       ],
     }),
 
@@ -742,6 +757,29 @@ export const opsApi = baseApi.injectEndpoints({
       }),
       providesTags: [{ type: "StorageItem", id: "VARIANCE" }],
       ...ANALYTICS_CACHE,
+    }),
+    getStorageOverview: build.query({
+      query: () => ({ url: "/api/storage/overview", method: "GET" }),
+      providesTags: [{ type: "StorageItem", id: "OVERVIEW" }],
+    }),
+    patchStorageOverviewItem: build.mutation({
+      query: ({ id, ...data }) => ({
+        url: `/api/storage/overview/item/${id}`,
+        method: "PATCH",
+        data,
+      }),
+      invalidatesTags: storageOverviewTags,
+    }),
+    getTransferMismatches: build.query({
+      query: (params = {}) => ({
+        url: "/api/storage/transfer-mismatches",
+        method: "GET",
+        params: cleanParams(params),
+      }),
+      providesTags: [
+        { type: "StorageImport", id: "MISMATCH" },
+        { type: "StorageExport", id: "MISMATCH" },
+      ],
     }),
 
     // ── Recipes ────────────────────────────────────────────────
@@ -1008,6 +1046,9 @@ export const {
   useCancelStorageExportMutation,
   useGetStorageAnalyticsQuery,
   useGetStorageVarianceQuery,
+  useGetStorageOverviewQuery,
+  usePatchStorageOverviewItemMutation,
+  useGetTransferMismatchesQuery,
   // Recipes
   useGetAllRecipesQuery,
   useGetRecipeByDishIdQuery,

@@ -8,6 +8,7 @@ import StorageItem from "../models/storageItemModel.js";
 import Supplier from "../models/supplierModel.js";
 import { Spending, SpendingCategory } from "../models/spendingModel.js";
 import { resolveOtherStore } from "../utils/relatedStore.js";
+import { importPriceBlockReason } from "../utils/importPriceGuard.js";
 
 const isFromStoreImport = (source: string) => source === "from_store";
 
@@ -103,6 +104,13 @@ const createStorageImport = async (req, res, next) => {
             return next(createHttpError(400, "Unit cost must be a non-negative number"));
         } else {
             resolvedUnitCost = unitCost;
+        }
+
+        if (typeof unitCost === "number") {
+            const priceError = importPriceBlockReason(resolvedUnitCost, storageItem);
+            if (priceError) {
+                return next(createHttpError(400, priceError));
+            }
         }
 
         let sourceStoreId;
@@ -379,6 +387,16 @@ const updateStorageImport = async (req, res, next) => {
                 message: "Import cancelled successfully!",
                 data: importRecord
             });
+        }
+
+        if (typeof unitCost === "number") {
+            if (unitCost < 0) {
+                return next(createHttpError(400, "Unit cost must be a non-negative number"));
+            }
+            const priceError = importPriceBlockReason(unitCost, storageItem);
+            if (priceError) {
+                return next(createHttpError(400, priceError));
+            }
         }
 
         // Update fields

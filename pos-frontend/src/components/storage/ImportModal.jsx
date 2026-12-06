@@ -27,6 +27,28 @@ const IMPORT_SOURCES = [
 
 const DEFAULT_IMPORT_SOURCE = "supplier";
 
+function importPriceLimit(item, unitCost) {
+  if (!item) return { hint: "", error: "" };
+  const last = Number(item.lastPurchaseCost) || 0;
+  const average = Number(item.averageCost) || 0;
+  const caps = [];
+  if (last > 0) caps.push(`2× last purchase (${last.toLocaleString("vi-VN")} VND)`);
+  if (average > 0) caps.push(`2× average (${average.toLocaleString("vi-VN")} VND)`);
+  if (caps.length === 0) return { hint: "", error: "" };
+
+  let error = "";
+  if (last > 0 && unitCost >= last * 2) {
+    error = `Unit cost is at least double the last purchase cost (${last.toLocaleString("vi-VN")} VND).`;
+  } else if (average > 0 && unitCost >= average * 2) {
+    error = `Unit cost is at least double the average cost (${average.toLocaleString("vi-VN")} VND).`;
+  }
+
+  return {
+    hint: `Blocked at or above ${caps.join(" or ")}.`,
+    error,
+  };
+}
+
 const ImportModal = ({ 
   isOpen, 
   onClose, 
@@ -106,6 +128,10 @@ const ImportModal = ({
   }, [importRecord, mode, initialFormData]);
 
   const isFromStore = formData.source === "from_store";
+  const priceLimit = useMemo(() => {
+    if (isFromStore) return { hint: "", error: "" };
+    return importPriceLimit(selectedItem, formData.unitCost);
+  }, [isFromStore, selectedItem, formData.unitCost]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -152,6 +178,12 @@ const ImportModal = ({
 
     if (!isFromStore && (formData.unitCost === undefined || formData.unitCost === null || formData.unitCost < 0)) {
       setError("Unit cost must be a non-negative number");
+      setLoading(false);
+      return;
+    }
+
+    if (!isFromStore && priceLimit.error) {
+      setError(priceLimit.error);
       setLoading(false);
       return;
     }
@@ -233,6 +265,9 @@ const ImportModal = ({
               <p className="text-[#ababab] text-xs mt-1">
                 Current stock: {selectedItem.currentStock} {selectedItem.unit} | 
                 Average cost: {selectedItem.averageCost?.toLocaleString('vi-VN')} VND
+                {selectedItem.lastPurchaseCost
+                  ? ` | Last purchase: ${selectedItem.lastPurchaseCost.toLocaleString("vi-VN")} VND`
+                  : ""}
               </p>
             )}
           </div>
@@ -322,6 +357,11 @@ const ImportModal = ({
                     placeholder="0"
                   />
                 </div>
+                {priceLimit.hint ? (
+                  <p className={`text-xs mt-1 ${priceLimit.error ? "text-red-400" : "text-[#ababab]"}`}>
+                    {priceLimit.error || priceLimit.hint}
+                  </p>
+                ) : null}
               </div>
             )}
           </div>
@@ -423,6 +463,7 @@ const ImportModal = ({
                 || !formData.storageItemId
                 || !formData.quantity
                 || (!isFromStore && !formData.unitCost)
+                || (!isFromStore && Boolean(priceLimit.error))
                 || (isFromStore && !formData.sourceStore)
               }
               className="px-6 py-2 bg-brand text-[#f5f5f5] rounded-lg hover:bg-brand-hover transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed font-semibold"

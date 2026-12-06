@@ -19,6 +19,7 @@ import {
   MdMenuBook,
   MdCasino,
   MdQrCodeScanner,
+  MdCompareArrows,
 } from "react-icons/md";
 import { BiSolidDish } from "react-icons/bi";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -300,6 +301,12 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
                 icon: <MdStore size={18} />,
                 label: "Stores",
               },
+              {
+                path: ROUTES.STORAGE_OVERVIEW,
+                icon: <MdCompareArrows size={18} />,
+                label: "Storage overview",
+                desktopOnly: true,
+              },
             ],
           },
         ]
@@ -389,7 +396,7 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
                     key={item.path}
                     label={item.label}
                     disabled={isOpen}
-                    className="w-full"
+                    className={`w-full ${item.desktopOnly ? "hidden lg:block" : ""}`}
                   >
                     <button
                       onClick={() => handleNav(item.path)}

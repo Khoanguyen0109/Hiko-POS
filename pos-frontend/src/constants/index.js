@@ -459,6 +459,7 @@ export const ROUTES = {
   SCHEDULES: "/schedules",
   SHIFT_TEMPLATES: "/shift-templates",
   STORAGE: "/storage",
+  STORAGE_OVERVIEW: "/storage/overview",
   STORAGE_ITEMS: "/storage/items",
   SUPPLIERS: "/storage/suppliers",
   STORES: "/stores",
@@ -572,6 +573,11 @@ export const PROTECTED_ROUTES = [
   {
     path: ROUTES.STORAGE,
     componentName: "Storage"
+  },
+  {
+    path: ROUTES.STORAGE_OVERVIEW,
+    componentName: "StorageOverview",
+    adminOnly: true
   },
   {
     path: ROUTES.STORAGE_ITEMS,
