@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
-import { useSelector } from "react-redux";
-import { MdInventory, MdWarning, MdInput, MdOutput, MdStore } from "react-icons/md";
-import { useV2Ui } from "../hooks/useV2Ui";
+import { MdInventory, MdWarning, MdInput, MdOutput } from "react-icons/md";
 import { enqueueSnackbar } from "notistack";
 import {
   useCreateStorageItemMutation,
@@ -285,8 +283,6 @@ MovementTable.propTypes = {
 };
 
 const StorageOverview = () => {
-  const { v2UiEnabled } = useV2Ui();
-  const activeStore = useSelector((state) => state.store.activeStore);
   const [tab, setTab] = useState("comparison");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
@@ -296,7 +292,6 @@ const StorageOverview = () => {
   const [to, setTo] = useState(() => getLocalDateString(new Date()));
   const [importOpen, setImportOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
-  const [movementStoreId, setMovementStoreId] = useState("");
 
   const rangeInvalid = from > to;
   const {
@@ -315,16 +310,6 @@ const StorageOverview = () => {
 
   const stores = useMemo(() => overview?.stores ?? [], [overview]);
   const items = useMemo(() => overview?.items ?? [], [overview]);
-
-  useEffect(() => {
-    if (stores.length === 0) return;
-    const current = stores.find((store) => String(store._id) === String(movementStoreId));
-    if (current) return;
-    const preferred = stores.find((store) => String(store._id) === String(activeStore?._id));
-    setMovementStoreId(String((preferred || stores[0])._id));
-  }, [stores, activeStore, movementStoreId]);
-
-  const movementStore = stores.find((store) => String(store._id) === String(movementStoreId)) || null;
   const categories = useMemo(() => {
     const names = new Set(items.map((row) => row.category).filter(Boolean));
     return [...names].sort((left, right) => left.localeCompare(right));
@@ -350,7 +335,7 @@ const StorageOverview = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#1a1a1a] pb-36 lg:pb-24">
+    <div className="min-h-screen bg-[#1a1a1a]">
         <FeaturePageHeader
           title="Storage overview"
           tabs={tabs}
@@ -416,9 +401,8 @@ const StorageOverview = () => {
                       <th className={`${thClass} sticky left-0 z-[1] bg-[#262626]`}>Item</th>
                       {stores.map((store) => {
                         const lows = lowCountForStore(filtered, store._id);
-                        const selected = String(store._id) === String(movementStoreId);
                         return (
-                          <th key={store._id} className={`${thClass} ${selected ? "bg-brand/20 text-[#f5f5f5]" : ""}`}>
+                          <th key={store._id} className={thClass}>
                             {store.name}
                             {store.code ? ` (${store.code})` : ""}
                             {lows > 0 ? (
@@ -444,9 +428,8 @@ const StorageOverview = () => {
                         </td>
                         {stores.map((store) => {
                           const cell = row.stores?.[store._id];
-                          const selected = String(store._id) === String(movementStoreId);
                           return (
-                            <td key={store._id} className={`p-1 ${selected ? "bg-brand/10" : ""}`}>
+                            <td key={store._id} className="p-1">
                               <button
                                 type="button"
                                 onClick={() => setSelection({ row, store, cell: cell || null })}
@@ -600,65 +583,36 @@ const StorageOverview = () => {
 
       <ItemConfigSheet selection={selection} onClose={() => setSelection(null)} />
 
-      <div
-        className={`fixed z-30 border-t border-[#343434] bg-[#1a1a1a]/95 px-4 py-3 backdrop-blur-sm ${
-          v2UiEnabled
-            ? "inset-x-0 bottom-16 lg:bottom-0 lg:left-14"
-            : "bottom-0 left-14 right-0"
-        }`}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <label className="flex min-w-[16rem] flex-1 items-center gap-2 text-sm text-[#ababab]">
-            <MdStore className="shrink-0 text-yellow-400" size={20} />
-            <span className="shrink-0">Store</span>
-            <select
-              value={movementStoreId}
-              onChange={(event) => setMovementStoreId(event.target.value)}
-              disabled={stores.length === 0}
-              className="min-w-0 flex-1 rounded-lg border border-[#343434] bg-[#1f1f1f] px-3 py-2 text-sm font-medium text-[#f5f5f5] focus:border-brand focus:outline-none disabled:opacity-50"
-            >
-              {stores.length === 0 ? <option value="">No stores</option> : null}
-              {stores.map((store) => (
-                <option key={store._id} value={store._id}>
-                  {store.name}{store.code ? ` (${store.code})` : ""}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setImportOpen(true)}
-              disabled={!movementStore}
-              className="flex min-h-[44px] items-center gap-2 rounded-full border border-[#343434] bg-[#262626] px-4 py-2 text-sm font-semibold text-[#f5f5f5] disabled:opacity-50"
-            >
-              <MdInput size={18} />
-              Import
-            </button>
-            <button
-              type="button"
-              onClick={() => setExportOpen(true)}
-              disabled={!movementStore}
-              className="flex min-h-[44px] items-center gap-2 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-[#f5f5f5] disabled:opacity-50"
-            >
-              <MdOutput size={18} />
-              Export
-            </button>
-          </div>
-        </div>
+      <div className="fixed bottom-24 right-4 z-30 flex flex-col items-end gap-2">
+        <button
+          type="button"
+          onClick={() => setImportOpen(true)}
+          className="flex min-h-[48px] items-center gap-2 rounded-full border border-[#343434] bg-[#262626] px-4 py-2 text-sm font-semibold text-[#f5f5f5] shadow-lg"
+        >
+          <MdInput size={18} />
+          Import
+        </button>
+        <button
+          type="button"
+          onClick={() => setExportOpen(true)}
+          className="flex min-h-[48px] items-center gap-2 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-[#f5f5f5] shadow-lg"
+        >
+          <MdOutput size={18} />
+          Export
+        </button>
       </div>
 
       <ImportModal
         isOpen={importOpen}
         onClose={() => setImportOpen(false)}
         mode="create"
-        store={movementStore}
+        storeOptions={stores}
       />
       <ExportModal
         isOpen={exportOpen}
         onClose={() => setExportOpen(false)}
         mode="create"
-        store={movementStore}
+        storeOptions={stores}
       />
     </div>
   );

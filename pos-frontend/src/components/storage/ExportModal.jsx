@@ -1,6 +1,6 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useSelector } from "react-redux";
-import { MdSave, MdCancel, MdInventory, MdInfo } from "react-icons/md";
+import { MdSave, MdCancel, MdInventory, MdInfo, MdStore } from "react-icons/md";
 import BottomSheet from "../shared/BottomSheet";
 import Autocomplete from "../shared/Autocomplete";
 import {
@@ -32,13 +32,19 @@ const ExportModal = ({
   mode = "create", 
   exportRecord = null, 
   onSuccess,
-  store = null,
+  storeOptions = null,
 }) => {
   const { activeStore } = useSelector((state) => state.store);
-  const targetStore = store?._id ? store : activeStore;
+  const canPickStore = Array.isArray(storeOptions) && storeOptions.length > 0;
+  const [pickedStoreId, setPickedStoreId] = useState("");
+  const wasOpen = useRef(false);
+  const targetStore = canPickStore
+    ? storeOptions.find((entry) => String(entry._id) === String(pickedStoreId)) || null
+    : activeStore;
+  const storeIdForRequest = canPickStore ? targetStore?._id : undefined;
   const { data: itemsResult } = useGetStorageItemsQuery(
-    { isActive: true, ...(store?._id ? { storeId: store._id } : {}) },
-    { skip: !isOpen }
+    { isActive: true, ...(storeIdForRequest ? { storeId: storeIdForRequest } : {}) },
+    { skip: !isOpen || (canPickStore && !storeIdForRequest) }
   );
   const { data: storesResult } = useGetAllStoresQuery(undefined, { skip: !isOpen });
   const storageItems = unwrapList(itemsResult);
@@ -77,6 +83,17 @@ const ExportModal = ({
   const isToStore = formData.reason === "to_store";
 
   useEffect(() => {
+    if (!isOpen) {
+      wasOpen.current = false;
+      return;
+    }
+    if (wasOpen.current || !canPickStore) return;
+    wasOpen.current = true;
+    const preferred = storeOptions.find((entry) => String(entry._id) === String(activeStore?._id));
+    setPickedStoreId(String((preferred || storeOptions[0])._id));
+  }, [isOpen, canPickStore, storeOptions, activeStore]);
+
+  useEffect(() => {
     if (exportRecord && mode !== "create") {
       const validReason = EXPORT_REASONS.some((r) => r.value === exportRecord.reason)
         ? exportRecord.reason
@@ -91,7 +108,17 @@ const ExportModal = ({
     } else if (mode === "create") {
       setFormData(initialFormData);
     }
-  }, [exportRecord, mode, initialFormData, store?._id]);
+  }, [exportRecord, mode, initialFormData]);
+
+  const handleStorePick = (event) => {
+    const nextId = event.target.value;
+    setPickedStoreId(nextId);
+    setFormData((prev) => ({
+      ...prev,
+      storageItemId: "",
+      destinationStore: String(prev.destinationStore) === String(nextId) ? "" : prev.destinationStore,
+    }));
+  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -124,6 +151,12 @@ const ExportModal = ({
       return;
     }
 
+    if (canPickStore && !storeIdForRequest) {
+      setError("Please select a store");
+      setLoading(false);
+      return;
+    }
+
     if (formData.reason === "to_store" && !formData.destinationStore) {
       setError("Please select the destination store");
       setLoading(false);
@@ -147,7 +180,7 @@ const ExportModal = ({
 
       const result = mode === "create"
         ? await createStorageExport(
-            store?._id ? { ...submitData, storeId: store._id } : submitData
+            storeIdForRequest ? { ...submitData, storeId: storeIdForRequest } : submitData
           ).unwrap()
         : await updateStorageExport({ id: exportRecord._id, ...submitData }).unwrap();
 
@@ -173,11 +206,7 @@ const ExportModal = ({
     <BottomSheet
       isOpen={isOpen}
       onClose={onClose}
-      title={
-        mode === "create"
-          ? `Create Export${store?.name ? ` · ${store.name}` : ""}`
-          : "Edit Export"
-      }
+      title={mode === "create" ? "Create Export" : "Edit Export"}
       size="lg"
       bodyClassName="p-4 sm:p-6"
     >
@@ -188,6 +217,28 @@ const ExportModal = ({
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
+          {canPickStore && mode === "create" ? (
+            <div>
+              <label className="block text-[#ababab] text-sm mb-2">
+                <MdStore className="inline mr-1" size={16} />
+                Store <span className="text-red-500">*</span>
+              </label>
+              <div className="rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+                <select
+                  value={pickedStoreId}
+                  onChange={handleStorePick}
+                  required
+                  className="bg-transparent w-full text-white focus:outline-none"
+                >
+                  {storeOptions.map((entry) => (
+                    <option key={entry._id} value={entry._id} className="bg-[#1f1f1f]">
+                      {entry.name}{entry.code ? ` (${entry.code})` : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          ) : null}
           {/* Storage Item Selection */}
           <div>
             <label className="block text-[#ababab] text-sm mb-2">
@@ -315,10 +366,7 @@ ExportModal.propTypes = {
   mode: PropTypes.oneOf(["create", "edit"]),
   exportRecord: PropTypes.object,
   onSuccess: PropTypes.func,
-  store: PropTypes.shape({
-    _id: PropTypes.string,
-    name: PropTypes.string,
-  }),
+  storeOptions: PropTypes.arrayOf(PropTypes.object),
 };
 
 export default ExportModal;

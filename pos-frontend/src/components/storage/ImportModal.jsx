@@ -1,6 +1,6 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useSelector } from "react-redux";
-import { MdSave, MdCancel, MdInventory, MdAttachMoney, MdBusiness, MdInfo } from "react-icons/md";
+import { MdSave, MdCancel, MdInventory, MdAttachMoney, MdBusiness, MdInfo, MdStore } from "react-icons/md";
 import {
   useGetStorageItemsQuery,
   useGetActiveSuppliersQuery,
@@ -55,15 +55,21 @@ const ImportModal = ({
   mode = "create", 
   importRecord = null, 
   onSuccess,
-  store = null,
+  storeOptions = null,
 }) => {
   const { activeStore } = useSelector((state) => state.store);
-  const targetStore = store?._id ? store : activeStore;
+  const canPickStore = Array.isArray(storeOptions) && storeOptions.length > 0;
+  const [pickedStoreId, setPickedStoreId] = useState("");
+  const wasOpen = useRef(false);
+  const targetStore = canPickStore
+    ? storeOptions.find((entry) => String(entry._id) === String(pickedStoreId)) || null
+    : activeStore;
+  const storeIdForRequest = canPickStore ? targetStore?._id : undefined;
   const { data: itemsResult } = useGetStorageItemsQuery(
-    { isActive: true, ...(store?._id ? { storeId: store._id } : {}) },
-    { skip: !isOpen }
+    { isActive: true, ...(storeIdForRequest ? { storeId: storeIdForRequest } : {}) },
+    { skip: !isOpen || (canPickStore && !storeIdForRequest) }
   );
-  const { data: suppliersResult } = useGetActiveSuppliersQuery(undefined, { skip: !isOpen });
+  const { data: suppliersResult } = useGetActiveSuppliersQuery(storeIdForRequest, { skip: !isOpen });
   const { data: storesResult } = useGetAllStoresQuery(undefined, { skip: !isOpen });
   const storageItems = unwrapList(itemsResult);
   const activeSuppliers = unwrapList(suppliersResult);
@@ -113,6 +119,17 @@ const ImportModal = ({
   );
 
   useEffect(() => {
+    if (!isOpen) {
+      wasOpen.current = false;
+      return;
+    }
+    if (wasOpen.current || !canPickStore) return;
+    wasOpen.current = true;
+    const preferred = storeOptions.find((entry) => String(entry._id) === String(activeStore?._id));
+    setPickedStoreId(String((preferred || storeOptions[0])._id));
+  }, [isOpen, canPickStore, storeOptions, activeStore]);
+
+  useEffect(() => {
     if (importRecord && mode !== "create") {
       setFormData({
         storageItemId: importRecord.storageItemId?._id || importRecord.storageItemId || "",
@@ -128,13 +145,24 @@ const ImportModal = ({
     } else if (mode === "create") {
       setFormData(initialFormData);
     }
-  }, [importRecord, mode, initialFormData, store?._id]);
+  }, [importRecord, mode, initialFormData]);
 
   const isFromStore = formData.source === "from_store";
   const priceLimit = useMemo(() => {
     if (isFromStore) return { hint: "", error: "" };
     return importPriceLimit(selectedItem, formData.unitCost);
   }, [isFromStore, selectedItem, formData.unitCost]);
+
+  const handleStorePick = (event) => {
+    const nextId = event.target.value;
+    setPickedStoreId(nextId);
+    setFormData((prev) => ({
+      ...prev,
+      storageItemId: "",
+      supplierId: "",
+      sourceStore: String(prev.sourceStore) === String(nextId) ? "" : prev.sourceStore,
+    }));
+  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -191,6 +219,12 @@ const ImportModal = ({
       return;
     }
 
+    if (canPickStore && !storeIdForRequest) {
+      setError("Please select a store");
+      setLoading(false);
+      return;
+    }
+
     if (isFromStore && !formData.sourceStore) {
       setError("Please select the source store");
       setLoading(false);
@@ -210,7 +244,7 @@ const ImportModal = ({
 
       const result = mode === "create"
         ? await createStorageImport(
-            store?._id ? { ...submitData, storeId: store._id } : submitData
+            storeIdForRequest ? { ...submitData, storeId: storeIdForRequest } : submitData
           ).unwrap()
         : await updateStorageImport({ id: importRecord._id, ...submitData }).unwrap();
 
@@ -238,11 +272,7 @@ const ImportModal = ({
     <BottomSheet
       isOpen={isOpen}
       onClose={onClose}
-      title={
-        mode === "create"
-          ? `Create Import${store?.name ? ` · ${store.name}` : ""}`
-          : "Edit Import"
-      }
+      title={mode === "create" ? "Create Import" : "Edit Import"}
       size="lg"
     >
       {error && (
@@ -252,6 +282,28 @@ const ImportModal = ({
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6 p-6">
+          {canPickStore && mode === "create" ? (
+            <div>
+              <label className="block text-[#ababab] text-sm mb-2">
+                <MdStore className="inline mr-1" size={16} />
+                Store <span className="text-red-500">*</span>
+              </label>
+              <div className="rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+                <select
+                  value={pickedStoreId}
+                  onChange={handleStorePick}
+                  required
+                  className="bg-transparent w-full text-white focus:outline-none"
+                >
+                  {storeOptions.map((entry) => (
+                    <option key={entry._id} value={entry._id} className="bg-[#1f1f1f]">
+                      {entry.name}{entry.code ? ` (${entry.code})` : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          ) : null}
           {/* Storage Item Selection */}
           <div>
             <label className="block text-[#ababab] text-sm mb-2">
@@ -474,10 +526,7 @@ ImportModal.propTypes = {
   mode: PropTypes.oneOf(["create", "edit"]),
   importRecord: PropTypes.object,
   onSuccess: PropTypes.func,
-  store: PropTypes.shape({
-    _id: PropTypes.string,
-    name: PropTypes.string,
-  }),
+  storeOptions: PropTypes.arrayOf(PropTypes.object),
 };
 
 export default ImportModal;

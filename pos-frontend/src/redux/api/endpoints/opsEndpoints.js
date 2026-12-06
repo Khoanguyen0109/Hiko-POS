@@ -545,7 +545,11 @@ export const opsApi = baseApi.injectEndpoints({
       ...CATALOG_CACHE,
     }),
     getActiveSuppliers: build.query({
-      query: () => ({ url: "/api/storage/supplier/active", method: "GET" }),
+      query: (storeId) => ({
+        url: "/api/storage/supplier/active",
+        method: "GET",
+        ...withStoreHeader(typeof storeId === "string" && storeId ? storeId : undefined),
+      }),
       providesTags: (result) => providesList("Supplier", result),
       ...CATALOG_CACHE,
     }),
