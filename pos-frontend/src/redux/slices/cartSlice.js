@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { calculateFreeToppingDiscount, isItemEligibleForPromotion } from "../../utils/promotionUtils";
+import { calculateFreeToppingDiscount, happyHourDiscountForItem, isItemEligibleForPromotion } from "../../utils/promotionUtils";
 
 const initialState = {
     items: [],
@@ -151,25 +151,11 @@ const cartSlice = createSlice({
                 
                 if (isEligible) {
                     const originalPrice = item.originalPrice || item.price;
-                    let newPrice = originalPrice;
-                    let itemDiscount = 0;
+                    const itemDiscount = happyHourDiscountForItem(item, coupon);
+                    const newPrice = Math.max(0, originalPrice - itemDiscount);
 
-                    // Calculate new price based on discount type
-                    if (coupon.discountType === 'percentage' && coupon.discount?.percentage) {
-                        itemDiscount = originalPrice * (coupon.discount.percentage / 100);
-                        newPrice = originalPrice - itemDiscount;
-                    } else if (coupon.discountType === 'fixed_amount' && coupon.discount?.fixedAmount) {
-                        itemDiscount = Math.min(coupon.discount.fixedAmount * item.quantity, originalPrice);
-                        newPrice = originalPrice - itemDiscount;
-                    } else if (coupon.discountType === 'uniform_price' && coupon.discount?.uniformPrice) {
-                        // Set uniform price
-                        newPrice = coupon.discount.uniformPrice * item.quantity;
-                        itemDiscount = Math.max(0, originalPrice - newPrice);
-                    }
-
-                    // Apply the new pricing to the item
                     item.price = newPrice;
-                    item.pricePerQuantity = newPrice / item.quantity;
+                    item.pricePerQuantity = item.quantity > 0 ? newPrice / item.quantity : newPrice;
                     totalDiscount += itemDiscount;
                 }
             });
@@ -183,33 +169,7 @@ const cartSlice = createSlice({
             let totalDiscount = 0;
 
             state.items.forEach(item => {
-                let itemDiscount = 0;
-                const itemPrice = item.price;
-
-                // Check if item is eligible for happy hour promotion
-                const isEligible = cartSlice.caseReducers.isItemEligibleForHappyHour(state, item, coupon);
-                
-                if (isEligible) {
-                    // Handle different Happy Hour discount types
-                    if (coupon.discountType === 'percentage' && coupon.discount?.percentage) {
-                        itemDiscount = itemPrice * (coupon.discount.percentage / 100);
-                    } else if (coupon.discountType === 'fixed_amount' && coupon.discount?.fixedAmount) {
-                        itemDiscount = Math.min(coupon.discount.fixedAmount * item.quantity, itemPrice);
-                    } else if (coupon.discountType === 'uniform_price' && coupon.discount?.uniformPrice) {
-                        // For uniform pricing, calculate discount as difference between current price and uniform price
-                        const uniformTotalPrice = coupon.discount.uniformPrice * item.quantity;
-                        itemDiscount = Math.max(0, itemPrice - uniformTotalPrice);
-                    } else {
-                        // Legacy support for old Happy Hour promotions without discountType
-                        if (coupon.discount?.percentage) {
-                            itemDiscount = itemPrice * (coupon.discount.percentage / 100);
-                        } else if (coupon.discount?.fixedAmount) {
-                            itemDiscount = Math.min(coupon.discount.fixedAmount * item.quantity, itemPrice);
-                        }
-                    }
-                }
-
-                totalDiscount += itemDiscount;
+                totalDiscount += happyHourDiscountForItem(item, coupon);
             });
 
             return totalDiscount;

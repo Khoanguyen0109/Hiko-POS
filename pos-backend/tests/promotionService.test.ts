@@ -268,6 +268,34 @@ describe('PromotionService', () => {
       expect(discount).toBe(8000); // 20% of 40000
     });
 
+    test('should discount the dish only and keep topping price', () => {
+      const item = {
+        dishId: new mongoose.Types.ObjectId(),
+        name: 'Tra sua',
+        pricePerQuantity: 50000,
+        quantity: 2,
+        price: 100000,
+        originalPricePerQuantity: 50000,
+        originalPrice: 100000,
+        category: 'Tea',
+        toppings: [{ name: 'Kem', price: 10000, quantity: 1 }]
+      };
+      const promotion = {
+        type: 'happy_hour',
+        discountType: 'percentage',
+        discount: { percentage: 50 },
+        applicableItems: 'categories',
+        categories: [{ name: 'Tea' }]
+      };
+
+      const discount = PromotionService.calculateItemHappyHourDiscount(item, promotion);
+      expect(discount).toBe(40000); // 50% of dish 80000, not of 100000
+
+      const [priced] = PromotionService.applyHappyHourToItems([item], [promotion]);
+      expect(priced.price).toBe(60000); // 40000 dish + 20000 topping
+      expect(priced.happyHourDiscount).toBe(40000);
+    });
+
     test('should calculate fixed amount discount correctly', () => {
       const item = {
         dishId: new mongoose.Types.ObjectId(),

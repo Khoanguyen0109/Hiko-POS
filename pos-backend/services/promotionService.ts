@@ -159,13 +159,8 @@ class PromotionService {
 
                 next.isHappyHourItem = true;
                 next.happyHourDiscount = discount;
-                if (promotion.discountType === 'uniform_price' && promotion.discount?.uniformPrice) {
-                    next.pricePerQuantity = promotion.discount.uniformPrice;
-                    next.price = promotion.discount.uniformPrice * next.quantity;
-                } else {
-                    next.price = Math.max(0, lineOriginal - discount);
-                    next.pricePerQuantity = next.quantity > 0 ? next.price / next.quantity : next.price;
-                }
+                next.price = Math.max(0, lineOriginal - discount);
+                next.pricePerQuantity = next.quantity > 0 ? next.price / next.quantity : next.price;
 
                 next.promotionsApplied = [
                     {
@@ -343,32 +338,46 @@ class PromotionService {
     }
 
     /**
-     * Calculate Happy Hour discount for a specific item
+     * Topping add-on total for a line. Happy Hour discounts the dish only.
+     */
+    static toppingLineTotal(item) {
+        const itemQty = Number(item?.quantity) || 1;
+        return (item?.toppings || []).reduce((sum, topping) => {
+            const unitPrice = Number(topping?.price) || 0;
+            const toppingQty = Number(topping?.quantity) || 1;
+            return sum + unitPrice * toppingQty * itemQty;
+        }, 0);
+    }
+
+    static dishLineTotal(item) {
+        const line = Number(item?.originalPrice || item?.price) || 0;
+        return Math.max(0, line - this.toppingLineTotal(item));
+    }
+
+    /**
+     * Calculate Happy Hour discount for a specific item.
+     * Percentage, fixed amount, and uniform price apply to the dish only.
      */
     static calculateItemHappyHourDiscount(item, promotion) {
         if (!this.isItemEligibleForPromotion(item, promotion)) {
             return 0;
         }
 
-        const itemPrice = item.originalPrice || item.price;
+        const dishTotal = this.dishLineTotal(item);
+        const quantity = Number(item.quantity) || 1;
         let discount = 0;
 
-        // Handle different Happy Hour discount types
         if (promotion.discountType === 'percentage' && promotion.discount?.percentage) {
-            discount = itemPrice * (promotion.discount.percentage / 100);
+            discount = dishTotal * (promotion.discount.percentage / 100);
         } else if (promotion.discountType === 'fixed_amount' && promotion.discount?.fixedAmount) {
-            discount = Math.min(promotion.discount.fixedAmount * item.quantity, itemPrice);
+            discount = Math.min(promotion.discount.fixedAmount * quantity, dishTotal);
         } else if (promotion.discountType === 'uniform_price' && promotion.discount?.uniformPrice) {
-            // For uniform pricing, calculate discount as difference between current price and uniform price
-            const uniformTotalPrice = promotion.discount.uniformPrice * item.quantity;
-            discount = Math.max(0, itemPrice - uniformTotalPrice);
-        } else {
-            // Legacy support for old Happy Hour promotions without discountType
-            if (promotion.discount?.percentage) {
-                discount = itemPrice * (promotion.discount.percentage / 100);
-            } else if (promotion.discount?.fixedAmount) {
-                discount = Math.min(promotion.discount.fixedAmount * item.quantity, itemPrice);
-            }
+            const uniformTotalPrice = promotion.discount.uniformPrice * quantity;
+            discount = Math.max(0, dishTotal - uniformTotalPrice);
+        } else if (promotion.discount?.percentage) {
+            discount = dishTotal * (promotion.discount.percentage / 100);
+        } else if (promotion.discount?.fixedAmount) {
+            discount = Math.min(promotion.discount.fixedAmount * quantity, dishTotal);
         }
 
         return Math.max(0, discount);
@@ -412,17 +421,10 @@ class PromotionService {
                     // Apply the promotion
                     processedItem.isHappyHourItem = true;
                     processedItem.happyHourDiscount = discount;
-                    
-                    // Handle uniform pricing differently
-                    if (promotion.discountType === 'uniform_price' && promotion.discount?.uniformPrice) {
-                        // Set uniform price per quantity
-                        processedItem.pricePerQuantity = promotion.discount.uniformPrice;
-                        processedItem.price = promotion.discount.uniformPrice * processedItem.quantity;
-                    } else {
-                        // Standard discount calculation
-                        processedItem.pricePerQuantity = processedItem.originalPricePerQuantity - (discount / processedItem.quantity);
-                        processedItem.price = processedItem.originalPrice - discount;
-                    }
+                    processedItem.price = Math.max(0, processedItem.originalPrice - discount);
+                    processedItem.pricePerQuantity = processedItem.quantity > 0
+                        ? processedItem.price / processedItem.quantity
+                        : processedItem.price;
 
                     // Track promotion applied to this item
                     const promotionDetail = {

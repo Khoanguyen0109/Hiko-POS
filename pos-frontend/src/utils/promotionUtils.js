@@ -50,6 +50,42 @@ export function isItemSizeEligible(item, promotion) {
   );
 }
 
+export function toppingLineTotal(item) {
+  const itemQty = Number(item?.quantity) || 1;
+  return (item?.toppings || []).reduce((sum, topping) => {
+    const unitPrice = Number(topping?.price) || 0;
+    const toppingQty = Number(topping?.quantity) || 1;
+    return sum + unitPrice * toppingQty * itemQty;
+  }, 0);
+}
+
+/** Happy Hour discounts the dish. Topping add-ons stay at full price. */
+export function happyHourDiscountForItem(item, coupon) {
+  if (!coupon || coupon.type !== "happy_hour" || !item) return 0;
+  if (!isItemEligibleForPromotion(item, coupon)) return 0;
+
+  const line = Number(item.originalPrice || item.price) || 0;
+  const dishTotal = Math.max(0, line - toppingLineTotal(item));
+  const quantity = Number(item.quantity) || 1;
+
+  if (coupon.discountType === "percentage" && coupon.discount?.percentage) {
+    return dishTotal * (coupon.discount.percentage / 100);
+  }
+  if (coupon.discountType === "fixed_amount" && coupon.discount?.fixedAmount) {
+    return Math.min(coupon.discount.fixedAmount * quantity, dishTotal);
+  }
+  if (coupon.discountType === "uniform_price" && coupon.discount?.uniformPrice) {
+    return Math.max(0, dishTotal - coupon.discount.uniformPrice * quantity);
+  }
+  if (coupon.discount?.percentage) {
+    return dishTotal * (coupon.discount.percentage / 100);
+  }
+  if (coupon.discount?.fixedAmount) {
+    return Math.min(coupon.discount.fixedAmount * quantity, dishTotal);
+  }
+  return 0;
+}
+
 export function isItemEligibleForFreeTopping(item, promotion) {
   if (!promotion || promotion.type !== "free_topping" || !item) return false;
   return (
