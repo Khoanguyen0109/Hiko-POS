@@ -362,6 +362,9 @@ class PromotionService {
         if (!this.isItemEligibleForPromotion(item, promotion)) {
             return 0;
         }
+        if (!this.isItemSizeEligibleForPromotion(item, promotion)) {
+            return 0;
+        }
 
         const dishTotal = this.dishLineTotal(item);
         const quantity = Number(item.quantity) || 1;

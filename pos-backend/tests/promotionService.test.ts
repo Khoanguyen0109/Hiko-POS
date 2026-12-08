@@ -296,6 +296,34 @@ describe('PromotionService', () => {
       expect(priced.happyHourDiscount).toBe(40000);
     });
 
+    test('should skip dish variants that are not selected', () => {
+      const dishId = new mongoose.Types.ObjectId();
+      const promotion = {
+        type: 'happy_hour',
+        discountType: 'percentage',
+        discount: { percentage: 50 },
+        applicableItems: 'all_order',
+        applicableSizes: ['Large']
+      };
+      const large = {
+        dishId,
+        quantity: 1,
+        originalPrice: 40000,
+        price: 40000,
+        variant: { size: 'Large' }
+      };
+      const medium = {
+        dishId,
+        quantity: 1,
+        originalPrice: 40000,
+        price: 40000,
+        variant: { size: 'Medium' }
+      };
+
+      expect(PromotionService.calculateItemHappyHourDiscount(large, promotion)).toBe(20000);
+      expect(PromotionService.calculateItemHappyHourDiscount(medium, promotion)).toBe(0);
+    });
+
     test('should calculate fixed amount discount correctly', () => {
       const item = {
         dishId: new mongoose.Types.ObjectId(),

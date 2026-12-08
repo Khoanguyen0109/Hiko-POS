@@ -147,8 +147,12 @@ const createPromotion = async (req, res, next) => {
     }
 
     // Create promotion
+    const allowsSizes = promotionData.type === 'free_topping' || promotionData.type === 'happy_hour';
     const promotionPayload = {
       ...promotionData,
+      applicableSizes: allowsSizes
+        ? (promotionData.applicableSizes || []).filter((size) => DISH_SIZES.includes(size))
+        : [],
       store: req.store._id,
       createdBy: (userId && userName) ? { userId, userName } : undefined
     };
@@ -306,13 +310,16 @@ const updatePromotion = async (req, res, next) => {
     if (updateData.freeToppings) {
       updateData.freeToppings = normalizeRefIds(updateData.freeToppings);
     }
-    if (updateData.applicableSizes) {
+    const nextType = updateData.type || promotion.type;
+    const allowsSizes = nextType === 'free_topping' || nextType === 'happy_hour';
+    if (!allowsSizes) {
+      updateData.applicableSizes = [];
+    } else if (updateData.applicableSizes) {
       updateData.applicableSizes = (updateData.applicableSizes || []).filter((size) =>
         DISH_SIZES.includes(size)
       );
     }
 
-    const nextType = updateData.type || promotion.type;
     if (nextType === 'free_topping') {
       const toppingIds = updateData.freeToppings ?? normalizeRefIds(promotion.freeToppings);
       if (toppingIds.length === 0) {

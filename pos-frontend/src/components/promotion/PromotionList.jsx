@@ -80,14 +80,16 @@ const PromotionList = ({
       const toppingLabel = names.length ? `Free: ${names.join(', ')}` : 'Free Topping';
       return sizes.length ? `${toppingLabel} (${sizes.join(', ')})` : toppingLabel;
     }
+    const sizes = promotion.type === 'happy_hour' ? (promotion.applicableSizes || []) : [];
+    const sizeLabel = sizes.length ? ` (${sizes.join(', ')})` : '';
     if (promotion.discount?.percentage) {
-      return `${promotion.discount.percentage}% OFF`;
+      return `${promotion.discount.percentage}% OFF${sizeLabel}`;
     }
     if (promotion.discount?.fixedAmount) {
-      return `$${promotion.discount.fixedAmount} OFF`;
+      return `$${promotion.discount.fixedAmount} OFF${sizeLabel}`;
     }
     if (promotion.discount?.uniformPrice) {
-      return `${promotion.discount.uniformPrice}₫ each`;
+      return `${promotion.discount.uniformPrice}₫ each${sizeLabel}`;
     }
     return 'N/A';
   };

@@ -63,6 +63,7 @@ export function toppingLineTotal(item) {
 export function happyHourDiscountForItem(item, coupon) {
   if (!coupon || coupon.type !== "happy_hour" || !item) return 0;
   if (!isItemEligibleForPromotion(item, coupon)) return 0;
+  if (!isItemSizeEligible(item, coupon)) return 0;
 
   const line = Number(item.originalPrice || item.price) || 0;
   const dishTotal = Math.max(0, line - toppingLineTotal(item));

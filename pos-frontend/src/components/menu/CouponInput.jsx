@@ -99,16 +99,18 @@ const CouponSelector = () => {
       return sizes.length ? `${toppingLabel} (${sizes.join(', ')})` : toppingLabel;
     }
     if (coupon.type === 'happy_hour') {
+      const sizes = (coupon.applicableSizes || []).join(', ');
+      const sizeLabel = sizes ? ` · ${sizes}` : '';
       if (coupon.discount?.percentage) {
-        return `${coupon.discount.percentage}% off (Happy Hour)`;
+        return `${coupon.discount.percentage}% off (Happy Hour)${sizeLabel}`;
       }
       if (coupon.discount?.fixedAmount) {
-        return `${coupon.discount.fixedAmount.toLocaleString()}₫ off (Happy Hour)`;
+        return `${coupon.discount.fixedAmount.toLocaleString()}₫ off (Happy Hour)${sizeLabel}`;
       }
       if (coupon.discount?.uniformPrice) {
-        return `${coupon.discount.uniformPrice.toLocaleString()}₫ each (Happy Hour)`;
+        return `${coupon.discount.uniformPrice.toLocaleString()}₫ each (Happy Hour)${sizeLabel}`;
       }
-      return 'Happy Hour Special';
+      return `Happy Hour Special${sizeLabel}`;
     }
     if (coupon.discount?.percentage) {
       return `${coupon.discount.percentage}% off`;

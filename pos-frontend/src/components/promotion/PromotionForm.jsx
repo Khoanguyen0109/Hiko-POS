@@ -324,8 +324,11 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
     }
     if (submitData.type !== 'free_topping') {
       delete submitData.freeToppings;
+    }
+    if (submitData.type !== 'free_topping' && submitData.type !== 'happy_hour') {
       delete submitData.applicableSizes;
-    } else {
+    }
+    if (submitData.type === 'free_topping') {
       delete submitData.discountType;
       if (!submitData.discount || Object.keys(submitData.discount).length === 0) {
         delete submitData.discount;
@@ -537,6 +540,30 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
               {errors['discount.uniformPrice'] && <p className="text-red-500 text-sm mt-1">{errors['discount.uniformPrice']}</p>}
             </div>
             )}
+
+          {formData.type === 'happy_hour' && (
+            <div>
+              <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+                Applicable Sizes
+              </label>
+              <p className="text-xs text-[#ababab] mb-2">
+                Leave empty to apply to every size. Select the dish variants this Happy Hour covers.
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {DISH_SIZE_OPTIONS.map((size) => (
+                  <label key={size} className="flex items-center space-x-2 p-2 bg-[#262626] border border-[#343434] rounded-md hover:bg-[#2a2a2a] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={(formData.applicableSizes || []).includes(size)}
+                      onChange={(e) => handleArrayChange('applicableSizes', size, e.target.checked)}
+                      className="rounded border-[#343434] bg-[#262626] text-brand focus:ring-brand focus:ring-2"
+                    />
+                    <span className="text-sm text-[#f5f5f5]">{size}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
           </div>
 
           {/* Applicable Items */}
