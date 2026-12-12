@@ -1447,6 +1447,9 @@ const OrderItem = ({ item, onRemove }) => {
           {item.name}{sizeLabel}
         </p>
         <p className="text-[#7a7a7a] text-xs truncate">{toppingSummary}</p>
+        {item.note && (
+          <p className="text-emerald-400 text-xs">{item.note}</p>
+        )}
       </div>
 
       {/* Price */}

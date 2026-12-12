@@ -21,6 +21,15 @@ const parseVariantLabel = (size) => {
   return { sizeLetter: parts[0], description: parts.slice(1).join(" ") };
 };
 
+const DISH_NOTE_OPTIONS = [
+  "Ít ngọt",
+  "Nhiều ngọt",
+  "Ít đá",
+  "Không đá",
+  "Mang về",
+  "Sữa tươi",
+];
+
 const DishBottomSheet = ({
   dish,
   initialVariant,
@@ -41,6 +50,7 @@ const DishBottomSheet = ({
     return null;
   });
   const [selectedToppings, setSelectedToppings] = useState({});
+  const [selectedNotes, setSelectedNotes] = useState([]);
   const [quantity, setQuantity] = useState(1);
 
   const getCurrentPrice = () => {
@@ -72,6 +82,12 @@ const DishBottomSheet = ({
 
   const handleQuantityChange = (change) => {
     setQuantity((prev) => Math.max(1, prev + change));
+  };
+
+  const toggleNote = (note) => {
+    setSelectedNotes((prev) =>
+      prev.includes(note) ? prev.filter((item) => item !== note) : [...prev, note],
+    );
   };
 
   const handleToppingQuantityChange = (toppingId, change) => {
@@ -111,6 +127,10 @@ const DishBottomSheet = ({
         };
       });
 
+    const note =
+      DISH_NOTE_OPTIONS.filter((option) => selectedNotes.includes(option)).join(", ") ||
+      null;
+
     if (onAddToOrder) {
       const orderItem = {
         dishId: dish._id,
@@ -122,6 +142,7 @@ const DishBottomSheet = ({
         price: totalItemPrice,
         category: dish.category?.name || selectedCategory?.name || "Unknown",
         image: dish.image || defaultDishImage,
+        note,
         variant: selectedVariant
           ? {
               size: selectedVariant.size,
@@ -159,7 +180,7 @@ const DishBottomSheet = ({
             }
           : null,
         toppings: toppings.length > 0 ? toppings : null,
-        note: null,
+        note,
       };
       dispatch(addItems(cartItem));
       enqueueSnackbar(`${dishName} đã thêm vào giỏ!`, { variant: "success" });
@@ -350,6 +371,31 @@ const DishBottomSheet = ({
                 <div className="w-5 h-5 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
               </div>
             )}
+
+            <div className="mt-5">
+              <h4 className="text-[#888] text-xs font-semibold tracking-widest uppercase mb-3">
+                Ghi chú
+              </h4>
+              <div className="flex flex-wrap gap-1.5">
+                {DISH_NOTE_OPTIONS.map((option) => {
+                  const isSelected = selectedNotes.includes(option);
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => toggleNote(option)}
+                      className={`px-2 py-1 rounded-md border text-[11px] leading-tight transition-colors ${
+                        isSelected
+                          ? "border-emerald-500 bg-emerald-900/30 text-white"
+                          : "border-[#333] bg-[#262626] text-[#ccc] hover:border-[#555]"
+                      }`}
+                    >
+                      {option}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           {/* Quantity & Add to Order */}

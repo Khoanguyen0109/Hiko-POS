@@ -25,6 +25,22 @@ describe("topping categories", () => {
     await expect(createToppingCategory("kem")).rejects.toMatchObject({ status: 409 });
   });
 
+  test("renaming Kem or Matcha does not add those names back", async () => {
+    await listToppingCategories();
+    const kem = await ToppingCategory.findOne({ nameKey: "kem" });
+    const matcha = await ToppingCategory.findOne({ nameKey: "matcha" });
+    await Topping.create({ name: "Kem cheese", price: 10000, category: "Kem" });
+    await Topping.create({ name: "Matcha powder", price: 10000, category: "Matcha" });
+
+    await renameToppingCategory(String(kem?._id), "Cream");
+    await renameToppingCategory(String(matcha?._id), "Trà");
+
+    const names = (await listToppingCategories()).map((category) => category.name).sort();
+    expect(names).toEqual(["Cream", "Trà"]);
+    expect((await Topping.findOne({ name: "Kem cheese" }))?.category).toBe("Cream");
+    expect((await Topping.findOne({ name: "Matcha powder" }))?.category).toBe("Trà");
+  });
+
   test("rename updates toppings that use the old name", async () => {
     const created = await createToppingCategory("Matcha");
     await Topping.create({ name: "Kem matcha", price: 10000, category: "matcha" });

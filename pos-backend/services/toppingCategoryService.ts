@@ -35,8 +35,9 @@ const requireCategoryId = (id: string) => {
 };
 
 export const ensureToppingCategories = async () => {
+    const existingCount = await ToppingCategory.countDocuments();
     const distinct = await Topping.distinct("category");
-    const names = [...DEFAULT_CATEGORY_NAMES];
+    const names: string[] = existingCount === 0 ? [...DEFAULT_CATEGORY_NAMES] : [];
     for (const value of distinct) {
         if (typeof value === "string" && value.trim().length > 0) {
             names.push(value.trim());

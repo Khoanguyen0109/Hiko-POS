@@ -85,8 +85,8 @@ const CartInfo = () => {
                       </p>
                     )}
                     {item.note && (
-                      <p className="text-[#ababab] text-xs mt-0.5 italic line-clamp-1">
-                        Note: {item.note}
+                      <p className="text-emerald-400 text-xs mt-0.5">
+                        {item.note}
                       </p>
                     )}
                   </div>
