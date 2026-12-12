@@ -13,10 +13,14 @@ const toppingCategorySchema = new mongoose.Schema(
             required: true,
             unique: true,
         },
+        sortOrder: {
+            type: Number,
+            default: 0,
+        },
     },
     { timestamps: true }
 );
 
-toppingCategorySchema.index({ name: 1 });
+toppingCategorySchema.index({ sortOrder: 1, name: 1 });
 
 export default mongoose.model("ToppingCategory", toppingCategorySchema);

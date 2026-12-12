@@ -16,7 +16,7 @@ import {
   isToppingVisibleAtStore,
   overlayByToppingId,
 } from "../utils/resolveToppingForStore.js";
-import { assertToppingCategoryExists } from "../services/toppingCategoryService.js";
+import { assertToppingCategoryExists, orderToppingGroups } from "../services/toppingCategoryService.js";
 
 const storeIdFromRequest = (req) => {
   if (req.store && req.store._id) return String(req.store._id);
@@ -133,10 +133,12 @@ const getToppingsByCategory = async (req, res, next) => {
       return acc;
     }, {});
     
+    const orderedToppings = await orderToppingGroups(groupedToppings);
+
     res.status(200).json({
       success: true,
       message: "Toppings grouped by category retrieved successfully",
-      data: groupedToppings
+      data: orderedToppings
     });
   } catch (error) {
     next(error);

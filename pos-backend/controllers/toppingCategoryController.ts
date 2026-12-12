@@ -4,6 +4,7 @@ import {
     deleteToppingCategory,
     listToppingCategories,
     renameToppingCategory,
+    reorderToppingCategories,
 } from "../services/toppingCategoryService.js";
 
 const readName = (body: unknown): unknown => {
@@ -53,6 +54,26 @@ const updateToppingCategory = async (req: Request, res: Response, next: NextFunc
     }
 };
 
+const readIds = (body: unknown): unknown => {
+    if (typeof body === "object" && body !== null && "ids" in body) {
+        return (body as { ids?: unknown }).ids;
+    }
+    return undefined;
+};
+
+const reorderCategories = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const categories = await reorderToppingCategories(readIds(req.body));
+        res.status(200).json({
+            success: true,
+            message: "Topping category order updated",
+            data: categories,
+        });
+    } catch (error: unknown) {
+        next(error);
+    }
+};
+
 const removeToppingCategory = async (req: Request, res: Response, next: NextFunction) => {
     try {
         await deleteToppingCategory(readId(req.params));
@@ -69,5 +90,6 @@ export {
     getToppingCategories,
     addToppingCategory,
     updateToppingCategory,
+    reorderCategories,
     removeToppingCategory,
 };

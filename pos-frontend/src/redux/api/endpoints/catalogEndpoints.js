@@ -239,6 +239,17 @@ export const catalogApi = baseApi.injectEndpoints({
         { type: "Topping", id: "LIST" },
       ],
     }),
+    reorderToppingCategories: build.mutation({
+      query: (ids) => ({
+        url: "/api/topping-category/reorder",
+        method: "PUT",
+        data: { ids },
+      }),
+      invalidatesTags: [
+        { type: "ToppingCategory", id: "LIST" },
+        { type: "Topping", id: "LIST" },
+      ],
+    }),
     deleteToppingCategory: build.mutation({
       query: (categoryId) => ({
         url: `/api/topping-category/${categoryId}`,
@@ -295,5 +306,6 @@ export const {
   useGetToppingCategoriesQuery,
   useCreateToppingCategoryMutation,
   useUpdateToppingCategoryMutation,
+  useReorderToppingCategoriesMutation,
   useDeleteToppingCategoryMutation,
 } = catalogApi;

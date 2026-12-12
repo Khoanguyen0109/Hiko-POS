@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import { enqueueSnackbar } from "notistack";
-import { MdAdd, MdCheck, MdClose, MdDelete, MdEdit } from "react-icons/md";
+import { MdAdd, MdCheck, MdClose, MdDelete, MdEdit, MdKeyboardArrowDown, MdKeyboardArrowUp } from "react-icons/md";
 import {
   useCreateToppingCategoryMutation,
   useDeleteToppingCategoryMutation,
   useGetToppingCategoriesQuery,
+  useReorderToppingCategoriesMutation,
   useUpdateToppingCategoryMutation,
 } from "../../redux/api/endpoints/catalogEndpoints";
 import { unwrapList } from "../../redux/api/queryResult";
@@ -23,6 +24,7 @@ const ToppingCategoryModal = ({ isOpen, onClose }) => {
   const [categoryToDelete, setCategoryToDelete] = useState(null);
   const [createCategory, { isLoading: isCreating }] = useCreateToppingCategoryMutation();
   const [updateCategory, { isLoading: isUpdating }] = useUpdateToppingCategoryMutation();
+  const [reorderCategories, { isLoading: isReordering }] = useReorderToppingCategoriesMutation();
   const [deleteCategory, { isLoading: isDeleting }] = useDeleteToppingCategoryMutation();
 
   useEffect(() => {
@@ -66,6 +68,19 @@ const ToppingCategoryModal = ({ isOpen, onClose }) => {
     }
   };
 
+  const handleMove = async (index, direction) => {
+    const target = index + direction;
+    if (target < 0 || target >= categories.length) return;
+    const next = [...categories];
+    const [moved] = next.splice(index, 1);
+    next.splice(target, 0, moved);
+    try {
+      await reorderCategories(next.map((category) => category._id)).unwrap();
+    } catch (reorderError) {
+      enqueueSnackbar(errorMessage(reorderError, "Failed to save category order"), { variant: "error" });
+    }
+  };
+
   const handleDelete = async () => {
     if (!categoryToDelete) return;
     try {
@@ -80,6 +95,9 @@ const ToppingCategoryModal = ({ isOpen, onClose }) => {
   return (
     <>
       <Modal isOpen={isOpen} onClose={onClose} title="Topping categories">
+        <p className="mb-3 text-xs text-[#ababab]">
+          Arrow order is the order shown when choosing toppings on a dish.
+        </p>
         <form onSubmit={handleCreate} className="mb-4 flex gap-2">
           <input
             type="text"
@@ -105,7 +123,7 @@ const ToppingCategoryModal = ({ isOpen, onClose }) => {
           <p className="text-sm text-[#ababab]">No categories yet.</p>
         ) : (
           <ul className="space-y-2">
-            {categories.map((category) => (
+            {categories.map((category, index) => (
               <li
                 key={category._id}
                 className="flex items-center gap-2 rounded-lg border border-[#343434] bg-[#262626] px-3 py-2"
@@ -153,6 +171,24 @@ const ToppingCategoryModal = ({ isOpen, onClose }) => {
                   </>
                 ) : (
                   <>
+                    <button
+                      type="button"
+                      onClick={() => handleMove(index, -1)}
+                      disabled={isReordering || index === 0}
+                      className="text-[#ababab] hover:text-[#f5f5f5] disabled:opacity-30"
+                      title="Move up"
+                    >
+                      <MdKeyboardArrowUp size={20} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleMove(index, 1)}
+                      disabled={isReordering || index === categories.length - 1}
+                      className="text-[#ababab] hover:text-[#f5f5f5] disabled:opacity-30"
+                      title="Move down"
+                    >
+                      <MdKeyboardArrowDown size={20} />
+                    </button>
                     <button
                       type="button"
                       onClick={() => {

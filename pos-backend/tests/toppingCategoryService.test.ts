@@ -6,7 +6,9 @@ import {
   createToppingCategory,
   deleteToppingCategory,
   listToppingCategories,
+  orderToppingGroups,
   renameToppingCategory,
+  reorderToppingCategories,
 } from "../services/toppingCategoryService.js";
 
 describe("topping categories", () => {
@@ -17,6 +19,23 @@ describe("topping categories", () => {
     const names = categories.map((category) => category.name).sort();
 
     expect(names).toEqual(["Kem", "Matcha", "Thạch"]);
+  });
+
+  test("saves a display order for the dish topping sheet", async () => {
+    const categories = await listToppingCategories();
+    const matcha = categories.find((category) => category.name === "Matcha");
+    const kem = categories.find((category) => category.name === "Kem");
+
+    await reorderToppingCategories([String(matcha?._id), String(kem?._id)]);
+
+    const names = (await listToppingCategories()).map((category) => category.name);
+    expect(names).toEqual(["Matcha", "Kem"]);
+
+    const grouped = await orderToppingGroups({
+      Kem: [{ name: "Kem cheese" }],
+      Matcha: [{ name: "Matcha powder" }],
+    });
+    expect(Object.keys(grouped)).toEqual(["Matcha", "Kem"]);
   });
 
   test("rejects a duplicate name ignoring case", async () => {

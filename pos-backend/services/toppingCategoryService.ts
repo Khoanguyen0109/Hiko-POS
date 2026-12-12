@@ -34,6 +34,26 @@ const requireCategoryId = (id: string) => {
     }
 };
 
+const highestSortOrder = async () => {
+    const categories = await ToppingCategory.find().select("sortOrder").lean();
+    return categories.reduce((highest, category) => (
+        typeof category.sortOrder === "number" ? Math.max(highest, category.sortOrder) : highest
+    ), -1);
+};
+
+const backfillSortOrder = async () => {
+    const categories = await ToppingCategory.find().sort({ sortOrder: 1, name: 1 });
+    let next = categories.reduce((highest, category) => (
+        typeof category.sortOrder === "number" ? Math.max(highest, category.sortOrder) : highest
+    ), -1) + 1;
+    for (const category of categories) {
+        if (typeof category.sortOrder === "number") continue;
+        category.sortOrder = next;
+        next += 1;
+        await category.save();
+    }
+};
+
 export const ensureToppingCategories = async () => {
     const existingCount = await ToppingCategory.countDocuments();
     const distinct = await Topping.distinct("category");
@@ -44,12 +64,14 @@ export const ensureToppingCategories = async () => {
         }
     }
 
+    let next = (await highestSortOrder()) + 1;
     for (const name of names) {
         const nameKey = categoryNameKey(name);
         const existing = await ToppingCategory.findOne({ nameKey });
         if (existing) continue;
         try {
-            await ToppingCategory.create({ name, nameKey });
+            await ToppingCategory.create({ name, nameKey, sortOrder: next });
+            next += 1;
         } catch (error: unknown) {
             if (!isDuplicateKey(error)) throw error;
         }
@@ -58,7 +80,8 @@ export const ensureToppingCategories = async () => {
 
 export const listToppingCategories = async () => {
     await ensureToppingCategories();
-    return ToppingCategory.find().sort({ name: 1 }).lean();
+    await backfillSortOrder();
+    return ToppingCategory.find().sort({ sortOrder: 1, name: 1 }).lean();
 };
 
 export const createToppingCategory = async (name: unknown) => {
@@ -68,8 +91,9 @@ export const createToppingCategory = async (name: unknown) => {
     if (existing) {
         throw createHttpError(409, "Topping category already exists");
     }
+    const sortOrder = (await highestSortOrder()) + 1;
     try {
-        return await ToppingCategory.create({ name: trimmed, nameKey });
+        return await ToppingCategory.create({ name: trimmed, nameKey, sortOrder });
     } catch (error: unknown) {
         if (isDuplicateKey(error)) {
             throw createHttpError(409, "Topping category already exists");
@@ -124,6 +148,60 @@ export const deleteToppingCategory = async (id: string) => {
     }
 
     await category.deleteOne();
+};
+
+export const reorderToppingCategories = async (ids: unknown) => {
+    if (!Array.isArray(ids)) {
+        throw createHttpError(400, "Category order is invalid");
+    }
+
+    const categories = await ToppingCategory.find().sort({ sortOrder: 1, name: 1 });
+    const byId = new Map(categories.map((category) => [String(category._id), category]));
+    const ordered: typeof categories = [];
+    const seen = new Set<string>();
+
+    for (const id of ids) {
+        if (typeof id !== "string" || !byId.has(id) || seen.has(id)) continue;
+        seen.add(id);
+        const category = byId.get(id);
+        if (category) ordered.push(category);
+    }
+
+    if (ordered.length === 0) {
+        throw createHttpError(400, "Category order is invalid");
+    }
+
+    for (const category of categories) {
+        const id = String(category._id);
+        if (!seen.has(id)) ordered.push(category);
+    }
+
+    await Promise.all(ordered.map((category, index) => {
+        category.sortOrder = index;
+        return category.save();
+    }));
+
+    return ToppingCategory.find().sort({ sortOrder: 1, name: 1 }).lean();
+};
+
+export const orderToppingGroups = async <T>(grouped: Record<string, T>) => {
+    const categories = await ToppingCategory.find().sort({ sortOrder: 1, name: 1 }).select("name").lean();
+    const ordered: Record<string, T> = {};
+    const used = new Set<string>();
+    const keys = Object.keys(grouped);
+
+    for (const category of categories) {
+        const match = keys.find((name) => categoryNameKey(name) === categoryNameKey(category.name));
+        if (!match || used.has(match)) continue;
+        ordered[match] = grouped[match];
+        used.add(match);
+    }
+
+    for (const name of keys) {
+        if (!used.has(name)) ordered[name] = grouped[name];
+    }
+
+    return ordered;
 };
 
 export const assertToppingCategoryExists = async (name: unknown) => {
