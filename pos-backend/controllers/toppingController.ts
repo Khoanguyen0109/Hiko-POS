@@ -16,6 +16,7 @@ import {
   isToppingVisibleAtStore,
   overlayByToppingId,
 } from "../utils/resolveToppingForStore.js";
+import { assertToppingCategoryExists } from "../services/toppingCategoryService.js";
 
 const storeIdFromRequest = (req) => {
   if (req.store && req.store._id) return String(req.store._id);
@@ -158,10 +159,7 @@ const createTopping = async (req, res, next) => {
       return next(error);
     }
     
-    if (!category) {
-      const error = createHttpError(400, "Topping category is required");
-      return next(error);
-    }
+    const canonicalCategory = await assertToppingCategoryExists(category);
     
     // Check if topping with same name already exists
     const existingTopping = await Topping.findOne({ 
@@ -177,7 +175,7 @@ const createTopping = async (req, res, next) => {
       name: name.trim(),
       description: description?.trim() || '',
       price,
-      category
+      category: canonicalCategory
     };
     
     const topping = new Topping(toppingData);
@@ -235,7 +233,9 @@ const updateTopping = async (req, res, next) => {
     if (updateData.name) cleanUpdateData.name = updateData.name.trim();
     if (updateData.description !== undefined) cleanUpdateData.description = updateData.description.trim();
     if (updateData.price !== undefined) cleanUpdateData.price = updateData.price;
-    if (updateData.category) cleanUpdateData.category = updateData.category;
+    if (updateData.category) {
+      cleanUpdateData.category = await assertToppingCategoryExists(updateData.category);
+    }
     if (updateData.isAvailable !== undefined) cleanUpdateData.isAvailable = updateData.isAvailable;
     
     const updatedTopping = await Topping.findByIdAndUpdate(

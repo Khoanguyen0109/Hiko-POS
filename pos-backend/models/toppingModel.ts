@@ -32,8 +32,8 @@ const toppingSchema = new mongoose.Schema({
     category: {
         type: String,
         required: true,
-        enum: ['Kem', 'Matcha'],
-        default: 'Kem'
+        trim: true,
+        maxlength: 50
     },
     isAvailable: {
         type: Boolean,

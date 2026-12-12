@@ -6,6 +6,7 @@ export const TAG_TYPES = [
   "Dish",
   "Category",
   "Topping",
+  "ToppingCategory",
   "Table",
   "Order",
   "Customer",

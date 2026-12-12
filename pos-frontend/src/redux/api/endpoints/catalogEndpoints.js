@@ -219,6 +219,34 @@ export const catalogApi = baseApi.injectEndpoints({
         { type: "Topping", id: `STORES-${toppingId}` },
       ],
     }),
+    getToppingCategories: build.query({
+      query: () => ({ url: "/api/topping-category", method: "GET" }),
+      providesTags: (result) => providesList("ToppingCategory", result),
+      ...catalogQueryOptions,
+    }),
+    createToppingCategory: build.mutation({
+      query: (data) => ({ url: "/api/topping-category", method: "POST", data }),
+      invalidatesTags: [{ type: "ToppingCategory", id: "LIST" }],
+    }),
+    updateToppingCategory: build.mutation({
+      query: ({ categoryId, ...data }) => ({
+        url: `/api/topping-category/${categoryId}`,
+        method: "PUT",
+        data,
+      }),
+      invalidatesTags: (_r, _e, { categoryId }) => [
+        ...invalidatesList("ToppingCategory", categoryId),
+        { type: "Topping", id: "LIST" },
+      ],
+    }),
+    deleteToppingCategory: build.mutation({
+      query: (categoryId) => ({
+        url: `/api/topping-category/${categoryId}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: (_r, _e, categoryId) =>
+        invalidatesList("ToppingCategory", categoryId),
+    }),
     upsertToppingStore: build.mutation({
       query: ({ toppingId, ...data }) => ({
         url: `/api/topping/${toppingId}/store`,
@@ -264,4 +292,8 @@ export const {
   useToggleToppingAvailabilityMutation,
   useSaveToppingStoresMutation,
   useUpsertToppingStoreMutation,
+  useGetToppingCategoriesQuery,
+  useCreateToppingCategoryMutation,
+  useUpdateToppingCategoryMutation,
+  useDeleteToppingCategoryMutation,
 } = catalogApi;

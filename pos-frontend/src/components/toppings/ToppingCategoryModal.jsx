@@ -1,0 +1,204 @@
+import { useEffect, useState } from "react";
+import PropTypes from "prop-types";
+import { enqueueSnackbar } from "notistack";
+import { MdAdd, MdCheck, MdClose, MdDelete, MdEdit } from "react-icons/md";
+import {
+  useCreateToppingCategoryMutation,
+  useDeleteToppingCategoryMutation,
+  useGetToppingCategoriesQuery,
+  useUpdateToppingCategoryMutation,
+} from "../../redux/api/endpoints/catalogEndpoints";
+import { unwrapList } from "../../redux/api/queryResult";
+import Modal from "../shared/Modal";
+import DeleteConfirmationModal from "../shared/DeleteConfirmationModal";
+
+const errorMessage = (error, fallback) => error?.data || fallback;
+
+const ToppingCategoryModal = ({ isOpen, onClose }) => {
+  const { data, isLoading, error } = useGetToppingCategoriesQuery(undefined, { skip: !isOpen });
+  const categories = unwrapList(data);
+  const [name, setName] = useState("");
+  const [editingId, setEditingId] = useState(null);
+  const [editingName, setEditingName] = useState("");
+  const [categoryToDelete, setCategoryToDelete] = useState(null);
+  const [createCategory, { isLoading: isCreating }] = useCreateToppingCategoryMutation();
+  const [updateCategory, { isLoading: isUpdating }] = useUpdateToppingCategoryMutation();
+  const [deleteCategory, { isLoading: isDeleting }] = useDeleteToppingCategoryMutation();
+
+  useEffect(() => {
+    if (!isOpen) {
+      setName("");
+      setEditingId(null);
+      setEditingName("");
+      setCategoryToDelete(null);
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (isOpen && error) {
+      enqueueSnackbar(errorMessage(error, "Failed to load topping categories"), { variant: "error" });
+    }
+  }, [error, isOpen]);
+
+  const handleCreate = async (event) => {
+    event.preventDefault();
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    try {
+      await createCategory({ name: trimmed }).unwrap();
+      setName("");
+      enqueueSnackbar("Topping category created", { variant: "success" });
+    } catch (createError) {
+      enqueueSnackbar(errorMessage(createError, "Failed to create category"), { variant: "error" });
+    }
+  };
+
+  const handleRename = async (categoryId) => {
+    const trimmed = editingName.trim();
+    if (!trimmed) return;
+    try {
+      await updateCategory({ categoryId, name: trimmed }).unwrap();
+      setEditingId(null);
+      setEditingName("");
+      enqueueSnackbar("Topping category updated", { variant: "success" });
+    } catch (updateError) {
+      enqueueSnackbar(errorMessage(updateError, "Failed to update category"), { variant: "error" });
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!categoryToDelete) return;
+    try {
+      await deleteCategory(categoryToDelete._id).unwrap();
+      setCategoryToDelete(null);
+      enqueueSnackbar("Topping category deleted", { variant: "success" });
+    } catch (deleteError) {
+      enqueueSnackbar(errorMessage(deleteError, "Failed to delete category"), { variant: "error" });
+    }
+  };
+
+  return (
+    <>
+      <Modal isOpen={isOpen} onClose={onClose} title="Topping categories">
+        <form onSubmit={handleCreate} className="mb-4 flex gap-2">
+          <input
+            type="text"
+            value={name}
+            maxLength={50}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="New category name"
+            className="min-w-0 flex-1 px-3 py-2 bg-[#262626] border border-[#343434] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-brand"
+          />
+          <button
+            type="submit"
+            disabled={isCreating || name.trim().length === 0}
+            className="flex items-center gap-1 px-3 py-2 bg-brand text-[#f5f5f5] rounded-lg font-semibold hover:bg-brand-hover transition-colors disabled:opacity-50"
+          >
+            <MdAdd size={18} />
+            Add
+          </button>
+        </form>
+
+        {isLoading ? (
+          <p className="text-sm text-[#ababab]">Loading categories...</p>
+        ) : categories.length === 0 ? (
+          <p className="text-sm text-[#ababab]">No categories yet.</p>
+        ) : (
+          <ul className="space-y-2">
+            {categories.map((category) => (
+              <li
+                key={category._id}
+                className="flex items-center gap-2 rounded-lg border border-[#343434] bg-[#262626] px-3 py-2"
+              >
+                {editingId === category._id ? (
+                  <input
+                    type="text"
+                    value={editingName}
+                    maxLength={50}
+                    autoFocus
+                    onChange={(event) => setEditingName(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        handleRename(category._id);
+                      }
+                    }}
+                    className="min-w-0 flex-1 px-2 py-1 bg-[#1f1f1f] border border-[#343434] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-brand"
+                  />
+                ) : (
+                  <span className="min-w-0 flex-1 truncate text-[#f5f5f5]">{category.name}</span>
+                )}
+                {editingId === category._id ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleRename(category._id)}
+                      disabled={isUpdating}
+                      className="text-green-400 hover:text-green-300 disabled:opacity-50"
+                      title="Save"
+                    >
+                      <MdCheck size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingId(null);
+                        setEditingName("");
+                      }}
+                      className="text-[#ababab] hover:text-[#f5f5f5]"
+                      title="Cancel"
+                    >
+                      <MdClose size={18} />
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingId(category._id);
+                        setEditingName(category.name);
+                      }}
+                      className="text-brand hover:text-[#e09900]"
+                      title="Rename"
+                    >
+                      <MdEdit size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCategoryToDelete(category)}
+                      className="text-red-400 hover:text-red-300"
+                      title="Delete"
+                    >
+                      <MdDelete size={18} />
+                    </button>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Modal>
+
+      <DeleteConfirmationModal
+        isOpen={Boolean(categoryToDelete)}
+        onClose={() => setCategoryToDelete(null)}
+        onConfirm={handleDelete}
+        title="Delete category"
+        message={
+          categoryToDelete
+            ? `Delete "${categoryToDelete.name}"? This is blocked while toppings still use it.`
+            : ""
+        }
+        loading={isDeleting}
+      />
+    </>
+  );
+};
+
+ToppingCategoryModal.propTypes = {
+  isOpen: PropTypes.bool.isRequired,
+  onClose: PropTypes.func.isRequired,
+};
+
+export default ToppingCategoryModal;

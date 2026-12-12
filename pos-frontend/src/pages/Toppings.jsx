@@ -12,6 +12,7 @@ import {
   useGetToppingStoresQuery,
   useSaveToppingStoresMutation,
   useUpsertToppingStoreMutation,
+  useGetToppingCategoriesQuery,
 } from "../redux/api/endpoints/catalogEndpoints";
 import { useGetAllStoresQuery } from "../redux/api/endpoints/peopleEndpoints";
 import { unwrapList } from "../redux/api/queryResult";
@@ -20,6 +21,7 @@ import { formatVND } from "../utils";
 import Modal from "../components/shared/Modal";
 import DeleteConfirmationModal from "../components/shared/DeleteConfirmationModal";
 import ToppingRecipeModal from "../components/toppings/ToppingRecipeModal";
+import ToppingCategoryModal from "../components/toppings/ToppingCategoryModal";
 
 const storeIdOf = (store) => store?._id || store?.id;
 
@@ -44,6 +46,7 @@ const Toppings = () => {
   const [showModal, setShowModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showRecipeModal, setShowRecipeModal] = useState(false);
+  const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [selectedTopping, setSelectedTopping] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [filterCategory, setFilterCategory] = useState("");
@@ -53,11 +56,17 @@ const Toppings = () => {
     name: "",
     description: "",
     price: "",
-    category: "Kem"
+    category: ""
   });
   const [storeRows, setStoreRows] = useState([]);
 
-  const categories = ["Kem", "Matcha"];
+  const { data: toppingCategoriesResult, error: categoryError } = useGetToppingCategoriesQuery();
+  const loadedCategoryNames = unwrapList(toppingCategoriesResult).map((category) => category.name);
+  const categoryNames = loadedCategoryNames.length > 0
+    ? loadedCategoryNames
+    : categoryError
+      ? ["Kem", "Matcha"]
+      : [];
   const editingId = showModal && isEditing ? selectedTopping?._id : undefined;
 
   const { data: toppingsResult, isLoading, error } = useGetToppingsQuery({
@@ -87,6 +96,15 @@ const Toppings = () => {
     }
   }, [error]);
 
+  const firstCategoryName = categoryNames[0] || "";
+
+  useEffect(() => {
+    if (!showModal || isEditing || formData.category || !firstCategoryName) return;
+    setFormData((prev) => (
+      prev.category ? prev : { ...prev, category: firstCategoryName }
+    ));
+  }, [showModal, isEditing, formData.category, firstCategoryName]);
+
   const handleOpenModal = (topping = null) => {
     if (topping) {
       setSelectedTopping(topping);
@@ -104,7 +122,7 @@ const Toppings = () => {
         name: "",
         description: "",
         price: "",
-        category: "Kem"
+        category: categoryNames[0] || ""
       });
     }
     setStoreRows([]);
@@ -229,13 +247,22 @@ const Toppings = () => {
         <h1 className="text-xl sm:text-2xl font-bold text-[#f5f5f5] min-w-0">
           Toppings Management
         </h1>
-        <button
-          onClick={() => handleOpenModal()}
-          className="w-full sm:w-auto flex items-center justify-center gap-2 bg-brand text-[#f5f5f5] px-4 py-2 rounded-lg font-semibold hover:bg-brand-hover transition-colors whitespace-nowrap"
-        >
-          <MdAdd size={20} />
-          Add Topping
-        </button>
+        <div className="flex w-full sm:w-auto gap-2">
+          <button
+            type="button"
+            onClick={() => setShowCategoryModal(true)}
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-[#262626] border border-[#343434] text-[#f5f5f5] px-4 py-2 rounded-lg font-semibold hover:bg-[#343434] transition-colors whitespace-nowrap"
+          >
+            Categories
+          </button>
+          <button
+            onClick={() => handleOpenModal()}
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-brand text-[#f5f5f5] px-4 py-2 rounded-lg font-semibold hover:bg-brand-hover transition-colors whitespace-nowrap"
+          >
+            <MdAdd size={20} />
+            Add Topping
+          </button>
+        </div>
       </div>
 
       {/* Filters */}
@@ -246,7 +273,7 @@ const Toppings = () => {
           className="px-3 py-2 bg-[#262626] border border-[#343434] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-brand"
         >
           <option value="">All Categories</option>
-          {categories.map(category => (
+          {categoryNames.map(category => (
             <option key={category} value={category}>{category}</option>
           ))}
         </select>
@@ -389,7 +416,10 @@ const Toppings = () => {
                 className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-brand"
                 required
               >
-                {categories.map(category => (
+                {(categoryNames.includes(formData.category) || !formData.category
+                  ? categoryNames
+                  : [formData.category, ...categoryNames]
+                ).map(category => (
                   <option key={category} value={category}>{category}</option>
                 ))}
               </select>
@@ -482,6 +512,11 @@ const Toppings = () => {
         onConfirm={handleDelete}
         itemName={selectedTopping?.name}
         itemType="topping"
+      />
+
+      <ToppingCategoryModal
+        isOpen={showCategoryModal}
+        onClose={() => setShowCategoryModal(false)}
       />
 
       <ToppingRecipeModal
