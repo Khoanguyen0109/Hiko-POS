@@ -13,6 +13,8 @@
     "migrate:toppings:dry": "tsx seeds/migrateToppingsPerStore.ts",
     "migrate:shift-templates": "tsx scripts/migrate-shift-templates-per-store.ts",
     "migrate:shift-templates:execute": "tsx scripts/migrate-shift-templates-per-store.ts --execute",
+    "migrate:training": "tsx scripts/migrate-training.ts",
+    "migrate:training:execute": "tsx scripts/migrate-training.ts --execute",
     "build": "tsc",
     "test": "NODE_OPTIONS=--experimental-vm-modules jest",
     "test:watch": "jest --watch",

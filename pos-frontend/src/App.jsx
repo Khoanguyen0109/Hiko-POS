@@ -39,6 +39,7 @@ import {
   Customers,
   Docs,
   FeatureToggles,
+  Training,
 } from "./pages";
 import Header from "./components/shared/Header";
 import { useSelector, useDispatch } from "react-redux";
@@ -96,6 +97,7 @@ const COMPONENT_MAP = {
   Customers,
   Docs,
   FeatureToggles,
+  Training,
 };
 
 function Layout() {

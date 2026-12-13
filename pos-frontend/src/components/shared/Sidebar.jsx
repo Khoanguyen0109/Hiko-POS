@@ -20,6 +20,7 @@ import {
   MdCasino,
   MdQrCodeScanner,
   MdCompareArrows,
+  MdSchool,
 } from "react-icons/md";
 import { BiSolidDish } from "react-icons/bi";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -265,6 +266,11 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
           path: ROUTES.SCHEDULES,
           icon: <FaCalendarAlt size={18} />,
           label: "Schedules",
+        },
+        {
+          path: ROUTES.TRAINING,
+          icon: <MdSchool size={18} />,
+          label: "Training",
         },
         ...(canManage
           ? [

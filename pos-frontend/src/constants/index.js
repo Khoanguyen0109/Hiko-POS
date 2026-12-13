@@ -467,7 +467,8 @@ export const ROUTES = {
   REWARD_PROGRAMS: "/reward-programs",
   CUSTOMERS: "/customers",
   DOCS: "/docs",
-  FEATURE_TOGGLES: "/feature-toggles"
+  FEATURE_TOGGLES: "/feature-toggles",
+  TRAINING: "/training"
 };
 
 // Route configurations for optimized rendering
@@ -619,6 +620,10 @@ export const PROTECTED_ROUTES = [
   {
     path: ROUTES.FEATURE_TOGGLES,
     componentName: "FeatureToggles"
+  },
+  {
+    path: ROUTES.TRAINING,
+    componentName: "Training"
   }
 ];
 

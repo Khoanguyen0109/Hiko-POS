@@ -16,6 +16,7 @@ import {
   MdMenuBook,
   MdCasino,
   MdQrCodeScanner,
+  MdSchool,
 } from "react-icons/md";
 import { BiSolidDish } from "react-icons/bi";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -38,6 +39,7 @@ function buildMoreMenuSections({ isAdmin, canManage, canManageTickets }) {
       label: "Schedule",
       items: [
         { path: ROUTES.SCHEDULES, icon: <FaCalendarAlt size={18} />, label: "Schedules" },
+        { path: ROUTES.TRAINING, icon: <MdSchool size={18} />, label: "Training" },
         ...(canManage
           ? [
               {

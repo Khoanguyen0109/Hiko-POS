@@ -26,6 +26,7 @@ export const TAG_TYPES = [
   "Recipe",
   "Ticket",
   "Docs",
+  "Training",
 ];
 
 export const baseApi = createApi({

@@ -36,6 +36,21 @@ A full-featured **Restaurant POS System** built using the **MERN Stack** to stre
 ---
 <br>
 
+## 🗃️ **Database Migrations**
+
+Staff training checklists (`/api/training`) need their indexes and an empty day and self-learning list for each store. The script is idempotent and runs as a dry run unless you pass `--execute`:
+
+```bash
+cd pos-backend
+npm run migrate:training           # dry run: prints index and checklist changes
+npm run migrate:training:execute   # apply
+```
+
+On Railway: `railway run --service <backend-service> npx tsx scripts/migrate-training.ts --execute`. The API also creates missing lists on first read, so the app still works if the script has not run yet.
+
+---
+<br>
+
 ## 📺 **YouTube Playlist**
 
 🎬 Follow the complete tutorial series on building this Restaurant POS System on YouTube:  
