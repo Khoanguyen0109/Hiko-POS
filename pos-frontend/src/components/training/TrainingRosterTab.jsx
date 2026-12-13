@@ -70,7 +70,7 @@ const TrainingRosterTab = ({ scope }) => {
       ) : members.length === 0 ? (
         <EmptyState icon={MdSearch} title="No matches" message={`Nobody matches "${search}".`} />
       ) : (
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
           {members.map((member) => (
             <TrainingMemberCard
               key={member.user._id}

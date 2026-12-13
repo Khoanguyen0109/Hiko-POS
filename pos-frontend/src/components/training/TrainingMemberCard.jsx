@@ -11,7 +11,7 @@ const TrainingMemberCard = ({ member, onSelect }) => {
     <button
       type="button"
       onClick={() => onSelect(member)}
-      className="w-full rounded-xl border border-[#343434] bg-[#262626] p-4 text-left transition-colors hover:border-brand/50 active:bg-[#2e2e2e]"
+      className="flex h-full w-full flex-col rounded-xl border border-[#343434] bg-[#262626] p-4 text-left transition-colors hover:border-brand/50 active:bg-[#2e2e2e]"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
@@ -37,7 +37,7 @@ const TrainingMemberCard = ({ member, onSelect }) => {
         <PersonChips people={member.buddies} />
       </div>
 
-      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="mt-auto grid grid-cols-1 gap-3 pt-3">
         <TrainingProgressBar
           label="Self-learning"
           value={member.self?.checked ?? 0}
