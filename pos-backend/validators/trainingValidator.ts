@@ -6,7 +6,7 @@ import { isValidDateString } from "../utils/trainingSchedule.js";
 
 const OBJECT_ID_PATTERN = /^[a-f\d]{24}$/i;
 
-const checklistItemSchema = z.object({
+const checklistSubItemSchema = z.object({
   _id: z.string().nullish(),
   title: z
     .string({ error: "Title is required" })
@@ -19,7 +19,11 @@ const checklistItemSchema = z.object({
     .max(2000, "Detail must not exceed 2000 characters")
     .nullish()
     .transform((value) => value ?? ""),
+});
+
+const checklistItemSchema = checklistSubItemSchema.extend({
   dayNumber: z.unknown().optional(),
+  subItems: z.array(checklistSubItemSchema).max(50, "Too many sub-items").optional(),
 });
 
 const checklistBodySchema = z.object({
@@ -84,7 +88,17 @@ export function parseChecklistItems(type: TrainingChecklistType, body: unknown):
       }
       dayNumber = parsedDay.data;
     }
-    return { _id: item._id ?? null, title: item.title, detail: item.detail, dayNumber };
+    return {
+      _id: item._id ?? null,
+      title: item.title,
+      detail: item.detail,
+      dayNumber,
+      subItems: (item.subItems ?? []).map((subItem) => ({
+        _id: subItem._id ?? null,
+        title: subItem.title,
+        detail: subItem.detail,
+      })),
+    };
   });
 }
 

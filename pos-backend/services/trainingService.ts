@@ -1,5 +1,5 @@
 import createHttpError from "http-errors";
-import type { Types } from "mongoose";
+import mongoose, { type Types } from "mongoose";
 import StoreUser from "../models/storeUserModel.js";
 import User from "../models/userModel.js";
 import TrainingChecklist, {
@@ -33,6 +33,7 @@ export interface TrainingItemView {
   detail: string;
   sortOrder: number;
   dayNumber: number | null;
+  subItems: TrainingItemView[];
 }
 
 export interface ChecklistView {
@@ -41,10 +42,11 @@ export interface ChecklistView {
   items: TrainingItemView[];
 }
 
-export interface CheckedItemView extends TrainingItemView {
+export interface CheckedItemView extends Omit<TrainingItemView, "subItems"> {
   checked: boolean;
   checkedAt: string | null;
   checkedBy: PersonRef | null;
+  subItems: CheckedItemView[];
 }
 
 export interface TrainingDayView {
@@ -102,11 +104,15 @@ export interface TrainingViewer {
   timezone: string;
 }
 
-export interface ChecklistItemInput {
+export interface ChecklistSubItemInput {
   _id?: string | null;
   title: string;
   detail: string;
+}
+
+export interface ChecklistItemInput extends ChecklistSubItemInput {
   dayNumber: number | null;
+  subItems?: ChecklistSubItemInput[];
 }
 
 // ─── Internal lean shapes ──────────────────────────────────────────────────
@@ -124,6 +130,7 @@ interface ItemLean {
   detail?: string | null;
   sortOrder?: number | null;
   dayNumber?: number | null;
+  parent?: Types.ObjectId | null;
 }
 
 interface AssignmentLean {
@@ -175,7 +182,7 @@ const toPersonRef = (person: { _id: Types.ObjectId | string; name?: string | nul
 const compareItems = (a: ItemLean, b: ItemLean): number =>
   (a.dayNumber ?? 0) - (b.dayNumber ?? 0) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
 
-const serializeItem = (item: ItemLean): TrainingItemView => ({
+const serializeItemFields = (item: ItemLean): Omit<TrainingItemView, "subItems"> => ({
   _id: String(item._id),
   title: item.title,
   detail: item.detail ?? "",
@@ -183,15 +190,59 @@ const serializeItem = (item: ItemLean): TrainingItemView => ({
   dayNumber: item.type === "day" ? item.dayNumber ?? null : null,
 });
 
-const toCheckedItem = (item: ItemLean, checks: Map<string, CheckState>): CheckedItemView => {
+const groupItemsByParent = (items: ItemLean[]): { roots: ItemLean[]; childrenByParent: Map<string, ItemLean[]> } => {
+  const childrenByParent = new Map<string, ItemLean[]>();
+  const roots: ItemLean[] = [];
+  for (const item of items) {
+    const parentId = item.parent ? String(item.parent) : "";
+    if (!parentId) {
+      roots.push(item);
+      continue;
+    }
+    const siblings = childrenByParent.get(parentId) ?? [];
+    siblings.push(item);
+    childrenByParent.set(parentId, siblings);
+  }
+  roots.sort(compareItems);
+  for (const siblings of childrenByParent.values()) {
+    siblings.sort(compareItems);
+  }
+  return { roots, childrenByParent };
+};
+
+const serializeItem = (item: ItemLean, childrenByParent: Map<string, ItemLean[]>): TrainingItemView => ({
+  ...serializeItemFields(item),
+  subItems: (childrenByParent.get(String(item._id)) ?? []).map((child) => ({
+    ...serializeItemFields(child),
+    subItems: [],
+  })),
+});
+
+const toCheckedItem = (
+  item: ItemLean,
+  checks: Map<string, CheckState>,
+  children: ItemLean[] = []
+): CheckedItemView => {
   const check = checks.get(String(item._id));
+  const subItems = children.map((child) => toCheckedItem(child, checks));
+  const allChildrenChecked = subItems.length > 0 && subItems.every((child) => child.checked);
+  const checked = subItems.length > 0 ? allChildrenChecked : Boolean(check);
   return {
-    ...serializeItem(item),
-    checked: Boolean(check),
-    checkedAt: check?.checkedAt ? check.checkedAt.toISOString() : null,
-    checkedBy: check?.checkedBy ?? null,
+    ...serializeItemFields(item),
+    subItems,
+    checked,
+    checkedAt: checked && check?.checkedAt ? check.checkedAt.toISOString() : null,
+    checkedBy: checked && check?.checkedBy ? check.checkedBy : null,
   };
 };
+
+const nestCheckedItems = (items: ItemLean[], checks: Map<string, CheckState>): CheckedItemView[] => {
+  const { roots, childrenByParent } = groupItemsByParent(items);
+  return roots.map((item) => toCheckedItem(item, checks, childrenByParent.get(String(item._id)) ?? []));
+};
+
+const flattenCheckedItems = (items: CheckedItemView[]): CheckedItemView[] =>
+  items.flatMap((item) => [item, ...flattenCheckedItems(item.subItems ?? [])]);
 
 // ─── Checklists ────────────────────────────────────────────────────────────
 
@@ -243,11 +294,14 @@ async function loadTrainingItems(storeId: string): Promise<TrainingItemsByType> 
   };
 }
 
-const toChecklistView = (entry: { checklist: ChecklistLean; items: ItemLean[] }): ChecklistView => ({
-  _id: String(entry.checklist._id),
-  type: entry.checklist.type,
-  items: entry.items.map(serializeItem),
-});
+const toChecklistView = (entry: { checklist: ChecklistLean; items: ItemLean[] }): ChecklistView => {
+  const { roots, childrenByParent } = groupItemsByParent(entry.items);
+  return {
+    _id: String(entry.checklist._id),
+    type: entry.checklist.type,
+    items: roots.map((item) => serializeItem(item, childrenByParent)),
+  };
+};
 
 export async function getChecklists(
   storeId: string
@@ -275,24 +329,49 @@ export async function replaceChecklistItems(
     .lean<Array<{ _id: Types.ObjectId }>>();
   const existingIds = new Set(existingItems.map((item) => String(item._id)));
   const keptIds = new Set<string>();
+  const claimedIds = new Set<string>();
 
-  const updates: Array<{ id: string; fields: Record<string, unknown> }> = [];
-  const creates: Array<Record<string, unknown>> = [];
+  const resolveItemId = (rawId: string | null | undefined): string => {
+    const itemId = rawId ? String(rawId) : "";
+    if (itemId && existingIds.has(itemId) && !claimedIds.has(itemId)) {
+      claimedIds.add(itemId);
+      return itemId;
+    }
+    const createdId = new mongoose.Types.ObjectId().toString();
+    claimedIds.add(createdId);
+    return createdId;
+  };
+
+  const writes: Array<{ id: string; fields: Record<string, unknown> }> = [];
 
   items.forEach((item, index) => {
-    const fields = {
-      title: item.title,
-      detail: item.detail,
-      sortOrder: index,
-      dayNumber: type === "day" ? item.dayNumber : null,
-    };
-    const itemId = item._id ? String(item._id) : "";
-    if (itemId && existingIds.has(itemId) && !keptIds.has(itemId)) {
-      keptIds.add(itemId);
-      updates.push({ id: itemId, fields });
-      return;
-    }
-    creates.push({ ...fields, store: storeId, checklist: checklist._id, type });
+    const parentId = resolveItemId(item._id);
+    keptIds.add(parentId);
+    const dayNumber = type === "day" ? item.dayNumber : null;
+    writes.push({
+      id: parentId,
+      fields: {
+        title: item.title,
+        detail: item.detail,
+        sortOrder: index,
+        dayNumber,
+        parent: null,
+      },
+    });
+    (item.subItems ?? []).forEach((subItem, subIndex) => {
+      const subId = resolveItemId(subItem._id);
+      keptIds.add(subId);
+      writes.push({
+        id: subId,
+        fields: {
+          title: subItem.title,
+          detail: subItem.detail,
+          sortOrder: subIndex,
+          dayNumber,
+          parent: parentId,
+        },
+      });
+    });
   });
 
   const removedIds = [...existingIds].filter((id) => !keptIds.has(id));
@@ -301,19 +380,19 @@ export async function replaceChecklistItems(
     await TrainingCheck.deleteMany({ item: { $in: removedIds }, store: storeId });
   }
 
-  if (updates.length > 0) {
+  if (writes.length > 0) {
     await TrainingItem.bulkWrite(
-      updates.map(({ id, fields }) => ({
+      writes.map(({ id, fields }) => ({
         updateOne: {
-          filter: { _id: id, store: storeId, checklist: checklist._id },
-          update: { $set: fields },
+          filter: { _id: id, store: storeId },
+          update: {
+            $set: fields,
+            $setOnInsert: { store: storeId, checklist: checklist._id, type },
+          },
+          upsert: true,
         },
       }))
     );
-  }
-
-  if (creates.length > 0) {
-    await TrainingItem.insertMany(creates);
   }
 
   await TrainingChecklist.updateOne({ _id: checklist._id }, { $set: { updatedBy: editorId } });
@@ -406,7 +485,7 @@ function computeProgress(
   startDate: string | null,
   today: string
 ): Pick<MemberDetail, "self" | "day"> {
-  const selfItems = items.self.items.map((item) => toCheckedItem(item, checks));
+  const selfItems = nestCheckedItems(items.self.items, checks);
 
   const itemsByDay = new Map<number, ItemLean[]>();
   for (const item of items.day.items) {
@@ -418,8 +497,9 @@ function computeProgress(
 
   const dayNumbers = [...itemsByDay.keys()].sort((a, b) => a - b);
   const days: TrainingDayView[] = dayNumbers.map((dayNumber) => {
-    const dayItems = (itemsByDay.get(dayNumber) ?? []).map((item) => toCheckedItem(item, checks));
+    const dayItems = nestCheckedItems(itemsByDay.get(dayNumber) ?? [], checks);
     const date = getDayDate(startDate, dayNumber);
+    const flatDayItems = flattenCheckedItems(dayItems);
     return {
       dayNumber,
       date,
@@ -433,13 +513,14 @@ function computeProgress(
     };
   });
 
-  const allDayItems = days.flatMap((day) => day.items);
+  const allDayItems = days.flatMap((day) => flattenCheckedItems(day.items));
+  const allSelfItems = flattenCheckedItems(selfItems);
   const maxDayNumber = dayNumbers.length > 0 ? dayNumbers[dayNumbers.length - 1] : 0;
 
   return {
     self: {
-      checked: selfItems.filter((item) => item.checked).length,
-      total: selfItems.length,
+      checked: allSelfItems.filter((item) => item.checked).length,
+      total: allSelfItems.length,
       items: selfItems,
     },
     day: {
@@ -651,25 +732,70 @@ export async function updateMemberAssignment(
   return buildMemberDetail(viewer, member, { startDate: input.startDate, activeBuddyIds });
 }
 
-async function setItemCheck(
+async function setItemChecks(
   storeId: string,
   memberId: string,
-  itemId: string,
+  itemIds: string[],
   checked: boolean,
   checkedById: string
 ): Promise<void> {
-  if (!checked) {
-    await TrainingCheck.deleteOne({ store: storeId, user: memberId, item: itemId });
+  const uniqueIds = [...new Set(itemIds)];
+  if (uniqueIds.length === 0) {
     return;
   }
-  await TrainingCheck.updateOne(
-    { store: storeId, user: memberId, item: itemId },
-    {
-      $set: { checkedBy: checkedById, checkedAt: new Date() },
-      $setOnInsert: { store: storeId, user: memberId, item: itemId },
-    },
-    { upsert: true }
+  if (!checked) {
+    await TrainingCheck.deleteMany({ store: storeId, user: memberId, item: { $in: uniqueIds } });
+    return;
+  }
+  await TrainingCheck.bulkWrite(
+    uniqueIds.map((itemId) => ({
+      updateOne: {
+        filter: { store: storeId, user: memberId, item: itemId },
+        update: {
+          $set: { checkedBy: checkedById, checkedAt: new Date() },
+          $setOnInsert: { store: storeId, user: memberId, item: itemId },
+        },
+        upsert: true,
+      },
+    }))
   );
+}
+
+async function applyItemToggle(
+  storeId: string,
+  memberId: string,
+  item: ItemLean,
+  checked: boolean,
+  checkedById: string
+): Promise<void> {
+  const parentId = item.parent ? String(item.parent) : null;
+  const children = await TrainingItem.find({ store: storeId, parent: parentId ?? item._id })
+    .select("_id")
+    .lean<Array<{ _id: Types.ObjectId }>>();
+
+  if (!parentId) {
+    await setItemChecks(
+      storeId,
+      memberId,
+      [String(item._id), ...children.map((child) => String(child._id))],
+      checked,
+      checkedById
+    );
+    return;
+  }
+
+  await setItemChecks(storeId, memberId, [String(item._id)], checked, checkedById);
+  const siblingIds = children.map((child) => String(child._id));
+  const siblingChecks = await TrainingCheck.find({
+    store: storeId,
+    user: memberId,
+    item: { $in: siblingIds },
+  })
+    .select("item")
+    .lean<Array<{ item: Types.ObjectId }>>();
+  const checkedSiblingIds = new Set(siblingChecks.map((check) => String(check.item)));
+  const allChildrenChecked = siblingIds.length > 0 && siblingIds.every((id) => checkedSiblingIds.has(id));
+  await setItemChecks(storeId, memberId, [parentId], allChildrenChecked, checkedById);
 }
 
 export async function toggleOwnSelfItem(
@@ -677,11 +803,13 @@ export async function toggleOwnSelfItem(
   itemId: string,
   checked: boolean
 ): Promise<MemberDetail> {
-  const item = await TrainingItem.exists({ _id: itemId, store: viewer.storeId, type: "self" });
+  const item = await TrainingItem.findOne({ _id: itemId, store: viewer.storeId, type: "self" })
+    .select("_id parent type dayNumber")
+    .lean<ItemLean>();
   if (!item) {
     throw createHttpError(400, "Item is not a self-learning item of this store");
   }
-  await setItemCheck(viewer.storeId, viewer.userId, itemId, checked, viewer.userId);
+  await applyItemToggle(viewer.storeId, viewer.userId, item, checked, viewer.userId);
   return buildMemberDetail(viewer, { _id: viewer.userId, name: viewer.name });
 }
 
@@ -693,7 +821,7 @@ export async function toggleMemberItem(
 ): Promise<MemberDetail> {
   const member = await resolveMember(viewer, userId);
   const item = await TrainingItem.findOne({ _id: itemId, store: viewer.storeId })
-    .select("_id checklist type title dayNumber")
+    .select("_id checklist type title dayNumber parent")
     .lean<ItemLean>();
   if (!item) {
     throw createHttpError(404, "Training item not found");
@@ -706,7 +834,12 @@ export async function toggleMemberItem(
     if (!permissions.canToggleDay) {
       throw createHttpError(403, "You cannot mark day items for this member");
     }
-    const dayDate = getDayDate(assignment.startDate, item.dayNumber ?? 1);
+    let dayNumber = item.dayNumber ?? null;
+    if (!dayNumber && item.parent) {
+      const parentItem = await TrainingItem.findById(item.parent).select("dayNumber").lean<{ dayNumber?: number | null }>();
+      dayNumber = parentItem?.dayNumber ?? null;
+    }
+    const dayDate = getDayDate(assignment.startDate, dayNumber ?? 1);
     if (!isDayOpen(dayDate, getStoreToday(viewer.timezone))) {
       throw createHttpError(400, "This day is locked");
     }
@@ -714,6 +847,6 @@ export async function toggleMemberItem(
     throw createHttpError(403, "You cannot mark self-learning items for this member");
   }
 
-  await setItemCheck(viewer.storeId, member._id, itemId, checked, viewer.userId);
+  await applyItemToggle(viewer.storeId, member._id, item, checked, viewer.userId);
   return buildMemberDetail(viewer, member, assignment);
 }

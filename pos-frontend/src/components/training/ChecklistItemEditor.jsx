@@ -1,9 +1,71 @@
 import { useState } from "react";
 import PropTypes from "prop-types";
-import { MdArrowDownward, MdArrowUpward, MdDeleteOutline } from "react-icons/md";
+import { MdAdd, MdArrowDownward, MdArrowUpward, MdDeleteOutline } from "react-icons/md";
 
 const iconButtonClass =
   "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#ababab] transition-colors hover:bg-[#343434] hover:text-[#f5f5f5] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent";
+
+const TitleRow = ({
+  value,
+  positionLabel,
+  ariaLabel,
+  placeholder,
+  isFirst,
+  isLast,
+  onChange,
+  onMove,
+  onDelete,
+}) => (
+  <div className="flex items-center gap-1">
+    <span className="w-6 shrink-0 text-center text-xs text-[#6a6a6a]">{positionLabel}</span>
+    <input
+      type="text"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      placeholder={placeholder}
+      aria-label={ariaLabel}
+      className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-[#343434] bg-[#262626] px-3 text-sm text-[#f5f5f5] placeholder-[#6a6a6a] focus:border-brand focus:outline-none"
+    />
+    <button
+      type="button"
+      onClick={() => onMove(-1)}
+      disabled={isFirst}
+      aria-label="Move up"
+      className={iconButtonClass}
+    >
+      <MdArrowUpward size={18} />
+    </button>
+    <button
+      type="button"
+      onClick={() => onMove(1)}
+      disabled={isLast}
+      aria-label="Move down"
+      className={iconButtonClass}
+    >
+      <MdArrowDownward size={18} />
+    </button>
+    <button
+      type="button"
+      onClick={onDelete}
+      aria-label="Delete item"
+      className={`${iconButtonClass} hover:text-red-400`}
+    >
+      <MdDeleteOutline size={18} />
+    </button>
+  </div>
+);
+
+TitleRow.propTypes = {
+  value: PropTypes.string.isRequired,
+  positionLabel: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+  ariaLabel: PropTypes.string.isRequired,
+  placeholder: PropTypes.string.isRequired,
+  isFirst: PropTypes.bool.isRequired,
+  isLast: PropTypes.bool.isRequired,
+  onChange: PropTypes.func.isRequired,
+  onMove: PropTypes.func.isRequired,
+  onDelete: PropTypes.func.isRequired,
+};
 
 const ChecklistItemEditor = ({
   item,
@@ -13,48 +75,25 @@ const ChecklistItemEditor = ({
   onChange,
   onMove,
   onDelete,
+  onAddSubItem,
+  onMoveSubItem,
 }) => {
   const [showDetail, setShowDetail] = useState(Boolean(item.detail));
+  const subItems = item.subItems || [];
 
   return (
     <li className="space-y-2 rounded-lg border border-[#343434] bg-[#1f1f1f] p-2">
-      <div className="flex items-center gap-1">
-        <span className="w-6 shrink-0 text-center text-xs text-[#6a6a6a]">{position}</span>
-        <input
-          type="text"
-          value={item.title}
-          onChange={(event) => onChange(item.key, { title: event.target.value })}
-          placeholder="Item title"
-          aria-label={`Item ${position} title`}
-          className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-[#343434] bg-[#262626] px-3 text-sm text-[#f5f5f5] placeholder-[#6a6a6a] focus:border-brand focus:outline-none"
-        />
-        <button
-          type="button"
-          onClick={() => onMove(item.key, -1)}
-          disabled={isFirst}
-          aria-label="Move up"
-          className={iconButtonClass}
-        >
-          <MdArrowUpward size={18} />
-        </button>
-        <button
-          type="button"
-          onClick={() => onMove(item.key, 1)}
-          disabled={isLast}
-          aria-label="Move down"
-          className={iconButtonClass}
-        >
-          <MdArrowDownward size={18} />
-        </button>
-        <button
-          type="button"
-          onClick={() => onDelete(item.key)}
-          aria-label="Delete item"
-          className={`${iconButtonClass} hover:text-red-400`}
-        >
-          <MdDeleteOutline size={18} />
-        </button>
-      </div>
+      <TitleRow
+        value={item.title}
+        positionLabel={position}
+        ariaLabel={`Item ${position} title`}
+        placeholder="Item title"
+        isFirst={isFirst}
+        isLast={isLast}
+        onChange={(title) => onChange(item.key, { title })}
+        onMove={(direction) => onMove(item.key, direction)}
+        onDelete={() => onDelete(item.key)}
+      />
 
       {showDetail ? (
         <textarea
@@ -76,6 +115,35 @@ const ChecklistItemEditor = ({
           {showDetail ? "Hide detail" : "+ Add detail"}
         </button>
       ) : null}
+
+      {subItems.length > 0 ? (
+        <ul className="ml-4 space-y-2 border-l border-[#343434] pl-3">
+          {subItems.map((subItem, index) => (
+            <li key={subItem.key} className="space-y-1">
+              <TitleRow
+                value={subItem.title}
+                positionLabel={`${position}.${index + 1}`}
+                ariaLabel={`Item ${position} sub-item ${index + 1} title`}
+                placeholder="Sub-item title"
+                isFirst={index === 0}
+                isLast={index === subItems.length - 1}
+                onChange={(title) => onChange(subItem.key, { title })}
+                onMove={(direction) => onMoveSubItem(item.key, subItem.key, direction)}
+                onDelete={() => onDelete(subItem.key)}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      <button
+        type="button"
+        onClick={() => onAddSubItem(item.key)}
+        className="ml-7 flex min-h-[36px] items-center gap-1 text-xs font-medium text-[#ababab] hover:text-brand"
+      >
+        <MdAdd size={16} />
+        Add sub-item
+      </button>
     </li>
   );
 };
@@ -85,6 +153,12 @@ ChecklistItemEditor.propTypes = {
     key: PropTypes.string.isRequired,
     title: PropTypes.string.isRequired,
     detail: PropTypes.string.isRequired,
+    subItems: PropTypes.arrayOf(
+      PropTypes.shape({
+        key: PropTypes.string.isRequired,
+        title: PropTypes.string.isRequired,
+      })
+    ),
   }).isRequired,
   position: PropTypes.number.isRequired,
   isFirst: PropTypes.bool.isRequired,
@@ -92,6 +166,8 @@ ChecklistItemEditor.propTypes = {
   onChange: PropTypes.func.isRequired,
   onMove: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
+  onAddSubItem: PropTypes.func.isRequired,
+  onMoveSubItem: PropTypes.func.isRequired,
 };
 
 export default ChecklistItemEditor;

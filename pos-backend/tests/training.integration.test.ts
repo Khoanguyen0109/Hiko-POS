@@ -351,4 +351,47 @@ describe("/api/training", () => {
     const me = await api("get", "/me", trainee);
     expect(me.body.data.self).toMatchObject({ checked: 1, total: 1 });
   });
+
+  it("saves nested sub-items and rolls parent and child checks together", async () => {
+    const saved = await api("put", "/checklists/self", admin).send({
+      items: [
+        {
+          title: "Open the store",
+          subItems: [{ title: "Lights" }, { title: "Music" }],
+        },
+        { title: "Read the handbook" },
+      ],
+    });
+    expect(saved.status).toBe(200);
+    const parent = saved.body.data.items[0];
+    expect(parent.subItems.map((item: ItemBody) => item.title)).toEqual(["Lights", "Music"]);
+    expect(saved.body.data.items).toHaveLength(2);
+
+    const lightsId = parent.subItems[0]._id as string;
+    const musicId = parent.subItems[1]._id as string;
+
+    const checkParent = await api("patch", `/me/self/${parent._id}`, trainee).send({ checked: true });
+    expect(checkParent.status).toBe(200);
+    expect(checkParent.body.data.self).toMatchObject({ checked: 3, total: 4 });
+    expect(checkParent.body.data.self.items[0].checked).toBe(true);
+    expect(checkParent.body.data.self.items[0].subItems.every((item: { checked: boolean }) => item.checked)).toBe(
+      true
+    );
+
+    const uncheckChild = await api("patch", `/me/self/${lightsId}`, trainee).send({ checked: false });
+    expect(uncheckChild.body.data.self.items[0].checked).toBe(false);
+    expect(uncheckChild.body.data.self.items[0].subItems[0].checked).toBe(false);
+    expect(uncheckChild.body.data.self.items[0].subItems[1].checked).toBe(true);
+
+    await api("patch", `/me/self/${lightsId}`, trainee).send({ checked: true });
+    const allChildren = await api("patch", `/me/self/${musicId}`, trainee).send({ checked: true });
+    expect(allChildren.body.data.self.items[0].checked).toBe(true);
+
+    const removed = await api("put", "/checklists/self", admin).send({
+      items: [{ _id: parent._id, title: "Open the store", subItems: [{ _id: lightsId, title: "Lights" }] }],
+    });
+    expect(removed.status).toBe(200);
+    expect(removed.body.data.items[0].subItems).toHaveLength(1);
+    expect(await TrainingCheck.countDocuments({ store: storeId, item: musicId })).toBe(0);
+  });
 });

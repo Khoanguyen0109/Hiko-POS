@@ -37,8 +37,8 @@ const trainingItemSchema = new mongoose.Schema({
         type: Number,
         min: 1,
         default: null,
-        required: function (this: { type?: string }) {
-            return this.type === "day";
+        required: function (this: { type?: string; parent?: unknown }) {
+            return this.type === "day" && !this.parent;
         },
         validate: {
             validator: function (this: { type?: string }, value: number | null | undefined) {
@@ -49,9 +49,15 @@ const trainingItemSchema = new mongoose.Schema({
             },
             message: "dayNumber must be a whole number on day items and empty on self-learning items"
         }
+    },
+    parent: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "TrainingItem",
+        default: null
     }
 }, { timestamps: true });
 
 trainingItemSchema.index({ checklist: 1, dayNumber: 1, sortOrder: 1 });
+trainingItemSchema.index({ parent: 1, sortOrder: 1 });
 
 export default mongoose.model("TrainingItem", trainingItemSchema);

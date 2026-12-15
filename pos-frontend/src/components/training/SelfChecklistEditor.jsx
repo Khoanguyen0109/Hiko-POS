@@ -2,7 +2,7 @@ import PropTypes from "prop-types";
 import { MdAdd } from "react-icons/md";
 import ChecklistItemEditor from "./ChecklistItemEditor";
 
-const SelfChecklistEditor = ({ items, onChange, onMove, onDelete, onAdd }) => (
+const SelfChecklistEditor = ({ items, onChange, onMove, onDelete, onAdd, onAddSubItem, onMoveSubItem }) => (
   <div className="space-y-3 rounded-xl border border-[#343434] bg-[#262626] p-3">
     {items.length === 0 ? (
       <p className="px-1 py-4 text-center text-sm text-[#ababab]">No self-learning items yet.</p>
@@ -18,6 +18,8 @@ const SelfChecklistEditor = ({ items, onChange, onMove, onDelete, onAdd }) => (
             onChange={onChange}
             onMove={onMove}
             onDelete={onDelete}
+            onAddSubItem={onAddSubItem}
+            onMoveSubItem={onMoveSubItem}
           />
         ))}
       </ul>
@@ -39,6 +41,8 @@ SelfChecklistEditor.propTypes = {
   onMove: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
   onAdd: PropTypes.func.isRequired,
+  onAddSubItem: PropTypes.func.isRequired,
+  onMoveSubItem: PropTypes.func.isRequired,
 };
 
 export default SelfChecklistEditor;

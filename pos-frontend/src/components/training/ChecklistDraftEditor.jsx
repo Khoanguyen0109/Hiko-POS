@@ -9,13 +9,17 @@ import SelfChecklistEditor from "./SelfChecklistEditor";
 import DayChecklistEditor from "./DayChecklistEditor";
 import {
   CHECKLIST_TYPES,
+  addDraftSubItem,
   countRemovedItems,
+  deleteDraftNode,
   hasEmptyTitle,
   insertDraftItemInDay,
   isDraftChanged,
   moveDraftItem,
+  moveDraftSubItem,
   toDraftItems,
   toPayloadItems,
+  updateDraftNode,
 } from "./checklistDraft";
 import { getErrorMessage } from "./trainingUtils";
 
@@ -45,11 +49,13 @@ const ChecklistDraftEditor = ({ checklists }) => {
     setDrafts((current) => ({ ...current, [segment]: updater(current[segment]) }));
   };
 
-  const handleChange = (key, patch) =>
-    updateDraft((items) => items.map((item) => (item.key === key ? { ...item, ...patch } : item)));
+  const handleChange = (key, patch) => updateDraft((items) => updateDraftNode(items, key, patch));
   const handleMove = (key, direction) => updateDraft((items) => moveDraftItem(items, key, direction));
-  const handleDelete = (key) => updateDraft((items) => items.filter((item) => item.key !== key));
+  const handleDelete = (key) => updateDraft((items) => deleteDraftNode(items, key));
   const handleAdd = (dayNumber) => updateDraft((items) => insertDraftItemInDay(items, dayNumber));
+  const handleAddSubItem = (parentKey) => updateDraft((items) => addDraftSubItem(items, parentKey));
+  const handleMoveSubItem = (parentKey, key, direction) =>
+    updateDraft((items) => moveDraftSubItem(items, parentKey, key, direction));
 
   const handleDiscard = () => setDrafts(buildDrafts(checklists));
 
@@ -96,6 +102,8 @@ const ChecklistDraftEditor = ({ checklists }) => {
     onMove: handleMove,
     onDelete: handleDelete,
     onAdd: handleAdd,
+    onAddSubItem: handleAddSubItem,
+    onMoveSubItem: handleMoveSubItem,
   };
 
   return (
@@ -108,7 +116,7 @@ const ChecklistDraftEditor = ({ checklists }) => {
           Changes apply to every member of this store.
         </p>
         {hasInvalidTitle ? (
-          <p className="text-xs text-red-400">Fill in every item title before saving.</p>
+          <p className="text-xs text-red-400">Fill in every item and sub-item title before saving.</p>
         ) : null}
         <div className="flex flex-wrap justify-end gap-2">
           <Button

@@ -3,7 +3,7 @@ import { MdAdd } from "react-icons/md";
 import ChecklistItemEditor from "./ChecklistItemEditor";
 import { groupDraftItemsByDay } from "./checklistDraft";
 
-const DayChecklistEditor = ({ items, onChange, onMove, onDelete, onAdd }) => {
+const DayChecklistEditor = ({ items, onChange, onMove, onDelete, onAdd, onAddSubItem, onMoveSubItem }) => {
   const dayGroups = groupDraftItemsByDay(items);
   const nextDayNumber =
     dayGroups.length > 0 ? dayGroups[dayGroups.length - 1].dayNumber + 1 : 1;
@@ -38,6 +38,8 @@ const DayChecklistEditor = ({ items, onChange, onMove, onDelete, onAdd }) => {
                 onChange={onChange}
                 onMove={onMove}
                 onDelete={onDelete}
+                onAddSubItem={onAddSubItem}
+                onMoveSubItem={onMoveSubItem}
               />
             ))}
           </ul>
@@ -75,6 +77,8 @@ DayChecklistEditor.propTypes = {
   onMove: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
   onAdd: PropTypes.func.isRequired,
+  onAddSubItem: PropTypes.func.isRequired,
+  onMoveSubItem: PropTypes.func.isRequired,
 };
 
 export default DayChecklistEditor;

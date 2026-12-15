@@ -1,9 +1,10 @@
 import PropTypes from "prop-types";
 import { MdCheck, MdLock } from "react-icons/md";
 
-const TrainingCheckRow = ({ item, disabled = false, locked = false, onToggle }) => {
+const TrainingCheckRow = ({ item, disabled = false, locked = false, onToggle, nested = false }) => {
   const isChecked = Boolean(item.checked);
   const canToggle = !disabled && !locked && Boolean(onToggle);
+  const subItems = item.subItems || [];
 
   const checkbox = locked ? (
     <span className="flex h-7 w-7 items-center justify-center text-[#6a6a6a]" aria-hidden="true">
@@ -45,27 +46,43 @@ const TrainingCheckRow = ({ item, disabled = false, locked = false, onToggle }) 
     </>
   );
 
-  if (locked) {
-    return (
-      <li className="flex min-h-[56px] items-start gap-2 px-2 py-1.5 opacity-50">{content}</li>
-    );
-  }
+  const rowClass = nested ? "min-h-[48px]" : "min-h-[56px]";
+
+  const row = locked ? (
+    <div className={`flex ${rowClass} items-start gap-2 px-2 py-1.5 opacity-50`}>{content}</div>
+  ) : (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={isChecked}
+      aria-disabled={!canToggle}
+      disabled={!canToggle}
+      onClick={() => onToggle(item, !isChecked)}
+      className={`flex ${rowClass} w-full items-start gap-2 rounded-lg px-2 py-1.5 transition-colors ${
+        canToggle ? "hover:bg-[#2e2e2e] active:bg-[#343434]" : "cursor-default"
+      }`}
+    >
+      {content}
+    </button>
+  );
 
   return (
     <li>
-      <button
-        type="button"
-        role="checkbox"
-        aria-checked={isChecked}
-        aria-disabled={!canToggle}
-        disabled={!canToggle}
-        onClick={() => onToggle(item, !isChecked)}
-        className={`flex min-h-[56px] w-full items-start gap-2 rounded-lg px-2 py-1.5 transition-colors ${
-          canToggle ? "hover:bg-[#2e2e2e] active:bg-[#343434]" : "cursor-default"
-        }`}
-      >
-        {content}
-      </button>
+      {row}
+      {subItems.length > 0 ? (
+        <ul className="ml-8 border-l border-[#343434] pl-2">
+          {subItems.map((subItem) => (
+            <TrainingCheckRow
+              key={subItem._id}
+              item={subItem}
+              disabled={disabled}
+              locked={locked}
+              onToggle={onToggle}
+              nested
+            />
+          ))}
+        </ul>
+      ) : null}
     </li>
   );
 };
@@ -77,10 +94,12 @@ TrainingCheckRow.propTypes = {
     detail: PropTypes.string,
     checked: PropTypes.bool,
     checkedBy: PropTypes.shape({ name: PropTypes.string }),
+    subItems: PropTypes.arrayOf(PropTypes.object),
   }).isRequired,
   disabled: PropTypes.bool,
   locked: PropTypes.bool,
   onToggle: PropTypes.func,
+  nested: PropTypes.bool,
 };
 
 export default TrainingCheckRow;
