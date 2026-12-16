@@ -175,7 +175,7 @@ describe("/api/training", () => {
     expect(badId.status).toBe(400);
   });
 
-  it("shows the day plan locked until a start date is set", async () => {
+  it("shows the day plan unlocked even before a start date is set", async () => {
     await seedLists();
     const res = await api("get", "/me", trainee);
     expect(res.status).toBe(200);
@@ -184,20 +184,22 @@ describe("/api/training", () => {
     expect(res.body.data.day.totalDays).toBe(2);
     expect(res.body.data.day.currentDay).toBeNull();
     expect(res.body.data.day.days.map((day: { status: string; date: string | null }) => [day.status, day.date])).toEqual([
-      ["locked", null],
-      ["locked", null],
+      ["open", null],
+      ["open", null],
     ]);
-    expect(res.body.data.permissions).toEqual({ canEditAssignment: false, canToggleDay: false, canToggleSelf: true });
+    expect(res.body.data.permissions).toEqual({ canEditAssignment: false, canToggleDay: true, canToggleSelf: true });
   });
 
-  it("does not let a member toggle their own day item", async () => {
+  it("lets a member toggle their own day item, including later days", async () => {
     const { dayItems } = await seedLists();
     await assign(trainee, { startDate: today(), buddyIds: [buddyOne._id] });
-    const res = await api("patch", `/members/${trainee._id}/items/${dayItems[0]._id}`, trainee).send({ checked: true });
-    expect(res.status).toBe(403);
+    const res = await api("patch", `/members/${trainee._id}/items/${dayItems[2]._id}`, trainee).send({ checked: true });
+    expect(res.status).toBe(200);
+    expect(res.body.data.day.days[1].status).toBe("done");
+    expect(res.body.data.day.days[1].items[0].checked).toBe(true);
   });
 
-  it("lets a buddy toggle an open day item but not a locked one", async () => {
+  it("lets a buddy toggle any day item, including later days", async () => {
     const { dayItems, selfItems } = await seedLists();
     await assign(trainee, { startDate: today(), buddyIds: [buddyOne._id] });
 
@@ -212,22 +214,22 @@ describe("/api/training", () => {
     expect(day1.items[0].checkedBy).toEqual({ _id: buddyOne._id, name: buddyOne.name });
     expect(second.body.data.day.completedDays).toBe(1);
     expect(second.body.data.day.currentDay).toBe(1);
-    expect(second.body.data.day.days[1]).toMatchObject({ status: "locked", date: addDaysToDateString(today(), 1) });
+    expect(second.body.data.day.days[1]).toMatchObject({ status: "open", date: addDaysToDateString(today(), 1) });
     expect(second.body.data.permissions).toEqual({ canEditAssignment: false, canToggleDay: true, canToggleSelf: false });
 
-    const locked = await api("patch", `/members/${trainee._id}/items/${dayItems[2]._id}`, buddyOne).send({ checked: true });
-    expect(locked.status).toBe(400);
-    expect(locked.body.message).toBe("This day is locked");
+    const laterDay = await api("patch", `/members/${trainee._id}/items/${dayItems[2]._id}`, buddyOne).send({ checked: true });
+    expect(laterDay.status).toBe(200);
+    expect(laterDay.body.data.day.days[1].items[0].checked).toBe(true);
 
     const selfByBuddy = await api("patch", `/members/${trainee._id}/items/${selfItems[0]._id}`, buddyOne).send({ checked: true });
     expect(selfByBuddy.status).toBe(403);
   });
 
-  it("rejects day toggles when no start date is set, even for managers", async () => {
+  it("lets a manager toggle day items before a start date is set", async () => {
     const { dayItems } = await seedLists();
     const res = await api("patch", `/members/${trainee._id}/items/${dayItems[0]._id}`, manager).send({ checked: true });
-    expect(res.status).toBe(400);
-    expect(res.body.message).toBe("This day is locked");
+    expect(res.status).toBe(200);
+    expect(res.body.data.day.days[0].items[0].checked).toBe(true);
   });
 
   it("lets both buddies of one member view and list them", async () => {

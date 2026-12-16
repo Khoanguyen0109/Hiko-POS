@@ -65,9 +65,9 @@ describe("getDayDate / isDayOpen", () => {
 describe("getDayStatus", () => {
   const today = "2026-12-13";
 
-  it("is locked before the day opens or without a start date", () => {
-    expect(getDayStatus({ dayDate: "2026-12-14", today, totalItems: 2, checkedItems: 2 })).toBe("locked");
-    expect(getDayStatus({ dayDate: null, today, totalItems: 2, checkedItems: 0 })).toBe("locked");
+  it("stays open for future days and days without a start date", () => {
+    expect(getDayStatus({ dayDate: "2026-12-14", today, totalItems: 2, checkedItems: 0 })).toBe("open");
+    expect(getDayStatus({ dayDate: null, today, totalItems: 2, checkedItems: 0 })).toBe("open");
   });
 
   it("is done when every item is checked", () => {

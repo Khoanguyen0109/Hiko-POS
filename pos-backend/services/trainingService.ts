@@ -14,7 +14,6 @@ import {
   getDayDate,
   getDayStatus,
   getStoreToday,
-  isDayOpen,
   type TrainingDayStatus,
 } from "../utils/trainingSchedule.js";
 
@@ -454,7 +453,7 @@ const computePermissions = (
   const isBuddy = viewer.userId !== memberId && activeBuddyIds.includes(viewer.userId);
   return {
     canEditAssignment: viewer.isManager,
-    canToggleDay: viewer.isManager || isBuddy,
+    canToggleDay: viewer.isManager || isBuddy || viewer.userId === memberId,
     canToggleSelf: viewer.isManager || viewer.userId === memberId,
   };
 };
@@ -833,15 +832,6 @@ export async function toggleMemberItem(
   if (item.type === "day") {
     if (!permissions.canToggleDay) {
       throw createHttpError(403, "You cannot mark day items for this member");
-    }
-    let dayNumber = item.dayNumber ?? null;
-    if (!dayNumber && item.parent) {
-      const parentItem = await TrainingItem.findById(item.parent).select("dayNumber").lean<{ dayNumber?: number | null }>();
-      dayNumber = parentItem?.dayNumber ?? null;
-    }
-    const dayDate = getDayDate(assignment.startDate, dayNumber ?? 1);
-    if (!isDayOpen(dayDate, getStoreToday(viewer.timezone))) {
-      throw createHttpError(400, "This day is locked");
     }
   } else if (!permissions.canToggleSelf) {
     throw createHttpError(403, "You cannot mark self-learning items for this member");

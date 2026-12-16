@@ -22,9 +22,7 @@ const MemberTrainingView = ({ detail, onToggleSelf, onToggleDay, defaultSegment 
     {
       id: SEGMENTS.DAY,
       label: "Day plan",
-      badge: detail.startDate
-        ? `${detail.day?.completedDays ?? 0}/${detail.day?.totalDays ?? 0}`
-        : undefined,
+      badge: `${detail.day?.completedDays ?? 0}/${detail.day?.totalDays ?? 0}`,
     },
   ];
 

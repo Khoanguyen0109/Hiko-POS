@@ -4,7 +4,6 @@ import TrainingCheckRow from "./TrainingCheckRow";
 import { formatTrainingDate } from "./trainingUtils";
 
 const DayPlanGroup = ({ day, canToggle, onToggle }) => {
-  const isLocked = day.status === "locked";
   const isToday = day.status === "today";
   const formattedDate = formatTrainingDate(day.date);
 
@@ -15,16 +14,12 @@ const DayPlanGroup = ({ day, canToggle, onToggle }) => {
       <header className="flex items-start justify-between gap-3 border-b border-[#343434] px-4 py-3">
         <div className="min-w-0">
           <h3 className="text-sm font-semibold text-[#f5f5f5]">Day {day.dayNumber}</h3>
-          {formattedDate ? (
-            <p className="text-xs text-[#ababab]">
-              {isLocked ? `Opens ${formattedDate}` : formattedDate}
-            </p>
-          ) : null}
+          {formattedDate ? <p className="text-xs text-[#ababab]">{formattedDate}</p> : null}
         </div>
         <DayStatusChip status={day.status} />
       </header>
 
-      {!isLocked && !canToggle ? (
+      {!canToggle ? (
         <p className="px-4 pt-3 text-xs text-[#6a6a6a]">A buddy or manager marks these.</p>
       ) : null}
 
@@ -33,7 +28,6 @@ const DayPlanGroup = ({ day, canToggle, onToggle }) => {
           <TrainingCheckRow
             key={item._id}
             item={item}
-            locked={isLocked}
             disabled={!canToggle}
             onToggle={onToggle}
           />

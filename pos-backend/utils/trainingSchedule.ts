@@ -58,9 +58,6 @@ export function getDayStatus(params: {
   checkedItems: number;
 }): TrainingDayStatus {
   const { dayDate, today, totalItems, checkedItems } = params;
-  if (!isDayOpen(dayDate, today)) {
-    return "locked";
-  }
   if (totalItems > 0 && checkedItems >= totalItems) {
     return "done";
   }
