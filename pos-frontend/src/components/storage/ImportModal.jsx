@@ -448,20 +448,30 @@ const ImportModal = ({
               <MdBusiness className="inline mr-1" size={16} />
               Supplier <span className="text-xs text-[#ababab]">(Optional)</span>
             </label>
-            <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
-              <select
-                name="supplierId"
-                value={formData.supplierId}
-                onChange={handleInputChange}
-                className="bg-transparent flex-1 text-white focus:outline-none"
-              >
-                <option value="" className="bg-[#1f1f1f]">Select supplier (optional)</option>
-                {activeSuppliers.map(supplier => (
-                  <option key={supplier._id} value={supplier._id} className="bg-[#1f1f1f]">
-                    {supplier.name} {supplier.code ? `(${supplier.code})` : ''}
-                  </option>
-                ))}
-              </select>
+            <div className="space-y-2" role="radiogroup" aria-label="Supplier">
+              {[{ _id: "", name: "None" }, ...activeSuppliers].map((supplier) => {
+                const selected = String(formData.supplierId) === String(supplier._id);
+                return (
+                  <label
+                    key={supplier._id || "none"}
+                    className={`flex items-center gap-3 rounded-lg px-4 py-3 border cursor-pointer ${
+                      selected ? "border-brand bg-[#262626]" : "border-[#343434] bg-[#1f1f1f]"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="supplierId"
+                      value={supplier._id}
+                      checked={selected}
+                      onChange={handleInputChange}
+                      className="h-4 w-4 accent-[var(--color-primary)]"
+                    />
+                    <span className="text-sm text-white">
+                      {supplier.name}{supplier.code ? ` (${supplier.code})` : ""}
+                    </span>
+                  </label>
+                );
+              })}
             </div>
             {selectedSupplier && (
               <p className="text-[#ababab] text-xs mt-1">

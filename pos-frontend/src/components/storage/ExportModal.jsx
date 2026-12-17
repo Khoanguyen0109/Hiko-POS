@@ -20,7 +20,7 @@ import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 
 const EXPORT_REASONS = [
-  { value: "production", label: "Production" },
+  { value: "production", label: "Used" },
   { value: "to_store", label: "To Store" },
 ];
 
@@ -333,7 +333,8 @@ const ExportModal = ({
               onChange={handleInputChange}
               stores={otherStores}
               label="Destination Store"
-              placeholder="Select destination store"
+              placeholder="No other stores"
+              variant="radio"
             />
           )}
 

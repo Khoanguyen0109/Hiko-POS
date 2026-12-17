@@ -133,7 +133,7 @@ ImportList.propTypes = {
 };
 
 const EXPORT_REASON_LABELS = {
-  production: "Production",
+  production: "Used",
   to_store: "To Store",
 };
 

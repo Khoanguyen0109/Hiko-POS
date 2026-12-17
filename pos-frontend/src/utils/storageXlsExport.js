@@ -7,7 +7,7 @@ const IMPORT_SOURCE_LABELS = {
 };
 
 const EXPORT_REASON_LABELS = {
-  production: "Production",
+  production: "Used",
   to_store: "To Store",
 };
 
