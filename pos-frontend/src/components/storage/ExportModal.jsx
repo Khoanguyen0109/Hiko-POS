@@ -309,20 +309,28 @@ const ExportModal = ({
             <label className="block text-[#ababab] text-sm mb-2">
               Reason <span className="text-red-500">*</span>
             </label>
-            <div className="rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
-              <select
-                name="reason"
-                value={formData.reason}
-                onChange={handleInputChange}
-                required
-                className="bg-transparent w-full text-white focus:outline-none"
-              >
-                {EXPORT_REASONS.map(({ value, label }) => (
-                  <option key={value} value={value} className="bg-[#1f1f1f]">
-                    {label}
-                  </option>
-                ))}
-              </select>
+            <div className="space-y-2" role="radiogroup" aria-label="Reason">
+              {EXPORT_REASONS.map(({ value, label }) => {
+                const selected = formData.reason === value;
+                return (
+                  <label
+                    key={value}
+                    className={`flex items-center gap-3 rounded-lg px-4 py-3 border cursor-pointer ${
+                      selected ? "border-brand bg-[#262626]" : "border-[#343434] bg-[#1f1f1f]"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="reason"
+                      value={value}
+                      checked={selected}
+                      onChange={handleInputChange}
+                      className="h-4 w-4 accent-[var(--color-primary)]"
+                    />
+                    <span className="text-sm text-white">{label}</span>
+                  </label>
+                );
+              })}
             </div>
           </div>
 

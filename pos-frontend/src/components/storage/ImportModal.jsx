@@ -337,20 +337,28 @@ const ImportModal = ({
             <label className="block text-[#ababab] text-sm mb-2">
               Source <span className="text-red-500">*</span>
             </label>
-            <div className="rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
-              <select
-                name="source"
-                value={formData.source}
-                onChange={handleInputChange}
-                required
-                className="bg-transparent w-full text-white focus:outline-none"
-              >
-                {IMPORT_SOURCES.map(({ value, label }) => (
-                  <option key={value} value={value} className="bg-[#1f1f1f]">
-                    {label}
-                  </option>
-                ))}
-              </select>
+            <div className="space-y-2" role="radiogroup" aria-label="Source">
+              {IMPORT_SOURCES.map(({ value, label }) => {
+                const selected = formData.source === value;
+                return (
+                  <label
+                    key={value}
+                    className={`flex items-center gap-3 rounded-lg px-4 py-3 border cursor-pointer ${
+                      selected ? "border-brand bg-[#262626]" : "border-[#343434] bg-[#1f1f1f]"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="source"
+                      value={value}
+                      checked={selected}
+                      onChange={handleInputChange}
+                      className="h-4 w-4 accent-[var(--color-primary)]"
+                    />
+                    <span className="text-sm text-white">{label}</span>
+                  </label>
+                );
+              })}
             </div>
             {isFromStore && (
               <div className="mt-2 flex items-start gap-2 text-xs text-[#ababab]">
@@ -370,7 +378,8 @@ const ImportModal = ({
               onChange={handleInputChange}
               stores={otherStores}
               label="From Store"
-              placeholder="Select source store"
+              placeholder="No other stores"
+              variant="radio"
             />
           )}
 
