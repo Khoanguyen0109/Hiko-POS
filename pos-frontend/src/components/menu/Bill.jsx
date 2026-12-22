@@ -22,7 +22,7 @@ import { useReactToPrint } from "react-to-print";
 import ThermalReceiptTemplate from "../print/ThermalReceiptTemplate";
 import { formatVND } from "../../utils";
 import { resolveStoreBankQrSrc } from "../../constants/storeBankQr";
-import { calculateFreeToppingDiscount, isItemEligibleForPromotion } from "../../utils/promotionUtils";
+import { calculateFreeToppingDiscount, isItemEligibleForPromotion, itemPromotionDiscountForItem } from "../../utils/promotionUtils";
 import { logger } from "../../utils/logger";
 import { useV2Ui } from "../../hooks/useV2Ui";
 import PropTypes from "prop-types";
@@ -219,7 +219,11 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
                   ? calculateFreeToppingDiscount(enhancedItems, appliedCoupon)
                       .appliedToItems
                   : enhancedItems
-                      .filter((item) => item.isHappyHourItem)
+                      .filter((item) =>
+                        appliedCoupon.type === "happy_hour"
+                          ? item.isHappyHourItem
+                          : itemPromotionDiscountForItem(item, appliedCoupon) > 0
+                      )
                       .map((item) => item.dishId || item.toppingId),
             },
           ]

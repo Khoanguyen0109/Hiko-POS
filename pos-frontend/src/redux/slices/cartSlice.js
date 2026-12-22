@@ -1,5 +1,26 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { calculateFreeToppingDiscount, happyHourDiscountForItem, isItemEligibleForPromotion } from "../../utils/promotionUtils";
+import { calculateFreeToppingDiscount, happyHourDiscountForItem, isItemEligibleForPromotion, itemPromotionDiscountForItem } from "../../utils/promotionUtils";
+
+const PRICE_ADJUSTED_COUPON_TYPES = new Set(["happy_hour", "item_percentage", "item_fixed"]);
+
+const snapshotOriginalPrices = (items) => {
+    items.forEach((item) => {
+        if (!item.originalPricePerQuantity) {
+            item.originalPricePerQuantity = item.pricePerQuantity;
+        }
+        if (!item.originalPrice) {
+            item.originalPrice = item.price;
+        }
+    });
+};
+
+const restoreOriginalPrices = (items) => {
+    items.forEach((item) => {
+        if (!item.originalPricePerQuantity) return;
+        item.pricePerQuantity = item.originalPricePerQuantity;
+        item.price = item.originalPrice || item.originalPricePerQuantity * item.quantity;
+    });
+};
 
 const initialState = {
     items: [],
@@ -20,8 +41,7 @@ const cartSlice = createSlice({
             const newItem = action.payload;
             
             // If Happy Hour is already applied, preserve original prices for new items
-            if (state.appliedCoupon?.type === 'happy_hour') {
-                // Store original prices before applying Happy Hour
+            if (PRICE_ADJUSTED_COUPON_TYPES.has(state.appliedCoupon?.type)) {
                 if (!newItem.originalPricePerQuantity) {
                     newItem.originalPricePerQuantity = newItem.pricePerQuantity;
                 }
@@ -61,19 +81,13 @@ const cartSlice = createSlice({
         },
 
         applyCoupon: (state, action) => {
+            if (PRICE_ADJUSTED_COUPON_TYPES.has(state.appliedCoupon?.type)) {
+                restoreOriginalPrices(state.items);
+            }
             state.appliedCoupon = action.payload;
-            
-            // For Happy Hour promotions, preserve original prices before applying discounts
-            if (action.payload?.type === 'happy_hour') {
-                state.items.forEach(item => {
-                    // Store original prices if not already stored
-                    if (!item.originalPricePerQuantity) {
-                        item.originalPricePerQuantity = item.pricePerQuantity;
-                    }
-                    if (!item.originalPrice) {
-                        item.originalPrice = item.price;
-                    }
-                });
+
+            if (PRICE_ADJUSTED_COUPON_TYPES.has(action.payload?.type)) {
+                snapshotOriginalPrices(state.items);
             }
             
             // Recalculate pricing when coupon is applied
@@ -81,14 +95,8 @@ const cartSlice = createSlice({
         },
 
         removeCoupon: (state) => {
-            // Restore original prices before removing coupon
-            if (state.appliedCoupon?.type === 'happy_hour') {
-                state.items.forEach(item => {
-                    if (item.originalPricePerQuantity) {
-                        item.pricePerQuantity = item.originalPricePerQuantity;
-                        item.price = item.originalPrice || (item.originalPricePerQuantity * item.quantity);
-                    }
-                });
+            if (PRICE_ADJUSTED_COUPON_TYPES.has(state.appliedCoupon?.type)) {
+                restoreOriginalPrices(state.items);
             }
             
             state.appliedCoupon = null;
@@ -133,11 +141,30 @@ const cartSlice = createSlice({
                     discount = cartSlice.caseReducers.applyHappyHourPricing(state, coupon);
                 } else if (coupon.type === 'free_topping') {
                     discount = calculateFreeToppingDiscount(state.items, coupon).discount;
+                } else if (coupon.type === 'item_percentage' || coupon.type === 'item_fixed') {
+                    discount = cartSlice.caseReducers.applyItemPromotionPricing(state, coupon);
                 }
             }
 
             state.pricing.discount = discount;
             state.pricing.total = Math.max(0, subtotal - discount);
+        },
+
+        applyItemPromotionPricing: (state, coupon) => {
+            if (!coupon || (coupon.type !== 'item_percentage' && coupon.type !== 'item_fixed')) return 0;
+
+            let totalDiscount = 0;
+            snapshotOriginalPrices(state.items);
+
+            state.items.forEach(item => {
+                const itemDiscount = itemPromotionDiscountForItem(item, coupon);
+                const base = item.originalPrice || item.price;
+                item.price = Math.max(0, base - itemDiscount);
+                item.pricePerQuantity = item.quantity > 0 ? item.price / item.quantity : item.price;
+                totalDiscount += itemDiscount;
+            });
+
+            return totalDiscount;
         },
 
         applyHappyHourPricing: (state, coupon) => {

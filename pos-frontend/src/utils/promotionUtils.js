@@ -38,6 +38,43 @@ export function isItemEligibleForPromotion(item, promotion) {
   return false;
 }
 
+const ORDER_COUPON_TYPES = new Set([
+  "order_percentage",
+  "order_fixed",
+  "happy_hour",
+  "free_topping",
+  "item_percentage",
+  "item_fixed",
+]);
+
+export function isListedOrderCoupon(promotion, now = new Date()) {
+  if (!promotion?.isActive) return false;
+  const startDate = new Date(promotion.startDate);
+  const endDate = new Date(promotion.endDate);
+  if (!(now >= startDate && now <= endDate)) return false;
+  return ORDER_COUPON_TYPES.has(promotion.type);
+}
+
+export function itemPromotionDiscountForItem(item, coupon) {
+  if (!coupon || (coupon.type !== "item_percentage" && coupon.type !== "item_fixed")) {
+    return 0;
+  }
+  if (!isItemEligibleForPromotion(item, coupon)) return 0;
+  if (!isItemSizeEligible(item, coupon)) return 0;
+
+  const line = Number(item.originalPrice || item.price) || 0;
+  const dishTotal = Math.max(0, line - toppingLineTotal(item));
+  const quantity = Number(item.quantity) || 1;
+
+  if (coupon.type === "item_percentage" && coupon.discount?.percentage) {
+    return dishTotal * (coupon.discount.percentage / 100);
+  }
+  if (coupon.type === "item_fixed" && coupon.discount?.fixedAmount) {
+    return Math.min(coupon.discount.fixedAmount * quantity, dishTotal);
+  }
+  return 0;
+}
+
 export function isItemSizeEligible(item, promotion) {
   const sizes = promotion?.applicableSizes || [];
   if (sizes.length === 0) return true;

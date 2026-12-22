@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { applyCoupon, removeCoupon, getAppliedCoupon } from '../../redux/slices/cartSlice';
+import { isListedOrderCoupon } from '../../utils/promotionUtils';
 import { useGetPromotionsQuery } from '../../redux/api/endpoints';
 import { unwrapList } from '../../redux/api/queryResult';
 import { MdLocalOffer as TagIcon, MdCheck as CheckIcon, MdClose as XIcon, MdPercent as PercentIcon, MdExpandMore as ExpandMoreIcon, MdExpandLess as ExpandLessIcon, MdAccessTime as ClockIcon } from 'react-icons/md';
@@ -64,20 +65,10 @@ const CouponSelector = () => {
   const appliedCoupon = useSelector(getAppliedCoupon);
   
   // Filter active coupons that are currently valid (including happy hour)
-  const activeCoupons = promotions.filter(promotion => {
-    const startDate = new Date(promotion.startDate);
-    const endDate = new Date(promotion.endDate);
-    if (promotion.type === 'happy_hour' && !isHappyHourActive(promotion, now)) {
-      return false;
-    }
-    
-    return promotion.isActive && 
-           now >= startDate && 
-           now <= endDate &&
-           (promotion.type === 'order_percentage' || 
-            promotion.type === 'order_fixed' || 
-            promotion.type === 'happy_hour' ||
-            promotion.type === 'free_topping');
+  const activeCoupons = promotions.filter((promotion) => {
+    if (!isListedOrderCoupon(promotion, now)) return false;
+    if (promotion.type === 'happy_hour' && !isHappyHourActive(promotion, now)) return false;
+    return true;
   });
 
   const handleSelectCoupon = (coupon) => {
