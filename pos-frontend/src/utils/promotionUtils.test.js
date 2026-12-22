@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   isListedOrderCoupon,
   itemPromotionDiscountForItem,
+  promotionsAppliedForItem,
 } from "./promotionUtils.js";
 
 const now = new Date("2026-12-22T07:31:00.000Z");
@@ -49,6 +50,31 @@ test("item_fixed takes the fixed amount off each eligible dish, capped at the di
       coupon
     ),
     0
+  );
+});
+
+test("an item promotion line carries promotionsApplied so the server keeps the discounted price", () => {
+  const coupon = {
+    _id: "promo-1",
+    name: "Trà nhân viên",
+    type: "item_fixed",
+    discount: { fixedAmount: 15000 },
+    applicableItems: "specific_dishes",
+    specificDishes: ["dish-1"],
+  };
+  const item = { dishId: "dish-1", quantity: 1, price: 30000, originalPrice: 45000 };
+
+  assert.deepEqual(promotionsAppliedForItem(item, coupon), [
+    {
+      promotionId: "promo-1",
+      promotionName: "Trà nhân viên",
+      promotionType: "item_fixed",
+      discountAmount: 15000,
+    },
+  ]);
+  assert.deepEqual(
+    promotionsAppliedForItem({ ...item, dishId: "other" }, coupon),
+    []
   );
 });
 

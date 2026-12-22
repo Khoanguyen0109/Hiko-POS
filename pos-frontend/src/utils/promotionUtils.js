@@ -75,6 +75,22 @@ export function itemPromotionDiscountForItem(item, coupon) {
   return 0;
 }
 
+export function promotionsAppliedForItem(item, coupon) {
+  if (!coupon || (coupon.type !== "item_percentage" && coupon.type !== "item_fixed")) {
+    return [];
+  }
+  const discountAmount = itemPromotionDiscountForItem(item, coupon);
+  if (discountAmount <= 0) return [];
+  return [
+    {
+      promotionId: coupon._id,
+      promotionName: coupon.name,
+      promotionType: coupon.type,
+      discountAmount,
+    },
+  ];
+}
+
 export function isItemSizeEligible(item, promotion) {
   const sizes = promotion?.applicableSizes || [];
   if (sizes.length === 0) return true;
