@@ -279,7 +279,7 @@ const addStorageItem = async (req, res, next) => {
             category: category || "Ingredient",
             unit,
             minStock: minStock || 0,
-            maxStock: maxStock || 1000,
+            maxStock: maxStock ?? 1000,
             averageCost: averageCost || 0,
             lastPurchaseCost: lastPurchaseCost || 0,
             contentQuantity,

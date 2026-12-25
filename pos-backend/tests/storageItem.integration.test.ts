@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import mongoose from "mongoose";
-import { updateStorageItem } from "../controllers/storageItemController.js";
+import { addStorageItem, updateStorageItem } from "../controllers/storageItemController.js";
 import StorageItem from "../models/storageItemModel.js";
 import Store from "../models/storeModel.js";
 
@@ -61,5 +61,15 @@ describe("updateStorageItem", () => {
     const saved = await StorageItem.findById(_id).lean();
     expect(saved).toMatchObject({ minStock: 0, maxStock: 0, averageCost: 0, lastPurchaseCost: 0 });
     expect(saved?.description).toBeUndefined();
+  });
+});
+
+describe("addStorageItem", () => {
+  test.each([
+    [{ maxStock: 0 }, 0],
+    [{}, 1000],
+  ])("with %j saves a maximum of %d", async (body, maxStock) => {
+    expect(await call(addStorageItem, { name: "Matcha", code: "MATCHA", unit: "kg", ...body })).toBeUndefined();
+    expect((await StorageItem.findOne({ store }).lean())?.maxStock).toBe(maxStock);
   });
 });
