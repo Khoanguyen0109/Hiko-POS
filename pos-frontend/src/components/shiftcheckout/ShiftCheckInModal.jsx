@@ -70,9 +70,9 @@ const ShiftCheckInModal = ({
     <div className="flex items-center gap-2">
       <MdLogin className="text-[#10B981]" size={22} />
       <div>
-        <h2 className="text-lg font-semibold text-[#f5f5f5]">Check in</h2>
+        <h2 className="text-lg font-semibold text-content">Check in</h2>
         {shiftName && (
-          <p className="text-sm text-[#ababab]">
+          <p className="text-sm text-content-muted">
             {shiftName}
             {memberName && ` · ${memberName}`}
           </p>
@@ -93,13 +93,13 @@ const ShiftCheckInModal = ({
         bodyClassName="p-4 sm:p-6"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
-          <p className="text-sm text-[#ababab]">
+          <p className="text-sm text-content-muted">
             Count the cash in the drawer before your shift starts and enter the
             total below.
           </p>
 
           <div>
-            <label className="block text-sm text-[#ababab] mb-1">
+            <label className="block text-sm text-content-muted mb-1">
               Opening cash (VND)
             </label>
             <input
@@ -108,26 +108,26 @@ const ShiftCheckInModal = ({
               step="1000"
               value={openingCash}
               onChange={(e) => setOpeningCash(e.target.value)}
-              className="w-full bg-[#1f1f1f] border border-[#383838] rounded-lg px-3 py-2 text-[#f5f5f5] text-lg"
+              className="w-full bg-surface-raised border border-[#383838] rounded-lg px-3 py-2 text-content text-lg"
               required
               autoFocus
             />
             {openingCash !== "" && !Number.isNaN(parseFloat(openingCash)) && (
-              <p className="text-xs text-[#ababab] mt-1">
+              <p className="text-xs text-content-muted mt-1">
                 {formatVND(parseFloat(openingCash) || 0)}
               </p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm text-[#ababab] mb-1">
+            <label className="block text-sm text-content-muted mb-1">
               Notes (optional)
             </label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={2}
-              className="w-full bg-[#1f1f1f] border border-[#383838] rounded-lg px-3 py-2 text-[#f5f5f5] resize-none"
+              className="w-full bg-surface-raised border border-[#383838] rounded-lg px-3 py-2 text-content resize-none"
               placeholder="e.g. float from previous shift"
             />
           </div>

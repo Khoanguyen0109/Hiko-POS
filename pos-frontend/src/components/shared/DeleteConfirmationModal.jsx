@@ -18,7 +18,7 @@ const DeleteConfirmationModal = ({
       <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-900/20">
         <MdWarning size={20} className="text-red-400" />
       </div>
-      <h2 className="text-xl font-semibold text-[#f5f5f5]">{title}</h2>
+      <h2 className="text-xl font-semibold text-content">{title}</h2>
     </div>
   );
 
@@ -42,7 +42,7 @@ const DeleteConfirmationModal = ({
       footer={footer}
       bodyClassName="p-6"
     >
-      <p className="text-sm leading-relaxed text-[#ababab]">{message}</p>
+      <p className="text-sm leading-relaxed text-content-muted">{message}</p>
     </BottomSheet>
   );
 };

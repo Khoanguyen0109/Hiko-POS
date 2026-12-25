@@ -26,7 +26,7 @@ import { formatVND } from "@/shared/lib/money";
 const TOLERANCE = 0;
 
 const SectionTitle = ({ children }) => (
-  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#6a6a6a]">
+  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-content-subtle">
     {children}
   </h3>
 );
@@ -203,14 +203,14 @@ const ShiftCheckoutModal = ({
   const shift = expected.schedule?.shiftTemplate;
   const title = (
     <div>
-      <h2 className="text-lg font-semibold text-[#f5f5f5]">
+      <h2 className="text-lg font-semibold text-content">
         {existing && !editMode ? "Checkout details" : "Shift checkout"}
       </h2>
       {shift ? (
-        <p className="text-sm text-[#ababab]">
+        <p className="text-sm text-content-muted">
           {shift.name} · {shift.startTime} – {shift.endTime}
           {expected.member?.name ? (
-            <span className="mt-0.5 block text-[#f5f5f5]">
+            <span className="mt-0.5 block text-content">
               Staff: {expected.member.name}
             </span>
           ) : null}
@@ -241,10 +241,10 @@ const ShiftCheckoutModal = ({
             step="1000"
             value={openingCashInput}
             onChange={(e) => setOpeningCashInput(e.target.value)}
-            className="w-full rounded-lg border border-[#343434] bg-[#141414] px-3 py-2.5 text-[#f5f5f5] outline-none focus:border-brand"
+            className="w-full rounded-lg border border-line bg-[#141414] px-3 py-2.5 text-content outline-none focus:border-brand"
             required
           />
-          <p className="mt-1 text-xs text-[#6a6a6a]">
+          <p className="mt-1 text-xs text-content-subtle">
             Cash in drawer at shift start (check-in)
           </p>
         </div>
@@ -264,7 +264,7 @@ const ShiftCheckoutModal = ({
         </SectionTitle>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-sm text-[#ababab]">
+            <label className="mb-1 block text-sm text-content-muted">
               Total cash in drawer
             </label>
             <input
@@ -273,12 +273,12 @@ const ShiftCheckoutModal = ({
               step="1000"
               value={countedCash}
               onChange={(e) => setCountedCash(e.target.value)}
-              className="w-full rounded-lg border border-[#343434] bg-[#141414] px-3 py-2.5 text-[#f5f5f5] outline-none focus:border-brand"
+              className="w-full rounded-lg border border-line bg-[#141414] px-3 py-2.5 text-content outline-none focus:border-brand"
               placeholder="Opening + shift sales"
               required
             />
             {countedCash !== "" ? (
-              <p className="mt-1 text-xs text-[#6a6a6a]">
+              <p className="mt-1 text-xs text-content-subtle">
                 Shift collected: {formatVND(shiftCollectedCash)}
                 {checkInRecord || openingCashInput !== ""
                   ? ` (drawer ${formatVND(countedCashNum)} − opening ${formatVND(openingCashNum)})`
@@ -287,7 +287,7 @@ const ShiftCheckoutModal = ({
             ) : null}
           </div>
           <div>
-            <label className="mb-1 block text-sm text-[#ababab]">
+            <label className="mb-1 block text-sm text-content-muted">
               Counted banking
             </label>
             <input
@@ -296,7 +296,7 @@ const ShiftCheckoutModal = ({
               step="1000"
               value={countedBanking}
               onChange={(e) => setCountedBanking(e.target.value)}
-              className="w-full rounded-lg border border-[#343434] bg-[#141414] px-3 py-2.5 text-[#f5f5f5] outline-none focus:border-brand"
+              className="w-full rounded-lg border border-line bg-[#141414] px-3 py-2.5 text-content outline-none focus:border-brand"
               required
             />
           </div>
@@ -318,14 +318,14 @@ const ShiftCheckoutModal = ({
       ) : null}
 
       <div>
-        <label className="mb-1 block text-sm text-[#ababab]">
+        <label className="mb-1 block text-sm text-content-muted">
           Notes{hasMismatch ? " (required)" : ""}
         </label>
         <textarea
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           rows={3}
-          className="w-full resize-none rounded-lg border border-[#343434] bg-[#141414] px-3 py-2.5 text-[#f5f5f5] outline-none focus:border-brand"
+          className="w-full resize-none rounded-lg border border-line bg-[#141414] px-3 py-2.5 text-content outline-none focus:border-brand"
           placeholder="Optional notes for this shift..."
         />
       </div>
@@ -335,7 +335,7 @@ const ShiftCheckoutModal = ({
           <button
             type="button"
             onClick={() => setEditMode(false)}
-            className="flex-1 rounded-lg bg-[#343434] py-3 font-semibold text-[#f5f5f5] transition-colors hover:bg-[#454545]"
+            className="flex-1 rounded-lg bg-line py-3 font-semibold text-content transition-colors hover:bg-[#454545]"
           >
             Cancel
           </button>
@@ -343,7 +343,7 @@ const ShiftCheckoutModal = ({
         <button
           type="submit"
           disabled={isBusy}
-          className="flex-1 rounded-lg bg-brand py-3 font-semibold text-[#f5f5f5] transition-colors hover:bg-brand-hover disabled:opacity-50"
+          className="flex-1 rounded-lg bg-brand py-3 font-semibold text-content transition-colors hover:bg-brand-hover disabled:opacity-50"
         >
           {editMode ? "Save changes" : "Submit checkout"}
         </button>
@@ -382,9 +382,9 @@ const ShiftCheckoutModal = ({
       </div>
 
       {existing.notes ? (
-        <div className="rounded-lg border border-[#343434] bg-[#141414] p-3">
+        <div className="rounded-lg border border-line bg-[#141414] p-3">
           <SectionTitle>Notes</SectionTitle>
-          <p className="text-sm text-[#f5f5f5]">{existing.notes}</p>
+          <p className="text-sm text-content">{existing.notes}</p>
         </div>
       ) : null}
 
@@ -393,7 +393,7 @@ const ShiftCheckoutModal = ({
           <button
             type="button"
             onClick={() => setEditMode(true)}
-            className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-[#343434] bg-[#262626] py-3 font-semibold text-[#f5f5f5] transition-colors hover:bg-[#343434]"
+            className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-line bg-surface-input py-3 font-semibold text-content transition-colors hover:bg-line"
           >
             <MdEdit size={18} />
             Edit checkout
@@ -402,7 +402,7 @@ const ShiftCheckoutModal = ({
         <button
           type="button"
           onClick={onClose}
-          className="flex-1 rounded-lg bg-brand py-3 font-semibold text-[#f5f5f5] transition-colors hover:bg-brand-hover"
+          className="flex-1 rounded-lg bg-brand py-3 font-semibold text-content transition-colors hover:bg-brand-hover"
         >
           Done
         </button>
@@ -432,7 +432,7 @@ const ShiftCheckoutModal = ({
                 totalBill={totalBill}
                 orderCount={orderCount}
               />
-              <p className="py-4 text-center text-sm text-[#ababab]">
+              <p className="py-4 text-center text-sm text-content-muted">
                 Checkout not submitted yet.
               </p>
             </div>

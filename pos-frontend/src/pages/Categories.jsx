@@ -20,7 +20,7 @@ const CategoryCard = ({ category, onEdit, onDelete, onToggleStatus }) => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
-      className="bg-[#1f1f1f] rounded-[20px] p-6 hover:bg-[#252525] transition-colors duration-200 border border-transparent hover:border-[#343434] relative"
+      className="bg-surface-raised rounded-[20px] p-6 hover:bg-[#252525] transition-colors duration-200 border border-transparent hover:border-line relative"
     >
       {/* Action Buttons */}
       <div className="absolute top-4 right-4 flex items-center gap-2">
@@ -68,7 +68,7 @@ const CategoryCard = ({ category, onEdit, onDelete, onToggleStatus }) => {
         <div className="flex items-center gap-4 mb-4">
           {/* Category Color Indicator */}
           <div
-            className="w-12 h-12 rounded-full border-2 border-[#343434] flex items-center justify-center"
+            className="w-12 h-12 rounded-full border-2 border-line flex items-center justify-center"
             style={{ backgroundColor: category.color }}
           >
             <MdCategory size={20} className="text-white" />
@@ -76,7 +76,7 @@ const CategoryCard = ({ category, onEdit, onDelete, onToggleStatus }) => {
 
           {/* Category Info */}
           <div className="flex-1">
-            <h3 className="text-[#f5f5f5] text-lg font-semibold mb-1">
+            <h3 className="text-content text-lg font-semibold mb-1">
               {category.name}
             </h3>
             <div className="flex items-center gap-3">
@@ -89,7 +89,7 @@ const CategoryCard = ({ category, onEdit, onDelete, onToggleStatus }) => {
               >
                 {category.isActive ? "Active" : "Inactive"}
               </span>
-              <span className="text-[#ababab] text-xs">
+              <span className="text-content-muted text-xs">
                 Created: {new Date(category.createdAt).toLocaleDateString()}
               </span>
             </div>
@@ -99,15 +99,15 @@ const CategoryCard = ({ category, onEdit, onDelete, onToggleStatus }) => {
         {/* Category Description */}
         {category.description && (
           <div className="mb-4">
-            <p className="text-[#ababab] text-sm leading-relaxed">
+            <p className="text-content-muted text-sm leading-relaxed">
               {category.description}
             </p>
           </div>
         )}
 
         {/* Category Preview */}
-        <div className="mt-4 pt-4 border-t border-[#343434]">
-          <p className="text-[#ababab] text-xs mb-2">Preview:</p>
+        <div className="mt-4 pt-4 border-t border-line">
+          <p className="text-content-muted text-xs mb-2">Preview:</p>
           <div
             className="p-3 rounded-lg text-white font-semibold text-center text-sm"
             style={{ backgroundColor: category.color }}
@@ -227,7 +227,7 @@ const Categories = () => {
           <p className="text-red-400 text-lg mb-4">Error loading categories</p>
           <button
             onClick={() => refetch()}
-            className="px-4 py-2 bg-brand text-[#f5f5f5] rounded-lg font-semibold hover:bg-brand-hover transition-colors"
+            className="px-4 py-2 bg-brand text-content rounded-lg font-semibold hover:bg-brand-hover transition-colors"
           >
             Retry
           </button>
@@ -244,10 +244,10 @@ const Categories = () => {
           <div className="flex items-center gap-4 min-w-0">
             <BackButton />
             <div className="min-w-0">
-              <h1 className="text-[#f5f5f5] text-xl sm:text-2xl font-bold tracking-wider">
+              <h1 className="text-content text-xl sm:text-2xl font-bold tracking-wider">
                 Categories
               </h1>
-              <p className="text-[#ababab] text-xs sm:text-sm mt-1">
+              <p className="text-content-muted text-xs sm:text-sm mt-1">
                 Manage your dish categories
               </p>
             </div>
@@ -255,7 +255,7 @@ const Categories = () => {
 
           <button
             onClick={handleAddCategory}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-3 bg-brand text-[#f5f5f5] rounded-lg font-semibold hover:bg-brand-hover transition-colors whitespace-nowrap"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-3 bg-brand text-content rounded-lg font-semibold hover:bg-brand-hover transition-colors whitespace-nowrap"
           >
             <IoMdAdd size={20} />
             Add Category
@@ -264,32 +264,32 @@ const Categories = () => {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-          <div className="bg-[#1f1f1f] p-4 rounded-lg border border-[#343434]">
-            <h3 className="text-[#ababab] text-sm font-medium">
+          <div className="bg-surface-raised p-4 rounded-lg border border-line">
+            <h3 className="text-content-muted text-sm font-medium">
               Total Categories
             </h3>
-            <p className="text-[#f5f5f5] text-2xl font-bold">
+            <p className="text-content text-2xl font-bold">
               {statusCounts.total}
             </p>
           </div>
-          <div className="bg-[#1f1f1f] p-4 rounded-lg border border-[#343434]">
-            <h3 className="text-[#ababab] text-sm font-medium">
+          <div className="bg-surface-raised p-4 rounded-lg border border-line">
+            <h3 className="text-content-muted text-sm font-medium">
               Active Categories
             </h3>
             <p className="text-green-400 text-2xl font-bold">
               {statusCounts.active}
             </p>
           </div>
-          <div className="bg-[#1f1f1f] p-4 rounded-lg border border-[#343434]">
-            <h3 className="text-[#ababab] text-sm font-medium">
+          <div className="bg-surface-raised p-4 rounded-lg border border-line">
+            <h3 className="text-content-muted text-sm font-medium">
               Inactive Categories
             </h3>
             <p className="text-red-400 text-2xl font-bold">
               {statusCounts.inactive}
             </p>
           </div>
-          <div className="bg-[#1f1f1f] p-4 rounded-lg border border-[#343434]">
-            <h3 className="text-[#ababab] text-sm font-medium">Success Rate</h3>
+          <div className="bg-surface-raised p-4 rounded-lg border border-line">
+            <h3 className="text-content-muted text-sm font-medium">Success Rate</h3>
             <p className="text-brand text-2xl font-bold">
               {statusCounts.total > 0
                 ? Math.round((statusCounts.active / statusCounts.total) * 100)
@@ -301,15 +301,15 @@ const Categories = () => {
 
         {/* Filter Buttons */}
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <span className="text-[#ababab] text-sm font-medium">Filter:</span>
+          <span className="text-content-muted text-sm font-medium">Filter:</span>
           {["all", "active", "inactive"].map((status) => (
             <button
               key={status}
               onClick={() => setFilterStatus(status)}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 filterStatus === status
-                  ? "bg-brand text-[#f5f5f5]"
-                  : "bg-[#1f1f1f] text-[#ababab] hover:bg-[#252525] hover:text-[#f5f5f5] border border-[#343434]"
+                  ? "bg-brand text-content"
+                  : "bg-surface-raised text-content-muted hover:bg-[#252525] hover:text-content border border-line"
               }`}
             >
               {status.charAt(0).toUpperCase() + status.slice(1)}
@@ -331,13 +331,13 @@ const Categories = () => {
       <div className="space-y-4">
         {filteredCategories.length === 0 ? (
           <div className="text-center py-12">
-            <MdCategory size={64} className="text-[#343434] mx-auto mb-4" />
-            <h3 className="text-[#ababab] text-lg font-medium mb-2">
+            <MdCategory size={64} className="text-line mx-auto mb-4" />
+            <h3 className="text-content-muted text-lg font-medium mb-2">
               {filterStatus === "all"
                 ? "No categories found"
                 : `No ${filterStatus} categories found`}
             </h3>
-            <p className="text-[#ababab] text-sm mb-6">
+            <p className="text-content-muted text-sm mb-6">
               {filterStatus === "all"
                 ? "Get started by creating your first category"
                 : `Try changing the filter or create a new category`}
@@ -345,7 +345,7 @@ const Categories = () => {
             {filterStatus === "all" && (
               <button
                 onClick={handleAddCategory}
-                className="px-6 py-3 bg-brand text-[#f5f5f5] rounded-lg font-semibold hover:bg-brand-hover transition-colors"
+                className="px-6 py-3 bg-brand text-content rounded-lg font-semibold hover:bg-brand-hover transition-colors"
               >
                 Create First Category
               </button>

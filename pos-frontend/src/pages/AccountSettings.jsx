@@ -267,42 +267,42 @@ const AccountSettings = () => {
       <div className="flex items-center gap-2 sm:gap-4 mb-4 sm:mb-8">
         <BackButton />
         <div>
-          <h1 className="text-[#f5f5f5] text-lg sm:text-2xl font-bold">Account Settings</h1>
-          <p className="text-[#ababab] text-xs sm:text-sm">Manage your account information and security</p>
+          <h1 className="text-content text-lg sm:text-2xl font-bold">Account Settings</h1>
+          <p className="text-content-muted text-xs sm:text-sm">Manage your account information and security</p>
         </div>
       </div>
 
       <div className="max-w-4xl mx-auto space-y-4 sm:space-y-8">
         {/* Monthly Salary Calculator */}
-        <div className="bg-gradient-to-br from-[#1f1f1f] to-[#1a1a1a] rounded-lg sm:rounded-xl border border-[#343434] shadow-xl overflow-hidden">
+        <div className="bg-gradient-to-br from-surface-raised to-surface rounded-lg sm:rounded-xl border border-line shadow-xl overflow-hidden">
           {/* Header with gradient */}
-          <div className="bg-gradient-to-r from-[#4ECDC4]/10 to-brand/10 p-3 sm:p-6 border-b border-[#343434]">
+          <div className="bg-gradient-to-r from-accent/10 to-brand/10 p-3 sm:p-6 border-b border-line">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-[#f5f5f5] text-lg sm:text-2xl font-bold flex items-center gap-2 sm:gap-3">
-                  <div className="p-1.5 sm:p-2 bg-gradient-to-br from-[#4ECDC4] to-brand rounded-lg">
-                    <MdAttachMoney size={18} className="sm:w-6 sm:h-6 text-[#f5f5f5]" />
+                <h2 className="text-content text-lg sm:text-2xl font-bold flex items-center gap-2 sm:gap-3">
+                  <div className="p-1.5 sm:p-2 bg-gradient-to-br from-accent to-brand rounded-lg">
+                    <MdAttachMoney size={18} className="sm:w-6 sm:h-6 text-content" />
                   </div>
                   Monthly Salary
                 </h2>
-                <p className="text-[#ababab] text-xs sm:text-sm mt-1 sm:mt-2 ml-0 sm:ml-14">Earnings and tickets across every assigned store</p>
+                <p className="text-content-muted text-xs sm:text-sm mt-1 sm:mt-2 ml-0 sm:ml-14">Earnings and tickets across every assigned store</p>
               </div>
             </div>
           </div>
 
           <div className="p-3 sm:p-6 space-y-4 sm:space-y-6">
             {/* Month and Year Selector - Enhanced */}
-            <div className="bg-[#262626]/50 rounded-lg p-3 sm:p-4 border border-[#3a3a3a]">
+            <div className="bg-surface-input/50 rounded-lg p-3 sm:p-4 border border-line-strong">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
                 <div>
-                  <label className="flex items-center gap-2 text-[#ababab] text-xs sm:text-sm font-medium mb-1.5 sm:mb-2">
+                  <label className="flex items-center gap-2 text-content-muted text-xs sm:text-sm font-medium mb-1.5 sm:mb-2">
                     <MdCalendarToday size={14} className="sm:w-4 sm:h-4" />
                     Select Month
                   </label>
                   <select
                     value={selectedMonth}
                     onChange={(e) => setSelectedMonth(parseInt(e.target.value))}
-                    className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-[#1f1f1f] text-[#f5f5f5] text-sm border border-[#3a3a3a] rounded-lg focus:outline-none focus:border-[#4ECDC4] focus:ring-2 focus:ring-[#4ECDC4]/20 transition-all cursor-pointer hover:border-[#4ECDC4]/50"
+                    className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-surface-raised text-content text-sm border border-line-strong rounded-lg focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all cursor-pointer hover:border-accent/50"
                   >
                     {Array.from({ length: 12 }, (_, i) => {
                       const monthDate = new Date(2000, i, 1);
@@ -315,13 +315,13 @@ const AccountSettings = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[#ababab] text-xs sm:text-sm font-medium mb-1.5 sm:mb-2">
+                  <label className="block text-content-muted text-xs sm:text-sm font-medium mb-1.5 sm:mb-2">
                     Select Year
                   </label>
                   <select
                     value={selectedYear}
                     onChange={(e) => setSelectedYear(parseInt(e.target.value))}
-                    className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-[#1f1f1f] text-[#f5f5f5] text-sm border border-[#3a3a3a] rounded-lg focus:outline-none focus:border-[#4ECDC4] focus:ring-2 focus:ring-[#4ECDC4]/20 transition-all cursor-pointer hover:border-[#4ECDC4]/50"
+                    className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-surface-raised text-content text-sm border border-line-strong rounded-lg focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all cursor-pointer hover:border-accent/50"
                   >
                     {Array.from({ length: 5 }, (_, i) => {
                       const year = new Date().getFullYear() - 2 + i;
@@ -339,38 +339,38 @@ const AccountSettings = () => {
             {/* Salary Summary */}
             {salaryLoading ? (
               <div className="flex flex-col items-center justify-center py-8 sm:py-12">
-                <div className="animate-spin rounded-full h-12 w-12 sm:h-16 sm:w-16 border-t-4 border-b-4 border-[#4ECDC4] mb-4"></div>
-                <p className="text-[#ababab] text-xs sm:text-sm">Loading salary data...</p>
+                <div className="animate-spin rounded-full h-12 w-12 sm:h-16 sm:w-16 border-t-4 border-b-4 border-accent mb-4"></div>
+                <p className="text-content-muted text-xs sm:text-sm">Loading salary data...</p>
               </div>
             ) : salaryData ? (
               <>
                 {/* Summary Cards - Enhanced */}
                 <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
                   {/* Total Shifts Card */}
-                  <div className="bg-gradient-to-br from-[#262626] to-[#1f1f1f] rounded-lg sm:rounded-xl p-3 sm:p-5 border border-[#3a3a3a] hover:border-[#4ECDC4]/50 transition-all">
+                  <div className="bg-gradient-to-br from-surface-input to-surface-raised rounded-lg sm:rounded-xl p-3 sm:p-5 border border-line-strong hover:border-accent/50 transition-all">
                     <div className="flex items-center justify-between mb-2 sm:mb-3">
-                      <p className="text-[#ababab] text-[10px] sm:text-xs font-medium uppercase tracking-wide">Total Shifts</p>
-                      <MdCalendarToday className="text-[#6a6a6a] w-3 h-3 sm:w-4 sm:h-4" />
+                      <p className="text-content-muted text-[10px] sm:text-xs font-medium uppercase tracking-wide">Total Shifts</p>
+                      <MdCalendarToday className="text-content-subtle w-3 h-3 sm:w-4 sm:h-4" />
                     </div>
-                    <p className="text-[#f5f5f5] text-base sm:text-lg font-bold">{salaryData.summary.totalShifts}</p>
-                    <p className="text-[#6a6a6a] text-[10px] sm:text-xs mt-1 sm:mt-2">shifts this month</p>
+                    <p className="text-content text-base sm:text-lg font-bold">{salaryData.summary.totalShifts}</p>
+                    <p className="text-content-subtle text-[10px] sm:text-xs mt-1 sm:mt-2">shifts this month</p>
                   </div>
 
                   {/* Total Hours Card */}
-                  <div className="bg-gradient-to-br from-[#262626] to-[#1f1f1f] rounded-lg sm:rounded-xl p-3 sm:p-5 border border-[#3a3a3a] hover:border-brand/50 transition-all">
+                  <div className="bg-gradient-to-br from-surface-input to-surface-raised rounded-lg sm:rounded-xl p-3 sm:p-5 border border-line-strong hover:border-brand/50 transition-all">
                     <div className="flex items-center justify-between mb-2 sm:mb-3">
-                      <p className="text-[#ababab] text-[10px] sm:text-xs font-medium uppercase tracking-wide">Total Hours</p>
-                      <MdAccessTime className="text-[#6a6a6a] w-3 h-3 sm:w-4 sm:h-4" />
+                      <p className="text-content-muted text-[10px] sm:text-xs font-medium uppercase tracking-wide">Total Hours</p>
+                      <MdAccessTime className="text-content-subtle w-3 h-3 sm:w-4 sm:h-4" />
                     </div>
                     <p className="text-brand text-base sm:text-lg font-bold">
                       {salaryData.summary.totalHours}h
                     </p>
-                    <p className="text-[#6a6a6a] text-[9px] sm:text-xs mt-1 sm:mt-2 leading-tight">
+                    <p className="text-content-subtle text-[9px] sm:text-xs mt-1 sm:mt-2 leading-tight">
                       {salaryData.summary.regularHours !== undefined && salaryData.summary.regularHours > 0 && (
                         <span className="block sm:inline">Regular: {salaryData.summary.regularHours}h</span>
                       )}
                       {salaryData.summary.extraWorkHours !== undefined && salaryData.summary.extraWorkHours !== 0 && (
-                        <span className={`block sm:inline ${salaryData.summary.extraWorkHours > 0 ? "text-[#4ECDC4]" : "text-red-400"}`}>
+                        <span className={`block sm:inline ${salaryData.summary.extraWorkHours > 0 ? "text-accent" : "text-red-400"}`}>
                           {salaryData.summary.regularHours > 0 ? " " : ""}
                           Extra: {salaryData.summary.extraWorkHours > 0 ? "+" : ""}{salaryData.summary.extraWorkHours}h
                         </span>
@@ -379,34 +379,34 @@ const AccountSettings = () => {
                   </div>
 
                   {/* Hourly Rate Card */}
-                  <div className="bg-gradient-to-br from-[#262626] to-[#1f1f1f] rounded-lg sm:rounded-xl p-3 sm:p-5 border border-[#3a3a3a] hover:border-[#4ECDC4]/50 transition-all">
+                  <div className="bg-gradient-to-br from-surface-input to-surface-raised rounded-lg sm:rounded-xl p-3 sm:p-5 border border-line-strong hover:border-accent/50 transition-all">
                     <div className="flex items-center justify-between mb-2 sm:mb-3">
-                      <p className="text-[#ababab] text-[10px] sm:text-xs font-medium uppercase tracking-wide">Hourly Rate</p>
-                      <MdAttachMoney className="text-[#6a6a6a] w-3 h-3 sm:w-4 sm:h-4" />
+                      <p className="text-content-muted text-[10px] sm:text-xs font-medium uppercase tracking-wide">Hourly Rate</p>
+                      <MdAttachMoney className="text-content-subtle w-3 h-3 sm:w-4 sm:h-4" />
                     </div>
-                    <p className="text-[#f5f5f5] text-base sm:text-lg font-bold">{salaryData.summary.hourlyRate}</p>
-                    <p className="text-[#6a6a6a] text-[10px] sm:text-xs mt-1 sm:mt-2">per hour</p>
+                    <p className="text-content text-base sm:text-lg font-bold">{salaryData.summary.hourlyRate}</p>
+                    <p className="text-content-subtle text-[10px] sm:text-xs mt-1 sm:mt-2">per hour</p>
                   </div>
 
                   {/* Total Salary Card - Highlighted */}
-                  <div className="bg-gradient-to-br from-[#4ECDC4]/20 via-[#4ECDC4]/10 to-brand/10 rounded-lg sm:rounded-xl p-3 sm:p-5 border-2 border-[#4ECDC4]/50 shadow-lg shadow-[#4ECDC4]/10 hover:shadow-[#4ECDC4]/20 transition-all relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-20 h-20 bg-[#4ECDC4]/10 rounded-full blur-2xl"></div>
+                  <div className="bg-gradient-to-br from-accent/20 via-accent/10 to-brand/10 rounded-lg sm:rounded-xl p-3 sm:p-5 border-2 border-accent/50 shadow-lg shadow-accent/10 hover:shadow-accent/20 transition-all relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-20 h-20 bg-accent/10 rounded-full blur-2xl"></div>
                     <div className="relative z-10">
                       <div className="flex items-center justify-between mb-2 sm:mb-3">
-                        <p className="text-[#4ECDC4] text-[10px] sm:text-xs font-bold uppercase tracking-wide">Total Salary</p>
-                        <MdAttachMoney className="text-[#4ECDC4] w-4 h-4 sm:w-5 sm:h-5" />
+                        <p className="text-accent text-[10px] sm:text-xs font-bold uppercase tracking-wide">Total Salary</p>
+                        <MdAttachMoney className="text-accent w-4 h-4 sm:w-5 sm:h-5" />
                       </div>
-                      <p className="text-[#4ECDC4] text-base sm:text-lg font-bold">
+                      <p className="text-accent text-base sm:text-lg font-bold">
                         {salaryData.summary.totalSalary?.toLocaleString ? 
                           salaryData.summary.totalSalary.toLocaleString('en-US') : 
                           salaryData.summary.totalSalary}
                       </p>
-                      <p className="text-[#4ECDC4]/70 text-[9px] sm:text-xs mt-1 sm:mt-2 font-medium leading-tight">
+                      <p className="text-accent/70 text-[9px] sm:text-xs mt-1 sm:mt-2 font-medium leading-tight">
                         {salaryData.summary.regularSalary !== undefined && salaryData.summary.regularSalary > 0 && (
                           <span className="block sm:inline">Regular: {salaryData.summary.regularSalary}</span>
                         )}
                         {salaryData.summary.extraWorkPayment !== undefined && salaryData.summary.extraWorkPayment !== 0 && (
-                          <span className={`block sm:inline ${salaryData.summary.extraWorkPayment > 0 ? "text-[#4ECDC4]" : "text-red-400"}`}>
+                          <span className={`block sm:inline ${salaryData.summary.extraWorkPayment > 0 ? "text-accent" : "text-red-400"}`}>
                             {salaryData.summary.regularSalary !== undefined && salaryData.summary.regularSalary > 0 ? " " : ""}
                             Extra: {salaryData.summary.extraWorkPayment > 0 ? "+" : ""}{Math.abs(salaryData.summary.extraWorkPayment)}
                           </span>
@@ -415,53 +415,53 @@ const AccountSettings = () => {
                     </div>
                   </div>
 
-                  <div className="bg-gradient-to-br from-[#262626] to-[#1f1f1f] rounded-lg sm:rounded-xl p-3 sm:p-5 border border-[#3a3a3a] hover:border-brand/50 transition-all">
+                  <div className="bg-gradient-to-br from-surface-input to-surface-raised rounded-lg sm:rounded-xl p-3 sm:p-5 border border-line-strong hover:border-brand/50 transition-all">
                     <div className="flex items-center justify-between mb-2 sm:mb-3">
-                      <p className="text-[#ababab] text-[10px] sm:text-xs font-medium uppercase tracking-wide">Tickets</p>
-                      <MdStar className="text-[#6a6a6a] w-3 h-3 sm:w-4 sm:h-4" />
+                      <p className="text-content-muted text-[10px] sm:text-xs font-medium uppercase tracking-wide">Tickets</p>
+                      <MdStar className="text-content-subtle w-3 h-3 sm:w-4 sm:h-4" />
                     </div>
-                    <p className="text-[#f5f5f5] text-base sm:text-lg font-bold">{salaryData.summary.totalTickets || 0}</p>
-                    <p className="text-[#6a6a6a] text-[10px] sm:text-xs mt-1 sm:mt-2">{salaryData.period.monthName}</p>
+                    <p className="text-content text-base sm:text-lg font-bold">{salaryData.summary.totalTickets || 0}</p>
+                    <p className="text-content-subtle text-[10px] sm:text-xs mt-1 sm:mt-2">{salaryData.period.monthName}</p>
                   </div>
 
-                  <div className="bg-gradient-to-br from-[#262626] to-[#1f1f1f] rounded-lg sm:rounded-xl p-3 sm:p-5 border border-[#3a3a3a] hover:border-brand/50 transition-all">
+                  <div className="bg-gradient-to-br from-surface-input to-surface-raised rounded-lg sm:rounded-xl p-3 sm:p-5 border border-line-strong hover:border-brand/50 transition-all">
                     <div className="flex items-center justify-between mb-2 sm:mb-3">
-                      <p className="text-[#ababab] text-[10px] sm:text-xs font-medium uppercase tracking-wide">Ticket Points</p>
+                      <p className="text-content-muted text-[10px] sm:text-xs font-medium uppercase tracking-wide">Ticket Points</p>
                       <MdStar className="text-brand w-3 h-3 sm:w-4 sm:h-4" />
                     </div>
                     <p className="text-brand text-base sm:text-lg font-bold">{salaryData.summary.totalTicketScore || 0}</p>
-                    <p className="text-[#6a6a6a] text-[10px] sm:text-xs mt-1 sm:mt-2">{salaryData.period.monthName}</p>
+                    <p className="text-content-subtle text-[10px] sm:text-xs mt-1 sm:mt-2">{salaryData.period.monthName}</p>
                   </div>
                 </div>
 
                 {salaryData.stores && salaryData.stores.length > 0 && (
-                  <div className="bg-[#262626]/30 rounded-lg sm:rounded-xl border border-[#3a3a3a] overflow-hidden">
-                    <div className="px-3 sm:px-6 py-3 sm:py-4 border-b border-[#3a3a3a]">
-                      <p className="text-[#f5f5f5] font-semibold text-sm sm:text-base">By store</p>
-                      <p className="text-[#ababab] text-[10px] sm:text-xs mt-0.5">Every store you are assigned to this month</p>
+                  <div className="bg-surface-input/30 rounded-lg sm:rounded-xl border border-line-strong overflow-hidden">
+                    <div className="px-3 sm:px-6 py-3 sm:py-4 border-b border-line-strong">
+                      <p className="text-content font-semibold text-sm sm:text-base">By store</p>
+                      <p className="text-content-muted text-[10px] sm:text-xs mt-0.5">Every store you are assigned to this month</p>
                     </div>
                     <div className="overflow-x-auto">
                       <table className="w-full min-w-[640px]">
                         <thead>
-                          <tr className="border-b border-[#343434]">
-                            <th className="px-3 sm:px-4 py-2 text-left text-[#ababab] text-[10px] sm:text-xs font-medium">Store</th>
-                            <th className="px-3 sm:px-4 py-2 text-right text-[#ababab] text-[10px] sm:text-xs font-medium">Shifts</th>
-                            <th className="px-3 sm:px-4 py-2 text-right text-[#ababab] text-[10px] sm:text-xs font-medium">Hours</th>
-                            <th className="px-3 sm:px-4 py-2 text-right text-[#ababab] text-[10px] sm:text-xs font-medium">Pay</th>
-                            <th className="px-3 sm:px-4 py-2 text-right text-[#ababab] text-[10px] sm:text-xs font-medium">Tickets</th>
-                            <th className="px-3 sm:px-4 py-2 text-right text-[#ababab] text-[10px] sm:text-xs font-medium">Points</th>
+                          <tr className="border-b border-line">
+                            <th className="px-3 sm:px-4 py-2 text-left text-content-muted text-[10px] sm:text-xs font-medium">Store</th>
+                            <th className="px-3 sm:px-4 py-2 text-right text-content-muted text-[10px] sm:text-xs font-medium">Shifts</th>
+                            <th className="px-3 sm:px-4 py-2 text-right text-content-muted text-[10px] sm:text-xs font-medium">Hours</th>
+                            <th className="px-3 sm:px-4 py-2 text-right text-content-muted text-[10px] sm:text-xs font-medium">Pay</th>
+                            <th className="px-3 sm:px-4 py-2 text-right text-content-muted text-[10px] sm:text-xs font-medium">Tickets</th>
+                            <th className="px-3 sm:px-4 py-2 text-right text-content-muted text-[10px] sm:text-xs font-medium">Points</th>
                           </tr>
                         </thead>
                         <tbody>
                           {salaryData.stores.map((row) => (
-                            <tr key={row.store.id} className="border-b border-[#343434] last:border-0">
-                              <td className="px-3 sm:px-4 py-2.5 text-[#f5f5f5] text-xs sm:text-sm font-medium">{row.store.name}</td>
-                              <td className="px-3 sm:px-4 py-2.5 text-[#f5f5f5] text-xs sm:text-sm text-right">{row.summary.totalShifts}</td>
+                            <tr key={row.store.id} className="border-b border-line last:border-0">
+                              <td className="px-3 sm:px-4 py-2.5 text-content text-xs sm:text-sm font-medium">{row.store.name}</td>
+                              <td className="px-3 sm:px-4 py-2.5 text-content text-xs sm:text-sm text-right">{row.summary.totalShifts}</td>
                               <td className="px-3 sm:px-4 py-2.5 text-brand text-xs sm:text-sm text-right">{row.summary.totalHours}h</td>
-                              <td className="px-3 sm:px-4 py-2.5 text-[#4ECDC4] text-xs sm:text-sm text-right">
+                              <td className="px-3 sm:px-4 py-2.5 text-accent text-xs sm:text-sm text-right">
                                 {row.summary.totalSalary?.toLocaleString ? row.summary.totalSalary.toLocaleString("en-US") : row.summary.totalSalary}
                               </td>
-                              <td className="px-3 sm:px-4 py-2.5 text-[#f5f5f5] text-xs sm:text-sm text-right">{row.summary.totalTickets}</td>
+                              <td className="px-3 sm:px-4 py-2.5 text-content text-xs sm:text-sm text-right">{row.summary.totalTickets}</td>
                               <td className="px-3 sm:px-4 py-2.5 text-brand text-xs sm:text-sm text-right">{row.summary.totalTicketScore}</td>
                             </tr>
                           ))}
@@ -473,32 +473,32 @@ const AccountSettings = () => {
 
                 {/* Shift Details Toggle - Enhanced */}
                 {salaryData.shifts && salaryData.shifts.length > 0 && (
-                  <div className="bg-[#262626]/30 rounded-lg sm:rounded-xl border border-[#3a3a3a] overflow-hidden">
+                  <div className="bg-surface-input/30 rounded-lg sm:rounded-xl border border-line-strong overflow-hidden">
                     <button
                       onClick={() => setShowShiftDetails(!showShiftDetails)}
-                      className="w-full flex items-center justify-between px-3 sm:px-6 py-3 sm:py-4 bg-[#262626]/50 hover:bg-[#2a2a2a] transition-all group"
+                      className="w-full flex items-center justify-between px-3 sm:px-6 py-3 sm:py-4 bg-surface-input/50 hover:bg-surface-hover transition-all group"
                     >
                       <div className="flex items-center gap-2 sm:gap-3">
-                        <div className={`p-1.5 sm:p-2 rounded-lg transition-all ${showShiftDetails ? 'bg-[#4ECDC4]/20' : 'bg-[#3a3a3a]'}`}>
-                          <MdCalendarToday size={16} className={`sm:w-4 sm:h-4 ${showShiftDetails ? 'text-[#4ECDC4]' : 'text-[#ababab]'}`} />
+                        <div className={`p-1.5 sm:p-2 rounded-lg transition-all ${showShiftDetails ? 'bg-accent/20' : 'bg-line-strong'}`}>
+                          <MdCalendarToday size={16} className={`sm:w-4 sm:h-4 ${showShiftDetails ? 'text-accent' : 'text-content-muted'}`} />
                         </div>
                         <div className="text-left">
-                          <span className="text-[#f5f5f5] font-semibold text-sm sm:text-base">Shift Details</span>
-                          <p className="text-[#ababab] text-[10px] sm:text-xs mt-0.5">{salaryData.shifts.length} shifts recorded</p>
+                          <span className="text-content font-semibold text-sm sm:text-base">Shift Details</span>
+                          <p className="text-content-muted text-[10px] sm:text-xs mt-0.5">{salaryData.shifts.length} shifts recorded</p>
                         </div>
                       </div>
-                      <div className={`p-1.5 sm:p-2 rounded-lg transition-all ${showShiftDetails ? 'bg-[#4ECDC4]/10 rotate-180' : 'bg-[#3a3a3a]'}`}>
-                        <span className="text-[#ababab] font-bold text-xs">▼</span>
+                      <div className={`p-1.5 sm:p-2 rounded-lg transition-all ${showShiftDetails ? 'bg-accent/10 rotate-180' : 'bg-line-strong'}`}>
+                        <span className="text-content-muted font-bold text-xs">▼</span>
                       </div>
                     </button>
 
                     {/* Shift Details List - Enhanced */}
                     {showShiftDetails && (
-                      <div className="p-2 sm:p-4 space-y-2 sm:space-y-3 max-h-[400px] sm:max-h-[500px] overflow-y-auto bg-[#1f1f1f]/50">
+                      <div className="p-2 sm:p-4 space-y-2 sm:space-y-3 max-h-[400px] sm:max-h-[500px] overflow-y-auto bg-surface-raised/50">
                         {salaryData.shifts.map((shift, index) => (
                           <div
                             key={index}
-                            className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 sm:p-4 bg-[#262626] rounded-lg hover:bg-[#2a2a2a] transition-all border border-[#3a3a3a] hover:border-[#4ECDC4]/30 group"
+                            className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 sm:p-4 bg-surface-input rounded-lg hover:bg-surface-hover transition-all border border-line-strong hover:border-accent/30 group"
                           >
                             <div className="flex items-center gap-2 sm:gap-4 mb-2 sm:mb-0">
                               <div
@@ -509,14 +509,14 @@ const AccountSettings = () => {
                                 }}
                               />
                               <div>
-                                <p className="text-[#f5f5f5] font-semibold text-xs sm:text-sm">
+                                <p className="text-content font-semibold text-xs sm:text-sm">
                                   {formatInstant(shift.date, "weekdayMonthDayYear")}
                                 </p>
-                                <p className="text-[#ababab] text-[10px] sm:text-xs mt-0.5 flex items-center gap-1">
+                                <p className="text-content-muted text-[10px] sm:text-xs mt-0.5 flex items-center gap-1">
                                   <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full" style={{ backgroundColor: shift.color }}></span>
                                   {shift.shiftName}
                                   {shift.storeName ? (
-                                    <span className="text-[#6a6a6a]"> · {shift.storeName}</span>
+                                    <span className="text-content-subtle"> · {shift.storeName}</span>
                                   ) : null}
                                 </p>
                               </div>
@@ -524,21 +524,21 @@ const AccountSettings = () => {
                             
                             <div className="grid grid-cols-3 gap-2 sm:gap-4 sm:gap-6">
                               <div className="text-center sm:text-right">
-                                <p className="text-[#6a6a6a] text-[9px] sm:text-xs uppercase tracking-wide mb-0.5 sm:mb-1">Time</p>
-                                <p className="text-[#f5f5f5] text-xs sm:text-sm font-medium flex items-center gap-1 justify-center sm:justify-end">
-                                  <MdAccessTime size={12} className="sm:w-3.5 sm:h-3.5 text-[#4ECDC4]" />
+                                <p className="text-content-subtle text-[9px] sm:text-xs uppercase tracking-wide mb-0.5 sm:mb-1">Time</p>
+                                <p className="text-content text-xs sm:text-sm font-medium flex items-center gap-1 justify-center sm:justify-end">
+                                  <MdAccessTime size={12} className="sm:w-3.5 sm:h-3.5 text-accent" />
                                   <span className="text-[10px] sm:text-xs">{shift.startTime}</span>
-                                  <span className="text-[#6a6a6a]">-</span>
+                                  <span className="text-content-subtle">-</span>
                                   <span className="text-[10px] sm:text-xs">{shift.endTime}</span>
                                 </p>
                               </div>
                               <div className="text-center sm:text-right">
-                                <p className="text-[#6a6a6a] text-[9px] sm:text-xs uppercase tracking-wide mb-0.5 sm:mb-1">Hours</p>
+                                <p className="text-content-subtle text-[9px] sm:text-xs uppercase tracking-wide mb-0.5 sm:mb-1">Hours</p>
                                 <p className="text-brand text-sm sm:text-base font-bold">{shift.hours}h</p>
                               </div>
                               <div className="text-center sm:text-right">
-                                <p className="text-[#6a6a6a] text-[9px] sm:text-xs uppercase tracking-wide mb-0.5 sm:mb-1">Earned</p>
-                                <p className="text-[#4ECDC4] text-sm sm:text-base font-bold">
+                                <p className="text-content-subtle text-[9px] sm:text-xs uppercase tracking-wide mb-0.5 sm:mb-1">Earned</p>
+                                <p className="text-accent text-sm sm:text-base font-bold">
                                   {(shift.hours * salaryData.summary.hourlyRate).toLocaleString('en-US')}
                                 </p>
                               </div>
@@ -552,12 +552,12 @@ const AccountSettings = () => {
 
                 {/* No Shifts Message - Enhanced */}
                 {salaryData.shifts && salaryData.shifts.length === 0 && (!salaryData.extraWork || salaryData.extraWork.length === 0) && !(salaryData.summary.totalTickets > 0) && (
-                  <div className="text-center py-8 sm:py-16 bg-[#262626]/30 rounded-lg sm:rounded-xl border border-dashed border-[#3a3a3a]">
-                    <div className="inline-block p-3 sm:p-4 bg-[#1f1f1f] rounded-full mb-3 sm:mb-4">
-                      <MdCalendarToday size={32} className="sm:w-12 sm:h-12 text-[#3a3a3a]" />
+                  <div className="text-center py-8 sm:py-16 bg-surface-input/30 rounded-lg sm:rounded-xl border border-dashed border-line-strong">
+                    <div className="inline-block p-3 sm:p-4 bg-surface-raised rounded-full mb-3 sm:mb-4">
+                      <MdCalendarToday size={32} className="sm:w-12 sm:h-12 text-line-strong" />
                     </div>
-                    <p className="text-[#ababab] text-sm sm:text-lg font-medium">No activity at any assigned store this month</p>
-                    <p className="text-[#6a6a6a] text-xs sm:text-sm mt-2 max-w-md mx-auto px-4">
+                    <p className="text-content-muted text-sm sm:text-lg font-medium">No activity at any assigned store this month</p>
+                    <p className="text-content-subtle text-xs sm:text-sm mt-2 max-w-md mx-auto px-4">
                       Your salary and tickets will show here once shifts or tickets are recorded
                     </p>
                   </div>
@@ -565,44 +565,44 @@ const AccountSettings = () => {
 
                 {/* Extra Work Entries Section */}
                 {salaryData.extraWork && salaryData.extraWork.length > 0 && (
-                  <div className="bg-[#262626]/30 rounded-lg sm:rounded-xl border border-[#3a3a3a] overflow-hidden">
+                  <div className="bg-surface-input/30 rounded-lg sm:rounded-xl border border-line-strong overflow-hidden">
                     <button
                       onClick={() => setShowExtraWorkDetails(!showExtraWorkDetails)}
-                      className="w-full flex items-center justify-between px-3 sm:px-6 py-3 sm:py-4 bg-[#262626]/50 hover:bg-[#2a2a2a] transition-all group"
+                      className="w-full flex items-center justify-between px-3 sm:px-6 py-3 sm:py-4 bg-surface-input/50 hover:bg-surface-hover transition-all group"
                     >
                       <div className="flex items-center gap-2 sm:gap-3">
-                        <div className={`p-1.5 sm:p-2 rounded-lg transition-all ${showExtraWorkDetails ? 'bg-brand-20' : 'bg-[#3a3a3a]'}`}>
-                          <MdAccessTime size={16} className={`sm:w-4 sm:h-4 ${showExtraWorkDetails ? 'text-brand' : 'text-[#ababab]'}`} />
+                        <div className={`p-1.5 sm:p-2 rounded-lg transition-all ${showExtraWorkDetails ? 'bg-brand-20' : 'bg-line-strong'}`}>
+                          <MdAccessTime size={16} className={`sm:w-4 sm:h-4 ${showExtraWorkDetails ? 'text-brand' : 'text-content-muted'}`} />
                         </div>
                         <div className="text-left">
-                          <span className="text-[#f5f5f5] font-semibold text-sm sm:text-base">Extra Work Entries</span>
-                          <p className="text-[#ababab] text-[10px] sm:text-xs mt-0.5">
+                          <span className="text-content font-semibold text-sm sm:text-base">Extra Work Entries</span>
+                          <p className="text-content-muted text-[10px] sm:text-xs mt-0.5">
                             {salaryData.extraWork.length} {salaryData.extraWork.length === 1 ? 'entry' : 'entries'} • 
                             <span className="hidden sm:inline"> Total: {salaryData.summary.extraWorkHours || 0}h • Payment: {salaryData.summary.extraWorkPayment || 0}</span>
                             <span className="sm:hidden block"> {salaryData.summary.extraWorkHours || 0}h • {salaryData.summary.extraWorkPayment || 0}</span>
                           </p>
                         </div>
                       </div>
-                      <div className={`p-1.5 sm:p-2 rounded-lg transition-all ${showExtraWorkDetails ? 'bg-brand-10 rotate-180' : 'bg-[#3a3a3a]'}`}>
-                        <span className="text-[#ababab] font-bold text-xs">▼</span>
+                      <div className={`p-1.5 sm:p-2 rounded-lg transition-all ${showExtraWorkDetails ? 'bg-brand-10 rotate-180' : 'bg-line-strong'}`}>
+                        <span className="text-content-muted font-bold text-xs">▼</span>
                       </div>
                     </button>
 
                     {/* Extra Work Details Table */}
                     {showExtraWorkDetails && (
-                      <div className="p-2 sm:p-4 bg-[#1f1f1f]/50">
+                      <div className="p-2 sm:p-4 bg-surface-raised/50">
                         <div className="overflow-x-auto -mx-2 sm:mx-0">
                           <table className="w-full min-w-[600px]">
                             <thead>
-                              <tr className="border-b border-[#343434]">
-                                <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-[#ababab] text-[10px] sm:text-xs font-medium">Date</th>
-                                <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-[#ababab] text-[10px] sm:text-xs font-medium">Store</th>
-                                <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-[#ababab] text-[10px] sm:text-xs font-medium">Type</th>
-                                <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-[#ababab] text-[10px] sm:text-xs font-medium">Duration</th>
-                                <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-[#ababab] text-[10px] sm:text-xs font-medium hidden sm:table-cell">Rate</th>
-                                <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-[#ababab] text-[10px] sm:text-xs font-medium">Payment</th>
-                                <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-[#ababab] text-[10px] sm:text-xs font-medium">Status</th>
-                                <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-[#ababab] text-[10px] sm:text-xs font-medium hidden md:table-cell">Description</th>
+                              <tr className="border-b border-line">
+                                <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-content-muted text-[10px] sm:text-xs font-medium">Date</th>
+                                <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-content-muted text-[10px] sm:text-xs font-medium">Store</th>
+                                <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-content-muted text-[10px] sm:text-xs font-medium">Type</th>
+                                <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-content-muted text-[10px] sm:text-xs font-medium">Duration</th>
+                                <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-content-muted text-[10px] sm:text-xs font-medium hidden sm:table-cell">Rate</th>
+                                <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-content-muted text-[10px] sm:text-xs font-medium">Payment</th>
+                                <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-content-muted text-[10px] sm:text-xs font-medium">Status</th>
+                                <th className="px-2 sm:px-4 py-2 sm:py-3 text-left text-content-muted text-[10px] sm:text-xs font-medium hidden md:table-cell">Description</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -622,12 +622,12 @@ const AccountSettings = () => {
                                 return (
                                   <tr
                                     key={index}
-                                    className="border-b border-[#343434] hover:bg-[#262626] transition-colors"
+                                    className="border-b border-line hover:bg-surface-input transition-colors"
                                   >
-                                    <td className="px-2 sm:px-4 py-2 sm:py-3 text-[#f5f5f5] text-xs sm:text-sm">
+                                    <td className="px-2 sm:px-4 py-2 sm:py-3 text-content text-xs sm:text-sm">
                                       {formatInstant(entry.date, "monthDayYear")}
                                     </td>
-                                    <td className="px-2 sm:px-4 py-2 sm:py-3 text-[#ababab] text-xs sm:text-sm">
+                                    <td className="px-2 sm:px-4 py-2 sm:py-3 text-content-muted text-xs sm:text-sm">
                                       {entry.storeName || "-"}
                                     </td>
                                     <td className="px-2 sm:px-4 py-2 sm:py-3">
@@ -636,11 +636,11 @@ const AccountSettings = () => {
                                       </span>
                                     </td>
                                     <td className={`px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium ${
-                                      entry.durationHours < 0 ? "text-red-400" : "text-[#4ECDC4]"
+                                      entry.durationHours < 0 ? "text-red-400" : "text-accent"
                                     }`}>
                                       {entry.durationHours > 0 ? "+" : ""}{entry.durationHours}h
                                     </td>
-                                    <td className="px-2 sm:px-4 py-2 sm:py-3 text-[#ababab] text-xs sm:text-sm hidden sm:table-cell">
+                                    <td className="px-2 sm:px-4 py-2 sm:py-3 text-content-muted text-xs sm:text-sm hidden sm:table-cell">
                                       {entry.hourlyRate || 0}
                                     </td>
                                     <td className={`px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium ${
@@ -682,7 +682,7 @@ const AccountSettings = () => {
                                         )}
                                       </div>
                                     </td>
-                                    <td className="px-2 sm:px-4 py-2 sm:py-3 text-[#ababab] text-xs sm:text-sm max-w-xs truncate hidden md:table-cell">
+                                    <td className="px-2 sm:px-4 py-2 sm:py-3 text-content-muted text-xs sm:text-sm max-w-xs truncate hidden md:table-cell">
                                       {entry.description || "-"}
                                     </td>
                                   </tr>
@@ -697,22 +697,22 @@ const AccountSettings = () => {
                 )}
               </>
             ) : (
-              <div className="text-center py-8 sm:py-16 bg-[#262626]/30 rounded-lg sm:rounded-xl border border-dashed border-[#3a3a3a]">
-                <p className="text-[#ababab] text-sm sm:text-lg">Unable to load salary data</p>
-                <p className="text-[#6a6a6a] text-xs sm:text-sm mt-2 px-4">Please try again later or contact support</p>
+              <div className="text-center py-8 sm:py-16 bg-surface-input/30 rounded-lg sm:rounded-xl border border-dashed border-line-strong">
+                <p className="text-content-muted text-sm sm:text-lg">Unable to load salary data</p>
+                <p className="text-content-subtle text-xs sm:text-sm mt-2 px-4">Please try again later or contact support</p>
               </div>
             )}
           </div>
         </div>
 
         {/* Profile Information Section */}
-        <div className="bg-[#1f1f1f] rounded-lg border border-[#343434]">
-          <div className="p-4 sm:p-6 border-b border-[#343434]">
-            <h2 className="text-[#f5f5f5] text-lg sm:text-xl font-semibold flex items-center gap-2">
+        <div className="bg-surface-raised rounded-lg border border-line">
+          <div className="p-4 sm:p-6 border-b border-line">
+            <h2 className="text-content text-lg sm:text-xl font-semibold flex items-center gap-2">
               <MdPerson size={18} className="sm:w-5 sm:h-5" />
               Profile Information
             </h2>
-            <p className="text-[#ababab] text-xs sm:text-sm mt-1">
+            <p className="text-content-muted text-xs sm:text-sm mt-1">
               Update your personal information and contact details
             </p>
           </div>
@@ -721,7 +721,7 @@ const AccountSettings = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               {/* Name Field */}
               <div>
-                <label className="block text-[#ababab] mb-1.5 sm:mb-2 text-xs sm:text-sm font-medium">
+                <label className="block text-content-muted mb-1.5 sm:mb-2 text-xs sm:text-sm font-medium">
                   <MdPerson className="inline mr-1.5 sm:mr-2 w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   Full Name
                 </label>
@@ -731,8 +731,8 @@ const AccountSettings = () => {
                   value={profileData.name}
                   onChange={handleProfileChange}
                   disabled={!isEditing}
-                  className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-[#262626] border rounded-lg text-sm text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-                    errors.name ? "border-red-500" : "border-[#343434]"
+                  className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-surface-input border rounded-lg text-sm text-content placeholder-content-muted focus:outline-none focus:border-brand transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                    errors.name ? "border-red-500" : "border-line"
                   }`}
                 />
                 {errors.name && (
@@ -742,7 +742,7 @@ const AccountSettings = () => {
 
               {/* Email Field */}
               <div>
-                <label className="block text-[#ababab] mb-1.5 sm:mb-2 text-xs sm:text-sm font-medium">
+                <label className="block text-content-muted mb-1.5 sm:mb-2 text-xs sm:text-sm font-medium">
                   <MdEmail className="inline mr-1.5 sm:mr-2 w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   Email Address (Optional)
                 </label>
@@ -752,8 +752,8 @@ const AccountSettings = () => {
                   value={profileData.email}
                   onChange={handleProfileChange}
                   disabled={!isEditing}
-                  className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-[#262626] border rounded-lg text-sm text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-                    errors.email ? "border-red-500" : "border-[#343434]"
+                  className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-surface-input border rounded-lg text-sm text-content placeholder-content-muted focus:outline-none focus:border-brand transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                    errors.email ? "border-red-500" : "border-line"
                   }`}
                 />
                 {errors.email && (
@@ -763,7 +763,7 @@ const AccountSettings = () => {
 
               {/* Phone Field */}
               <div>
-                <label className="block text-[#ababab] mb-1.5 sm:mb-2 text-xs sm:text-sm font-medium">
+                <label className="block text-content-muted mb-1.5 sm:mb-2 text-xs sm:text-sm font-medium">
                   <MdPhone className="inline mr-1.5 sm:mr-2 w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   Phone Number
                 </label>
@@ -773,8 +773,8 @@ const AccountSettings = () => {
                   value={profileData.phone}
                   onChange={handleProfileChange}
                   disabled={!isEditing}
-                  className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-[#262626] border rounded-lg text-sm text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-                    errors.phone ? "border-red-500" : "border-[#343434]"
+                  className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-surface-input border rounded-lg text-sm text-content placeholder-content-muted focus:outline-none focus:border-brand transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                    errors.phone ? "border-red-500" : "border-line"
                   }`}
                 />
                 {errors.phone && (
@@ -784,14 +784,14 @@ const AccountSettings = () => {
 
               {/* Role Field (Read-only) */}
               <div>
-                <label className="block text-[#ababab] mb-1.5 sm:mb-2 text-xs sm:text-sm font-medium">
+                <label className="block text-content-muted mb-1.5 sm:mb-2 text-xs sm:text-sm font-medium">
                   Role
                 </label>
                 <input
                   type="text"
                   value={profile?.role || "N/A"}
                   disabled
-                  className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-[#262626] border border-[#343434] rounded-lg text-sm text-[#ababab] cursor-not-allowed"
+                  className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-surface-input border border-line rounded-lg text-sm text-content-muted cursor-not-allowed"
                 />
               </div>
             </div>
@@ -802,7 +802,7 @@ const AccountSettings = () => {
                 <button
                   type="button"
                   onClick={() => setIsEditing(true)}
-                  className="px-4 sm:px-6 py-2.5 sm:py-3 bg-brand text-[#f5f5f5] rounded-lg font-medium hover:bg-brand-hover transition-colors flex items-center justify-center gap-2 text-sm sm:text-base"
+                  className="px-4 sm:px-6 py-2.5 sm:py-3 bg-brand text-content rounded-lg font-medium hover:bg-brand-hover transition-colors flex items-center justify-center gap-2 text-sm sm:text-base"
                 >
                   <MdPerson size={14} className="sm:w-4 sm:h-4" />
                   Edit Profile
@@ -812,11 +812,11 @@ const AccountSettings = () => {
                   <button
                     type="submit"
                     disabled={updateProfileLoading}
-                    className="px-4 sm:px-6 py-2.5 sm:py-3 bg-brand text-[#f5f5f5] rounded-lg font-medium hover:bg-brand-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm sm:text-base"
+                    className="px-4 sm:px-6 py-2.5 sm:py-3 bg-brand text-content rounded-lg font-medium hover:bg-brand-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm sm:text-base"
                   >
                     {updateProfileLoading ? (
                       <>
-                        <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 border-2 border-[#1f1f1f] border-t-transparent rounded-full animate-spin"></div>
+                        <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 border-2 border-surface-raised border-t-transparent rounded-full animate-spin"></div>
                         Saving...
                       </>
                     ) : (
@@ -830,7 +830,7 @@ const AccountSettings = () => {
                     type="button"
                     onClick={handleCancelEdit}
                     disabled={updateProfileLoading}
-                    className="px-4 sm:px-6 py-2.5 sm:py-3 bg-[#262626] text-[#f5f5f5] rounded-lg font-medium hover:bg-[#343434] transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
+                    className="px-4 sm:px-6 py-2.5 sm:py-3 bg-surface-input text-content rounded-lg font-medium hover:bg-line transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
                   >
                     Cancel
                   </button>
@@ -841,13 +841,13 @@ const AccountSettings = () => {
         </div>
 
         {/* My Tickets */}
-        <div className="bg-[#1f1f1f] rounded-lg border border-[#343434]">
-          <div className="p-4 sm:p-6 border-b border-[#343434]">
-            <h2 className="text-[#f5f5f5] text-lg sm:text-xl font-semibold flex items-center gap-2">
+        <div className="bg-surface-raised rounded-lg border border-line">
+          <div className="p-4 sm:p-6 border-b border-line">
+            <h2 className="text-content text-lg sm:text-xl font-semibold flex items-center gap-2">
               <MdStar size={18} className="sm:w-5 sm:h-5 text-brand" />
               My Tickets
             </h2>
-            <p className="text-[#ababab] text-xs sm:text-sm mt-1">Your score tickets by month</p>
+            <p className="text-content-muted text-xs sm:text-sm mt-1">Your score tickets by month</p>
           </div>
 
           <div className="p-4 sm:p-6 space-y-4">
@@ -856,7 +856,7 @@ const AccountSettings = () => {
               <select
                 value={ticketMonth}
                 onChange={(e) => setTicketMonth(Number(e.target.value))}
-                className="bg-[#262626] border border-[#343434] rounded-lg px-3 py-2 text-[#f5f5f5] text-sm focus:outline-none focus:border-brand"
+                className="bg-surface-input border border-line rounded-lg px-3 py-2 text-content text-sm focus:outline-none focus:border-brand"
               >
                 {["January","February","March","April","May","June","July","August","September","October","November","December"].map((m, i) => (
                   <option key={i} value={i + 1}>{m}</option>
@@ -865,7 +865,7 @@ const AccountSettings = () => {
               <select
                 value={ticketYear}
                 onChange={(e) => setTicketYear(Number(e.target.value))}
-                className="bg-[#262626] border border-[#343434] rounded-lg px-3 py-2 text-[#f5f5f5] text-sm focus:outline-none focus:border-brand"
+                className="bg-surface-input border border-line rounded-lg px-3 py-2 text-content text-sm focus:outline-none focus:border-brand"
               >
                 {Array.from({ length: 3 }, (_, i) => new Date().getFullYear() - i).map((y) => (
                   <option key={y} value={y}>{y}</option>
@@ -875,25 +875,25 @@ const AccountSettings = () => {
 
             {/* Summary cards */}
             {ticketLoading ? (
-              <div className="text-center py-6 text-[#ababab] text-sm">Loading tickets…</div>
+              <div className="text-center py-6 text-content-muted text-sm">Loading tickets…</div>
             ) : ticketData ? (
               <>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                  <div className="bg-[#262626] rounded-lg p-3">
-                    <p className="text-[#ababab] text-xs uppercase tracking-wide">Monthly Score</p>
+                  <div className="bg-surface-input rounded-lg p-3">
+                    <p className="text-content-muted text-xs uppercase tracking-wide">Monthly Score</p>
                     <p className="text-brand text-xl font-bold mt-1">{ticketData.monthlyScore}</p>
                   </div>
-                  <div className="bg-[#262626] rounded-lg p-3">
-                    <p className="text-[#ababab] text-xs uppercase tracking-wide">Monthly Tickets</p>
-                    <p className="text-[#f5f5f5] text-xl font-bold mt-1">{ticketData.monthlyCount}</p>
+                  <div className="bg-surface-input rounded-lg p-3">
+                    <p className="text-content-muted text-xs uppercase tracking-wide">Monthly Tickets</p>
+                    <p className="text-content text-xl font-bold mt-1">{ticketData.monthlyCount}</p>
                   </div>
-                  <div className="bg-[#262626] rounded-lg p-3">
-                    <p className="text-[#ababab] text-xs uppercase tracking-wide">All-Time Score</p>
+                  <div className="bg-surface-input rounded-lg p-3">
+                    <p className="text-content-muted text-xs uppercase tracking-wide">All-Time Score</p>
                     <p className="text-brand text-xl font-bold mt-1">{ticketData.allTimeScore}</p>
                   </div>
-                  <div className="bg-[#262626] rounded-lg p-3">
-                    <p className="text-[#ababab] text-xs uppercase tracking-wide">All-Time Tickets</p>
-                    <p className="text-[#f5f5f5] text-xl font-bold mt-1">{ticketData.allTimeCount}</p>
+                  <div className="bg-surface-input rounded-lg p-3">
+                    <p className="text-content-muted text-xs uppercase tracking-wide">All-Time Tickets</p>
+                    <p className="text-content text-xl font-bold mt-1">{ticketData.allTimeCount}</p>
                   </div>
                 </div>
 
@@ -902,22 +902,22 @@ const AccountSettings = () => {
                   <div>
                     <button
                       onClick={() => setShowTicketList(!showTicketList)}
-                      className="w-full flex items-center justify-between px-4 py-3 bg-[#262626] rounded-lg hover:bg-[#2a2a2a] transition-colors text-sm"
+                      className="w-full flex items-center justify-between px-4 py-3 bg-surface-input rounded-lg hover:bg-surface-hover transition-colors text-sm"
                     >
-                      <span className="text-[#f5f5f5] font-medium">
+                      <span className="text-content font-medium">
                         {ticketData.tickets.length} ticket{ticketData.tickets.length !== 1 ? "s" : ""} this month
                       </span>
-                      <span className="text-[#ababab]">{showTicketList ? "▲" : "▼"}</span>
+                      <span className="text-content-muted">{showTicketList ? "▲" : "▼"}</span>
                     </button>
                     {showTicketList && (
-                      <div className="mt-2 divide-y divide-[#343434] rounded-lg border border-[#343434] overflow-hidden">
+                      <div className="mt-2 divide-y divide-line rounded-lg border border-line overflow-hidden">
                         {ticketData.tickets.map((t) => (
-                          <div key={t._id} className="flex items-start gap-3 px-4 py-3 bg-[#1f1f1f]">
+                          <div key={t._id} className="flex items-start gap-3 px-4 py-3 bg-surface-raised">
                             <MdStar size={16} className="text-brand mt-0.5 flex-shrink-0" />
                             <div className="flex-1 min-w-0">
-                              <p className="text-[#f5f5f5] text-sm font-medium truncate">{t.title}</p>
-                              {t.note && <p className="text-[#6a6a6a] text-xs mt-0.5 truncate">{t.note}</p>}
-                              <p className="text-[#ababab] text-xs mt-0.5">
+                              <p className="text-content text-sm font-medium truncate">{t.title}</p>
+                              {t.note && <p className="text-content-subtle text-xs mt-0.5 truncate">{t.note}</p>}
+                              <p className="text-content-muted text-xs mt-0.5">
                                 {new Date(t.createdAt).toLocaleDateString()}
                                 {t.store?.name ? ` · ${t.store.name}` : ""}
                               </p>
@@ -931,7 +931,7 @@ const AccountSettings = () => {
                 )}
 
                 {ticketData.tickets?.length === 0 && (
-                  <p className="text-[#6a6a6a] text-sm text-center py-4">No tickets this month.</p>
+                  <p className="text-content-subtle text-sm text-center py-4">No tickets this month.</p>
                 )}
               </>
             ) : null}
@@ -939,13 +939,13 @@ const AccountSettings = () => {
         </div>
 
         {/* Change Password Section */}
-        <div className="bg-[#1f1f1f] rounded-lg border border-[#343434]">
-          <div className="p-4 sm:p-6 border-b border-[#343434]">
-            <h2 className="text-[#f5f5f5] text-lg sm:text-xl font-semibold flex items-center gap-2">
+        <div className="bg-surface-raised rounded-lg border border-line">
+          <div className="p-4 sm:p-6 border-b border-line">
+            <h2 className="text-content text-lg sm:text-xl font-semibold flex items-center gap-2">
               <MdLock size={18} className="sm:w-5 sm:h-5" />
               Change Password
             </h2>
-            <p className="text-[#ababab] text-xs sm:text-sm mt-1">
+            <p className="text-content-muted text-xs sm:text-sm mt-1">
               Update your password to keep your account secure
             </p>
           </div>
@@ -954,7 +954,7 @@ const AccountSettings = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               {/* Current Password */}
               <div>
-                <label className="block text-[#ababab] mb-1.5 sm:mb-2 text-xs sm:text-sm font-medium">
+                <label className="block text-content-muted mb-1.5 sm:mb-2 text-xs sm:text-sm font-medium">
                   Current Password
                 </label>
                 <div className="relative">
@@ -964,14 +964,14 @@ const AccountSettings = () => {
                     value={passwordData.currentPassword}
                     onChange={handlePasswordChange}
                     placeholder="Enter current password"
-                    className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 pr-10 sm:pr-12 bg-[#262626] border rounded-lg text-sm text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand transition-colors ${
-                      errors.currentPassword ? "border-red-500" : "border-[#343434]"
+                    className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 pr-10 sm:pr-12 bg-surface-input border rounded-lg text-sm text-content placeholder-content-muted focus:outline-none focus:border-brand transition-colors ${
+                      errors.currentPassword ? "border-red-500" : "border-line"
                     }`}
                   />
                   <button
                     type="button"
                     onClick={() => togglePasswordVisibility("current")}
-                    className="absolute right-2.5 sm:right-3 top-1/2 transform -translate-y-1/2 text-[#ababab] hover:text-[#f5f5f5] transition-colors"
+                    className="absolute right-2.5 sm:right-3 top-1/2 transform -translate-y-1/2 text-content-muted hover:text-content transition-colors"
                   >
                     {showPasswords.current ? <MdVisibilityOff size={18} className="sm:w-5 sm:h-5" /> : <MdVisibility size={18} className="sm:w-5 sm:h-5" />}
                   </button>
@@ -983,7 +983,7 @@ const AccountSettings = () => {
 
               {/* New Password */}
               <div>
-                <label className="block text-[#ababab] mb-1.5 sm:mb-2 text-xs sm:text-sm font-medium">
+                <label className="block text-content-muted mb-1.5 sm:mb-2 text-xs sm:text-sm font-medium">
                   New Password
                 </label>
                 <div className="relative">
@@ -993,14 +993,14 @@ const AccountSettings = () => {
                     value={passwordData.newPassword}
                     onChange={handlePasswordChange}
                     placeholder="Enter new password (min 6 characters)"
-                    className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 pr-10 sm:pr-12 bg-[#262626] border rounded-lg text-sm text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand transition-colors ${
-                      errors.newPassword ? "border-red-500" : "border-[#343434]"
+                    className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 pr-10 sm:pr-12 bg-surface-input border rounded-lg text-sm text-content placeholder-content-muted focus:outline-none focus:border-brand transition-colors ${
+                      errors.newPassword ? "border-red-500" : "border-line"
                     }`}
                   />
                   <button
                     type="button"
                     onClick={() => togglePasswordVisibility("new")}
-                    className="absolute right-2.5 sm:right-3 top-1/2 transform -translate-y-1/2 text-[#ababab] hover:text-[#f5f5f5] transition-colors"
+                    className="absolute right-2.5 sm:right-3 top-1/2 transform -translate-y-1/2 text-content-muted hover:text-content transition-colors"
                   >
                     {showPasswords.new ? <MdVisibilityOff size={18} className="sm:w-5 sm:h-5" /> : <MdVisibility size={18} className="sm:w-5 sm:h-5" />}
                   </button>
@@ -1012,7 +1012,7 @@ const AccountSettings = () => {
 
               {/* Confirm New Password */}
               <div>
-                <label className="block text-[#ababab] mb-1.5 sm:mb-2 text-xs sm:text-sm font-medium">
+                <label className="block text-content-muted mb-1.5 sm:mb-2 text-xs sm:text-sm font-medium">
                   Confirm New Password
                 </label>
                 <div className="relative">
@@ -1022,14 +1022,14 @@ const AccountSettings = () => {
                     value={passwordData.confirmPassword}
                     onChange={handlePasswordChange}
                     placeholder="Confirm new password"
-                    className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 pr-10 sm:pr-12 bg-[#262626] border rounded-lg text-sm text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand transition-colors ${
-                      errors.confirmPassword ? "border-red-500" : "border-[#343434]"
+                    className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 pr-10 sm:pr-12 bg-surface-input border rounded-lg text-sm text-content placeholder-content-muted focus:outline-none focus:border-brand transition-colors ${
+                      errors.confirmPassword ? "border-red-500" : "border-line"
                     }`}
                   />
                   <button
                     type="button"
                     onClick={() => togglePasswordVisibility("confirm")}
-                    className="absolute right-2.5 sm:right-3 top-1/2 transform -translate-y-1/2 text-[#ababab] hover:text-[#f5f5f5] transition-colors"
+                    className="absolute right-2.5 sm:right-3 top-1/2 transform -translate-y-1/2 text-content-muted hover:text-content transition-colors"
                   >
                     {showPasswords.confirm ? <MdVisibilityOff size={18} className="sm:w-5 sm:h-5" /> : <MdVisibility size={18} className="sm:w-5 sm:h-5" />}
                   </button>
@@ -1045,11 +1045,11 @@ const AccountSettings = () => {
               <button
                 type="submit"
                 disabled={passwordLoading}
-                className="w-full sm:w-auto px-4 sm:px-6 py-2.5 sm:py-3 bg-brand text-[#f5f5f5] rounded-lg font-medium hover:bg-brand-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm sm:text-base"
+                className="w-full sm:w-auto px-4 sm:px-6 py-2.5 sm:py-3 bg-brand text-content rounded-lg font-medium hover:bg-brand-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm sm:text-base"
               >
                 {passwordLoading ? (
                   <>
-                    <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 border-2 border-[#1f1f1f] border-t-transparent rounded-full animate-spin"></div>
+                    <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 border-2 border-surface-raised border-t-transparent rounded-full animate-spin"></div>
                     Changing Password...
                   </>
                 ) : (
@@ -1064,20 +1064,20 @@ const AccountSettings = () => {
         </div>
 
         {/* Account Information */}
-        <div className="bg-[#1f1f1f] rounded-lg border border-[#343434]">
-          <div className="p-4 sm:p-6 border-b border-[#343434]">
-            <h2 className="text-[#f5f5f5] text-lg sm:text-xl font-semibold">Account Information</h2>
-            <p className="text-[#ababab] text-xs sm:text-sm mt-1">Your account details and activity</p>
+        <div className="bg-surface-raised rounded-lg border border-line">
+          <div className="p-4 sm:p-6 border-b border-line">
+            <h2 className="text-content text-lg sm:text-xl font-semibold">Account Information</h2>
+            <p className="text-content-muted text-xs sm:text-sm mt-1">Your account details and activity</p>
           </div>
           <div className="p-4 sm:p-6 space-y-3 sm:space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
               <div>
-                <p className="text-[#ababab] text-sm">Account ID</p>
-                <p className="text-[#f5f5f5] font-mono text-sm">{profile?._id || "N/A"}</p>
+                <p className="text-content-muted text-sm">Account ID</p>
+                <p className="text-content font-mono text-sm">{profile?._id || "N/A"}</p>
               </div>
               <div>
-                <p className="text-[#ababab] text-sm">Member Since</p>
-                <p className="text-[#f5f5f5] text-sm">
+                <p className="text-content-muted text-sm">Member Since</p>
+                <p className="text-content text-sm">
                   {profile?.createdAt 
                     ? formatInstant(profile.createdAt, "longDate")
                     : "N/A"
@@ -1085,8 +1085,8 @@ const AccountSettings = () => {
                 </p>
               </div>
               <div>
-                <p className="text-[#ababab] text-sm">Last Updated</p>
-                <p className="text-[#f5f5f5] text-sm">
+                <p className="text-content-muted text-sm">Last Updated</p>
+                <p className="text-content text-sm">
                   {profile?.updatedAt 
                     ? formatInstant(profile.updatedAt, "longDate")
                     : "N/A"

@@ -479,13 +479,13 @@ const OrderDetail = () => {
     return (
       <div className="min-h-screen bg-[#0f0f0f] flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-[#f5f5f5] text-xl font-semibold mb-4">
+          <h2 className="text-content text-xl font-semibold mb-4">
             Error Loading Order
           </h2>
-          <p className="text-[#ababab] mb-4">{error?.data || error || "Order not found"}</p>
+          <p className="text-content-muted mb-4">{error?.data || error || "Order not found"}</p>
           <button
             onClick={() => navigate("/orders")}
-            className="px-4 py-2 bg-brand text-[#f5f5f5] rounded-lg font-medium hover:bg-brand-hover transition-colors"
+            className="px-4 py-2 bg-brand text-content rounded-lg font-medium hover:bg-brand-hover transition-colors"
           >
             Back to Orders
           </button>
@@ -504,10 +504,10 @@ const OrderDetail = () => {
         <div className="flex items-center gap-4 w-full sm:w-auto">
           <BackButton />
           <div className="min-w-0 flex-1">
-            <h1 className="text-[#f5f5f5] text-xl sm:text-2xl font-bold truncate">
+            <h1 className="text-content text-xl sm:text-2xl font-bold truncate">
               Order Details
             </h1>
-            <p className="text-[#ababab] text-xs sm:text-sm truncate">
+            <p className="text-content-muted text-xs sm:text-sm truncate">
               Order #{order._id}
             </p>
           </div>
@@ -516,7 +516,7 @@ const OrderDetail = () => {
         <div className="flex flex-col gap-4 w-full">
           {/* Third Party Vendor Selection */}
           <div className="flex flex-col gap-2">
-                <label className="text-[#ababab] text-xs font-medium">
+                <label className="text-content-muted text-xs font-medium">
               Order Source / Vendor
                 </label>
             <div className="flex flex-wrap gap-2">
@@ -526,7 +526,7 @@ const OrderDetail = () => {
                 className={`px-3 py-2 rounded-md font-medium transition-all text-xs flex items-center gap-1.5 ${
                   selectedVendor === VENDOR.NONE
                     ? "bg-blue-600 text-white border-2 border-blue-400 shadow-lg"
-                    : "bg-[#262626] text-[#f5f5f5] border border-[#343434] hover:border-blue-500"
+                    : "bg-surface-input text-content border border-line hover:border-blue-500"
                 }`}
               >
                 <MdStore size={14} />
@@ -538,7 +538,7 @@ const OrderDetail = () => {
                 className={`px-3 py-2 rounded-md font-medium transition-all text-xs flex items-center gap-1.5 ${
                   selectedVendor === VENDOR.SHOPEE
                     ? "bg-orange-600 text-white border-2 border-orange-400 shadow-lg"
-                    : "bg-[#262626] text-[#f5f5f5] border border-[#343434] hover:border-orange-500"
+                    : "bg-surface-input text-content border border-line hover:border-orange-500"
                 }`}
               >
                 <MdStorefront size={14} />
@@ -550,7 +550,7 @@ const OrderDetail = () => {
                 className={`px-3 py-2 rounded-md font-medium transition-all text-xs flex items-center gap-1.5 ${
                   selectedVendor === VENDOR.GRAB
                     ? "bg-blue-600 text-white border-2 border-blue-400 shadow-lg"
-                    : "bg-[#262626] text-[#f5f5f5] border border-[#343434] hover:border-blue-500"
+                    : "bg-surface-input text-content border border-line hover:border-blue-500"
                 }`}
               >
                 <MdStore size={14} />
@@ -562,7 +562,7 @@ const OrderDetail = () => {
                 className={`px-3 py-2 rounded-md font-medium transition-all text-xs flex items-center gap-1.5 ${
                   selectedVendor === VENDOR.BE_FOOD
                     ? "bg-purple-600 text-white border-2 border-purple-400 shadow-lg"
-                    : "bg-[#262626] text-[#f5f5f5] border border-[#343434] hover:border-purple-500"
+                    : "bg-surface-input text-content border border-line hover:border-purple-500"
                 }`}
               >
                 <MdStore size={14} />
@@ -574,7 +574,7 @@ const OrderDetail = () => {
                 className={`px-3 py-2 rounded-md font-medium transition-all text-xs flex items-center gap-1.5 ${
                   selectedVendor === VENDOR.XANH_SM
                     ? "bg-teal-600 text-white border-2 border-teal-400 shadow-lg"
-                    : "bg-[#262626] text-[#f5f5f5] border border-[#343434] hover:border-teal-500"
+                    : "bg-surface-input text-content border border-line hover:border-teal-500"
                 }`}
               >
                 <MdStore size={14} />
@@ -586,7 +586,7 @@ const OrderDetail = () => {
                 <button
                   onClick={() => handleStatusUpdate(null, null)}
                   disabled={loading}
-                  className="px-3 py-2 rounded-md font-medium transition-all text-xs flex items-center gap-1.5 bg-brand text-[#f5f5f5] hover:bg-brand-hover border-2 border-brand shadow-lg"
+                  className="px-3 py-2 rounded-md font-medium transition-all text-xs flex items-center gap-1.5 bg-brand text-content hover:bg-brand-hover border-2 border-brand shadow-lg"
                 >
                   Update Vendor
                 </button>
@@ -596,7 +596,7 @@ const OrderDetail = () => {
 
           {/* Coupon Selection */}
           <div className="flex flex-col gap-2">
-            <label className="text-[#ababab] text-xs font-medium">
+            <label className="text-content-muted text-xs font-medium">
               Apply Coupon / Promotion
             </label>
             
@@ -614,7 +614,7 @@ const OrderDetail = () => {
                     <MdCheck size={18} className="text-green-400 flex-shrink-0" />
                   )}
                   <div className="flex-1 min-w-0">
-                    <div className="text-[#f5f5f5] text-sm font-medium flex items-center space-x-1 flex-wrap">
+                    <div className="text-content text-sm font-medium flex items-center space-x-1 flex-wrap">
                       <span className="truncate">{selectedPromotion.name}</span>
                       {selectedPromotion.type === PROMOTION_TYPE.HAPPY_HOUR && (
                         <span className="text-xs bg-orange-500/20 text-orange-400 px-2 py-0.5 rounded-full flex-shrink-0">
@@ -638,40 +638,40 @@ const OrderDetail = () => {
               </div>
             ) : (
               /* Coupon Selection Accordion */
-              <div className="bg-[#262626] rounded-lg border border-[#343434]">
+              <div className="bg-surface-input rounded-lg border border-line">
                 {/* Accordion Header */}
                 <button
                   onClick={() => setIsCouponAccordionOpen(!isCouponAccordionOpen)}
                   disabled={loading}
-                  className="w-full flex items-center justify-between p-3 hover:bg-[#2a2a2a] transition-colors rounded-lg focus:outline-none"
+                  className="w-full flex items-center justify-between p-3 hover:bg-surface-hover transition-colors rounded-lg focus:outline-none"
                 >
                   <div className="flex items-center space-x-2">
                     <MdLocalOffer size={18} className="text-brand" />
-                    <span className="text-[#f5f5f5] text-sm font-medium">
+                    <span className="text-content text-sm font-medium">
                       {promotionsLoading ? 'Loading...' : `Available Coupons (${activeCoupons.length})`}
                     </span>
                   </div>
                   {isCouponAccordionOpen ? (
-                    <MdExpandLess size={20} className="text-[#ababab]" />
+                    <MdExpandLess size={20} className="text-content-muted" />
                   ) : (
-                    <MdExpandMore size={20} className="text-[#ababab]" />
+                    <MdExpandMore size={20} className="text-content-muted" />
                   )}
                 </button>
 
                 {/* Accordion Content */}
                 {isCouponAccordionOpen && (
-                  <div className="border-t border-[#343434] p-3">
+                  <div className="border-t border-line p-3">
                     {promotionsLoading ? (
-                      <div className="text-[#ababab] text-center py-3 text-sm">Loading...</div>
+                      <div className="text-content-muted text-center py-3 text-sm">Loading...</div>
                     ) : activeCoupons.length === 0 ? (
-                      <div className="text-[#ababab] text-center py-3 text-sm">No coupons available</div>
+                      <div className="text-content-muted text-center py-3 text-sm">No coupons available</div>
                     ) : (
                       <div className="space-y-2">
                         {activeCoupons.map(coupon => (
                           <div
                             key={coupon._id}
                             onClick={() => handleApplyCoupon(coupon)}
-                            className="p-3 bg-[#1a1a1a] border border-[#343434] rounded-md hover:border-brand hover:bg-[#222] cursor-pointer transition-all"
+                            className="p-3 bg-surface border border-line rounded-md hover:border-brand hover:bg-[#222] cursor-pointer transition-all"
                           >
                             <div className="flex items-start justify-between">
                               <div className="flex items-start space-x-2 flex-1 min-w-0">
@@ -687,7 +687,7 @@ const OrderDetail = () => {
                                   )}
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                  <div className="text-[#f5f5f5] text-sm font-medium flex items-center space-x-1 flex-wrap">
+                                  <div className="text-content text-sm font-medium flex items-center space-x-1 flex-wrap">
                                     <span className="truncate">{coupon.name}</span>
                                   </div>
                                   <div className="text-xs text-[#ccc]">
@@ -716,20 +716,20 @@ const OrderDetail = () => {
 
           {/* Customer Assignment */}
           <div className="flex flex-col gap-2">
-            <label className="text-[#ababab] text-xs font-medium">
+            <label className="text-content-muted text-xs font-medium">
               Customer
             </label>
 
             {order.customer ? (
-              <div className="flex items-center gap-3 bg-[#262626] rounded-lg p-3 border border-[#343434]">
-                <div className="w-9 h-9 rounded-full bg-brand flex items-center justify-center text-[#f5f5f5] font-bold text-sm shrink-0">
+              <div className="flex items-center gap-3 bg-surface-input rounded-lg p-3 border border-line">
+                <div className="w-9 h-9 rounded-full bg-brand flex items-center justify-center text-content font-bold text-sm shrink-0">
                   {getAvatarName(order.customer.name || order.customer.phone)}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[#f5f5f5] text-sm font-medium truncate">
+                  <p className="text-content text-sm font-medium truncate">
                     {order.customer.name || order.customer.phone}
                   </p>
-                  <p className="text-[#ababab] text-xs">
+                  <p className="text-content-muted text-xs">
                     {order.customer.phone}
                   </p>
                   <RewardCategoryCounts
@@ -740,7 +740,7 @@ const OrderDetail = () => {
                 <button
                   onClick={handleRemoveCustomer}
                   disabled={loading}
-                  className="text-[#ababab] hover:text-red-400 transition-colors"
+                  className="text-content-muted hover:text-red-400 transition-colors"
                   title="Remove customer"
                 >
                   <MdClose size={18} />
@@ -748,8 +748,8 @@ const OrderDetail = () => {
               </div>
             ) : (
               <div className="relative" ref={customerWrapperRef}>
-                <div className="flex items-center gap-2 bg-[#262626] border border-[#343434] rounded-lg px-3 py-2">
-                  <MdSearch size={18} className="text-[#ababab] shrink-0" />
+                <div className="flex items-center gap-2 bg-surface-input border border-line rounded-lg px-3 py-2">
+                  <MdSearch size={18} className="text-content-muted shrink-0" />
                   <input
                     type="text"
                     placeholder="Search by phone or name…"
@@ -759,7 +759,7 @@ const OrderDetail = () => {
                       setShowCustomerDropdown(true);
                     }}
                     onFocus={() => customerQuery.length >= 2 && setShowCustomerDropdown(true)}
-                    className="bg-transparent text-[#f5f5f5] text-sm placeholder-[#ababab] outline-none w-full"
+                    className="bg-transparent text-content text-sm placeholder-content-muted outline-none w-full"
                   />
                   {customerQuery && (
                     <button
@@ -767,7 +767,7 @@ const OrderDetail = () => {
                         setCustomerQuery("");
                         setShowCustomerDropdown(false);
                       }}
-                      className="text-[#ababab] hover:text-[#f5f5f5]"
+                      className="text-content-muted hover:text-content"
                     >
                       <MdClose size={16} />
                     </button>
@@ -775,23 +775,23 @@ const OrderDetail = () => {
                 </div>
 
                 {showCustomerDropdown && customerQuery.length >= 2 && (
-                  <div className="absolute left-0 right-0 top-full mt-1 bg-[#2a2a2a] rounded-lg shadow-lg border border-[#343434] max-h-60 overflow-y-auto z-50">
+                  <div className="absolute left-0 right-0 top-full mt-1 bg-surface-hover rounded-lg shadow-lg border border-line max-h-60 overflow-y-auto z-50">
                     {searchLoading && (
-                      <p className="text-[#ababab] text-xs text-center py-3">Searching…</p>
+                      <p className="text-content-muted text-xs text-center py-3">Searching…</p>
                     )}
 
                     {!searchLoading && searchResults.map((c) => (
                       <button
                         key={c._id}
                         onClick={() => handleAssignCustomer(c)}
-                        className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-[#343434] transition-colors text-left"
+                        className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-line transition-colors text-left"
                       >
-                        <div className="w-8 h-8 rounded-full bg-brand flex items-center justify-center text-[#f5f5f5] font-bold text-xs shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-brand flex items-center justify-center text-content font-bold text-xs shrink-0">
                           {getAvatarName(c.name || c.phone)}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-[#f5f5f5] text-sm truncate">{c.name || c.phone}</p>
-                          <p className="text-[#ababab] text-xs">{c.phone}</p>
+                          <p className="text-content text-sm truncate">{c.name || c.phone}</p>
+                          <p className="text-content-muted text-xs">{c.phone}</p>
                         </div>
                       </button>
                     ))}
@@ -799,23 +799,23 @@ const OrderDetail = () => {
                     {/^\d{10}$/.test(customerQuery) && !searchLoading && searchResults.length === 0 && (
                       <button
                         onClick={handleCreateAndAssign}
-                        className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-[#343434] transition-colors text-left"
+                        className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-line transition-colors text-left"
                       >
                         <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center shrink-0">
                           <MdPerson size={16} className="text-white" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-[#f5f5f5] text-sm">
+                          <p className="text-content text-sm">
                             <span className="bg-green-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded mr-2">NEW</span>
                             {customerQuery}
                           </p>
-                          <p className="text-[#ababab] text-xs">Create new customer</p>
+                          <p className="text-content-muted text-xs">Create new customer</p>
                         </div>
                       </button>
                     )}
 
                     {!searchLoading && searchResults.length === 0 && !/^\d{10}$/.test(customerQuery) && (
-                      <p className="text-[#ababab] text-xs text-center py-3">No customers found</p>
+                      <p className="text-content-muted text-xs text-center py-3">No customers found</p>
                     )}
                   </div>
                 )}
@@ -826,7 +826,7 @@ const OrderDetail = () => {
           {/* Reward Selection — only when order has a customer */}
           {order.customer && (
             <div className="flex flex-col gap-2">
-              <label className="text-[#ababab] text-xs font-medium flex items-center gap-2">
+              <label className="text-content-muted text-xs font-medium flex items-center gap-2">
                 Apply Reward
                 {!order.appliedReward?.rewardProgram && customerRewards?.rewards?.length > 0 && (
                   <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-green-500 text-white animate-pulse">
@@ -843,7 +843,7 @@ const OrderDetail = () => {
                       {order.appliedReward.type === REWARD_PROGRAM_TYPE.FREE_DISH ? "🍜" : "🎫"}
                     </span>
                     <div className="flex-1 min-w-0">
-                      <div className="text-[#f5f5f5] text-sm font-medium truncate">
+                      <div className="text-content text-sm font-medium truncate">
                         {order.appliedReward.rewardProgram.name || order.appliedReward.type?.replace("_", " ")}
                       </div>
                       <div className="text-xs text-green-400">
@@ -862,42 +862,42 @@ const OrderDetail = () => {
                 </div>
               ) : (
                 /* Reward Selection Accordion — auto-expanded, highlighted when rewards exist */
-                <div className={`bg-[#262626] rounded-lg border transition-colors ${
+                <div className={`bg-surface-input rounded-lg border transition-colors ${
                   customerRewards?.rewards?.length > 0
                     ? "border-green-500/50 shadow-[0_0_12px_rgba(74,222,128,0.1)]"
-                    : "border-[#343434]"
+                    : "border-line"
                 }`}>
                   <button
                     onClick={() => setIsRewardAccordionOpen(!isRewardAccordionOpen)}
                     disabled={loading}
-                    className="w-full flex items-center justify-between p-3 hover:bg-[#2a2a2a] transition-colors rounded-lg focus:outline-none"
+                    className="w-full flex items-center justify-between p-3 hover:bg-surface-hover transition-colors rounded-lg focus:outline-none"
                   >
                     <div className="flex items-center space-x-2">
-                      <MdCardGiftcard size={18} className={customerRewards?.rewards?.length > 0 ? "text-green-400" : "text-[#6a6a6a]"} />
-                      <span className="text-[#f5f5f5] text-sm font-medium">
+                      <MdCardGiftcard size={18} className={customerRewards?.rewards?.length > 0 ? "text-green-400" : "text-content-subtle"} />
+                      <span className="text-content text-sm font-medium">
                         {rewardsLoading ? "Loading…" : `Available Rewards (${customerRewards?.rewards?.length || 0})`}
                       </span>
                     </div>
                     {isRewardAccordionOpen ? (
-                      <MdExpandLess size={20} className="text-[#ababab]" />
+                      <MdExpandLess size={20} className="text-content-muted" />
                     ) : (
-                      <MdExpandMore size={20} className="text-[#ababab]" />
+                      <MdExpandMore size={20} className="text-content-muted" />
                     )}
                   </button>
 
                   {isRewardAccordionOpen && (
-                    <div className="border-t border-[#343434] p-3">
+                    <div className="border-t border-line p-3">
                       {rewardsLoading ? (
-                        <div className="text-[#ababab] text-center py-3 text-sm">Loading…</div>
+                        <div className="text-content-muted text-center py-3 text-sm">Loading…</div>
                       ) : !customerRewards?.rewards?.length ? (
-                        <div className="text-[#ababab] text-center py-3 text-sm">No rewards available</div>
+                        <div className="text-content-muted text-center py-3 text-sm">No rewards available</div>
                       ) : (
                         <div className="space-y-2">
                           {customerRewards.rewards.map((reward, index) => (
                             <div
                               key={`${reward.rewardProgramId}-${index}`}
                               onClick={() => handleApplyReward(reward)}
-                              className="p-3 bg-[#1a1a1a] border border-green-500/30 rounded-md hover:border-green-400 hover:bg-green-900/10 cursor-pointer transition-all group"
+                              className="p-3 bg-surface border border-green-500/30 rounded-md hover:border-green-400 hover:bg-green-900/10 cursor-pointer transition-all group"
                             >
                               <div className="flex items-center justify-between">
                                 <div className="flex items-center space-x-2 flex-1 min-w-0">
@@ -905,7 +905,7 @@ const OrderDetail = () => {
                                     {reward.type === REWARD_PROGRAM_TYPE.FREE_DISH ? "🍜" : "🎫"}
                                   </span>
                                   <div className="flex-1 min-w-0">
-                                    <div className="text-[#f5f5f5] text-sm font-medium truncate">
+                                    <div className="text-content text-sm font-medium truncate">
                                       {reward.name}
                                     </div>
                                     <div className="text-xs text-[#ccc]">
@@ -932,7 +932,7 @@ const OrderDetail = () => {
 
           {/* Quick Payment Action Buttons */}
           <div className="flex flex-col gap-2">
-            <label className="text-[#ababab] text-xs font-medium">
+            <label className="text-content-muted text-xs font-medium">
               Quick Actions (Payment & Status)
             </label>
             <div className="flex flex-wrap gap-2">
@@ -942,7 +942,7 @@ const OrderDetail = () => {
                 className={`px-3 py-2 rounded-md font-medium transition-all text-xs flex items-center gap-1.5 ${
                   order.paymentMethod === PAYMENT_METHOD.CASH && order.orderStatus === ORDER_STATUS.COMPLETED
                     ? "bg-green-600 text-white border-2 border-green-400 shadow-lg"
-                    : "bg-[#262626] text-[#f5f5f5] border border-[#343434] hover:border-green-500"
+                    : "bg-surface-input text-content border border-line hover:border-green-500"
                 }`}
               >
                 <FaMoneyBillWave size={14} />
@@ -954,7 +954,7 @@ const OrderDetail = () => {
                 className={`px-3 py-2 rounded-md font-medium transition-all text-xs flex items-center gap-1.5 ${
                   order.paymentMethod === PAYMENT_METHOD.BANKING && order.orderStatus === ORDER_STATUS.COMPLETED
                     ? "bg-blue-600 text-white border-2 border-blue-400 shadow-lg"
-                    : "bg-[#262626] text-[#f5f5f5] border border-[#343434] hover:border-blue-500"
+                    : "bg-surface-input text-content border border-line hover:border-blue-500"
                 }`}
               >
                 <MdAccountBalance size={14} />
@@ -965,7 +965,7 @@ const OrderDetail = () => {
                   type="button"
                   onClick={() => setShowBankingQr(true)}
                   disabled={loading}
-                  className="px-3 py-2 rounded-md font-medium transition-all text-xs flex items-center gap-1.5 bg-[#262626] text-[#f5f5f5] border border-[#343434] hover:border-brand"
+                  className="px-3 py-2 rounded-md font-medium transition-all text-xs flex items-center gap-1.5 bg-surface-input text-content border border-line hover:border-brand"
                 >
                   <MdQrCode2 size={14} />
                   Show QR
@@ -977,7 +977,7 @@ const OrderDetail = () => {
                 className={`px-3 py-2 rounded-md font-medium transition-all text-xs flex items-center gap-1.5 ${
                   order.orderStatus === ORDER_STATUS.CANCELLED
                     ? "bg-red-600 text-white border-2 border-red-400 shadow-lg"
-                    : "bg-[#262626] text-[#f5f5f5] border border-[#343434] hover:border-red-500"
+                    : "bg-surface-input text-content border border-line hover:border-red-500"
                 }`}
               >
                 <FaBan size={14} />
@@ -1015,7 +1015,7 @@ const OrderDetail = () => {
                   <button
                     onClick={handleEnterEditMode}
                     disabled={loading}
-                    className="p-2 rounded-lg text-[#ababab] hover:text-brand hover:bg-[#262626] disabled:opacity-50 transition-colors"
+                    className="p-2 rounded-lg text-content-muted hover:text-brand hover:bg-surface-input disabled:opacity-50 transition-colors"
                     title="Edit Order"
                   >
                     <MdEdit size={18} />
@@ -1025,7 +1025,7 @@ const OrderDetail = () => {
                     <button
                       onClick={() => setShowAddItemsModal(true)}
                       disabled={loading}
-                      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#262626] text-[#f5f5f5] border border-[#343434] font-medium text-xs hover:bg-[#343434] disabled:opacity-50 transition-colors"
+                      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-input text-content border border-line font-medium text-xs hover:bg-line disabled:opacity-50 transition-colors"
                     >
                       <MdAdd size={16} />
                       Add
@@ -1041,7 +1041,7 @@ const OrderDetail = () => {
                     <button
                       onClick={handleCancelEdit}
                       disabled={loading}
-                      className="p-1.5 rounded-lg text-[#ababab] hover:text-[#f5f5f5] hover:bg-[#343434] disabled:opacity-50 transition-colors"
+                      className="p-1.5 rounded-lg text-content-muted hover:text-content hover:bg-line disabled:opacity-50 transition-colors"
                       title="Cancel"
                     >
                       <MdClose size={16} />
@@ -1066,7 +1066,7 @@ const OrderDetail = () => {
               )}
             </div>
             {canEditOrder && isEditMode && editableItems.length === 0 && (
-              <p className="text-[#ababab] text-sm py-4 text-center">
+              <p className="text-content-muted text-sm py-4 text-center">
                 No items. Click &quot;Add Items&quot; to add dishes.
               </p>
             )}
@@ -1077,24 +1077,24 @@ const OrderDetail = () => {
         <div className="space-y-6">
           {/* Customer Info */}
           {order.customer && (
-            <div className="bg-[#1f1f1f] rounded-lg p-6 border border-[#343434]">
-              <h2 className="text-[#f5f5f5] text-lg font-semibold mb-4 flex items-center gap-2">
+            <div className="bg-surface-raised rounded-lg p-6 border border-line">
+              <h2 className="text-content text-lg font-semibold mb-4 flex items-center gap-2">
                 <MdPerson size={20} className="text-brand" />
                 Customer
               </h2>
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-brand rounded-full flex items-center justify-center flex-shrink-0">
-                  <span className="text-[#f5f5f5] font-bold text-sm">
+                  <span className="text-content font-bold text-sm">
                     {(order.customer.name || order.customer.phone || "?").charAt(0).toUpperCase()}
                   </span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[#f5f5f5] font-medium truncate">
+                  <p className="text-content font-medium truncate">
                     {order.customer.name || order.customer.phone}
                   </p>
-                  <p className="text-[#ababab] text-sm">{order.customer.phone}</p>
+                  <p className="text-content-muted text-sm">{order.customer.phone}</p>
                   {order.customer.nickname && (
-                    <p className="text-[#ababab] text-xs">
+                    <p className="text-content-muted text-xs">
                       {`"${order.customer.nickname}"`}
                     </p>
                   )}
@@ -1109,8 +1109,8 @@ const OrderDetail = () => {
 
           {/* Applied Reward */}
           {order.appliedReward?.rewardProgram && (
-            <div className="bg-[#1f1f1f] rounded-lg p-6 border border-green-500/20">
-              <h2 className="text-[#f5f5f5] text-lg font-semibold mb-4 flex items-center gap-2">
+            <div className="bg-surface-raised rounded-lg p-6 border border-green-500/20">
+              <h2 className="text-content text-lg font-semibold mb-4 flex items-center gap-2">
                 <MdCardGiftcard size={20} className="text-green-400" />
                 Applied Reward
               </h2>
@@ -1118,7 +1118,7 @@ const OrderDetail = () => {
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <span className="text-lg">{order.appliedReward.type === REWARD_PROGRAM_TYPE.FREE_DISH ? "🍜" : "🎫"}</span>
-                    <span className="text-[#f5f5f5] font-medium">
+                    <span className="text-content font-medium">
                       {order.appliedReward.rewardProgram.name || order.appliedReward.type?.replace("_", " ")}
                     </span>
                   </div>
@@ -1126,7 +1126,7 @@ const OrderDetail = () => {
                     -{formatVND(order.appliedReward.discountAmount || 0)}
                   </span>
                 </div>
-                <p className="text-[#ababab] text-sm capitalize">
+                <p className="text-content-muted text-sm capitalize">
                   {order.appliedReward.type?.replace("_", " ")}
                 </p>
               </div>
@@ -1135,8 +1135,8 @@ const OrderDetail = () => {
 
           {/* Applied Promotions */}
           {order.appliedPromotions && order.appliedPromotions.length > 0 && (
-            <div className="bg-[#1f1f1f] rounded-lg p-6 border border-[#343434]">
-              <h2 className="text-[#f5f5f5] text-lg font-semibold mb-4 flex items-center gap-2">
+            <div className="bg-surface-raised rounded-lg p-6 border border-line">
+              <h2 className="text-content text-lg font-semibold mb-4 flex items-center gap-2">
                 <MdLocalOffer size={20} className="text-green-400" />
                 Applied Promotions
               </h2>
@@ -1149,7 +1149,7 @@ const OrderDetail = () => {
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
                         <div className="w-2 h-2 bg-green-400 rounded-full"></div>
-                        <span className="text-[#f5f5f5] font-medium">
+                        <span className="text-content font-medium">
                           {promotion.name}
                         </span>
                       </div>
@@ -1157,18 +1157,18 @@ const OrderDetail = () => {
                         -{formatVND(promotion.discountAmount || 0)}
                       </span>
                     </div>
-                    <div className="flex items-center gap-4 text-sm text-[#ababab]">
+                    <div className="flex items-center gap-4 text-sm text-content-muted">
                       {promotion.code && (
                         <span>
                           Code:{" "}
-                          <span className="text-[#f5f5f5]">
+                          <span className="text-content">
                             {promotion.code}
                           </span>
                         </span>
                       )}
                       <span>
                         Type:{" "}
-                        <span className="text-[#f5f5f5] capitalize">
+                        <span className="text-content capitalize">
                           {promotion.type?.replace("_", " ")}
                         </span>
                       </span>
@@ -1180,15 +1180,15 @@ const OrderDetail = () => {
           )}
 
           {/* Bill Summary */}
-          <div className="bg-[#1f1f1f] rounded-lg p-6 border border-[#343434]">
-            <h2 className="text-[#f5f5f5] text-lg font-semibold mb-4">
+          <div className="bg-surface-raised rounded-lg p-6 border border-line">
+            <h2 className="text-content text-lg font-semibold mb-4">
               Bill Summary
             </h2>
             <div className="space-y-3">
               {order.bills?.subtotal != null && (
                 <div className="flex justify-between">
-                  <span className="text-[#ababab]">Subtotal</span>
-                  <span className="text-[#f5f5f5]">
+                  <span className="text-content-muted">Subtotal</span>
+                  <span className="text-content">
                     {formatVND(order.bills.subtotal)}
                   </span>
                 </div>
@@ -1208,7 +1208,7 @@ const OrderDetail = () => {
                     </span>
                   </div>
                   {order.appliedPromotions?.[0]?.code && (
-                    <div className="mt-2 text-sm text-[#ababab]">
+                    <div className="mt-2 text-sm text-content-muted">
                       Code:{" "}
                       <span className="text-green-300">
                         {order.appliedPromotions[0].code}
@@ -1237,18 +1237,18 @@ const OrderDetail = () => {
               {/* Tax */}
               {order.bills?.tax > 0 && (
                 <div className="flex justify-between">
-                  <span className="text-[#ababab]">Tax</span>
-                  <span className="text-[#f5f5f5]">
+                  <span className="text-content-muted">Tax</span>
+                  <span className="text-content">
                     {formatVND(order.bills.tax)}
                   </span>
                 </div>
               )}
 
-              <hr className="border-[#343434]" />
+              <hr className="border-line" />
 
               {/* Final Total */}
               <div className="flex justify-between text-lg font-semibold">
-                <span className="text-[#f5f5f5]">Total</span>
+                <span className="text-content">Total</span>
                 <span className="text-brand">
                   {formatVND(getOrderDisplayTotal(order))}
                 </span>
@@ -1258,21 +1258,21 @@ const OrderDetail = () => {
 
           {/* Created By */}
           {order.createdBy?.userName && (
-            <div className="bg-[#1f1f1f] rounded-lg p-6 border border-[#343434]">
-              <h2 className="text-[#f5f5f5] text-lg font-semibold mb-4">
+            <div className="bg-surface-raised rounded-lg p-6 border border-line">
+              <h2 className="text-content text-lg font-semibold mb-4">
                 Created By
               </h2>
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-brand rounded-full flex items-center justify-center">
-                  <span className="text-[#f5f5f5] font-bold text-sm">
+                  <span className="text-content font-bold text-sm">
                     {order.createdBy.userName.charAt(0).toUpperCase()}
                   </span>
                 </div>
                 <div>
-                  <p className="text-[#f5f5f5] font-medium">
+                  <p className="text-content font-medium">
                     {order.createdBy.userName}
                   </p>
-                  <p className="text-[#ababab] text-sm">Staff Member</p>
+                  <p className="text-content-muted text-sm">Staff Member</p>
                 </div>
               </div>
             </div>
@@ -1280,8 +1280,8 @@ const OrderDetail = () => {
 
           {/* Order Change History */}
           {order.orderHistory && order.orderHistory.length > 0 && (
-            <div className="bg-[#1f1f1f] rounded-lg p-6 border border-[#343434]">
-              <h2 className="text-[#f5f5f5] text-lg font-semibold mb-4 flex items-center gap-2">
+            <div className="bg-surface-raised rounded-lg p-6 border border-line">
+              <h2 className="text-content text-lg font-semibold mb-4 flex items-center gap-2">
                 <MdHistory size={20} className="text-brand" />
                 Change History
               </h2>
@@ -1289,12 +1289,12 @@ const OrderDetail = () => {
                 {order.orderHistory.map((entry, index) => (
                   <div
                     key={index}
-                    className="flex flex-col gap-2 p-3 rounded-lg bg-[#262626] border border-[#343434]"
+                    className="flex flex-col gap-2 p-3 rounded-lg bg-surface-input border border-line"
                   >
                     {entry.changeType === "items_updated" && entry.details && (entry.details.totalChange || entry.details.previousValue) ? (
                       <>
                         <div className="flex items-center justify-between">
-                          <span className="text-[#f5f5f5] text-sm font-medium">{entry.description}</span>
+                          <span className="text-content text-sm font-medium">{entry.description}</span>
                           <span className="text-xs px-2 py-0.5 rounded-full bg-blue-900/30 text-blue-300">
                             items updated
                           </span>
@@ -1303,7 +1303,7 @@ const OrderDetail = () => {
                           {entry.details.added?.length > 0 && (
                             <div>
                               <span className="text-green-400 font-medium">Added:</span>
-                              <ul className="mt-0.5 space-y-0.5 text-[#f5f5f5]">
+                              <ul className="mt-0.5 space-y-0.5 text-content">
                                 {entry.details.added.map((item, i) => (
                                   <li key={i}>• {item.name} ×{item.quantity}</li>
                                 ))}
@@ -1313,7 +1313,7 @@ const OrderDetail = () => {
                           {entry.details.updated?.length > 0 && (
                             <div>
                               <span className="text-blue-400 font-medium">Updated:</span>
-                              <ul className="mt-0.5 space-y-0.5 text-[#f5f5f5]">
+                              <ul className="mt-0.5 space-y-0.5 text-content">
                                 {entry.details.updated.map((item, i) => (
                                   <li key={i}>• {item.name}: {item.from} → {item.to}</li>
                                 ))}
@@ -1323,7 +1323,7 @@ const OrderDetail = () => {
                           {entry.details.removed?.length > 0 && (
                             <div>
                               <span className="text-red-400 font-medium">Removed:</span>
-                              <ul className="mt-0.5 space-y-0.5 text-[#f5f5f5]">
+                              <ul className="mt-0.5 space-y-0.5 text-content">
                                 {entry.details.removed.map((item, i) => (
                                   <li key={i}>• {item.name} ×{item.quantity}</li>
                                 ))}
@@ -1331,9 +1331,9 @@ const OrderDetail = () => {
                             </div>
                           )}
                           {(entry.details.totalChange || (entry.details.previousValue?.total != null && entry.details.newValue?.total != null)) && (
-                            <div className="pt-2 mt-2 border-t border-[#343434]">
+                            <div className="pt-2 mt-2 border-t border-line">
                               <span className="text-brand font-medium">Total:</span>
-                              <span className="text-[#f5f5f5] ml-1">
+                              <span className="text-content ml-1">
                                 {entry.details.totalChange
                                   ? `${formatVND(entry.details.totalChange.from)} → ${formatVND(entry.details.totalChange.to)}`
                                   : `${formatVND(entry.details.previousValue.total)} → ${formatVND(entry.details.newValue.total)}`}
@@ -1344,7 +1344,7 @@ const OrderDetail = () => {
                       </>
                     ) : (
                       <>
-                        <p className="text-[#f5f5f5] text-sm">{entry.description}</p>
+                        <p className="text-content text-sm">{entry.description}</p>
                         {entry.changeType && (
                           <span
                             className={`inline-flex w-fit text-xs px-2 py-0.5 rounded-full ${
@@ -1358,7 +1358,7 @@ const OrderDetail = () => {
                                 ? "bg-green-900/30 text-green-300"
                                 : entry.changeType === "vendor_updated"
                                 ? "bg-amber-900/30 text-amber-300"
-                                : "bg-[#343434] text-[#ababab]"
+                                : "bg-line text-content-muted"
                             }`}
                           >
                             {entry.changeType.replace(/_/g, " ")}
@@ -1366,7 +1366,7 @@ const OrderDetail = () => {
                         )}
                       </>
                     )}
-                    <div className="flex items-center justify-between text-xs text-[#ababab] pt-1">
+                    <div className="flex items-center justify-between text-xs text-content-muted pt-1">
                       <span>
                         {entry.changedBy?.userName
                           ? `by ${entry.changedBy.userName}`
@@ -1427,9 +1427,9 @@ const OrderItem = ({ item, onRemove }) => {
         : "Không topping";
 
   return (
-    <div className="flex items-center gap-3 px-4 py-3 bg-[#262626] rounded-xl">
+    <div className="flex items-center gap-3 px-4 py-3 bg-surface-input rounded-xl">
       {/* Item Image / Emoji */}
-      <div className="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0 flex items-center justify-center bg-[#343434]">
+      <div className="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0 flex items-center justify-center bg-line">
         {item.image ? (
           <img
             src={item.image}
@@ -1441,13 +1441,13 @@ const OrderItem = ({ item, onRemove }) => {
             }}
           />
         ) : (
-          <MdReceipt className="text-[#ababab]" size={20} />
+          <MdReceipt className="text-content-muted" size={20} />
         )}
       </div>
 
       {/* Name & Toppings */}
       <div className="flex-1 min-w-0">
-        <p className="text-[#f5f5f5] font-semibold text-sm truncate">
+        <p className="text-content font-semibold text-sm truncate">
           {item.name}{sizeLabel}
         </p>
         <p className="text-[#7a7a7a] text-xs truncate">{toppingSummary}</p>
@@ -1465,7 +1465,7 @@ const OrderItem = ({ item, onRemove }) => {
       {onRemove && (
         <button
           onClick={onRemove}
-          className="text-[#6a6a6a] hover:text-red-400 transition-colors flex-shrink-0 ml-1"
+          className="text-content-subtle hover:text-red-400 transition-colors flex-shrink-0 ml-1"
         >
           <MdClose size={18} />
         </button>

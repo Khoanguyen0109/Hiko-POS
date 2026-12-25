@@ -180,7 +180,7 @@ const VendorTrendChart = ({ orders }) => {
   };
 
   return (
-    <div className="bg-[#1a1a1a] rounded-lg p-6 border border-[#343434]">
+    <div className="bg-surface rounded-lg p-6 border border-line">
       <div className="h-80">
         <Line data={chartData} options={options} />
       </div>

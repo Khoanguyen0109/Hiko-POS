@@ -186,7 +186,7 @@ const MoreMenuSheet = ({ isOpen, onClose }) => {
                 className={`flex min-h-[48px] w-full items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
                   isActive(item.path)
                     ? "bg-brand/15 text-brand"
-                    : "text-[#ababab] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                    : "text-content-muted hover:bg-surface-input hover:text-content"
                 }`}
               >
                 <span className="shrink-0">{item.icon}</span>

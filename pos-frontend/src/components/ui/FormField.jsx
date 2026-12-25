@@ -40,7 +40,7 @@ const FormField = ({
     <div className={`space-y-2 ${className}`}>
       {/* Label */}
       {label && (
-        <label className="block text-sm font-medium text-[#ababab] mb-2">
+        <label className="block text-sm font-medium text-content-muted mb-2">
           {icon && <span className="inline mr-2 text-base">{icon}</span>}
           {label} 
           {required && <span className="text-red-500 ml-1">*</span>}
@@ -51,7 +51,7 @@ const FormField = ({
       <div className="relative">
         {/* Prefix */}
         {prefix && (
-          <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#ababab] text-sm">
+          <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-content-muted text-sm">
             {prefix}
           </span>
         )}
@@ -69,7 +69,7 @@ const FormField = ({
         
         {/* Suffix */}
         {suffix && (
-          <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-[#ababab] text-sm">
+          <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-content-muted text-sm">
             {suffix}
           </span>
         )}
@@ -85,7 +85,7 @@ const FormField = ({
       
       {/* Help Text */}
       {helpText && !error && (
-        <p className="text-[#ababab] text-sm mt-1">
+        <p className="text-content-muted text-sm mt-1">
           {helpText}
         </p>
       )}

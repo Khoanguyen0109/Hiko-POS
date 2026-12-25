@@ -13,26 +13,26 @@ const TrainingMemberCard = ({ member, onSelect }) => {
     <button
       type="button"
       onClick={() => onSelect(member)}
-      className="flex h-full w-full flex-col rounded-xl border border-[#343434] bg-[#262626] p-4 text-left transition-colors hover:border-brand/50 active:bg-[#2e2e2e]"
+      className="flex h-full w-full flex-col rounded-xl border border-line bg-surface-input p-4 text-left transition-colors hover:border-brand/50 active:bg-[#2e2e2e]"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="truncate text-sm font-semibold text-[#f5f5f5]">{member.user?.name}</h3>
+            <h3 className="truncate text-sm font-semibold text-content">{member.user?.name}</h3>
             {member.storeRole ? (
               <span className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${roleClass}`}>
                 {member.storeRole}
               </span>
             ) : null}
           </div>
-          <p className="mt-1 text-xs text-[#ababab]">
+          <p className="mt-1 text-xs text-content-muted">
             {member.startDate
               ? `Started ${formatCalendarDay(member.startDate, "weekdayMonthDayYear")}`
               : "Not started"}
             {member.day?.currentDay ? ` · Day ${member.day.currentDay}` : ""}
           </p>
         </div>
-        <MdChevronRight size={22} className="mt-0.5 shrink-0 text-[#6a6a6a]" />
+        <MdChevronRight size={22} className="mt-0.5 shrink-0 text-content-subtle" />
       </div>
 
       <div className="mt-3">

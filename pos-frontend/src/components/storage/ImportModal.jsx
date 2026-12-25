@@ -283,11 +283,11 @@ const ImportModal = ({
       <form onSubmit={handleSubmit} className="space-y-6 p-6">
           {canPickStore && mode === "create" ? (
             <div>
-              <label className="block text-[#ababab] text-sm mb-2">
+              <label className="block text-content-muted text-sm mb-2">
                 <MdStore className="inline mr-1" size={16} />
                 Store <span className="text-red-500">*</span>
               </label>
-              <div className="rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+              <div className="rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
                 <select
                   value={pickedStoreId}
                   onChange={handleStorePick}
@@ -295,7 +295,7 @@ const ImportModal = ({
                   className="bg-transparent w-full text-white focus:outline-none"
                 >
                   {storeOptions.map((entry) => (
-                    <option key={entry._id} value={entry._id} className="bg-[#1f1f1f]">
+                    <option key={entry._id} value={entry._id} className="bg-surface-raised">
                       {entry.name}{entry.code ? ` (${entry.code})` : ""}
                     </option>
                   ))}
@@ -305,7 +305,7 @@ const ImportModal = ({
           ) : null}
           {/* Storage Item Selection */}
           <div>
-            <label className="block text-[#ababab] text-sm mb-2">
+            <label className="block text-content-muted text-sm mb-2">
               <MdInventory className="inline mr-1" size={16} />
               Storage Item <span className="text-red-500">*</span>
             </label>
@@ -321,7 +321,7 @@ const ImportModal = ({
               noOptionsText="No storage items found"
             />
             {selectedItem && (
-              <p className="text-[#ababab] text-xs mt-1">
+              <p className="text-content-muted text-xs mt-1">
                 Current stock: {selectedItem.currentStock} {selectedItem.unit} | 
                 Average cost: {selectedItem.averageCost?.toLocaleString('vi-VN')} VND
                 {selectedItem.lastPurchaseCost
@@ -333,7 +333,7 @@ const ImportModal = ({
 
           {/* Source */}
           <div>
-            <label className="block text-[#ababab] text-sm mb-2">
+            <label className="block text-content-muted text-sm mb-2">
               Source <span className="text-red-500">*</span>
             </label>
             <div className="space-y-2" role="radiogroup" aria-label="Source">
@@ -343,7 +343,7 @@ const ImportModal = ({
                   <label
                     key={value}
                     className={`flex items-center gap-3 rounded-lg px-4 py-3 border cursor-pointer ${
-                      selected ? "border-brand bg-[#262626]" : "border-[#343434] bg-[#1f1f1f]"
+                      selected ? "border-brand bg-surface-input" : "border-line bg-surface-raised"
                     }`}
                   >
                     <input
@@ -360,7 +360,7 @@ const ImportModal = ({
               })}
             </div>
             {isFromStore && (
-              <div className="mt-2 flex items-start gap-2 text-xs text-[#ababab]">
+              <div className="mt-2 flex items-start gap-2 text-xs text-content-muted">
                 <MdInfo className="mt-0.5 shrink-0 text-brand" size={14} />
                 <span>
                   Internal transfer from another store. No expense will be created.
@@ -385,10 +385,10 @@ const ImportModal = ({
           {/* Quantity and Unit Cost */}
           <div className={`grid grid-cols-1 gap-4 ${isFromStore ? "" : "md:grid-cols-2"}`}>
             <div>
-              <label className="block text-[#ababab] text-sm mb-2">
+              <label className="block text-content-muted text-sm mb-2">
                 Quantity <span className="text-red-500">*</span>
               </label>
-              <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+              <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
                 <input
                   type="number"
                   name="quantity"
@@ -401,18 +401,18 @@ const ImportModal = ({
                   placeholder="0"
                 />
                 {selectedItem && (
-                  <span className="text-[#ababab] ml-2">{selectedItem.unit}</span>
+                  <span className="text-content-muted ml-2">{selectedItem.unit}</span>
                 )}
               </div>
             </div>
 
             {!isFromStore && (
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">
+                <label className="block text-content-muted text-sm mb-2">
                   Unit Cost (VND) <span className="text-red-500">*</span>
                 </label>
-                <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
-                  <MdAttachMoney className="text-[#ababab] mr-2" size={18} />
+                <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
+                  <MdAttachMoney className="text-content-muted mr-2" size={18} />
                   <input
                     type="number"
                     name="unitCost"
@@ -426,7 +426,7 @@ const ImportModal = ({
                   />
                 </div>
                 {priceLimit.hint ? (
-                  <p className={`text-xs mt-1 ${priceLimit.error ? "text-red-400" : "text-[#ababab]"}`}>
+                  <p className={`text-xs mt-1 ${priceLimit.error ? "text-red-400" : "text-content-muted"}`}>
                     {priceLimit.error || priceLimit.hint}
                   </p>
                 ) : null}
@@ -435,14 +435,14 @@ const ImportModal = ({
           </div>
 
           {!isFromStore && (
-          <div className="bg-[#1a1a1a] rounded-lg p-4 border border-[#343434]">
+          <div className="bg-surface rounded-lg p-4 border border-line">
             <div className="flex items-center justify-between">
-              <span className="text-[#ababab] font-medium">Total Cost:</span>
+              <span className="text-content-muted font-medium">Total Cost:</span>
               <span className="text-brand text-xl font-bold">
                 {totalCost.toLocaleString('vi-VN')} VND
               </span>
             </div>
-            <p className="text-[#ababab] text-xs mt-1">
+            <p className="text-content-muted text-xs mt-1">
               Auto-calculated: {formData.quantity || 0} × {formData.unitCost || 0}
             </p>
           </div>
@@ -452,9 +452,9 @@ const ImportModal = ({
           {!isFromStore && (
           <>
           <div>
-            <label className="block text-[#ababab] text-sm mb-2">
+            <label className="block text-content-muted text-sm mb-2">
               <MdBusiness className="inline mr-1" size={16} />
-              Supplier <span className="text-xs text-[#ababab]">(Optional)</span>
+              Supplier <span className="text-xs text-content-muted">(Optional)</span>
             </label>
             <div className="space-y-2" role="radiogroup" aria-label="Supplier">
               {[{ _id: "", name: "None" }, ...activeSuppliers].map((supplier) => {
@@ -463,7 +463,7 @@ const ImportModal = ({
                   <label
                     key={supplier._id || "none"}
                     className={`flex items-center gap-3 rounded-lg px-4 py-3 border cursor-pointer ${
-                      selected ? "border-brand bg-[#262626]" : "border-[#343434] bg-[#1f1f1f]"
+                      selected ? "border-brand bg-surface-input" : "border-line bg-surface-raised"
                     }`}
                   >
                     <input
@@ -482,7 +482,7 @@ const ImportModal = ({
               })}
             </div>
             {selectedSupplier && (
-              <p className="text-[#ababab] text-xs mt-1">
+              <p className="text-content-muted text-xs mt-1">
                 {selectedSupplier.email && `Email: ${selectedSupplier.email} | `}
                 {selectedSupplier.phone && `Phone: ${selectedSupplier.phone}`}
               </p>
@@ -491,10 +491,10 @@ const ImportModal = ({
 
           {/* Supplier Invoice */}
           <div>
-            <label className="block text-[#ababab] text-sm mb-2">
+            <label className="block text-content-muted text-sm mb-2">
               Supplier Invoice Number
             </label>
-            <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+            <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
               <input
                 type="text"
                 name="supplierInvoice"
@@ -509,11 +509,11 @@ const ImportModal = ({
           )}
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-4 pt-6 border-t border-[#343434]">
+          <div className="flex items-center justify-end gap-4 pt-6 border-t border-line">
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-2 bg-[#1a1a1a] text-[#f5f5f5] rounded-lg hover:bg-[#343434] transition-colors flex items-center gap-2"
+              className="px-6 py-2 bg-surface text-content rounded-lg hover:bg-line transition-colors flex items-center gap-2"
             >
               <MdCancel /> Cancel
             </button>
@@ -527,7 +527,7 @@ const ImportModal = ({
                 || (!isFromStore && Boolean(priceLimit.error))
                 || (isFromStore && !formData.sourceStore)
               }
-              className="px-6 py-2 bg-brand text-[#f5f5f5] rounded-lg hover:bg-brand-hover transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
+              className="px-6 py-2 bg-brand text-content rounded-lg hover:bg-brand-hover transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
             >
               <MdSave />
               {loading ? "Saving..." : mode === "create" ? "Create Import" : "Update Import"}

@@ -132,7 +132,7 @@ const ShiftCheckoutDashboard = ({ dateFilter, customDateRange }) => {
       <div className="container mx-auto px-4 md:px-6 text-center py-12">
         <MdAnalytics className="mx-auto text-6xl text-red-500 mb-4" />
         <p className="text-red-400 text-lg mb-2">Error loading shift checkouts</p>
-        <p className="text-[#ababab] text-sm">{listError?.data || listError}</p>
+        <p className="text-content-muted text-sm">{listError?.data || listError}</p>
       </div>
     );
   }
@@ -149,46 +149,46 @@ const ShiftCheckoutDashboard = ({ dateFilter, customDateRange }) => {
     <div className="container mx-auto px-4 md:px-6">
       <div className="space-y-4 sm:space-y-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div className="bg-[#262626] rounded-lg p-4 sm:p-5 border border-[#343434]">
+          <div className="bg-surface-input rounded-lg p-4 sm:p-5 border border-line">
             <div className="flex items-center justify-between mb-2">
               <MdAccountBalanceWallet className="text-xl text-brand" />
             </div>
-            <h3 className="text-xl font-bold text-[#f5f5f5]">{summary.totalCount}</h3>
-            <p className="text-[#ababab] text-sm">Total checkouts</p>
+            <h3 className="text-xl font-bold text-content">{summary.totalCount}</h3>
+            <p className="text-content-muted text-sm">Total checkouts</p>
           </div>
-          <div className="bg-[#262626] rounded-lg p-4 sm:p-5 border border-[#343434]">
+          <div className="bg-surface-input rounded-lg p-4 sm:p-5 border border-line">
             <div className="flex items-center justify-between mb-2">
               <MdCheckCircle className="text-xl text-green-400" />
             </div>
-            <h3 className="text-xl font-bold text-[#f5f5f5]">{summary.balancedCount}</h3>
-            <p className="text-[#ababab] text-sm">Balanced</p>
+            <h3 className="text-xl font-bold text-content">{summary.balancedCount}</h3>
+            <p className="text-content-muted text-sm">Balanced</p>
           </div>
-          <div className="bg-[#262626] rounded-lg p-4 sm:p-5 border border-[#343434]">
+          <div className="bg-surface-input rounded-lg p-4 sm:p-5 border border-line">
             <div className="flex items-center justify-between mb-2">
               <MdWarning className="text-xl text-amber-400" />
             </div>
-            <h3 className="text-xl font-bold text-[#f5f5f5]">{summary.mismatchCount}</h3>
-            <p className="text-[#ababab] text-sm">Mismatches</p>
+            <h3 className="text-xl font-bold text-content">{summary.mismatchCount}</h3>
+            <p className="text-content-muted text-sm">Mismatches</p>
           </div>
-          <div className="bg-[#262626] rounded-lg p-4 sm:p-5 border border-[#343434]">
-            <p className="text-[#f5f5f5] font-semibold text-sm">
+          <div className="bg-surface-input rounded-lg p-4 sm:p-5 border border-line">
+            <p className="text-content font-semibold text-sm">
               {formatVND(summary.totalCashDifference)}
             </p>
-            <p className="text-[#ababab] text-xs">Cash variance</p>
-            <p className="text-[#f5f5f5] font-semibold text-sm mt-2">
+            <p className="text-content-muted text-xs">Cash variance</p>
+            <p className="text-content font-semibold text-sm mt-2">
               {formatVND(summary.totalBankingDifference)}
             </p>
-            <p className="text-[#ababab] text-xs">Banking variance</p>
+            <p className="text-content-muted text-xs">Banking variance</p>
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 bg-[#262626] rounded-lg p-4 border border-[#343434]">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 bg-surface-input rounded-lg p-4 border border-line">
           <div className="flex-1">
-            <label className="block text-xs text-[#ababab] mb-1">Status</label>
+            <label className="block text-xs text-content-muted mb-1">Status</label>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full bg-[#1f1f1f] border border-[#383838] rounded-lg px-3 py-2 text-[#f5f5f5] text-sm"
+              className="w-full bg-surface-raised border border-[#383838] rounded-lg px-3 py-2 text-content text-sm"
             >
               <option value="all">All</option>
               <option value="balanced">Balanced</option>
@@ -196,13 +196,13 @@ const ShiftCheckoutDashboard = ({ dateFilter, customDateRange }) => {
             </select>
           </div>
           <div className="flex-1">
-            <label className="block text-xs text-[#ababab] mb-1 flex items-center gap-1">
+            <label className="block text-xs text-content-muted mb-1 flex items-center gap-1">
               <MdPeople size={14} /> Member
             </label>
             <select
               value={memberFilter}
               onChange={(e) => setMemberFilter(e.target.value)}
-              className="w-full bg-[#1f1f1f] border border-[#383838] rounded-lg px-3 py-2 text-[#f5f5f5] text-sm"
+              className="w-full bg-surface-raised border border-[#383838] rounded-lg px-3 py-2 text-content text-sm"
             >
               <option value="all">All members</option>
               {activeMembers.map((m) => (
@@ -215,17 +215,17 @@ const ShiftCheckoutDashboard = ({ dateFilter, customDateRange }) => {
         </div>
 
         {listCheckouts.length === 0 ? (
-          <div className="text-center py-12 bg-[#262626] rounded-lg border border-[#343434]">
-            <MdAnalytics className="mx-auto text-6xl text-[#ababab] mb-4" />
-            <p className="text-[#ababab] text-lg">No shift checkouts in this period</p>
-            <p className="text-[#ababab] text-sm mt-2">
+          <div className="text-center py-12 bg-surface-input rounded-lg border border-line">
+            <MdAnalytics className="mx-auto text-6xl text-content-muted mb-4" />
+            <p className="text-content-muted text-lg">No shift checkouts in this period</p>
+            <p className="text-content-muted text-sm mt-2">
               {dateRange.startDate} — {dateRange.endDate}
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-[#343434]">
+          <div className="overflow-x-auto rounded-xl border border-line">
             <table className="w-full text-sm text-left">
-              <thead className="bg-[#262626] text-[#ababab] uppercase text-xs">
+              <thead className="bg-surface-input text-content-muted uppercase text-xs">
                 <tr>
                   <th className="px-4 py-3">Date</th>
                   <th className="px-4 py-3">Member</th>
@@ -240,26 +240,26 @@ const ShiftCheckoutDashboard = ({ dateFilter, customDateRange }) => {
               </thead>
               <tbody className="divide-y divide-[#383838]">
                 {listCheckouts.map((c) => (
-                  <tr key={c._id} className="bg-[#262626] text-[#f5f5f5]">
-                    <td className="px-4 py-3 whitespace-nowrap text-[#ababab]">
+                  <tr key={c._id} className="bg-surface-input text-content">
+                    <td className="px-4 py-3 whitespace-nowrap text-content-muted">
                       {toCalendarDay(c.shiftDate) || "—"}
                     </td>
                     <td className="px-4 py-3">{c.member?.name || "—"}</td>
                     <td className="px-4 py-3">
                       {c.shiftTemplate?.name}
-                      <span className="block text-xs text-[#ababab]">
+                      <span className="block text-xs text-content-muted">
                         {c.shiftTemplate?.startTime} – {c.shiftTemplate?.endTime}
                       </span>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <span className="block">{formatVND(c.expectedCash)} cash</span>
-                      <span className="block text-[#ababab]">
+                      <span className="block text-content-muted">
                         {formatVND(c.expectedBanking)} banking
                       </span>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <span className="block">{formatVND(c.countedCash)} cash</span>
-                      <span className="block text-[#ababab]">
+                      <span className="block text-content-muted">
                         {formatVND(c.countedBanking)} banking
                       </span>
                     </td>
@@ -267,7 +267,7 @@ const ShiftCheckoutDashboard = ({ dateFilter, customDateRange }) => {
                       {formatVND(c.cashDifference)} / {formatVND(c.bankingDifference)}
                     </td>
                     <td className="px-4 py-3">{statusBadge(c.status)}</td>
-                    <td className="px-4 py-3 max-w-[200px] text-[#ababab] text-xs">
+                    <td className="px-4 py-3 max-w-[200px] text-content-muted text-xs">
                       {c.notes || "—"}
                     </td>
                     <td className="px-4 py-3">

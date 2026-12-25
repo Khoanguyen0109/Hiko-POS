@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 import { MdAdd, MdArrowDownward, MdArrowUpward, MdDeleteOutline } from "react-icons/md";
 
 const iconButtonClass =
-  "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#ababab] transition-colors hover:bg-[#343434] hover:text-[#f5f5f5] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent";
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-content-muted transition-colors hover:bg-line hover:text-content disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent";
 
 const TitleRow = ({
   value,
@@ -17,14 +17,14 @@ const TitleRow = ({
   onDelete,
 }) => (
   <div className="flex items-center gap-1">
-    <span className="w-6 shrink-0 text-center text-xs text-[#6a6a6a]">{positionLabel}</span>
+    <span className="w-6 shrink-0 text-center text-xs text-content-subtle">{positionLabel}</span>
     <input
       type="text"
       value={value}
       onChange={(event) => onChange(event.target.value)}
       placeholder={placeholder}
       aria-label={ariaLabel}
-      className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-[#343434] bg-[#262626] px-3 text-sm text-[#f5f5f5] placeholder-[#6a6a6a] focus:border-brand focus:outline-none"
+      className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-line bg-surface-input px-3 text-sm text-content placeholder-content-subtle focus:border-brand focus:outline-none"
     />
     <button
       type="button"
@@ -82,7 +82,7 @@ const ChecklistItemEditor = ({
   const subItems = item.subItems || [];
 
   return (
-    <li className="space-y-2 rounded-lg border border-[#343434] bg-[#1f1f1f] p-2">
+    <li className="space-y-2 rounded-lg border border-line bg-surface-raised p-2">
       <TitleRow
         value={item.title}
         positionLabel={position}
@@ -102,7 +102,7 @@ const ChecklistItemEditor = ({
           placeholder="Optional detail"
           aria-label={`Item ${position} detail`}
           rows={2}
-          className="ml-7 block w-[calc(100%-1.75rem)] resize-y rounded-lg border border-[#343434] bg-[#262626] px-3 py-2 text-sm text-[#f5f5f5] placeholder-[#6a6a6a] focus:border-brand focus:outline-none"
+          className="ml-7 block w-[calc(100%-1.75rem)] resize-y rounded-lg border border-line bg-surface-input px-3 py-2 text-sm text-content placeholder-content-subtle focus:border-brand focus:outline-none"
         />
       ) : null}
 
@@ -110,14 +110,14 @@ const ChecklistItemEditor = ({
         <button
           type="button"
           onClick={() => setShowDetail((current) => !current)}
-          className="ml-7 min-h-[32px] text-xs font-medium text-[#ababab] hover:text-brand"
+          className="ml-7 min-h-[32px] text-xs font-medium text-content-muted hover:text-brand"
         >
           {showDetail ? "Hide detail" : "+ Add detail"}
         </button>
       ) : null}
 
       {subItems.length > 0 ? (
-        <ul className="ml-4 space-y-2 border-l border-[#343434] pl-3">
+        <ul className="ml-4 space-y-2 border-l border-line pl-3">
           {subItems.map((subItem, index) => (
             <li key={subItem.key} className="space-y-1">
               <TitleRow
@@ -139,7 +139,7 @@ const ChecklistItemEditor = ({
       <button
         type="button"
         onClick={() => onAddSubItem(item.key)}
-        className="ml-7 flex min-h-[36px] items-center gap-1 text-xs font-medium text-[#ababab] hover:text-brand"
+        className="ml-7 flex min-h-[36px] items-center gap-1 text-xs font-medium text-content-muted hover:text-brand"
       >
         <MdAdd size={16} />
         Add sub-item

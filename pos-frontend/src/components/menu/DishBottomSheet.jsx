@@ -219,14 +219,14 @@ const DishBottomSheet = ({
           }
         }}
       >
-        <div className="bg-[#1a1a1a] rounded-t-2xl w-full max-w-lg max-h-[85vh] flex flex-col">
+        <div className="bg-surface rounded-t-2xl w-full max-w-lg max-h-[85vh] flex flex-col">
           {/* Drag handle + close */}
           <div className="relative flex shrink-0 justify-center px-3 pt-3 pb-1 cursor-grab active:cursor-grabbing">
             <div className="h-1 w-10 rounded-full bg-[#555]" aria-hidden="true" />
             <button
               type="button"
               onClick={onClose}
-              className="absolute right-2 top-1.5 rounded-lg p-2 text-[#ababab] transition-colors hover:bg-[#262626] hover:text-[#f5f5f5]"
+              className="absolute right-2 top-1.5 rounded-lg p-2 text-content-muted transition-colors hover:bg-surface-input hover:text-content"
               aria-label="Close"
             >
               <MdClose size={20} />
@@ -266,7 +266,7 @@ const DishBottomSheet = ({
                         className={`flex flex-col items-center justify-center py-2 px-1.5 rounded-lg border-2 transition-all duration-200 ${
                           isSelected
                             ? "border-emerald-500 bg-emerald-900/30"
-                            : "border-[#333] bg-[#262626] hover:border-[#555]"
+                            : "border-[#333] bg-surface-input hover:border-[#555]"
                         }`}
                       >
                         <span
@@ -326,7 +326,7 @@ const DishBottomSheet = ({
                           return (
                             <div
                               key={topping._id}
-                              className="flex items-center justify-between py-3 border-b border-[#2a2a2a] last:border-b-0"
+                              className="flex items-center justify-between py-3 border-b border-surface-hover last:border-b-0"
                             >
                               <span className="text-[#ddd] text-sm font-medium">
                                 {topping.name}
@@ -387,7 +387,7 @@ const DishBottomSheet = ({
                       className={`px-2 py-1 rounded-md border text-[11px] leading-tight transition-colors ${
                         isSelected
                           ? "border-emerald-500 bg-emerald-900/30 text-white"
-                          : "border-[#333] bg-[#262626] text-[#ccc] hover:border-[#555]"
+                          : "border-[#333] bg-surface-input text-[#ccc] hover:border-[#555]"
                       }`}
                     >
                       {option}
@@ -399,7 +399,7 @@ const DishBottomSheet = ({
           </div>
 
           {/* Quantity & Add to Order */}
-          <div className="px-5 pb-5 pt-3 flex-shrink-0 border-t border-[#2a2a2a]">
+          <div className="px-5 pb-5 pt-3 flex-shrink-0 border-t border-surface-hover">
             <div className="flex items-center justify-between py-3">
               <span className="text-[#888] text-xs font-semibold tracking-widest uppercase">
                 Số lượng

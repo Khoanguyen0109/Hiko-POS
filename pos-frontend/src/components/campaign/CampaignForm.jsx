@@ -194,14 +194,14 @@ const CampaignForm = ({ campaign, onSubmit, onClose }) => {
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+            <label className="block text-sm font-medium text-content mb-2">
               Name
             </label>
             <input
               type="text"
               value={formData.name}
               onChange={(e) => handleInputChange("name", e.target.value)}
-              className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-md text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand"
+              className="w-full px-3 py-2 bg-surface-input border border-line rounded-md text-content placeholder-content-muted focus:outline-none focus:border-brand"
               placeholder="Summer Spin 2026"
               maxLength={100}
             />
@@ -211,7 +211,7 @@ const CampaignForm = ({ campaign, onSubmit, onClose }) => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+            <label className="block text-sm font-medium text-content mb-2">
               Slug
             </label>
             <input
@@ -221,14 +221,14 @@ const CampaignForm = ({ campaign, onSubmit, onClose }) => {
                 setSlugTouched(true);
                 handleInputChange("slug", e.target.value.toLowerCase());
               }}
-              className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-md text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand font-mono text-sm"
+              className="w-full px-3 py-2 bg-surface-input border border-line rounded-md text-content placeholder-content-muted focus:outline-none focus:border-brand font-mono text-sm"
               placeholder="summer-spin-2026"
             />
             {errors.slug && (
               <p className="text-sm text-red-400 mt-1">{errors.slug}</p>
             )}
             {formData.slug && (
-              <p className="text-xs text-[#ababab] mt-1">
+              <p className="text-xs text-content-muted mt-1">
                 Spin link: {getSpinUrl(formData.slug)}
               </p>
             )}
@@ -236,7 +236,7 @@ const CampaignForm = ({ campaign, onSubmit, onClose }) => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+          <label className="block text-sm font-medium text-content mb-2">
             Description
           </label>
           <textarea
@@ -244,38 +244,38 @@ const CampaignForm = ({ campaign, onSubmit, onClose }) => {
             onChange={(e) => handleInputChange("description", e.target.value)}
             rows={3}
             maxLength={500}
-            className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-md text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand resize-none"
+            className="w-full px-3 py-2 bg-surface-input border border-line rounded-md text-content placeholder-content-muted focus:outline-none focus:border-brand resize-none"
             placeholder="Optional campaign description"
           />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+            <label className="block text-sm font-medium text-content mb-2">
               Start date
             </label>
             <input
               type="date"
               value={formData.startDate}
               onChange={(e) => handleInputChange("startDate", e.target.value)}
-              className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-md text-[#f5f5f5] focus:outline-none focus:border-brand"
+              className="w-full px-3 py-2 bg-surface-input border border-line rounded-md text-content focus:outline-none focus:border-brand"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+            <label className="block text-sm font-medium text-content mb-2">
               End date
             </label>
             <input
               type="date"
               value={formData.endDate}
               onChange={(e) => handleInputChange("endDate", e.target.value)}
-              className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-md text-[#f5f5f5] focus:outline-none focus:border-brand"
+              className="w-full px-3 py-2 bg-surface-input border border-line rounded-md text-content focus:outline-none focus:border-brand"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+            <label className="block text-sm font-medium text-content mb-2">
               Max plays per phone
             </label>
             <input
@@ -285,7 +285,7 @@ const CampaignForm = ({ campaign, onSubmit, onClose }) => {
               onChange={(e) =>
                 handleInputChange("maxPlaysPerPhone", e.target.value)
               }
-              className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-md text-[#f5f5f5] focus:outline-none focus:border-brand"
+              className="w-full px-3 py-2 bg-surface-input border border-line rounded-md text-content focus:outline-none focus:border-brand"
             />
           </div>
         </div>
@@ -295,9 +295,9 @@ const CampaignForm = ({ campaign, onSubmit, onClose }) => {
             type="checkbox"
             checked={formData.isActive}
             onChange={(e) => handleInputChange("isActive", e.target.checked)}
-            className="rounded border-[#343434] bg-[#262626] text-brand focus:ring-brand focus:ring-2"
+            className="rounded border-line bg-surface-input text-brand focus:ring-brand focus:ring-2"
           />
-          <span className="text-sm font-medium text-[#f5f5f5]">Active</span>
+          <span className="text-sm font-medium text-content">Active</span>
         </label>
 
         <WheelSlotEditor
@@ -309,18 +309,18 @@ const CampaignForm = ({ campaign, onSubmit, onClose }) => {
           errors={errors}
         />
 
-        <div className="flex justify-end gap-3 pt-4 border-t border-[#343434]">
+        <div className="flex justify-end gap-3 pt-4 border-t border-line">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-[#ababab] bg-[#262626] border border-[#343434] rounded-md hover:bg-[#2a2a2a] hover:text-[#f5f5f5] transition-colors"
+            className="px-4 py-2 text-content-muted bg-surface-input border border-line rounded-md hover:bg-surface-hover hover:text-content transition-colors"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="px-6 py-2 bg-brand text-[#f5f5f5] rounded-md hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
+            className="px-6 py-2 bg-brand text-content rounded-md hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
           >
             {loading ? "Saving..." : campaign ? "Update" : "Create"} Campaign
           </button>

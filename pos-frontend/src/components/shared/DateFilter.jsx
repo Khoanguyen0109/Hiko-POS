@@ -44,9 +44,9 @@ const DateFilter = ({ onDateChange, initialStartDate, initialEndDate }) => {
   ];
 
   return (
-    <div className="bg-[#1f1f1f] rounded-lg p-4 border border-[#343434]">
+    <div className="bg-surface-raised rounded-lg p-4 border border-line">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-[#f5f5f5] text-sm font-semibold flex items-center gap-2">
+        <h3 className="text-content text-sm font-semibold flex items-center gap-2">
           <MdCalendarToday size={16} />
           Date Filter
         </h3>
@@ -65,7 +65,7 @@ const DateFilter = ({ onDateChange, initialStartDate, initialEndDate }) => {
             <button
               key={key}
               onClick={() => handlePresetClick(key)}
-              className="flex items-center justify-center gap-1 px-3 py-2 rounded-lg text-xs font-medium bg-[#262626] text-[#ababab] hover:bg-[#343434] hover:text-[#f5f5f5] transition-all duration-200 border border-[#343434] hover:border-brand"
+              className="flex items-center justify-center gap-1 px-3 py-2 rounded-lg text-xs font-medium bg-surface-input text-content-muted hover:bg-line hover:text-content transition-all duration-200 border border-line hover:border-brand"
             >
               <Icon size={14} />
               {label}
@@ -77,18 +77,18 @@ const DateFilter = ({ onDateChange, initialStartDate, initialEndDate }) => {
         <div className="space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[#ababab] text-xs font-medium mb-1">
+              <label className="block text-content-muted text-xs font-medium mb-1">
                 Start Date
               </label>
               <input
                 type="date"
                 value={startDate}
                 onChange={handleStartDateChange}
-                className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-lg text-[#f5f5f5] text-sm focus:outline-none focus:border-brand transition-colors"
+                className="w-full px-3 py-2 bg-surface-input border border-line rounded-lg text-content text-sm focus:outline-none focus:border-brand transition-colors"
               />
             </div>
             <div>
-              <label className="block text-[#ababab] text-xs font-medium mb-1">
+              <label className="block text-content-muted text-xs font-medium mb-1">
                 End Date
               </label>
               <input
@@ -96,13 +96,13 @@ const DateFilter = ({ onDateChange, initialStartDate, initialEndDate }) => {
                 value={endDate}
                 min={startDate}
                 onChange={handleEndDateChange}
-                className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-lg text-[#f5f5f5] text-sm focus:outline-none focus:border-brand transition-colors"
+                className="w-full px-3 py-2 bg-surface-input border border-line rounded-lg text-content text-sm focus:outline-none focus:border-brand transition-colors"
               />
             </div>
           </div>
           <button
             onClick={handleCustomDateChange}
-            className="w-full px-4 py-2 bg-brand text-[#f5f5f5] rounded-lg text-sm font-semibold hover:bg-brand-hover transition-colors"
+            className="w-full px-4 py-2 bg-brand text-content rounded-lg text-sm font-semibold hover:bg-brand-hover transition-colors"
           >
             Apply Date Range
           </button>
@@ -110,10 +110,10 @@ const DateFilter = ({ onDateChange, initialStartDate, initialEndDate }) => {
       )}
 
       {/* Current selection display */}
-      <div className="mt-3 pt-3 border-t border-[#343434]">
+      <div className="mt-3 pt-3 border-t border-line">
         <div className="flex items-center justify-between text-xs">
-          <span className="text-[#ababab]">Selected Range:</span>
-          <span className="text-[#f5f5f5] font-medium">
+          <span className="text-content-muted">Selected Range:</span>
+          <span className="text-content font-medium">
             {startDate === endDate 
               ? formatCalendarDay(startDate, "numericPadded")
               : `${formatCalendarDay(startDate, "numericPadded")} - ${formatCalendarDay(endDate, "numericPadded")}`

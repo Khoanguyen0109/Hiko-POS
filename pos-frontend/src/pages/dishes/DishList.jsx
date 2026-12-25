@@ -26,7 +26,7 @@ const DishList = ({ filterStatus, onEditDish, onRecipeDish }) => {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center py-8">
-        <div className="text-[#ababab] text-lg">Loading dishes...</div>
+        <div className="text-content-muted text-lg">Loading dishes...</div>
       </div>
     );
   }
@@ -34,7 +34,7 @@ const DishList = ({ filterStatus, onEditDish, onRecipeDish }) => {
   if (filteredDishes.length === 0) {
     return (
       <div className="flex justify-center items-center py-8">
-        <div className="text-[#ababab] text-lg">
+        <div className="text-content-muted text-lg">
           {filterStatus === "all" 
             ? "No dishes found" 
             : `No ${filterStatus} dishes found`

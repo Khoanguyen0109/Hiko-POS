@@ -125,14 +125,14 @@ const PaymentMethodChart = ({ orders }) => {
   const totalOrders = chartData.datasets[0]?.data.reduce((sum, value) => sum + value, 0) || 0;
 
   return (
-    <div className="bg-[#1a1a1a] rounded-lg p-6 border border-[#343434] relative">
+    <div className="bg-surface rounded-lg p-6 border border-line relative">
       <div className="h-80">
         <Doughnut data={chartData} options={options} />
         {/* Center text for donut chart */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <div className="text-center">
-            <div className="text-2xl font-bold text-[#f5f5f5]">{totalOrders}</div>
-            <div className="text-sm text-[#ababab]">Total Orders</div>
+            <div className="text-2xl font-bold text-content">{totalOrders}</div>
+            <div className="text-sm text-content-muted">Total Orders</div>
           </div>
         </div>
       </div>

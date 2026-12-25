@@ -36,8 +36,8 @@ const TABS = {
 };
 
 const thClass =
-  "px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-[#ababab]";
-const tdClass = "px-4 py-3 text-sm text-[#f5f5f5]";
+  "px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-content-muted";
+const tdClass = "px-4 py-3 text-sm text-content";
 
 const shiftStartMinutes = (startTime) => {
   if (!startTime || typeof startTime !== "string") return 0;
@@ -56,13 +56,13 @@ const sortByShiftStartTimeAsc = (rows, getTemplate) =>
   });
 
 const DatePicker = ({ value, onChange }) => (
-  <label className="flex items-center gap-2 rounded-lg border border-[#343434] bg-[#141414] px-3 py-2">
-    <MdCalendarToday className="shrink-0 text-[#6a6a6a]" size={18} />
+  <label className="flex items-center gap-2 rounded-lg border border-line bg-[#141414] px-3 py-2">
+    <MdCalendarToday className="shrink-0 text-content-subtle" size={18} />
     <input
       type="date"
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full bg-transparent text-sm text-[#f5f5f5] outline-none"
+      className="w-full bg-transparent text-sm text-content outline-none"
     />
   </label>
 );
@@ -77,12 +77,12 @@ const SummaryStrip = ({ items }) => (
     {items.map((item) => (
       <div
         key={item.label}
-        className="rounded-xl border border-[#343434] bg-[#262626] px-4 py-3"
+        className="rounded-xl border border-line bg-surface-input px-4 py-3"
       >
-        <p className="text-[10px] font-medium uppercase tracking-wide text-[#6a6a6a]">
+        <p className="text-[10px] font-medium uppercase tracking-wide text-content-subtle">
           {item.label}
         </p>
-        <p className={`mt-1 text-lg font-semibold ${item.accent || "text-[#f5f5f5]"}`}>
+        <p className={`mt-1 text-lg font-semibold ${item.accent || "text-content"}`}>
           {item.value}
         </p>
       </div>
@@ -112,33 +112,33 @@ const DayCheckoutRow = ({
   const bankingOk = checkout.bankingDifference === 0;
 
   return (
-    <tr className="bg-[#1f1f1f] transition-colors hover:bg-[#262626]">
-      <td className={`${tdClass} sticky left-0 z-[1] bg-[#1f1f1f] shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)]`}>
+    <tr className="bg-surface-raised transition-colors hover:bg-surface-input">
+      <td className={`${tdClass} sticky left-0 z-[1] bg-surface-raised shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)]`}>
         <span className="font-medium">{checkout.member?.name || "—"}</span>
       </td>
       <td className={tdClass}>
         <span className="font-medium">{checkout.shiftTemplate?.name}</span>
-        <span className="mt-0.5 block text-xs text-[#6a6a6a]">
+        <span className="mt-0.5 block text-xs text-content-subtle">
           {checkout.shiftTemplate?.startTime} – {checkout.shiftTemplate?.endTime}
         </span>
       </td>
       <td className={tdClass}>
-        <span className="font-semibold text-[#f5f5f5]">
+        <span className="font-semibold text-content">
           {formatVND(getTotalBill(checkout))}
         </span>
-        <span className="block text-xs text-[#6a6a6a]">
+        <span className="block text-xs text-content-subtle">
           {checkout.orderCount ?? 0} orders
         </span>
       </td>
       <td className={tdClass}>
         <span className="text-brand">{formatVND(checkout.expectedCash)}</span>
-        <span className="block text-xs text-[#6a6a6a]">
+        <span className="block text-xs text-content-subtle">
           {formatVND(checkout.expectedBanking)} banking
         </span>
       </td>
       <td className={tdClass}>
         <span>{formatVND(checkout.countedCash)}</span>
-        <span className="block text-xs text-[#6a6a6a]">
+        <span className="block text-xs text-content-subtle">
           {formatVND(checkout.countedBanking)} banking
         </span>
       </td>
@@ -155,7 +155,7 @@ const DayCheckoutRow = ({
       <td className={tdClass}>
         <CheckoutStatusBadge status={checkout.status} />
       </td>
-      <td className={`${tdClass} max-w-[180px] truncate text-[#ababab]`}>
+      <td className={`${tdClass} max-w-[180px] truncate`}>
         {checkout.notes || "—"}
       </td>
       {canEditCheckout || canDeleteCheckout ? (
@@ -341,7 +341,7 @@ const ShiftCheckout = () => {
   const isListLoading = activeTab === TABS.DAY ? dayLoading : isLoading;
 
   return (
-    <section className="min-h-[calc(100vh-80px)] bg-[#1f1f1f] pb-24">
+    <section className="min-h-[calc(100vh-80px)] bg-surface-raised pb-24">
       <FeaturePageHeader
         title="Shift checkout"
         tabs={tabs}
@@ -436,11 +436,11 @@ const ShiftCheckout = () => {
             message="No shift checkouts have been submitted for this date."
           />
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-[#343434]">
+          <div className="overflow-x-auto rounded-xl border border-line">
             <table className="w-full min-w-[960px] text-left">
-              <thead className="bg-[#262626]">
+              <thead className="bg-surface-input">
                 <tr>
-                  <th className={`${thClass} sticky left-0 z-[2] bg-[#262626]`}>
+                  <th className={`${thClass} sticky left-0 z-[2] bg-surface-input`}>
                     Member
                   </th>
                   <th className={thClass}>Shift</th>
@@ -455,7 +455,7 @@ const ShiftCheckout = () => {
                   ) : null}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#343434]">
+              <tbody className="divide-y divide-line">
                 {sortedDayCheckouts.map((c) => (
                   <DayCheckoutRow
                     key={c._id}

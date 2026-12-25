@@ -68,7 +68,7 @@ const Tooltip = ({ label, disabled = false, children, className = "" }) => {
         ? createPortal(
             <div
               role="tooltip"
-              className="pointer-events-none fixed z-[1070] whitespace-nowrap rounded-md border border-[#343434] bg-[#262626] px-2.5 py-1 text-xs font-medium text-[#f5f5f5] shadow-lg"
+              className="pointer-events-none fixed z-[1070] whitespace-nowrap rounded-md border border-line bg-surface-input px-2.5 py-1 text-xs font-medium text-content shadow-lg"
               style={{
                 top: coords.top,
                 left: coords.left,

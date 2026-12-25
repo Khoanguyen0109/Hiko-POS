@@ -126,17 +126,17 @@ const SupplierModal = ({
       <form onSubmit={handleSubmit} className="space-y-6">
           {/* Basic Information */}
           <div className="space-y-4">
-            <h3 className="text-lg font-medium text-[#f5f5f5] border-b border-[#343434] pb-2 flex items-center gap-2">
+            <h3 className="text-lg font-medium text-content border-b border-line pb-2 flex items-center gap-2">
               <MdBusiness /> Basic Information
             </h3>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">
+                <label className="block text-content-muted text-sm mb-2">
                   Supplier Name <span className="text-red-500">*</span>
                 </label>
-                <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
-                  <MdBusiness className="text-[#ababab] mr-2" size={18} />
+                <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
+                  <MdBusiness className="text-content-muted mr-2" size={18} />
                   <input
                     type="text"
                     name="name"
@@ -151,10 +151,10 @@ const SupplierModal = ({
               </div>
 
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">
-                  Supplier Code <span className="text-xs text-[#ababab]">(Optional)</span>
+                <label className="block text-content-muted text-sm mb-2">
+                  Supplier Code <span className="text-xs text-content-muted">(Optional)</span>
                 </label>
-                <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+                <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
                   <input
                     type="text"
                     name="code"
@@ -170,11 +170,11 @@ const SupplierModal = ({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">
+                <label className="block text-content-muted text-sm mb-2">
                   <MdEmail className="inline mr-1" size={16} />
                   Email
                 </label>
-                <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+                <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
                   <input
                     type="email"
                     name="email"
@@ -188,11 +188,11 @@ const SupplierModal = ({
               </div>
 
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">
+                <label className="block text-content-muted text-sm mb-2">
                   <MdPhone className="inline mr-1" size={16} />
                   Phone
                 </label>
-                <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+                <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
                   <input
                     type="tel"
                     name="phone"
@@ -207,11 +207,11 @@ const SupplierModal = ({
             </div>
 
             <div>
-              <label className="block text-[#ababab] text-sm mb-2">
+              <label className="block text-content-muted text-sm mb-2">
                 <MdLocationOn className="inline mr-1" size={16} />
                 Address
               </label>
-              <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+              <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
                 <input
                   type="text"
                   name="address"
@@ -225,10 +225,10 @@ const SupplierModal = ({
             </div>
 
             <div>
-              <label className="block text-[#ababab] text-sm mb-2">
+              <label className="block text-content-muted text-sm mb-2">
                 Tax ID
               </label>
-              <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+              <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
                 <input
                   type="text"
                   name="taxId"
@@ -242,11 +242,11 @@ const SupplierModal = ({
             </div>
 
             <div>
-              <label className="block text-[#ababab] text-sm mb-2">
+              <label className="block text-content-muted text-sm mb-2">
                 <MdDescription className="inline mr-1" size={16} />
                 Notes
               </label>
-              <div className="rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+              <div className="rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
                 <textarea
                   name="notes"
                   value={formData.notes}
@@ -260,7 +260,7 @@ const SupplierModal = ({
             </div>
             
             <div className="flex items-center">
-              <label className="flex items-center text-[#ababab] text-sm">
+              <label className="flex items-center text-content-muted text-sm">
                 <input
                   type="checkbox"
                   name="isActive"
@@ -275,11 +275,11 @@ const SupplierModal = ({
           </div>
 
           {/* Preview */}
-          <div className="bg-[#1a1a1a] rounded-lg p-4 border border-[#343434]">
-            <h3 className="text-[#f5f5f5] font-medium mb-3">Preview</h3>
+          <div className="bg-surface rounded-lg p-4 border border-line">
+            <h3 className="text-content font-medium mb-3">Preview</h3>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <h4 className="text-[#f5f5f5] font-semibold text-lg">
+                <h4 className="text-content font-semibold text-lg">
                   {formData.name || "Supplier Name"}
                 </h4>
                 <span className={`px-2 py-1 rounded text-xs font-medium ${
@@ -290,22 +290,22 @@ const SupplierModal = ({
               </div>
               
               {formData.code && (
-                <p className="text-[#ababab] text-sm">
+                <p className="text-content-muted text-sm">
                   <strong>Code:</strong> {formData.code}
                 </p>
               )}
               {formData.email && (
-                <p className="text-[#ababab] text-sm">
+                <p className="text-content-muted text-sm">
                   <strong>Email:</strong> {formData.email}
                 </p>
               )}
               {formData.phone && (
-                <p className="text-[#ababab] text-sm">
+                <p className="text-content-muted text-sm">
                   <strong>Phone:</strong> {formData.phone}
                 </p>
               )}
               {formData.address && (
-                <p className="text-[#ababab] text-sm">
+                <p className="text-content-muted text-sm">
                   <strong>Address:</strong> {formData.address}
                 </p>
               )}
@@ -314,18 +314,18 @@ const SupplierModal = ({
 
           {/* Actions */}
           {!isViewMode && (
-            <div className="flex items-center justify-end gap-4 pt-6 border-t border-[#343434]">
+            <div className="flex items-center justify-end gap-4 pt-6 border-t border-line">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-6 py-2 bg-[#1a1a1a] text-[#f5f5f5] rounded-lg hover:bg-[#343434] transition-colors flex items-center gap-2"
+                className="px-6 py-2 bg-surface text-content rounded-lg hover:bg-line transition-colors flex items-center gap-2"
               >
                 <MdCancel /> Cancel
               </button>
               <button
                 type="submit"
                 disabled={loading || !formData.name.trim()}
-                className="px-6 py-2 bg-brand text-[#f5f5f5] rounded-lg hover:bg-brand-hover transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
+                className="px-6 py-2 bg-brand text-content rounded-lg hover:bg-brand-hover transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
               >
                 <MdSave />
                 {loading ? "Saving..." : mode === "create" ? "Create Supplier" : "Update Supplier"}

@@ -239,23 +239,23 @@ const Toppings = () => {
   });
 
   return (
-    <section className="bg-[#1f1f1f] pb-20 min-h-screen overflow-x-hidden p-4 sm:p-6">
+    <section className="bg-surface-raised pb-20 min-h-screen overflow-x-hidden p-4 sm:p-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-        <h1 className="text-xl sm:text-2xl font-bold text-[#f5f5f5] min-w-0">
+        <h1 className="text-xl sm:text-2xl font-bold text-content min-w-0">
           Toppings Management
         </h1>
         <div className="flex w-full sm:w-auto gap-2">
           <button
             type="button"
             onClick={() => setShowCategoryModal(true)}
-            className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-[#262626] border border-[#343434] text-[#f5f5f5] px-4 py-2 rounded-lg font-semibold hover:bg-[#343434] transition-colors whitespace-nowrap"
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-surface-input border border-line text-content px-4 py-2 rounded-lg font-semibold hover:bg-line transition-colors whitespace-nowrap"
           >
             Categories
           </button>
           <button
             onClick={() => handleOpenModal()}
-            className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-brand text-[#f5f5f5] px-4 py-2 rounded-lg font-semibold hover:bg-brand-hover transition-colors whitespace-nowrap"
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-brand text-content px-4 py-2 rounded-lg font-semibold hover:bg-brand-hover transition-colors whitespace-nowrap"
           >
             <MdAdd size={20} />
             Add Topping
@@ -268,7 +268,7 @@ const Toppings = () => {
         <select
           value={filterCategory}
           onChange={(e) => setFilterCategory(e.target.value)}
-          className="px-3 py-2 bg-[#262626] border border-[#343434] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-brand"
+          className="px-3 py-2 bg-surface-input border border-line rounded-lg text-content focus:outline-none focus:border-brand"
         >
           <option value="">All Categories</option>
           {categoryNames.map(category => (
@@ -279,7 +279,7 @@ const Toppings = () => {
         <select
           value={filterAvailable}
           onChange={(e) => setFilterAvailable(e.target.value)}
-          className="px-3 py-2 bg-[#262626] border border-[#343434] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-brand"
+          className="px-3 py-2 bg-surface-input border border-line rounded-lg text-content focus:outline-none focus:border-brand"
         >
           <option value="">All Status</option>
           <option value="true">Available</option>
@@ -289,9 +289,9 @@ const Toppings = () => {
 
       {/* Toppings Grid */}
       {isLoading ? (
-        <div className="text-center py-8 text-[#ababab]">Loading toppings...</div>
+        <div className="text-center py-8 text-content-muted">Loading toppings...</div>
       ) : filteredToppings.length === 0 ? (
-        <div className="text-center py-8 text-[#ababab]">No toppings found</div>
+        <div className="text-center py-8 text-content-muted">No toppings found</div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredToppings.map((topping) => (
@@ -299,22 +299,22 @@ const Toppings = () => {
               key={topping._id}
               className={`p-4 rounded-lg border transition-colors ${
                 topping.isAvailable
-                  ? 'bg-[#262626] border-[#343434]'
-                  : 'bg-[#1f1f1f] border-[#2a2a2a] opacity-75'
+                  ? 'bg-surface-input border-line'
+                  : 'bg-surface-raised border-surface-hover opacity-75'
               }`}
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1">
-                  <h3 className="text-[#f5f5f5] font-semibold">{topping.name}</h3>
-                  <p className="text-[#ababab] text-sm">{topping.description}</p>
+                  <h3 className="text-content font-semibold">{topping.name}</h3>
+                  <p className="text-content-muted text-sm">{topping.description}</p>
                   <div className="flex items-center gap-2 mt-1">
                     <span className="text-brand font-bold">{formatVND(topping.price)}</span>
                     {topping.cost > 0 && (
-                      <span className="text-xs text-[#ababab]">
+                      <span className="text-xs text-content-muted">
                         cost {formatVND(topping.cost)}
                       </span>
                     )}
-                    <span className="text-xs text-[#ababab] bg-[#343434] px-2 py-1 rounded">
+                    <span className="text-xs text-content-muted bg-line px-2 py-1 rounded">
                       {topping.category}
                     </span>
                   </div>
@@ -366,52 +366,52 @@ const Toppings = () => {
 
       {/* Create/Edit Modal */}
       <Modal isOpen={showModal} onClose={handleCloseModal}>
-        <div className="bg-[#1a1a1a] p-6 rounded-lg w-full max-w-md">
-          <h2 className="text-xl font-bold text-[#f5f5f5] mb-4">
+        <div className="bg-surface p-6 rounded-lg w-full max-w-md">
+          <h2 className="text-xl font-bold text-content mb-4">
             {isEditing ? "Edit Topping" : "Add New Topping"}
           </h2>
           
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-[#f5f5f5] text-sm font-medium mb-1">Name *</label>
+              <label className="block text-content text-sm font-medium mb-1">Name *</label>
               <input
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-brand"
+                className="w-full px-3 py-2 bg-surface-input border border-line rounded-lg text-content focus:outline-none focus:border-brand"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-[#f5f5f5] text-sm font-medium mb-1">Description</label>
+              <label className="block text-content text-sm font-medium mb-1">Description</label>
               <textarea
                 value={formData.description}
                 onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-brand"
+                className="w-full px-3 py-2 bg-surface-input border border-line rounded-lg text-content focus:outline-none focus:border-brand"
                 rows="2"
               />
             </div>
 
             <div>
-              <label className="block text-[#f5f5f5] text-sm font-medium mb-1">Price *</label>
+              <label className="block text-content text-sm font-medium mb-1">Price *</label>
               <input
                 type="number"
                 step="0.01"
                 min="0"
                 value={formData.price}
                 onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))}
-                className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-brand"
+                className="w-full px-3 py-2 bg-surface-input border border-line rounded-lg text-content focus:outline-none focus:border-brand"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-[#f5f5f5] text-sm font-medium mb-1">Category *</label>
+              <label className="block text-content text-sm font-medium mb-1">Category *</label>
               <select
                 value={formData.category}
                 onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
-                className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-brand"
+                className="w-full px-3 py-2 bg-surface-input border border-line rounded-lg text-content focus:outline-none focus:border-brand"
                 required
               >
                 {(categoryNames.includes(formData.category) || !formData.category
@@ -424,27 +424,27 @@ const Toppings = () => {
             </div>
 
             {canManage && (
-              <div className="space-y-3 rounded-lg border border-[#343434] p-3">
-                <p className="text-sm font-medium text-[#f5f5f5]">
+              <div className="space-y-3 rounded-lg border border-line p-3">
+                <p className="text-sm font-medium text-content">
                   {isAdmin ? "Price by store" : "Price at this store"}
                 </p>
-                <p className="text-xs text-[#ababab]">
+                <p className="text-xs text-content-muted">
                   Empty price uses the catalog price. Uncheck a store to hide the topping there.
                 </p>
                 {(isAdmin ? storesLoading || (Boolean(editingId) && toppingStoresLoading) : currentStoreLoading) ? (
-                  <p className="text-xs text-[#ababab]">Loading stores...</p>
+                  <p className="text-xs text-content-muted">Loading stores...</p>
                 ) : storeRows.length === 0 ? (
-                  <p className="text-xs text-[#ababab]">No active stores.</p>
+                  <p className="text-xs text-content-muted">No active stores.</p>
                 ) : (
                   <div className="space-y-2">
                     {storeRows.map((row) => (
-                      <div key={row.storeId} className="rounded-lg bg-[#262626] p-3 space-y-2">
+                      <div key={row.storeId} className="rounded-lg bg-surface-input p-3 space-y-2">
                         <div className="flex items-center justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-medium text-[#f5f5f5]">{row.name}</p>
-                            {row.code ? <p className="text-xs text-[#ababab]">{row.code}</p> : null}
+                            <p className="truncate text-sm font-medium text-content">{row.name}</p>
+                            {row.code ? <p className="text-xs text-content-muted">{row.code}</p> : null}
                           </div>
-                          <label className="flex shrink-0 items-center gap-2 text-xs text-[#ababab]">
+                          <label className="flex shrink-0 items-center gap-2 text-xs text-content-muted">
                             <input
                               type="checkbox"
                               checked={row.enabled}
@@ -474,7 +474,7 @@ const Toppings = () => {
                               )
                             );
                           }}
-                          className="w-full px-3 py-2 bg-[#1f1f1f] border border-[#343434] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-brand"
+                          className="w-full px-3 py-2 bg-surface-raised border border-line rounded-lg text-content focus:outline-none focus:border-brand"
                         />
                       </div>
                     ))}
@@ -487,14 +487,14 @@ const Toppings = () => {
               <button
                 type="button"
                 onClick={handleCloseModal}
-                className="flex-1 px-4 py-2 bg-[#262626] border border-[#343434] rounded-lg text-[#ababab] hover:bg-[#343434] transition-colors"
+                className="flex-1 px-4 py-2 bg-surface-input border border-line rounded-lg text-content-muted hover:bg-line transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSavingStores || isSavingCurrentStore}
-                className="flex-1 px-4 py-2 bg-brand text-[#f5f5f5] rounded-lg font-semibold hover:bg-brand-hover transition-colors disabled:opacity-50"
+                className="flex-1 px-4 py-2 bg-brand text-content rounded-lg font-semibold hover:bg-brand-hover transition-colors disabled:opacity-50"
               >
                 {isSavingStores || isSavingCurrentStore ? "Saving..." : isEditing ? "Update" : "Create"}
               </button>

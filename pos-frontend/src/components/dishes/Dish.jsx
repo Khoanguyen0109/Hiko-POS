@@ -118,16 +118,16 @@ const Dish = ({ dish, onEdit, onRecipe }) => {
   };
 
   return (
-    <div className="flex h-full min-w-0 flex-col rounded-[20px] border border-[#3a3a3a] bg-[#1f1f1f] p-4 shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-colors duration-200 hover:border-[#4a4a4a] hover:bg-[#252525]">
+    <div className="flex h-full min-w-0 flex-col rounded-[20px] border border-line-strong bg-surface-raised p-4 shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-colors duration-200 hover:border-[#4a4a4a] hover:bg-[#252525]">
       <div className="flex items-start gap-3">
         <img
           src={dish.image || biryani}
           alt={dish.name}
-          className="h-12 w-12 shrink-0 rounded-xl border-2 border-[#343434] object-cover"
+          className="h-12 w-12 shrink-0 rounded-xl border-2 border-line object-cover"
         />
 
         <div className="min-w-0 flex-1">
-          <h2 className="line-clamp-2 text-base font-bold tracking-wide text-[#f5f5f5]">
+          <h2 className="line-clamp-2 text-base font-bold tracking-wide text-content">
             {dish.name}
           </h2>
 
@@ -160,14 +160,14 @@ const Dish = ({ dish, onEdit, onRecipe }) => {
           {formatVND(getCurrentPrice())}
         </p>
         {getCurrentCost() > 0 && (
-          <p className="mt-0.5 text-xs text-[#ababab]">
+          <p className="mt-0.5 text-xs text-content-muted">
             Cost: {formatVND(getCurrentCost())}
           </p>
         )}
       </div>
 
       {dish.note && (
-        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#ababab]">
+        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-content-muted">
           {dish.note}
         </p>
       )}
@@ -184,15 +184,15 @@ const Dish = ({ dish, onEdit, onRecipe }) => {
                 onClick={() => handleVariantChange(variant)}
                 className={`relative rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                   isSelected
-                    ? "border-brand bg-brand text-[#f5f5f5]"
-                    : "border-[#343434] bg-[#262626] text-[#f5f5f5] hover:border-brand"
+                    ? "border-brand bg-brand text-content"
+                    : "border-line bg-surface-input text-content hover:border-brand"
                 }`}
               >
                 {variant.isDefault && (
-                  <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border border-[#1f1f1f] bg-green-500" />
+                  <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border border-surface-raised bg-green-500" />
                 )}
                 {variant.size}{" "}
-                <span className={isSelected ? "text-[#f5f5f5]" : "text-brand"}>
+                <span className={isSelected ? "text-content" : "text-brand"}>
                   {formatPriceK(variant.price)}
                 </span>
               </button>

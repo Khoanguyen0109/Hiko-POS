@@ -292,8 +292,8 @@ const StoreModal = ({ isOpen, onClose, mode, store }) => {
             icon={<MdLocationOn size={16} />}
           />
 
-          <div className="border-t border-[#343434] pt-4">
-            <p className="text-[#ababab] text-xs font-medium uppercase tracking-wider mb-4">
+          <div className="border-t border-line pt-4">
+            <p className="text-content-muted text-xs font-medium uppercase tracking-wider mb-4">
               Bank transfer
             </p>
             <div className="space-y-4">
@@ -343,7 +343,7 @@ const StoreModal = ({ isOpen, onClose, mode, store }) => {
                 helpText="Image shown when this store taps Show QR"
               />
               {formData.bankQrImage ? (
-                <div className="overflow-hidden rounded-lg border border-[#343434] bg-white p-2">
+                <div className="overflow-hidden rounded-lg border border-line bg-white p-2">
                   <img
                     src={formData.bankQrImage}
                     alt={`${formData.name || "Store"} transfer QR`}
@@ -355,21 +355,21 @@ const StoreModal = ({ isOpen, onClose, mode, store }) => {
           </div>
 
           {/* Settings Section */}
-          <div className="border-t border-[#343434] pt-4">
-            <p className="text-[#ababab] text-xs font-medium uppercase tracking-wider mb-4">
+          <div className="border-t border-line pt-4">
+            <p className="text-content-muted text-xs font-medium uppercase tracking-wider mb-4">
               Settings
             </p>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-[#ababab] text-sm mb-1">
+                <label className="block text-content-muted text-sm mb-1">
                   Currency
                 </label>
                 <select
                   name="currency"
                   value={formData.currency}
                   onChange={handleInputChange}
-                  className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-brand transition-colors text-sm"
+                  className="w-full px-3 py-2 bg-surface-input border border-line rounded-lg text-content focus:outline-none focus:border-brand transition-colors text-sm"
                 >
                   <option value="VND">VND</option>
                   <option value="USD">USD</option>
@@ -377,14 +377,14 @@ const StoreModal = ({ isOpen, onClose, mode, store }) => {
                 </select>
               </div>
               <div>
-                <label className="block text-[#ababab] text-sm mb-1">
+                <label className="block text-content-muted text-sm mb-1">
                   Timezone
                 </label>
                 <select
                   name="timezone"
                   value={formData.timezone}
                   onChange={handleInputChange}
-                  className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-brand transition-colors text-sm"
+                  className="w-full px-3 py-2 bg-surface-input border border-line rounded-lg text-content focus:outline-none focus:border-brand transition-colors text-sm"
                 >
                   <option value="Asia/Ho_Chi_Minh">Asia/Ho Chi Minh</option>
                   <option value="Asia/Kolkata">Asia/Kolkata</option>

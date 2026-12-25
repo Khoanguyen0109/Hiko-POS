@@ -121,8 +121,8 @@ const Autocomplete = ({
 
   return (
     <div ref={containerRef} className="relative">
-      <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
-        <MdSearch className="text-[#ababab] mr-2 shrink-0" size={18} />
+      <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
+        <MdSearch className="text-content-muted mr-2 shrink-0" size={18} />
         <input
           type="text"
           value={inputValue}
@@ -132,25 +132,25 @@ const Autocomplete = ({
           placeholder={placeholder}
           disabled={disabled}
           required={required && !value}
-          className="bg-transparent flex-1 text-white focus:outline-none placeholder:text-[#ababab]"
+          className="bg-transparent flex-1 text-white focus:outline-none placeholder:text-content-muted"
           autoComplete="off"
           aria-expanded={isOpen}
           aria-autocomplete="list"
           role="combobox"
         />
         <MdExpandMore
-          className={`text-[#ababab] shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}
+          className={`text-content-muted shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}
           size={20}
         />
       </div>
 
       {isOpen ? (
         <ul
-          className="absolute z-50 mt-1 w-full max-h-60 overflow-y-auto rounded-lg border border-[#343434] bg-[#262626] shadow-lg"
+          className="absolute z-50 mt-1 w-full max-h-60 overflow-y-auto rounded-lg border border-line bg-surface-input shadow-lg"
           role="listbox"
         >
           {filteredOptions.length === 0 ? (
-            <li className="px-4 py-3 text-sm text-[#ababab]">{noOptionsText}</li>
+            <li className="px-4 py-3 text-sm text-content-muted">{noOptionsText}</li>
           ) : (
             filteredOptions.map((option, index) => {
               const optionValue = getOptionValue(option);
@@ -168,8 +168,8 @@ const Autocomplete = ({
                   onMouseEnter={() => setHighlightedIndex(index)}
                   className={`px-4 py-3 text-sm cursor-pointer transition-colors ${
                     isHighlighted
-                      ? "bg-brand/20 text-[#f5f5f5]"
-                      : "text-[#f5f5f5] hover:bg-[#343434]"
+                      ? "bg-brand/20 text-content"
+                      : "text-content hover:bg-line"
                   }`}
                 >
                   {renderOption ? renderOption(option) : getOptionLabel(option)}

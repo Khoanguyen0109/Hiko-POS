@@ -11,14 +11,14 @@ const RelatedStoreSelect = ({
   variant = "select",
 }) => (
   <div>
-    <label className="block text-[#ababab] text-sm mb-2">
+    <label className="block text-content-muted text-sm mb-2">
       <MdStore className="inline mr-1" size={16} />
       {label} <span className="text-red-500">*</span>
     </label>
     {variant === "radio" ? (
       <div className="space-y-2" role="radiogroup" aria-label={label}>
         {stores.length === 0 ? (
-          <p className="text-sm text-[#ababab]">{placeholder}</p>
+          <p className="text-sm text-content-muted">{placeholder}</p>
         ) : (
           stores.map((store) => {
             const selected = String(value) === String(store._id);
@@ -26,7 +26,7 @@ const RelatedStoreSelect = ({
               <label
                 key={store._id}
                 className={`flex items-center gap-3 rounded-lg px-4 py-3 border cursor-pointer ${
-                  selected ? "border-brand bg-[#262626]" : "border-[#343434] bg-[#1f1f1f]"
+                  selected ? "border-brand bg-surface-input" : "border-line bg-surface-raised"
                 }`}
               >
                 <input
@@ -47,7 +47,7 @@ const RelatedStoreSelect = ({
         )}
       </div>
     ) : (
-      <div className="rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+      <div className="rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
         <select
           name={name}
           value={value}
@@ -55,9 +55,9 @@ const RelatedStoreSelect = ({
           required
           className="bg-transparent w-full text-white focus:outline-none"
         >
-          <option value="" className="bg-[#1f1f1f]">{placeholder}</option>
+          <option value="" className="bg-surface-raised">{placeholder}</option>
           {stores.map((store) => (
-            <option key={store._id} value={store._id} className="bg-[#1f1f1f]">
+            <option key={store._id} value={store._id} className="bg-surface-raised">
               {store.name}{store.code ? ` (${store.code})` : ""}
             </option>
           ))}

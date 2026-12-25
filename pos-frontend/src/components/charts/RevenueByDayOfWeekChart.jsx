@@ -251,51 +251,51 @@ const RevenueByDayOfWeekChart = ({ orders, dateRange }) => {
   const { stats } = analysis;
 
   return (
-    <div className="bg-[#1a1a1a] rounded-lg border border-[#343434] overflow-hidden">
+    <div className="bg-surface rounded-lg border border-line overflow-hidden">
       {/* Stats Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 p-4 bg-[#262626] border-b border-[#343434]">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 p-4 bg-surface-input border-b border-line">
         {/* Best Day */}
-        <div className="bg-[#1a1a1a] rounded-lg p-3 border border-[#10B981]/30">
+        <div className="bg-surface rounded-lg p-3 border border-[#10B981]/30">
           <div className="flex items-center gap-2 mb-1">
             <MdTrendingUp className="text-[#10B981] text-lg" />
-            <span className="text-[#ababab] text-xs">Best Day</span>
+            <span className="text-content-muted text-xs">Best Day</span>
           </div>
-          <p className="text-[#f5f5f5] font-bold text-sm mb-0.5">{stats.bestDay.name}</p>
+          <p className="text-content font-bold text-sm mb-0.5">{stats.bestDay.name}</p>
           <p className="text-[#10B981] font-semibold text-xs">{formatVND(stats.bestDay.revenue)}</p>
-          <p className="text-[#ababab] text-xs">{stats.bestDay.percentage.toFixed(1)}% of total</p>
+          <p className="text-content-muted text-xs">{stats.bestDay.percentage.toFixed(1)}% of total</p>
         </div>
 
         {/* Worst Day */}
-        <div className="bg-[#1a1a1a] rounded-lg p-3 border border-[#EF4444]/30">
+        <div className="bg-surface rounded-lg p-3 border border-[#EF4444]/30">
           <div className="flex items-center gap-2 mb-1">
             <MdTrendingDown className="text-[#EF4444] text-lg" />
-            <span className="text-[#ababab] text-xs">Lowest Day</span>
+            <span className="text-content-muted text-xs">Lowest Day</span>
           </div>
-          <p className="text-[#f5f5f5] font-bold text-sm mb-0.5">{stats.worstDay.name}</p>
+          <p className="text-content font-bold text-sm mb-0.5">{stats.worstDay.name}</p>
           <p className="text-[#EF4444] font-semibold text-xs">{formatVND(stats.worstDay.revenue)}</p>
-          <p className="text-[#ababab] text-xs">{stats.worstDay.percentage.toFixed(1)}% of total</p>
+          <p className="text-content-muted text-xs">{stats.worstDay.percentage.toFixed(1)}% of total</p>
         </div>
 
         {/* Average per Day */}
-        <div className="bg-[#1a1a1a] rounded-lg p-3 border border-brand-30">
+        <div className="bg-surface rounded-lg p-3 border border-brand-30">
           <div className="flex items-center gap-2 mb-1">
             <MdRemove className="text-brand text-lg" />
-            <span className="text-[#ababab] text-xs">Daily Average</span>
+            <span className="text-content-muted text-xs">Daily Average</span>
           </div>
-          <p className="text-[#f5f5f5] font-bold text-sm mb-0.5">Per Day</p>
+          <p className="text-content font-bold text-sm mb-0.5">Per Day</p>
           <p className="text-brand font-semibold text-xs">{formatVND(stats.averagePerDay)}</p>
-          <p className="text-[#ababab] text-xs">Across all days</p>
+          <p className="text-content-muted text-xs">Across all days</p>
         </div>
 
         {/* Weekend vs Weekday */}
-        <div className="bg-[#1a1a1a] rounded-lg p-3 border border-[#8B5CF6]/30">
+        <div className="bg-surface rounded-lg p-3 border border-[#8B5CF6]/30">
           <div className="flex items-center gap-2 mb-1">
             <span className="text-[#8B5CF6] text-xs font-bold">📅</span>
-            <span className="text-[#ababab] text-xs">Weekend Share</span>
+            <span className="text-content-muted text-xs">Weekend Share</span>
           </div>
-          <p className="text-[#f5f5f5] font-bold text-sm mb-0.5">{stats.weekendPercentage.toFixed(1)}%</p>
+          <p className="text-content font-bold text-sm mb-0.5">{stats.weekendPercentage.toFixed(1)}%</p>
           <p className="text-[#8B5CF6] font-semibold text-xs">{formatVND(stats.weekendRevenue)}</p>
-          <p className="text-[#ababab] text-xs">Sat + Sun</p>
+          <p className="text-content-muted text-xs">Sat + Sun</p>
         </div>
       </div>
 
@@ -306,18 +306,18 @@ const RevenueByDayOfWeekChart = ({ orders, dateRange }) => {
         </div>
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center justify-center gap-4 mt-4 pt-4 border-t border-[#343434]">
+        <div className="flex flex-wrap items-center justify-center gap-4 mt-4 pt-4 border-t border-line">
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 rounded bg-[#10B981] border-2 border-[#10B981]"></div>
-            <span className="text-[#ababab] text-xs">Above Average (+10%)</span>
+            <span className="text-content-muted text-xs">Above Average (+10%)</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 rounded bg-brand border-2 border-brand"></div>
-            <span className="text-[#ababab] text-xs">Average (±10%)</span>
+            <span className="text-content-muted text-xs">Average (±10%)</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 rounded bg-[#EF4444] border-2 border-[#EF4444]"></div>
-            <span className="text-[#ababab] text-xs">Below Average (-10%)</span>
+            <span className="text-content-muted text-xs">Below Average (-10%)</span>
           </div>
         </div>
       </div>

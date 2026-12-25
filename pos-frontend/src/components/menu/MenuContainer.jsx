@@ -141,7 +141,7 @@ const MenuContainer = () => {
 
   return (
     <>
-      <div className="sticky top-[var(--app-header-height,0px)] z-30 bg-[#1f1f1f] pt-2">
+      <div className="sticky top-[var(--app-header-height,0px)] z-30 bg-surface-raised pt-2">
       {/* Category Tabs */}
       <div className="px-4 sm:px-6 pb-3">
         <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
@@ -158,8 +158,8 @@ const MenuContainer = () => {
                 }
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-200 flex-shrink-0 ${
                   isSelected
-                    ? "bg-brand text-[#f5f5f5]"
-                    : "bg-[#2a2a2a] text-[#ababab] hover:bg-[#343434]"
+                    ? "bg-brand text-content"
+                    : "bg-surface-hover text-content-muted hover:bg-line"
                 }`}
               >
                 <span>{getCategoryEmoji(category.name)}</span>
@@ -175,8 +175,8 @@ const MenuContainer = () => {
             }
             className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-200 flex-shrink-0 ${
               isToppingCategory
-                ? "bg-brand text-[#f5f5f5]"
-                : "bg-[#2a2a2a] text-[#ababab] hover:bg-[#343434]"
+                ? "bg-brand text-content"
+                : "bg-surface-hover text-content-muted hover:bg-line"
             }`}
           >
             <span>{getCategoryEmoji("topping")}</span>
@@ -191,19 +191,19 @@ const MenuContainer = () => {
         <div className="relative">
           <MdSearch
             size={20}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#ababab]"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-content-muted"
           />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder={isToppingCategory ? "Tìm topping..." : "Tìm món..."}
-            className="w-full bg-[#2a2a2a] text-[#f5f5f5] pl-10 pr-10 py-2.5 rounded-xl border-none focus:outline-none focus:ring-1 focus:ring-brand transition-colors text-base sm:text-sm"
+            className="w-full bg-surface-hover text-content pl-10 pr-10 py-2.5 rounded-xl border-none focus:outline-none focus:ring-1 focus:ring-brand transition-colors text-base sm:text-sm"
           />
           {searchTerm && (
             <button
               onClick={() => setSearchTerm("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#ababab] hover:text-[#f5f5f5] transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-content-muted hover:text-content transition-colors"
             >
               <MdClose size={20} />
             </button>
@@ -219,11 +219,11 @@ const MenuContainer = () => {
             <LoadingState message="Loading toppings..." />
           ) : visibleToppings.length === 0 ? (
             <div className="text-center py-12">
-              <MdRestaurantMenu size={64} className="text-[#343434] mx-auto mb-4" />
-              <h3 className="text-[#ababab] text-lg font-medium mb-2">
+              <MdRestaurantMenu size={64} className="text-line mx-auto mb-4" />
+              <h3 className="text-content-muted text-lg font-medium mb-2">
                 {searchTerm ? "No toppings found" : "No toppings available"}
               </h3>
-              <p className="text-[#ababab] text-sm">
+              <p className="text-content-muted text-sm">
                 {searchTerm
                   ? `No toppings match "${searchTerm}"`
                   : "No toppings available at the moment"}
@@ -236,17 +236,17 @@ const MenuContainer = () => {
                   key={topping._id}
                   type="button"
                   onClick={() => handleToppingClick(topping)}
-                  className="flex flex-col bg-[#1a1a1a] rounded-xl text-left cursor-pointer hover:scale-[1.02] transition-transform duration-200 overflow-hidden"
+                  className="flex flex-col bg-surface rounded-xl text-left cursor-pointer hover:scale-[1.02] transition-transform duration-200 overflow-hidden"
                 >
                   <div className="px-2.5 pt-3 pb-2.5">
-                    <p className="text-[#ababab] text-[10px] font-semibold uppercase tracking-wide mb-1">
+                    <p className="text-content-muted text-[10px] font-semibold uppercase tracking-wide mb-1">
                       {topping.category || "Topping"}
                     </p>
-                    <h3 className="text-[#f5f5f5] text-sm font-semibold leading-tight line-clamp-2 mb-2">
+                    <h3 className="text-content text-sm font-semibold leading-tight line-clamp-2 mb-2">
                       {topping.name}
                     </h3>
                     <div className="flex">
-                      <div className="flex-1 flex flex-col items-center bg-[#2a2a2a] rounded-lg py-1.5">
+                      <div className="flex-1 flex flex-col items-center bg-surface-hover rounded-lg py-1.5">
                         <span className="text-brand text-sm font-bold leading-tight">
                           {formatPriceK(topping.price)}
                         </span>
@@ -261,12 +261,12 @@ const MenuContainer = () => {
           <div className="text-center py-12">
             <MdRestaurantMenu
               size={64}
-              className="text-[#343434] mx-auto mb-4"
+              className="text-line mx-auto mb-4"
             />
-            <h3 className="text-[#ababab] text-lg font-medium mb-2">
+            <h3 className="text-content-muted text-lg font-medium mb-2">
               {searchTerm ? "No dishes found" : "No dishes available"}
             </h3>
-            <p className="text-[#ababab] text-sm">
+            <p className="text-content-muted text-sm">
               {searchTerm ? (
                 <>
                   No dishes match &quot;{searchTerm}&quot;
@@ -285,7 +285,7 @@ const MenuContainer = () => {
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm("")}
-                className="mt-4 px-4 py-2 bg-brand text-[#f5f5f5] rounded-lg font-medium hover:bg-brand-hover transition-colors text-sm"
+                className="mt-4 px-4 py-2 bg-brand text-content rounded-lg font-medium hover:bg-brand-hover transition-colors text-sm"
               >
                 Clear Search
               </button>
@@ -301,7 +301,7 @@ const MenuContainer = () => {
                 <div
                   key={dish._id}
                   onClick={() => handleDishClick(dish)}
-                  className="flex flex-col bg-[#1a1a1a] rounded-xl cursor-pointer hover:scale-[1.02] transition-transform duration-200 overflow-hidden"
+                  className="flex flex-col bg-surface rounded-xl cursor-pointer hover:scale-[1.02] transition-transform duration-200 overflow-hidden"
                 >
                   {/* Image Area */}
                   <div
@@ -328,7 +328,7 @@ const MenuContainer = () => {
 
                   {/* Info Area */}
                   <div className="px-2.5 pt-2 pb-2.5">
-                    <h3 className="text-[#f5f5f5] text-sm font-semibold leading-tight line-clamp-1 mb-2">
+                    <h3 className="text-content text-sm font-semibold leading-tight line-clamp-1 mb-2">
                       {dish.name}
                     </h3>
 
@@ -341,9 +341,9 @@ const MenuContainer = () => {
                               e.stopPropagation();
                               handleDishClick(dish, variant);
                             }}
-                            className="flex-1 flex flex-col items-center bg-[#2a2a2a] rounded-lg py-1.5 hover:bg-[#333] transition-colors"
+                            className="flex-1 flex flex-col items-center bg-surface-hover rounded-lg py-1.5 hover:bg-[#333] transition-colors"
                           >
-                            <span className="text-[#ababab] text-[10px] leading-none">
+                            <span className="text-content-muted text-[10px] leading-none">
                               {variant.size}
                             </span>
                             <span className="text-brand text-sm font-bold leading-tight">
@@ -354,7 +354,7 @@ const MenuContainer = () => {
                       </div>
                     ) : (
                       <div className="flex">
-                        <div className="flex-1 flex flex-col items-center bg-[#2a2a2a] rounded-lg py-1.5">
+                        <div className="flex-1 flex flex-col items-center bg-surface-hover rounded-lg py-1.5">
                           <span className="text-brand text-sm font-bold leading-tight">
                             {formatPriceK(dish.price)}
                           </span>

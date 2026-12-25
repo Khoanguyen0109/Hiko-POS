@@ -52,7 +52,7 @@ const TrainingRosterTab = ({ scope }) => {
         <div className="relative">
           <MdSearch
             size={20}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#ababab]"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-content-muted"
           />
           <input
             type="search"
@@ -60,7 +60,7 @@ const TrainingRosterTab = ({ scope }) => {
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search by name..."
             aria-label="Search members by name"
-            className="min-h-[44px] w-full rounded-lg border border-[#343434] bg-[#262626] py-2 pl-10 pr-4 text-[#f5f5f5] placeholder-[#ababab] transition-colors focus:border-brand focus:outline-none"
+            className="min-h-[44px] w-full rounded-lg border border-line bg-surface-input py-2 pl-10 pr-4 text-content placeholder-content-muted transition-colors focus:border-brand focus:outline-none"
           />
         </div>
       ) : null}

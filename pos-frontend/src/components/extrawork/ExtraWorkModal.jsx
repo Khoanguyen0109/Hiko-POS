@@ -176,7 +176,7 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
       <button
         type="button"
         onClick={handleClose}
-        className="rounded-lg bg-[#3a3a3a] px-6 py-2 text-[#f5f5f5] transition-colors hover:bg-[#4a4a4a]"
+        className="rounded-lg bg-line-strong px-6 py-2 text-content transition-colors hover:bg-[#4a4a4a]"
       >
         Cancel
       </button>
@@ -184,7 +184,7 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
         type="submit"
         form="extra-work-form"
         disabled={createLoading}
-        className="rounded-lg bg-brand px-6 py-2 font-medium text-[#f5f5f5] transition-colors hover:bg-brand-hover disabled:opacity-50"
+        className="rounded-lg bg-brand px-6 py-2 font-medium text-content transition-colors hover:bg-brand-hover disabled:opacity-50"
       >
         {createLoading ? "Creating..." : "Create Entry"}
       </button>
@@ -200,8 +200,8 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
         onClose={handleClose}
         title={
           <div>
-            <h2 className="text-xl font-bold text-[#f5f5f5]">Log Extra Work</h2>
-            <p className="mt-1 text-sm text-[#ababab]">
+            <h2 className="text-xl font-bold text-content">Log Extra Work</h2>
+            <p className="mt-1 text-sm text-content-muted">
               Enter duration in hours (positive or negative)
             </p>
           </div>
@@ -213,7 +213,7 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
         <form id="extra-work-form" onSubmit={handleSubmit} className="space-y-4">
               {/* Member Selection */}
               <div>
-                <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+                <label className="block text-sm font-medium text-content mb-2">
                   Member <span className="text-red-400">*</span>
                 </label>
                 <Autocomplete
@@ -232,7 +232,7 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
 
               {/* Store Selection */}
               <div>
-                <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+                <label className="block text-sm font-medium text-content mb-2">
                   <MdStore className="inline mr-1 -mt-0.5" size={16} />
                   Store <span className="text-red-400">*</span>
                 </label>
@@ -241,7 +241,7 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
                   value={formData.storeId}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-2 bg-[#1e1e1e] border border-[#3a3a3a] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-[#4ECDC4]"
+                  className="w-full px-4 py-2 bg-[#1e1e1e] border border-line-strong rounded-lg text-content focus:outline-none focus:border-accent"
                 >
                   <option value="">Select a store</option>
                   {activeStores.map(store => (
@@ -254,7 +254,7 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
 
               {/* Date */}
               <div>
-                <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+                <label className="block text-sm font-medium text-content mb-2">
                   Date <span className="text-red-400">*</span>
                 </label>
                 <input
@@ -263,13 +263,13 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
                   value={formData.date}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-2 bg-[#1e1e1e] border border-[#3a3a3a] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-[#4ECDC4]"
+                  className="w-full px-4 py-2 bg-[#1e1e1e] border border-line-strong rounded-lg text-content focus:outline-none focus:border-accent"
                 />
               </div>
 
               {/* Duration Input */}
               <div>
-                <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+                <label className="block text-sm font-medium text-content mb-2">
                   Duration (hours) <span className="text-red-400">*</span>
                 </label>
                 <input
@@ -280,23 +280,23 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
                   required
                   step="0.01"
                   placeholder="e.g., 2.5 or -1.5"
-                  className="w-full px-4 py-2 bg-[#1e1e1e] border border-[#3a3a3a] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-[#4ECDC4]"
+                  className="w-full px-4 py-2 bg-[#1e1e1e] border border-line-strong rounded-lg text-content focus:outline-none focus:border-accent"
                 />
-                <p className="text-xs text-[#ababab] mt-1">
+                <p className="text-xs text-content-muted mt-1">
                   Enter positive value for extra work, negative value for deductions/corrections
                 </p>
               </div>
 
               {/* Duration & Payment Preview */}
-              <div className="grid grid-cols-2 gap-4 p-4 bg-[#1e1e1e] rounded-lg border border-[#3a3a3a]">
+              <div className="grid grid-cols-2 gap-4 p-4 bg-[#1e1e1e] rounded-lg border border-line-strong">
                 <div className="flex items-center gap-2">
-                  <MdAccessTime className="text-[#4ECDC4]" size={20} />
+                  <MdAccessTime className="text-accent" size={20} />
                   <div className="flex-1">
-                    <div className="text-xs text-[#ababab]">Duration</div>
+                    <div className="text-xs text-content-muted">Duration</div>
                     <div className={`font-semibold ${
                       isNegative 
                         ? "text-red-400" 
-                        : "text-[#f5f5f5]"
+                        : "text-content"
                     }`}>
                       {duration.toFixed(2)} hours
                       {isNegative && (
@@ -308,11 +308,11 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
                 <div className="flex items-center gap-2">
                   <MdAttachMoney className="text-brand" size={20} />
                   <div>
-                    <div className="text-xs text-[#ababab]">Payment</div>
+                    <div className="text-xs text-content-muted">Payment</div>
                     <div className={`font-semibold ${
                       payment < 0 
                         ? "text-red-400" 
-                        : "text-[#f5f5f5]"
+                        : "text-content"
                     }`}>
                       ${payment.toFixed(2)}
                       {payment < 0 && (
@@ -335,14 +335,14 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
 
               {/* Work Type */}
               <div>
-                <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+                <label className="block text-sm font-medium text-content mb-2">
                   Work Type
                 </label>
                 <select
                   name="workType"
                   value={formData.workType}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 bg-[#1e1e1e] border border-[#3a3a3a] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-[#4ECDC4]"
+                  className="w-full px-4 py-2 bg-[#1e1e1e] border border-line-strong rounded-lg text-content focus:outline-none focus:border-accent"
                 >
                   {toOptions(EXTRA_WORK_TYPE_LABEL).map(({ value, label }) => (
                     <option key={value} value={value}>
@@ -354,7 +354,7 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
 
               {/* Hourly Rate */}
               <div>
-                <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+                <label className="block text-sm font-medium text-content mb-2">
                   Hourly Rate ($)
                 </label>
                 <input
@@ -365,16 +365,16 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
                   min="0"
                   step="0.01"
                   placeholder="0.00"
-                  className="w-full px-4 py-2 bg-[#1e1e1e] border border-[#3a3a3a] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-[#4ECDC4]"
+                  className="w-full px-4 py-2 bg-[#1e1e1e] border border-line-strong rounded-lg text-content focus:outline-none focus:border-accent"
                 />
-                <p className="text-xs text-[#ababab] mt-1">
+                <p className="text-xs text-content-muted mt-1">
                   Leave empty to use member&apos;s default salary rate
                 </p>
               </div>
 
               {/* Description */}
               <div>
-                <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+                <label className="block text-sm font-medium text-content mb-2">
                   Description
                 </label>
                 <textarea
@@ -383,13 +383,13 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
                   onChange={handleChange}
                   rows="3"
                   placeholder="e.g., Helped during dinner rush, Special event catering..."
-                  className="w-full px-4 py-2 bg-[#1e1e1e] border border-[#3a3a3a] rounded-lg text-[#f5f5f5] placeholder-[#6a6a6a] focus:outline-none focus:border-[#4ECDC4] resize-none"
+                  className="w-full px-4 py-2 bg-[#1e1e1e] border border-line-strong rounded-lg text-content placeholder-content-subtle focus:outline-none focus:border-accent resize-none"
                 />
               </div>
 
               {/* Notes */}
               <div>
-                <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+                <label className="block text-sm font-medium text-content mb-2">
                   Notes
                 </label>
                 <textarea
@@ -398,7 +398,7 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
                   onChange={handleChange}
                   rows="2"
                   placeholder="Additional notes..."
-                  className="w-full px-4 py-2 bg-[#1e1e1e] border border-[#3a3a3a] rounded-lg text-[#f5f5f5] placeholder-[#6a6a6a] focus:outline-none focus:border-[#4ECDC4] resize-none"
+                  className="w-full px-4 py-2 bg-[#1e1e1e] border border-line-strong rounded-lg text-content placeholder-content-subtle focus:outline-none focus:border-accent resize-none"
                 />
               </div>
         </form>

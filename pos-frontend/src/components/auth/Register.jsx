@@ -57,10 +57,10 @@ const Register = ({setIsRegister}) => {
     <div>
       <form onSubmit={handleSubmit}>
         <div>
-          <label className="block text-[#ababab] mb-2 text-sm font-medium">
+          <label className="block text-content-muted mb-2 text-sm font-medium">
             Employee Name
           </label>
-          <div className="flex item-center rounded-lg p-5 px-4 bg-[#1f1f1f]">
+          <div className="flex item-center rounded-lg p-5 px-4 bg-surface-raised">
             <input
               type="text"
               name="name"
@@ -73,10 +73,10 @@ const Register = ({setIsRegister}) => {
           </div>
         </div>
         <div>
-          <label className="block text-[#ababab] mb-2 mt-3 text-sm font-medium">
+          <label className="block text-content-muted mb-2 mt-3 text-sm font-medium">
             Employee Email (Optional)
           </label>
-          <div className="flex item-center rounded-lg p-5 px-4 bg-[#1f1f1f]">
+          <div className="flex item-center rounded-lg p-5 px-4 bg-surface-raised">
             <input
               type="email"
               name="email"
@@ -88,10 +88,10 @@ const Register = ({setIsRegister}) => {
           </div>
         </div>
         <div>
-          <label className="block text-[#ababab] mb-2 mt-3 text-sm font-medium">
+          <label className="block text-content-muted mb-2 mt-3 text-sm font-medium">
             Employee Phone
           </label>
-          <div className="flex item-center rounded-lg p-5 px-4 bg-[#1f1f1f]">
+          <div className="flex item-center rounded-lg p-5 px-4 bg-surface-raised">
             <input
               type="text"
               name="phone"
@@ -104,10 +104,10 @@ const Register = ({setIsRegister}) => {
           </div>
         </div>
         <div>
-          <label className="block text-[#ababab] mb-2 mt-3 text-sm font-medium">
+          <label className="block text-content-muted mb-2 mt-3 text-sm font-medium">
             Password
           </label>
-          <div className="flex item-center rounded-lg p-5 px-4 bg-[#1f1f1f]">
+          <div className="flex item-center rounded-lg p-5 px-4 bg-surface-raised">
             <input
               type="password"
               name="password"
@@ -123,7 +123,7 @@ const Register = ({setIsRegister}) => {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-lg mt-6 py-3 text-lg bg-brand text-[#f5f5f5] font-bold disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full rounded-lg mt-6 py-3 text-lg bg-brand text-content font-bold disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {loading ? "Signing up..." : "Sign up"}
         </button>

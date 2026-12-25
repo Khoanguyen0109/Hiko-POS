@@ -16,18 +16,18 @@ const DateFilterBar = ({
       className={
         compact
           ? "flex flex-col gap-2.5"
-          : "rounded-lg border border-[#343434] bg-[#1a1a1a] p-3 sm:p-4"
+          : "rounded-lg border border-line bg-surface p-3 sm:p-4"
       }
     >
       {!compact && (title || description) ? (
         <div>
           {title ? (
-            <h3 className="mb-0.5 text-base font-semibold text-[#f5f5f5] sm:mb-1 sm:text-lg">
+            <h3 className="mb-0.5 text-base font-semibold text-content sm:mb-1 sm:text-lg">
               {title}
             </h3>
           ) : null}
           {description ? (
-            <p className="text-xs text-[#ababab] sm:text-sm">{description}</p>
+            <p className="text-xs text-content-muted sm:text-sm">{description}</p>
           ) : null}
         </div>
       ) : null}
@@ -40,8 +40,8 @@ const DateFilterBar = ({
             onClick={() => onFilterChange(value)}
             className={`flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors sm:gap-2 sm:px-3 sm:text-sm ${
               dateFilter === value
-                ? "bg-brand text-[#f5f5f5]"
-                : "bg-[#262626] text-[#f5f5f5] hover:bg-[#343434]"
+                ? "bg-brand text-content"
+                : "bg-surface-input text-content hover:bg-line"
             }`}
           >
             {icon ? <span className="text-base sm:text-lg">{icon}</span> : null}
@@ -58,26 +58,26 @@ const DateFilterBar = ({
       </div>
 
       {dateFilter === "custom" ? (
-        <div className="flex flex-col gap-2 border-t border-[#343434] pt-2">
+        <div className="flex flex-col gap-2 border-t border-line pt-2">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
             <div className="flex flex-col">
-              <label className="mb-1.5 text-xs text-[#ababab]">From</label>
+              <label className="mb-1.5 text-xs text-content-muted">From</label>
               <input
                 type="date"
                 value={customDateRange.startDate}
                 max={customDateRange.endDate || undefined}
                 onChange={(e) => onCustomDateChange("startDate", e.target.value)}
-                className="w-full rounded-lg border border-[#343434] bg-[#262626] px-3 py-2 text-sm text-[#f5f5f5] focus:border-brand focus:outline-none"
+                className="w-full rounded-lg border border-line bg-surface-input px-3 py-2 text-sm text-content focus:border-brand focus:outline-none"
               />
             </div>
             <div className="flex flex-col">
-              <label className="mb-1.5 text-xs text-[#ababab]">To</label>
+              <label className="mb-1.5 text-xs text-content-muted">To</label>
               <input
                 type="date"
                 value={customDateRange.endDate}
                 min={customDateRange.startDate || undefined}
                 onChange={(e) => onCustomDateChange("endDate", e.target.value)}
-                className="w-full rounded-lg border border-[#343434] bg-[#262626] px-3 py-2 text-sm text-[#f5f5f5] focus:border-brand focus:outline-none"
+                className="w-full rounded-lg border border-line bg-surface-input px-3 py-2 text-sm text-content focus:border-brand focus:outline-none"
               />
             </div>
           </div>

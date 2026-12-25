@@ -341,10 +341,10 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
       <form onSubmit={handleSubmit} className="mt-2 space-y-4">
           {/* Dish Name */}
           <div>
-            <label className="block text-[#ababab] mb-2 text-sm font-medium">
+            <label className="block text-content-muted mb-2 text-sm font-medium">
               Dish Name *
             </label>
-            <div className="flex item-center rounded-lg p-3 px-4 bg-[#1f1f1f]">
+            <div className="flex item-center rounded-lg p-3 px-4 bg-surface-raised">
               <input
                 type="text"
                 name="name"
@@ -359,10 +359,10 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
           
           {/* Category */}
           <div>
-            <label className="block text-[#ababab] mb-2 text-sm font-medium">
+            <label className="block text-content-muted mb-2 text-sm font-medium">
               Category *
             </label>
-            <div className="flex item-center rounded-lg p-3 px-4 bg-[#1f1f1f]">
+            <div className="flex item-center rounded-lg p-3 px-4 bg-surface-raised">
               <select
                 name="category"
                 value={dishData.category}
@@ -371,14 +371,14 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
                 required
                 disabled={categoriesLoading}
               >
-                <option value="" className="bg-[#1f1f1f] text-gray-400">
+                <option value="" className="bg-surface-raised text-gray-400">
                   {categoriesLoading ? "Loading categories..." : "Select a category"}
                 </option>
                 {categories.map((category) => (
                   <option 
                     key={category._id} 
                     value={category._id} 
-                    className="bg-[#1f1f1f] text-white"
+                    className="bg-surface-raised text-white"
                   >
                     {category.name}
                   </option>
@@ -394,9 +394,9 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
               name="hasSizeVariants"
               checked={dishData.hasSizeVariants}
               onChange={handleInputChange}
-              className="w-4 h-4 text-yellow-400 bg-[#1f1f1f] border-gray-600 rounded focus:ring-yellow-400"
+              className="w-4 h-4 text-yellow-400 bg-surface-raised border-gray-600 rounded focus:ring-yellow-400"
             />
-            <label className="text-[#ababab] text-sm font-medium">
+            <label className="text-content-muted text-sm font-medium">
               This dish has different sizes
             </label>
           </div>
@@ -405,7 +405,7 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
           {dishData.hasSizeVariants ? (
             <div className="space-y-3">
               <div className="flex justify-between items-center">
-                <label className="block text-[#ababab] text-sm font-medium">
+                <label className="block text-content-muted text-sm font-medium">
                   Size Variants *
                 </label>
                 <button
@@ -420,7 +420,7 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
               </div>
 
               {sizeVariants.map((variant, index) => (
-                <div key={index} className="bg-[#1f1f1f] rounded-lg p-4 space-y-3">
+                <div key={index} className="bg-surface-raised rounded-lg p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-2">
                       <input
@@ -428,9 +428,9 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
                         name="defaultVariant"
                         checked={variant.isDefault}
                         onChange={() => setDefaultVariant(index)}
-                        className="w-4 h-4 text-yellow-400 bg-[#262626] border-gray-600"
+                        className="w-4 h-4 text-yellow-400 bg-surface-input border-gray-600"
                       />
-                      <span className="text-xs text-[#ababab]">Default</span>
+                      <span className="text-xs text-content-muted">Default</span>
                     </div>
                     {sizeVariants.length > 1 && (
                       <button
@@ -445,11 +445,11 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[#ababab] mb-1 text-xs">Size</label>
+                      <label className="block text-content-muted mb-1 text-xs">Size</label>
                       <select
                         value={variant.size}
                         onChange={(e) => handleSizeVariantChange(index, 'size', e.target.value)}
-                        className="w-full bg-[#262626] text-white rounded p-2 text-sm focus:outline-none"
+                        className="w-full bg-surface-input text-white rounded p-2 text-sm focus:outline-none"
                       >
                         {SIZE_OPTIONS.map(({ value, label }) => (
                           <option key={value} value={value}>{label}</option>
@@ -457,7 +457,7 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[#ababab] mb-1 text-xs">Price *</label>
+                      <label className="block text-content-muted mb-1 text-xs">Price *</label>
                       <input
                         type="number"
                         value={variant.price}
@@ -465,7 +465,7 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
                         placeholder="Price"
                         min="0"
                         step="0.01"
-                        className="w-full bg-[#262626] text-white rounded p-2 text-sm focus:outline-none"
+                        className="w-full bg-surface-input text-white rounded p-2 text-sm focus:outline-none"
                         required
                       />
                     </div>
@@ -477,10 +477,10 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
             <>
               {/* Standard Price for non-variant dishes */}
               <div>
-                <label className="block text-[#ababab] mb-2 text-sm font-medium">
+                <label className="block text-content-muted mb-2 text-sm font-medium">
                   Price (₫) *
                 </label>
-                <div className="flex item-center rounded-lg p-3 px-4 bg-[#1f1f1f]">
+                <div className="flex item-center rounded-lg p-3 px-4 bg-surface-raised">
                   <input
                     type="number"
                     name="price"
@@ -499,10 +499,10 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
 
           {/* Image URL */}
           <div>
-            <label className="block text-[#ababab] mb-2 text-sm font-medium">
+            <label className="block text-content-muted mb-2 text-sm font-medium">
               Image URL <span className="text-xs">(Optional)</span>
             </label>
-            <div className="flex item-center rounded-lg p-3 px-4 bg-[#1f1f1f]">
+            <div className="flex item-center rounded-lg p-3 px-4 bg-surface-raised">
               <input
                 type="url"
                 name="image"
@@ -516,10 +516,10 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
           
           {/* Note */}
           <div>
-            <label className="block text-[#ababab] mb-2 text-sm font-medium">
+            <label className="block text-content-muted mb-2 text-sm font-medium">
               Note <span className="text-xs">(Optional)</span>
             </label>
-            <div className="flex item-center rounded-lg p-3 px-4 bg-[#1f1f1f]">
+            <div className="flex item-center rounded-lg p-3 px-4 bg-surface-raised">
               <textarea
                 name="note"
                 value={dishData.note}
@@ -537,37 +537,37 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
               name="isAvailable"
               checked={dishData.isAvailable}
               onChange={handleInputChange}
-              className="w-4 h-4 text-yellow-400 bg-[#1f1f1f] border-gray-600 rounded focus:ring-yellow-400"
+              className="w-4 h-4 text-yellow-400 bg-surface-raised border-gray-600 rounded focus:ring-yellow-400"
             />
-            <label className="text-[#ababab] text-sm font-medium">
+            <label className="text-content-muted text-sm font-medium">
               Available at all stores
             </label>
           </div>
 
           {canManage && (
-            <div className="space-y-3 rounded-lg border border-[#343434] p-4">
-              <p className="text-sm font-medium text-[#f5f5f5]">
+            <div className="space-y-3 rounded-lg border border-line p-4">
+              <p className="text-sm font-medium text-content">
                 {isAdmin ? "Prices by store" : "Price at this store"}
               </p>
-              <p className="text-xs text-[#ababab]">
+              <p className="text-xs text-content-muted">
                 Empty price uses the default catalog price. Store price is used first if set.
               </p>
               {(isAdmin ? storesLoading || (Boolean(dishId) && storeLoading) : currentStoreLoading) ? (
-                <p className="text-xs text-[#ababab]">Loading stores...</p>
+                <p className="text-xs text-content-muted">Loading stores...</p>
               ) : storeRows.length === 0 ? (
-                <p className="text-xs text-[#ababab]">No active stores.</p>
+                <p className="text-xs text-content-muted">No active stores.</p>
               ) : (
                 <div className="space-y-3">
                   {storeRows.map((row) => (
-                    <div key={row.storeId} className="rounded-lg bg-[#1f1f1f] p-3 space-y-2">
+                    <div key={row.storeId} className="rounded-lg bg-surface-raised p-3 space-y-2">
                       <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-[#f5f5f5]">{row.name}</p>
+                          <p className="truncate text-sm font-medium text-content">{row.name}</p>
                           {row.code ? (
-                            <p className="text-xs text-[#ababab]">{row.code}</p>
+                            <p className="text-xs text-content-muted">{row.code}</p>
                           ) : null}
                         </div>
-                        <label className="flex shrink-0 items-center gap-2 text-xs text-[#ababab]">
+                        <label className="flex shrink-0 items-center gap-2 text-xs text-content-muted">
                           <input
                             type="checkbox"
                             checked={row.enabled}
@@ -579,7 +579,7 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
                                 )
                               );
                             }}
-                            className="w-4 h-4 text-yellow-400 bg-[#262626] border-gray-600 rounded focus:ring-yellow-400"
+                            className="w-4 h-4 text-yellow-400 bg-surface-input border-gray-600 rounded focus:ring-yellow-400"
                           />
                           Sell here
                         </label>
@@ -588,7 +588,7 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                           {sizeVariants.map((variant) => (
                             <label key={`${row.storeId}-${variant.size}`} className="block">
-                              <span className="mb-1 block text-xs text-[#ababab]">
+                              <span className="mb-1 block text-xs text-content-muted">
                                 {variant.size} default {variant.price || "—"}
                               </span>
                               <input
@@ -610,14 +610,14 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
                                     )
                                   );
                                 }}
-                                className="w-full bg-[#262626] text-white rounded p-2 text-sm focus:outline-none"
+                                className="w-full bg-surface-input text-white rounded p-2 text-sm focus:outline-none"
                               />
                             </label>
                           ))}
                         </div>
                       ) : (
                         <label className="block">
-                          <span className="mb-1 block text-xs text-[#ababab]">Store price (₫)</span>
+                          <span className="mb-1 block text-xs text-content-muted">Store price (₫)</span>
                           <input
                             type="number"
                             min="0"
@@ -632,7 +632,7 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
                                 )
                               );
                             }}
-                            className="w-full bg-[#262626] text-white rounded p-2 text-sm focus:outline-none"
+                            className="w-full bg-surface-input text-white rounded p-2 text-sm focus:outline-none"
                           />
                         </label>
                       )}

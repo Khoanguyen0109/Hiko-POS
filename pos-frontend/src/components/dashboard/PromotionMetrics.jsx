@@ -73,10 +73,10 @@ const PromotionMetrics = ({ dateFilter, customDateRange }) => {
 
   if (loading) {
     return (
-      <div className="bg-[#1a1a1a] rounded-lg border border-[#343434] p-6">
+      <div className="bg-surface rounded-lg border border-line p-6">
         <div className="flex items-center justify-center py-8">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand"></div>
-          <span className="ml-2 text-[#ababab]">Loading promotion metrics...</span>
+          <span className="ml-2 text-content-muted">Loading promotion metrics...</span>
         </div>
       </div>
     );
@@ -84,11 +84,11 @@ const PromotionMetrics = ({ dateFilter, customDateRange }) => {
 
   if (!analytics?.summary) {
     return (
-      <div className="bg-[#1a1a1a] rounded-lg border border-[#343434] p-6">
+      <div className="bg-surface rounded-lg border border-line p-6">
         <div className="text-center py-8">
-          <TagIcon size={48} className="text-[#ababab] mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-[#f5f5f5] mb-2">No promotion data</h3>
-          <p className="text-[#ababab]">Promotion metrics will appear here once you have active promotions.</p>
+          <TagIcon size={48} className="text-content-muted mx-auto mb-4" />
+          <h3 className="text-lg font-medium text-content mb-2">No promotion data</h3>
+          <p className="text-content-muted">Promotion metrics will appear here once you have active promotions.</p>
         </div>
       </div>
     );
@@ -101,20 +101,20 @@ const PromotionMetrics = ({ dateFilter, customDateRange }) => {
       {/* Header */}
       <div className="flex items-center space-x-3 mb-6">
         <TagIcon size={24} className="text-brand" />
-        <h2 className="text-xl font-semibold text-[#f5f5f5]">Promotion Metrics</h2>
+        <h2 className="text-xl font-semibold text-content">Promotion Metrics</h2>
       </div>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {/* Total Discount Amount */}
-        <div className="bg-[#1a1a1a] rounded-lg border border-[#343434] p-6">
+        <div className="bg-surface rounded-lg border border-line p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[#ababab] text-sm font-medium mb-1">Total Discount Given</p>
+              <p className="text-content-muted text-sm font-medium mb-1">Total Discount Given</p>
               <p className="text-2xl font-bold text-brand">
                 {formatVND(summary.totalDiscountAmount || 0)}
               </p>
-              <p className="text-xs text-[#ababab] mt-1">
+              <p className="text-xs text-content-muted mt-1">
                 From {summary.totalOrdersWithPromotions || 0} orders
               </p>
             </div>
@@ -125,14 +125,14 @@ const PromotionMetrics = ({ dateFilter, customDateRange }) => {
         </div>
 
         {/* Active Promotions */}
-        <div className="bg-[#1a1a1a] rounded-lg border border-[#343434] p-6">
+        <div className="bg-surface rounded-lg border border-line p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[#ababab] text-sm font-medium mb-1">Active Promotions</p>
+              <p className="text-content-muted text-sm font-medium mb-1">Active Promotions</p>
               <p className="text-2xl font-bold text-green-400">
                 {summary.activePromotions || 0}
               </p>
-              <p className="text-xs text-[#ababab] mt-1">
+              <p className="text-xs text-content-muted mt-1">
                 of {summary.totalPromotions || 0} total
               </p>
             </div>
@@ -143,14 +143,14 @@ const PromotionMetrics = ({ dateFilter, customDateRange }) => {
         </div>
 
         {/* Average Discount Per Order */}
-        <div className="bg-[#1a1a1a] rounded-lg border border-[#343434] p-6">
+        <div className="bg-surface rounded-lg border border-line p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[#ababab] text-sm font-medium mb-1">Avg Discount/Order</p>
+              <p className="text-content-muted text-sm font-medium mb-1">Avg Discount/Order</p>
               <p className="text-2xl font-bold text-purple-400">
                 {formatVND(summary.averageDiscountPerOrder || 0)}
               </p>
-              <p className="text-xs text-[#ababab] mt-1">
+              <p className="text-xs text-content-muted mt-1">
                 Per promoted order
               </p>
             </div>
@@ -161,14 +161,14 @@ const PromotionMetrics = ({ dateFilter, customDateRange }) => {
         </div>
 
         {/* Total Usage */}
-        <div className="bg-[#1a1a1a] rounded-lg border border-[#343434] p-6">
+        <div className="bg-surface rounded-lg border border-line p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[#ababab] text-sm font-medium mb-1">Total Usage</p>
+              <p className="text-content-muted text-sm font-medium mb-1">Total Usage</p>
               <p className="text-2xl font-bold text-blue-400">
                 {summary.totalUsage || 0}
               </p>
-              <p className="text-xs text-[#ababab] mt-1">
+              <p className="text-xs text-content-muted mt-1">
                 Times used
               </p>
             </div>
@@ -181,34 +181,34 @@ const PromotionMetrics = ({ dateFilter, customDateRange }) => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Discount by Type */}
-        <div className="bg-[#1a1a1a] rounded-lg border border-[#343434] p-6">
-          <h3 className="text-lg font-medium text-[#f5f5f5] mb-4">Discount by Type</h3>
+        <div className="bg-surface rounded-lg border border-line p-6">
+          <h3 className="text-lg font-medium text-content mb-4">Discount by Type</h3>
           <div className="space-y-4">
             {discountByType && discountByType.length > 0 ? (
               discountByType.map((type) => (
-                <div key={type._id} className="flex items-center justify-between p-4 bg-[#262626] rounded-lg border border-[#343434]">
+                <div key={type._id} className="flex items-center justify-between p-4 bg-surface-input rounded-lg border border-line">
                   <div className="flex items-center space-x-3">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getTypeColor(type._id)}`}>
                       {getTypeDisplayName(type._id)}
                     </span>
                     <div>
-                      <p className="text-sm font-medium text-[#f5f5f5]">
+                      <p className="text-sm font-medium text-content">
                         {type.orderCount} order{type.orderCount !== 1 ? 's' : ''}
                       </p>
-                      <p className="text-xs text-[#ababab]">
+                      <p className="text-xs text-content-muted">
                         Avg: {formatVND(type.averageDiscount || 0)}
                       </p>
                     </div>
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-bold text-brand">{formatVND(type.totalDiscount || 0)}</p>
-                    <p className="text-xs text-[#ababab]">total saved</p>
+                    <p className="text-xs text-content-muted">total saved</p>
                   </div>
                 </div>
               ))
             ) : (
-              <div className="text-center py-8 text-[#ababab]">
-                <ChartBarIcon size={32} className="mx-auto mb-2 text-[#ababab]" />
+              <div className="text-center py-8 text-content-muted">
+                <ChartBarIcon size={32} className="mx-auto mb-2 text-content-muted" />
                 <p>No discount data available</p>
               </div>
             )}
@@ -216,27 +216,27 @@ const PromotionMetrics = ({ dateFilter, customDateRange }) => {
         </div>
 
         {/* Top Performing Promotions */}
-        <div className="bg-[#1a1a1a] rounded-lg border border-[#343434] p-6">
-          <h3 className="text-lg font-medium text-[#f5f5f5] mb-4">Top Promotions by Savings</h3>
+        <div className="bg-surface rounded-lg border border-line p-6">
+          <h3 className="text-lg font-medium text-content mb-4">Top Promotions by Savings</h3>
           <div className="space-y-4">
             {topPromotionsByDiscount && topPromotionsByDiscount.length > 0 ? (
               topPromotionsByDiscount.map((promotion, index) => (
-                <div key={promotion._id} className="flex items-center justify-between p-4 bg-[#262626] rounded-lg border border-[#343434]">
+                <div key={promotion._id} className="flex items-center justify-between p-4 bg-surface-input rounded-lg border border-line">
                   <div className="flex items-center space-x-3">
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
-                      index === 0 ? 'bg-yellow-400 text-[#f5f5f5]' : 
-                      index === 1 ? 'bg-gray-400 text-[#f5f5f5]' : 
-                      index === 2 ? 'bg-orange-400 text-[#f5f5f5]' : 'bg-[#343434] text-[#ababab]'
+                      index === 0 ? 'bg-yellow-400 text-content' : 
+                      index === 1 ? 'bg-gray-400 text-content' : 
+                      index === 2 ? 'bg-orange-400 text-content' : 'bg-line text-content-muted'
                     }`}>
                       {index + 1}
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-[#f5f5f5]">{promotion.name}</p>
+                      <p className="text-sm font-medium text-content">{promotion.name}</p>
                       <div className="flex items-center space-x-2 mt-1">
                         <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${getTypeColor(promotion.type)}`}>
                           {getTypeDisplayName(promotion.type)}
                         </span>
-                        <span className="text-xs text-[#ababab]">
+                        <span className="text-xs text-content-muted">
                           {promotion.usageCount} uses
                         </span>
                       </div>
@@ -244,13 +244,13 @@ const PromotionMetrics = ({ dateFilter, customDateRange }) => {
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-bold text-brand">{formatVND(promotion.totalDiscount || 0)}</p>
-                    <p className="text-xs text-[#ababab]">total saved</p>
+                    <p className="text-xs text-content-muted">total saved</p>
                   </div>
                 </div>
               ))
             ) : (
-              <div className="text-center py-8 text-[#ababab]">
-                <TrendingUpIcon size={32} className="mx-auto mb-2 text-[#ababab]" />
+              <div className="text-center py-8 text-content-muted">
+                <TrendingUpIcon size={32} className="mx-auto mb-2 text-content-muted" />
                 <p>No promotion usage data available</p>
               </div>
             )}
@@ -265,7 +265,7 @@ const PromotionMetrics = ({ dateFilter, customDateRange }) => {
             <TrendingUpIcon size={16} />
             💡 Promotion Insights
           </h4>
-          <div className="text-sm text-[#f5f5f5] space-y-2">
+          <div className="text-sm text-content space-y-2">
             {summary.totalDiscountAmount > 0 && (
               <p>
                 • Total savings provided to customers: <span className="font-semibold text-brand">{formatVND(summary.totalDiscountAmount)}</span>

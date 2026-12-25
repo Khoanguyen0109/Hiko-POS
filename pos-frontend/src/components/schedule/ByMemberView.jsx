@@ -77,7 +77,7 @@ const ByMemberView = ({ year, week }) => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4ECDC4]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
       </div>
     );
   }
@@ -85,9 +85,9 @@ const ByMemberView = ({ year, week }) => {
   if (memberRows.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
-        <MdPerson size={48} className="text-[#6a6a6a] mb-4" />
-        <h3 className="text-[#f5f5f5] text-lg font-semibold mb-2">No Schedules This Week</h3>
-        <p className="text-[#ababab] text-sm">No members have been assigned to any shifts across all stores.</p>
+        <MdPerson size={48} className="text-content-subtle mb-4" />
+        <h3 className="text-content text-lg font-semibold mb-2">No Schedules This Week</h3>
+        <p className="text-content-muted text-sm">No members have been assigned to any shifts across all stores.</p>
       </div>
     );
   }
@@ -113,30 +113,30 @@ const ByMemberView = ({ year, week }) => {
       )}
 
       {/* Grid */}
-      <div className="bg-[#1f1f1f] rounded-lg border border-[#343434] overflow-hidden">
+      <div className="bg-surface-raised rounded-lg border border-line overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1000px]">
             <thead>
-              <tr className="border-b border-[#343434]">
-                <th className="px-4 py-3 text-left text-[#ababab] text-sm font-medium w-44">
+              <tr className="border-b border-line">
+                <th className="px-4 py-3 text-left text-content-muted text-sm font-medium w-44">
                   Member
                 </th>
                 {weekDates.map((date, i) => (
-                  <th key={i} className="px-3 py-3 text-center text-[#ababab] text-sm font-medium">
+                  <th key={i} className="px-3 py-3 text-center text-content-muted text-sm font-medium">
                     <div>{formatCalendarDay(date, "weekdayShort")}</div>
-                    <div className="text-[#f5f5f5] font-semibold mt-1">{formatCalendarDay(date, "monthDay")}</div>
+                    <div className="text-content font-semibold mt-1">{formatCalendarDay(date, "monthDay")}</div>
                   </th>
                 ))}
-                <th className="px-4 py-3 text-center text-[#ababab] text-sm font-medium w-20">
+                <th className="px-4 py-3 text-center text-content-muted text-sm font-medium w-20">
                   Hours
                 </th>
               </tr>
             </thead>
             <tbody>
               {memberRows.map((row) => (
-                <tr key={row.id} className="border-b border-[#343434] last:border-0">
+                <tr key={row.id} className="border-b border-line last:border-0">
                   <td className="px-4 py-4 align-top">
-                    <p className="text-[#f5f5f5] font-medium text-sm">{row.name}</p>
+                    <p className="text-content font-medium text-sm">{row.name}</p>
                   </td>
                   {weekDates.map((date, i) => {
                     const dayShifts = row.shifts[date] || [];
@@ -166,14 +166,14 @@ const ByMemberView = ({ year, week }) => {
                           </div>
                         ) : (
                           <div className="min-h-[40px] flex items-center justify-center">
-                            <span className="text-[#3a3a3a] text-xs">—</span>
+                            <span className="text-line-strong text-xs">—</span>
                           </div>
                         )}
                       </td>
                     );
                   })}
                   <td className="px-4 py-4 align-top text-center">
-                    <span className="text-[#4ECDC4] font-bold text-sm">{row.totalHours.toFixed(1)}h</span>
+                    <span className="text-accent font-bold text-sm">{row.totalHours.toFixed(1)}h</span>
                   </td>
                 </tr>
               ))}

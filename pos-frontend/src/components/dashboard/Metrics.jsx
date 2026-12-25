@@ -348,23 +348,23 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
       {/* Overall Performance Header */}
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 sm:gap-0">
         <div>
-          <h2 className="font-semibold text-[#f5f5f5] text-lg sm:text-xl">
+          <h2 className="font-semibold text-content text-lg sm:text-xl">
             Overall Performance
           </h2>
-          <p className="text-xs sm:text-sm text-[#ababab]">
+          <p className="text-xs sm:text-sm text-content-muted">
             Real-time analytics and performance metrics for your restaurant
           </p>
         </div>
         {/* Date Filter Display - Hidden on mobile, shown on tablet+ */}
-        <div className="hidden sm:block bg-[#262626] px-3 sm:px-4 py-2 rounded-lg border border-[#343434]">
+        <div className="hidden sm:block bg-surface-input px-3 sm:px-4 py-2 rounded-lg border border-line">
           <div className="flex items-center gap-2">
-            <span className="text-[#ababab] text-xs sm:text-sm">Showing data for:</span>
+            <span className="text-content-muted text-xs sm:text-sm">Showing data for:</span>
             <span className="text-brand font-semibold text-xs sm:text-sm">{getDateFilterLabel()}</span>
           </div>
         </div>
         {/* Mobile Date Badge */}
         <div className="sm:hidden">
-          <span className="inline-block bg-brand text-[#f5f5f5] px-3 py-1 rounded-full text-xs font-semibold">
+          <span className="inline-block bg-brand text-content px-3 py-1 rounded-full text-xs font-semibold">
             {getDateFilterLabel()}
           </span>
         </div>
@@ -379,7 +379,7 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
               style={{ backgroundColor: metric.color }}
             >
               <div className="flex justify-between items-center">
-                <p className="font-medium text-xs text-[#f5f5f5]">
+                <p className="font-medium text-xs text-content">
                   {metric.title}
                 </p>
                 <div className="flex items-center gap-1">
@@ -403,7 +403,7 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
                   </p>
                 </div>
               </div>
-              <p className="mt-1 font-semibold text-2xl text-[#f5f5f5]">
+              <p className="mt-1 font-semibold text-2xl text-content">
                 {metric.value}
               </p>
             </div>
@@ -414,10 +414,10 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
       {/* Restaurant Overview Section */}
       <div className="mt-8 sm:mt-10 lg:mt-12">
         <div className="mb-4 sm:mb-6">
-          <h2 className="font-semibold text-[#f5f5f5] text-lg sm:text-xl">
+          <h2 className="font-semibold text-content text-lg sm:text-xl">
             Restaurant Overview
           </h2>
-          <p className="text-xs sm:text-sm text-[#ababab]">
+          <p className="text-xs sm:text-sm text-content-muted">
             Current status of categories, dishes, and operational metrics
           </p>
         </div>
@@ -432,7 +432,7 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
                   style={{ backgroundColor: item.color }}
                 >
                   <div className="flex justify-between items-start">
-                    <p className="font-medium text-xs text-[#f5f5f5] leading-tight pr-1">
+                    <p className="font-medium text-xs text-content leading-tight pr-1">
                       {item.title}
                     </p>
                     <div className="flex items-center gap-0.5 sm:gap-1 flex-shrink-0">
@@ -445,12 +445,12 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
                       >
                         <path d="M5 15l7-7 7 7" />
                       </svg>
-                      <p className="font-medium text-[10px] sm:text-xs text-[#f5f5f5]">
+                      <p className="font-medium text-[10px] sm:text-xs text-content">
                         {item.percentage}
                       </p>
                     </div>
                   </div>
-                  <p className="mt-1.5 sm:mt-2 font-semibold text-xl sm:text-2xl text-[#f5f5f5]">
+                  <p className="mt-1.5 sm:mt-2 font-semibold text-xl sm:text-2xl text-content">
                     {item.value}
                   </p>
                 </div>
@@ -463,10 +463,10 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
       {/* Dishes Sold by Category */}
       <div className="mt-8 sm:mt-10 lg:mt-12">
         <div className="mb-4 sm:mb-6">
-          <h2 className="font-semibold text-[#f5f5f5] text-lg sm:text-xl">
+          <h2 className="font-semibold text-content text-lg sm:text-xl">
             Dishes Sold by Category
           </h2>
-          <p className="text-xs sm:text-sm text-[#ababab]">
+          <p className="text-xs sm:text-sm text-content-muted">
             Total dishes sold per menu category for {getDateFilterLabel().toLowerCase()}
           </p>
         </div>
@@ -480,23 +480,23 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
                 style={{ backgroundColor: category.color }}
               >
                 <div className="flex justify-between items-start gap-2">
-                  <p className="font-medium text-xs text-[#f5f5f5] leading-tight truncate" title={category.title}>
+                  <p className="font-medium text-xs text-content leading-tight truncate" title={category.title}>
                     {category.title}
                   </p>
-                  <p className="font-medium text-[10px] sm:text-xs text-[#f5f5f5] flex-shrink-0">
+                  <p className="font-medium text-[10px] sm:text-xs text-content flex-shrink-0">
                     {category.percentage}
                   </p>
                 </div>
-                <p className="mt-1.5 sm:mt-2 font-semibold text-xl sm:text-2xl text-[#f5f5f5]">
+                <p className="mt-1.5 sm:mt-2 font-semibold text-xl sm:text-2xl text-content">
                   {category.value}
                 </p>
-                <p className="text-[10px] sm:text-xs text-[#f5f5f5]/80 mt-1">dishes sold</p>
+                <p className="text-[10px] sm:text-xs text-content/80 mt-1">dishes sold</p>
               </div>
             ))}
           </div>
         ) : (
-          <div className="bg-[#262626] rounded-lg p-6 border border-[#343434] text-center">
-            <p className="text-[#ababab] text-sm">No dish sales recorded for this period</p>
+          <div className="bg-surface-input rounded-lg p-6 border border-line text-center">
+            <p className="text-content-muted text-sm">No dish sales recorded for this period</p>
           </div>
         )}
       </div>
@@ -504,10 +504,10 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
       {/* Charts Section */}
       <div className="mt-8 sm:mt-10 lg:mt-12">
         <div className="mb-6 sm:mb-8">
-          <h2 className="font-semibold text-[#f5f5f5] text-lg sm:text-xl mb-1 sm:mb-2">
+          <h2 className="font-semibold text-content text-lg sm:text-xl mb-1 sm:mb-2">
             Revenue & Financial Analytics
           </h2>
-          <p className="text-xs sm:text-sm text-[#ababab]">
+          <p className="text-xs sm:text-sm text-content-muted">
             Track revenue trends and financial performance across different categories
           </p>
         </div>
@@ -533,10 +533,10 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
 
         {/* Sales Performance Section */}
         <div className="mb-6 sm:mb-8">
-          <h2 className="font-semibold text-[#f5f5f5] text-lg sm:text-xl mb-1 sm:mb-2">
+          <h2 className="font-semibold text-content text-lg sm:text-xl mb-1 sm:mb-2">
             Sales Performance & Customer Analytics
           </h2>
-          <p className="text-xs sm:text-sm text-[#ababab]">
+          <p className="text-xs sm:text-sm text-content-muted">
             Analyze sales patterns and customer traffic throughout the day
           </p>
         </div>
@@ -554,10 +554,10 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
 
         {/* Third Party Vendor Analytics Section */}
         <div className="mt-8 sm:mt-10 lg:mt-12 mb-6 sm:mb-8">
-          <h2 className="font-semibold text-[#f5f5f5] text-lg sm:text-xl mb-1 sm:mb-2">
+          <h2 className="font-semibold text-content text-lg sm:text-xl mb-1 sm:mb-2">
             Platform & Vendor Analytics
           </h2>
-          <p className="text-xs sm:text-sm text-[#ababab]">
+          <p className="text-xs sm:text-sm text-content-muted">
             Analyze performance across different delivery platforms and direct orders
           </p>
         </div>
@@ -577,24 +577,24 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
         {/* Dish Analytics Section */}
         <div className="mt-8 sm:mt-10 lg:mt-12 mb-6 sm:mb-8">
           <div className="mb-4 sm:mb-6">
-            <h2 className="font-semibold text-[#f5f5f5] text-lg sm:text-xl mb-1 sm:mb-2">
+            <h2 className="font-semibold text-content text-lg sm:text-xl mb-1 sm:mb-2">
               Dish Performance Analytics
             </h2>
-            <p className="text-xs sm:text-sm text-[#ababab]">
+            <p className="text-xs sm:text-sm text-content-muted">
               Analyze individual dish performance and order distribution
             </p>
           </div>
 
           {/* Filters Panel */}
-          <div className="bg-[#262626] rounded-lg p-4 border border-[#343434] mb-6">
+          <div className="bg-surface-input rounded-lg p-4 border border-line mb-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               {/* Dish Filter */}
               <div>
-                <label className="block text-[#ababab] text-xs mb-2">Select Dish</label>
+                <label className="block text-content-muted text-xs mb-2">Select Dish</label>
                 <select
                   value={selectedDishId}
                   onChange={(e) => setSelectedDishId(e.target.value)}
-                  className="w-full bg-[#1a1a1a] text-[#f5f5f5] px-3 py-2 rounded-lg border border-[#343434] focus:outline-none focus:border-brand transition-colors text-xs sm:text-sm"
+                  className="w-full bg-surface text-content px-3 py-2 rounded-lg border border-line focus:outline-none focus:border-brand transition-colors text-xs sm:text-sm"
                 >
                   <option value="all">All Dishes</option>
                   {dishes?.map((dish) => (
@@ -607,11 +607,11 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
 
               {/* Category Filter */}
               <div>
-                <label className="block text-[#ababab] text-xs mb-2">Filter by Category</label>
+                <label className="block text-content-muted text-xs mb-2">Filter by Category</label>
                 <select
                   value={selectedCategoryFilter}
                   onChange={(e) => setSelectedCategoryFilter(e.target.value)}
-                  className="w-full bg-[#1a1a1a] text-[#f5f5f5] px-3 py-2 rounded-lg border border-[#343434] focus:outline-none focus:border-brand transition-colors text-xs sm:text-sm"
+                  className="w-full bg-surface text-content px-3 py-2 rounded-lg border border-line focus:outline-none focus:border-brand transition-colors text-xs sm:text-sm"
                 >
                   <option value="all">All Categories</option>
                   {categories?.filter(cat => cat.isActive).map((category) => (
@@ -624,11 +624,11 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
 
               {/* Order Status Filter */}
               <div>
-                <label className="block text-[#ababab] text-xs mb-2">Filter by Status</label>
+                <label className="block text-content-muted text-xs mb-2">Filter by Status</label>
                 <select
                   value={selectedStatusFilter}
                   onChange={(e) => setSelectedStatusFilter(e.target.value)}
-                  className="w-full bg-[#1a1a1a] text-[#f5f5f5] px-3 py-2 rounded-lg border border-[#343434] focus:outline-none focus:border-brand transition-colors text-xs sm:text-sm"
+                  className="w-full bg-surface text-content px-3 py-2 rounded-lg border border-line focus:outline-none focus:border-brand transition-colors text-xs sm:text-sm"
                 >
                   <option value="all">All Statuses</option>
                   {toOptions(ORDER_STATUS_LABEL).map(({ value, label }) => (
@@ -639,11 +639,11 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
 
               {/* Sort By */}
               <div>
-                <label className="block text-[#ababab] text-xs mb-2">Sort By</label>
+                <label className="block text-content-muted text-xs mb-2">Sort By</label>
                 <select
                   value={dishSortBy}
                   onChange={(e) => setDishSortBy(e.target.value)}
-                  className="w-full bg-[#1a1a1a] text-[#f5f5f5] px-3 py-2 rounded-lg border border-[#343434] focus:outline-none focus:border-brand transition-colors text-xs sm:text-sm"
+                  className="w-full bg-surface text-content px-3 py-2 rounded-lg border border-line focus:outline-none focus:border-brand transition-colors text-xs sm:text-sm"
                 >
                   <option value="quantity">Highest Quantity</option>
                   <option value="revenue">Highest Revenue</option>
@@ -655,9 +655,9 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
 
             {/* Active Filters Display */}
             {(selectedDishId !== "all" || selectedCategoryFilter !== "all" || selectedStatusFilter !== "all") && (
-              <div className="mt-3 pt-3 border-t border-[#343434]">
+              <div className="mt-3 pt-3 border-t border-line">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[#ababab] text-xs">Active Filters:</span>
+                  <span className="text-content-muted text-xs">Active Filters:</span>
                   {selectedDishId !== "all" && (
                     <span className="bg-blue-500/20 text-blue-400 px-2 py-1 rounded-md text-xs border border-blue-500/30">
                       Dish: {dishes?.find(d => d._id === selectedDishId)?.name}
@@ -757,56 +757,56 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
 
               return (
                 <>
-                  <div className="bg-[#262626] rounded-lg p-4 sm:p-5 border border-[#343434]">
+                  <div className="bg-surface-input rounded-lg p-4 sm:p-5 border border-line">
                     <div className="flex items-center justify-between mb-3">
                       <div className="w-8 h-8 sm:w-10 sm:h-10 bg-blue-500/20 rounded-full flex items-center justify-center">
                         <span className="text-blue-400 text-base sm:text-lg">📦</span>
                       </div>
-                      <span className="text-[#ababab] text-xs">Total</span>
+                      <span className="text-content-muted text-xs">Total</span>
                     </div>
-                    <h3 className="text-xl sm:text-2xl font-bold text-[#f5f5f5] mb-1">
+                    <h3 className="text-xl sm:text-2xl font-bold text-content mb-1">
                       {totalQuantity}
                     </h3>
-                    <p className="text-[#ababab] text-xs sm:text-sm">Dishes Sold</p>
+                    <p className="text-content-muted text-xs sm:text-sm">Dishes Sold</p>
                   </div>
 
-                  <div className="bg-[#262626] rounded-lg p-4 sm:p-5 border border-[#343434]">
+                  <div className="bg-surface-input rounded-lg p-4 sm:p-5 border border-line">
                     <div className="flex items-center justify-between mb-3">
                       <div className="w-8 h-8 sm:w-10 sm:h-10 bg-green-500/20 rounded-full flex items-center justify-center">
                         <span className="text-green-400 text-base sm:text-lg">💰</span>
                       </div>
-                      <span className="text-[#ababab] text-xs">Revenue</span>
+                      <span className="text-content-muted text-xs">Revenue</span>
                     </div>
-                    <h3 className="text-xl sm:text-2xl font-bold text-[#f5f5f5] mb-1">
+                    <h3 className="text-xl sm:text-2xl font-bold text-content mb-1">
                       {formatVND(totalRevenue)}
                     </h3>
-                    <p className="text-[#ababab] text-xs sm:text-sm">Total Revenue</p>
+                    <p className="text-content-muted text-xs sm:text-sm">Total Revenue</p>
                   </div>
 
-                  <div className="bg-[#262626] rounded-lg p-4 sm:p-5 border border-[#343434]">
+                  <div className="bg-surface-input rounded-lg p-4 sm:p-5 border border-line">
                     <div className="flex items-center justify-between mb-3">
                       <div className="w-8 h-8 sm:w-10 sm:h-10 bg-yellow-500/20 rounded-full flex items-center justify-center">
                         <span className="text-yellow-400 text-base sm:text-lg">📋</span>
                       </div>
-                      <span className="text-[#ababab] text-xs">Orders</span>
+                      <span className="text-content-muted text-xs">Orders</span>
                     </div>
-                    <h3 className="text-xl sm:text-2xl font-bold text-[#f5f5f5] mb-1">
+                    <h3 className="text-xl sm:text-2xl font-bold text-content mb-1">
                       {orderCount}
                     </h3>
-                    <p className="text-[#ababab] text-xs sm:text-sm">Total Orders</p>
+                    <p className="text-content-muted text-xs sm:text-sm">Total Orders</p>
                   </div>
 
-                  <div className="bg-[#262626] rounded-lg p-4 sm:p-5 border border-[#343434]">
+                  <div className="bg-surface-input rounded-lg p-4 sm:p-5 border border-line">
                     <div className="flex items-center justify-between mb-3">
                       <div className="w-8 h-8 sm:w-10 sm:h-10 bg-purple-500/20 rounded-full flex items-center justify-center">
                         <span className="text-purple-400 text-base sm:text-lg">📊</span>
                       </div>
-                      <span className="text-[#ababab] text-xs">Average</span>
+                      <span className="text-content-muted text-xs">Average</span>
                     </div>
-                    <h3 className="text-xl sm:text-2xl font-bold text-[#f5f5f5] mb-1">
+                    <h3 className="text-xl sm:text-2xl font-bold text-content mb-1">
                       {avgQuantityPerOrder}
                     </h3>
-                    <p className="text-[#ababab] text-xs sm:text-sm">Avg per Order</p>
+                    <p className="text-content-muted text-xs sm:text-sm">Avg per Order</p>
                   </div>
                 </>
               );
@@ -814,8 +814,8 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
           </div>
 
           {/* Dish Orders Pie Chart */}
-          <div className="bg-[#262626] rounded-lg p-4 sm:p-6 border border-[#343434]">
-            <h3 className="text-[#f5f5f5] font-semibold text-base sm:text-lg mb-4">
+          <div className="bg-surface-input rounded-lg p-4 sm:p-6 border border-line">
+            <h3 className="text-content font-semibold text-base sm:text-lg mb-4">
               {selectedDishId === "all" ? "Top Dishes Distribution" : "Order Distribution"}
             </h3>
             {(() => {
@@ -979,74 +979,74 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
         {spendingData && (
           <>
             <div className="mt-8 sm:mt-10 lg:mt-12 mb-6 sm:mb-8">
-              <h2 className="font-semibold text-[#f5f5f5] text-lg sm:text-xl mb-1 sm:mb-2">
+              <h2 className="font-semibold text-content text-lg sm:text-xl mb-1 sm:mb-2">
                 Spending & Cost Analytics
               </h2>
-              <p className="text-xs sm:text-sm text-[#ababab]">
+              <p className="text-xs sm:text-sm text-content-muted">
                 Track expenses, vendor spending, and cost breakdown by category
               </p>
             </div>
 
             {/* Spending Overview Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
-              <div className="bg-[#262626] rounded-lg p-4 sm:p-5 lg:p-6 border border-[#343434]">
+              <div className="bg-surface-input rounded-lg p-4 sm:p-5 lg:p-6 border border-line">
                 <div className="flex items-center justify-between mb-3 sm:mb-4">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 bg-red-500/20 rounded-full flex items-center justify-center">
                     <span className="text-red-400 text-base sm:text-lg">💰</span>
                   </div>
-                  <span className="text-[#ababab] text-xs sm:text-sm">Total</span>
+                  <span className="text-content-muted text-xs sm:text-sm">Total</span>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-[#f5f5f5] mb-1">
+                <h3 className="text-xl sm:text-2xl font-bold text-content mb-1">
                   {formatVND(spendingData.summary?.totalAmount || 0)}
                 </h3>
-                <p className="text-[#ababab] text-xs sm:text-sm">Total Spending</p>
+                <p className="text-content-muted text-xs sm:text-sm">Total Spending</p>
               </div>
 
-              <div className="bg-[#262626] rounded-lg p-4 sm:p-5 lg:p-6 border border-[#343434]">
+              <div className="bg-surface-input rounded-lg p-4 sm:p-5 lg:p-6 border border-line">
                 <div className="flex items-center justify-between mb-3 sm:mb-4">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 bg-blue-500/20 rounded-full flex items-center justify-center">
                     <span className="text-blue-400 text-base sm:text-lg">📊</span>
                   </div>
-                  <span className="text-[#ababab] text-xs sm:text-sm">Records</span>
+                  <span className="text-content-muted text-xs sm:text-sm">Records</span>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-[#f5f5f5] mb-1">
+                <h3 className="text-xl sm:text-2xl font-bold text-content mb-1">
                   {spendingData.summary?.count || 0}
                 </h3>
-                <p className="text-[#ababab] text-xs sm:text-sm">Spending Records</p>
+                <p className="text-content-muted text-xs sm:text-sm">Spending Records</p>
               </div>
 
-              <div className="bg-[#262626] rounded-lg p-4 sm:p-5 lg:p-6 border border-[#343434]">
+              <div className="bg-surface-input rounded-lg p-4 sm:p-5 lg:p-6 border border-line">
                 <div className="flex items-center justify-between mb-3 sm:mb-4">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 bg-yellow-500/20 rounded-full flex items-center justify-center">
                     <span className="text-yellow-400 text-base sm:text-lg">⏳</span>
                   </div>
-                  <span className="text-[#ababab] text-xs sm:text-sm">Pending</span>
+                  <span className="text-content-muted text-xs sm:text-sm">Pending</span>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-[#f5f5f5] mb-1">
+                <h3 className="text-xl sm:text-2xl font-bold text-content mb-1">
                   {formatVND(spendingData.paymentStatusBreakdown?.find(item => item._id === SPENDING_PAYMENT_STATUS.PENDING)?.totalAmount || 0)}
                 </h3>
-                <p className="text-[#ababab] text-xs sm:text-sm">Pending Payments</p>
+                <p className="text-content-muted text-xs sm:text-sm">Pending Payments</p>
               </div>
 
-              <div className="bg-[#262626] rounded-lg p-4 sm:p-5 lg:p-6 border border-[#343434]">
+              <div className="bg-surface-input rounded-lg p-4 sm:p-5 lg:p-6 border border-line">
                 <div className="flex items-center justify-between mb-3 sm:mb-4">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 bg-green-500/20 rounded-full flex items-center justify-center">
                     <span className="text-green-400 text-base sm:text-lg">📈</span>
                   </div>
-                  <span className="text-[#ababab] text-xs sm:text-sm">Average</span>
+                  <span className="text-content-muted text-xs sm:text-sm">Average</span>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-[#f5f5f5] mb-1">
+                <h3 className="text-xl sm:text-2xl font-bold text-content mb-1">
                   {formatVND(spendingData.summary?.avgAmount || 0)}
                 </h3>
-                <p className="text-[#ababab] text-xs sm:text-sm">Avg per Record</p>
+                <p className="text-content-muted text-xs sm:text-sm">Avg per Record</p>
               </div>
             </div>
 
             {/* Spending Breakdown */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
               {/* Top Spending Categories */}
-              <div className="bg-[#262626] rounded-lg p-4 sm:p-5 lg:p-6 border border-[#343434]">
-                <h3 className="text-[#f5f5f5] font-semibold text-base sm:text-lg mb-3 sm:mb-4">
+              <div className="bg-surface-input rounded-lg p-4 sm:p-5 lg:p-6 border border-line">
+                <h3 className="text-content font-semibold text-base sm:text-lg mb-3 sm:mb-4">
                   Top Spending Categories
                 </h3>
                 <div className="space-y-3 sm:space-y-4">
@@ -1057,19 +1057,19 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
                           {index + 1}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-[#f5f5f5] font-medium text-sm sm:text-base truncate">
+                          <p className="text-content font-medium text-sm sm:text-base truncate">
                             {category.categoryName}
                           </p>
-                          <p className="text-[#ababab] text-xs sm:text-sm">
+                          <p className="text-content-muted text-xs sm:text-sm">
                             {category.count} records
                           </p>
                         </div>
                       </div>
                       <div className="text-right ml-2">
-                        <p className="text-[#f5f5f5] font-semibold text-sm sm:text-base whitespace-nowrap">
+                        <p className="text-content font-semibold text-sm sm:text-base whitespace-nowrap">
                           {formatVND(category.totalAmount)}
                         </p>
-                        <p className="text-[#ababab] text-xs">
+                        <p className="text-content-muted text-xs">
                           Avg: {formatVND(category.avgAmount)}
                         </p>
                       </div>
@@ -1079,8 +1079,8 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
               </div>
 
               {/* Payment Status Breakdown */}
-              <div className="bg-[#262626] rounded-lg p-4 sm:p-5 lg:p-6 border border-[#343434]">
-                <h3 className="text-[#f5f5f5] font-semibold text-base sm:text-lg mb-3 sm:mb-4">
+              <div className="bg-surface-input rounded-lg p-4 sm:p-5 lg:p-6 border border-line">
+                <h3 className="text-content font-semibold text-base sm:text-lg mb-3 sm:mb-4">
                   Payment Status
                 </h3>
                 <div className="space-y-3 sm:space-y-4">
@@ -1092,19 +1092,19 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
                           status._id === SPENDING_PAYMENT_STATUS.PENDING ? 'bg-yellow-500' : 'bg-red-500'
                         }`}></div>
                         <div className="min-w-0">
-                          <p className="text-[#f5f5f5] font-medium capitalize text-sm sm:text-base">
+                          <p className="text-content font-medium capitalize text-sm sm:text-base">
                             {status._id}
                           </p>
-                          <p className="text-[#ababab] text-xs sm:text-sm">
+                          <p className="text-content-muted text-xs sm:text-sm">
                             {status.count} records
                           </p>
                         </div>
                       </div>
                       <div className="text-right ml-2">
-                        <p className="text-[#f5f5f5] font-semibold text-sm sm:text-base whitespace-nowrap">
+                        <p className="text-content font-semibold text-sm sm:text-base whitespace-nowrap">
                           {formatVND(status.totalAmount)}
                         </p>
-                        <p className="text-[#ababab] text-xs">
+                        <p className="text-content-muted text-xs">
                           {((status.totalAmount / (spendingData.summary?.totalAmount || 1)) * 100).toFixed(1)}%
                         </p>
                       </div>

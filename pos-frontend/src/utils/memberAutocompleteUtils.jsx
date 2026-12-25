@@ -33,10 +33,10 @@ export const renderMemberOption = (option) => (
   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
     <span className="font-medium">{option.member.name}</span>
     {option.member.role ? (
-      <span className="text-[#ababab] text-xs">{option.member.role}</span>
+      <span className="text-content-muted text-xs">{option.member.role}</span>
     ) : null}
     {option.member.salary != null && option.member.salary !== "" ? (
-      <span className="text-[#ababab] text-xs">${option.member.salary}/hr</span>
+      <span className="text-content-muted text-xs">${option.member.salary}/hr</span>
     ) : null}
   </div>
 );

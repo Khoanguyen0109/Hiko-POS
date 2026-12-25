@@ -110,8 +110,8 @@ const ChecklistDraftEditor = ({ checklists }) => {
     <div className="space-y-4">
       <TrainingSegmentedControl segments={segments} value={segment} onChange={setSegment} />
 
-      <div className="space-y-3 rounded-xl border border-[#343434] bg-[#262626] p-4">
-        <p className="flex items-start gap-2 text-xs text-[#ababab]">
+      <div className="space-y-3 rounded-xl border border-line bg-surface-input p-4">
+        <p className="flex items-start gap-2 text-xs text-content-muted">
           <MdInfoOutline size={16} className="mt-0.5 shrink-0 text-brand" />
           Changes apply to every member of this store.
         </p>

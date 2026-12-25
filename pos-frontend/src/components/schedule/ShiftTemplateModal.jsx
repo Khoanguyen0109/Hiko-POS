@@ -143,7 +143,7 @@ const ShiftTemplateModal = ({ isOpen, onClose, mode, template }) => {
       <form onSubmit={handleSubmit} className="space-y-4">
           {/* Name */}
           <div>
-            <label className="block text-[#ababab] text-sm font-medium mb-2">
+            <label className="block text-content-muted text-sm font-medium mb-2">
               Shift Name *
             </label>
             <input
@@ -152,9 +152,9 @@ const ShiftTemplateModal = ({ isOpen, onClose, mode, template }) => {
               value={formData.name}
               onChange={handleInputChange}
               placeholder="e.g., Morning Shift"
-              className={`w-full px-4 py-2 bg-[#262626] border ${
-                errors.name ? 'border-red-500' : 'border-[#343434]'
-              } rounded-lg text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand transition-colors`}
+              className={`w-full px-4 py-2 bg-surface-input border ${
+                errors.name ? 'border-red-500' : 'border-line'
+              } rounded-lg text-content placeholder-content-muted focus:outline-none focus:border-brand transition-colors`}
             />
             {errors.name && (
               <p className="text-red-400 text-sm mt-1">{errors.name}</p>
@@ -163,7 +163,7 @@ const ShiftTemplateModal = ({ isOpen, onClose, mode, template }) => {
 
           {/* Short Name */}
           <div>
-            <label className="block text-[#ababab] text-sm font-medium mb-2">
+            <label className="block text-content-muted text-sm font-medium mb-2">
               Short Name *
             </label>
             <input
@@ -172,9 +172,9 @@ const ShiftTemplateModal = ({ isOpen, onClose, mode, template }) => {
               value={formData.shortName}
               onChange={handleInputChange}
               placeholder="e.g., MORNING"
-              className={`w-full px-4 py-2 bg-[#262626] border ${
-                errors.shortName ? 'border-red-500' : 'border-[#343434]'
-              } rounded-lg text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand transition-colors uppercase`}
+              className={`w-full px-4 py-2 bg-surface-input border ${
+                errors.shortName ? 'border-red-500' : 'border-line'
+              } rounded-lg text-content placeholder-content-muted focus:outline-none focus:border-brand transition-colors uppercase`}
             />
             {errors.shortName && (
               <p className="text-red-400 text-sm mt-1">{errors.shortName}</p>
@@ -184,7 +184,7 @@ const ShiftTemplateModal = ({ isOpen, onClose, mode, template }) => {
           {/* Time Range */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-[#ababab] text-sm font-medium mb-2">
+              <label className="block text-content-muted text-sm font-medium mb-2">
                 <MdAccessTime className="inline mr-1" size={16} />
                 Start Time *
               </label>
@@ -193,16 +193,16 @@ const ShiftTemplateModal = ({ isOpen, onClose, mode, template }) => {
                 name="startTime"
                 value={formData.startTime}
                 onChange={handleInputChange}
-                className={`w-full px-4 py-2 bg-[#262626] border ${
-                  errors.startTime ? 'border-red-500' : 'border-[#343434]'
-                } rounded-lg text-[#f5f5f5] focus:outline-none focus:border-brand transition-colors`}
+                className={`w-full px-4 py-2 bg-surface-input border ${
+                  errors.startTime ? 'border-red-500' : 'border-line'
+                } rounded-lg text-content focus:outline-none focus:border-brand transition-colors`}
               />
               {errors.startTime && (
                 <p className="text-red-400 text-sm mt-1">{errors.startTime}</p>
               )}
             </div>
             <div>
-              <label className="block text-[#ababab] text-sm font-medium mb-2">
+              <label className="block text-content-muted text-sm font-medium mb-2">
                 <MdAccessTime className="inline mr-1" size={16} />
                 End Time *
               </label>
@@ -211,9 +211,9 @@ const ShiftTemplateModal = ({ isOpen, onClose, mode, template }) => {
                 name="endTime"
                 value={formData.endTime}
                 onChange={handleInputChange}
-                className={`w-full px-4 py-2 bg-[#262626] border ${
-                  errors.endTime ? 'border-red-500' : 'border-[#343434]'
-                } rounded-lg text-[#f5f5f5] focus:outline-none focus:border-brand transition-colors`}
+                className={`w-full px-4 py-2 bg-surface-input border ${
+                  errors.endTime ? 'border-red-500' : 'border-line'
+                } rounded-lg text-content focus:outline-none focus:border-brand transition-colors`}
               />
               {errors.endTime && (
                 <p className="text-red-400 text-sm mt-1">{errors.endTime}</p>
@@ -223,7 +223,7 @@ const ShiftTemplateModal = ({ isOpen, onClose, mode, template }) => {
 
           {/* Color */}
           <div>
-            <label className="block text-[#ababab] text-sm font-medium mb-2">
+            <label className="block text-content-muted text-sm font-medium mb-2">
               <MdColorLens className="inline mr-1" size={16} />
               Color
             </label>
@@ -235,7 +235,7 @@ const ShiftTemplateModal = ({ isOpen, onClose, mode, template }) => {
                   onClick={() => setFormData({ ...formData, color: color.value })}
                   className={`w-10 h-10 rounded-lg transition-all ${
                     formData.color === color.value
-                      ? 'ring-2 ring-[#f5f5f5] ring-offset-2 ring-offset-[#1f1f1f]'
+                      ? 'ring-2 ring-content ring-offset-2 ring-offset-surface-raised'
                       : ''
                   }`}
                   style={{ backgroundColor: color.value }}
@@ -247,7 +247,7 @@ const ShiftTemplateModal = ({ isOpen, onClose, mode, template }) => {
 
           {/* Description */}
           <div>
-            <label className="block text-[#ababab] text-sm font-medium mb-2">
+            <label className="block text-content-muted text-sm font-medium mb-2">
               Description (Optional)
             </label>
             <textarea
@@ -256,7 +256,7 @@ const ShiftTemplateModal = ({ isOpen, onClose, mode, template }) => {
               onChange={handleInputChange}
               placeholder="e.g., Early morning operations"
               rows={3}
-              className="w-full px-4 py-2 bg-[#262626] border border-[#343434] rounded-lg text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand transition-colors resize-none"
+              className="w-full px-4 py-2 bg-surface-input border border-line rounded-lg text-content placeholder-content-muted focus:outline-none focus:border-brand transition-colors resize-none"
             />
           </div>
 
@@ -266,14 +266,14 @@ const ShiftTemplateModal = ({ isOpen, onClose, mode, template }) => {
               type="button"
               onClick={onClose}
               disabled={isLoading}
-              className="flex-1 px-4 py-2 bg-[#262626] text-[#f5f5f5] rounded-lg font-medium hover:bg-[#343434] transition-colors disabled:opacity-50"
+              className="flex-1 px-4 py-2 bg-surface-input text-content rounded-lg font-medium hover:bg-line transition-colors disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isLoading}
-              className="flex-1 px-4 py-2 bg-brand text-[#f5f5f5] rounded-lg font-medium hover:bg-brand-hover transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+              className="flex-1 px-4 py-2 bg-brand text-content rounded-lg font-medium hover:bg-brand-hover transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <MdSave size={16} />
               {isLoading 

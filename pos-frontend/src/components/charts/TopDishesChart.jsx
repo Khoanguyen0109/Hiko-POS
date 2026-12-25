@@ -168,7 +168,7 @@ const TopDishesChart = ({ orders, limit }) => {
   }, [chartData.labels.length]);
 
   return (
-    <div className="bg-[#1a1a1a] rounded-lg p-6 border border-[#343434]">
+    <div className="bg-surface rounded-lg p-6 border border-line">
       <div style={{ height: chartHeight }}>
         <Bar data={chartData} options={options} />
       </div>

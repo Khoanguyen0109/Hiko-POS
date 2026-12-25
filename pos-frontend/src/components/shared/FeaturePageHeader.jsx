@@ -4,8 +4,8 @@ import BackButton from "./BackButton";
 const tabButtonClass = (active) =>
   `flex min-h-[36px] min-w-[5rem] flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors sm:text-sm ${
     active
-      ? "bg-[#262626] text-brand shadow-sm"
-      : "text-[#ababab] hover:bg-[#262626]/60 hover:text-[#f5f5f5]"
+      ? "bg-surface-input text-brand shadow-sm"
+      : "text-content-muted hover:bg-surface-input/60 hover:text-content"
   }`;
 
 const FeaturePageHeader = ({
@@ -18,11 +18,11 @@ const FeaturePageHeader = ({
   children,
 }) => {
   return (
-    <header className="border-b border-[#343434] bg-[#1a1a1a]">
+    <header className="border-b border-line bg-surface">
       <div className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="flex min-w-0 items-center gap-2.5">
           <BackButton onClick={onBack} />
-          <h1 className="truncate text-base font-semibold text-[#f5f5f5]">
+          <h1 className="truncate text-base font-semibold text-content">
             {title}
           </h1>
         </div>
@@ -69,7 +69,7 @@ const FeaturePageHeader = ({
       ) : null}
 
       {children ? (
-        <div className="border-t border-[#343434] px-4 py-3 sm:px-6">{children}</div>
+        <div className="border-t border-line px-4 py-3 sm:px-6">{children}</div>
       ) : null}
     </header>
   );

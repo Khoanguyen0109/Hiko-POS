@@ -20,13 +20,13 @@ const ExtraWorkEntryCard = ({ entry, onDelete }) => {
   const paymentNegative = entry.paymentAmount < 0;
 
   return (
-    <div className="rounded-lg border border-[#343434] bg-[#1f1f1f] p-3">
+    <div className="rounded-lg border border-line bg-surface-raised p-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-[#f5f5f5]">
+          <p className="truncate text-sm font-semibold text-content">
             {entry.member?.name || "Unknown"}
           </p>
-          <p className="mt-0.5 text-xs text-[#ababab]">
+          <p className="mt-0.5 text-xs text-content-muted">
             {formatInstant(entry.date, "monthDay")}
             {entry.store?.name ? ` · ${entry.store.name}` : ""}
           </p>
@@ -42,18 +42,18 @@ const ExtraWorkEntryCard = ({ entry, onDelete }) => {
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-2">
-        <div className="rounded-lg bg-[#262626] px-3 py-2">
-          <p className="text-[10px] uppercase tracking-wide text-[#ababab]">Duration</p>
+        <div className="rounded-lg bg-surface-input px-3 py-2">
+          <p className="text-[10px] uppercase tracking-wide text-content-muted">Duration</p>
           <p
             className={`mt-0.5 text-base font-bold tabular-nums ${
-              durationNegative ? "text-red-400" : "text-[#4ECDC4]"
+              durationNegative ? "text-red-400" : "text-accent"
             }`}
           >
             {entry.durationHours.toFixed(2)}h
           </p>
         </div>
-        <div className="rounded-lg bg-[#262626] px-3 py-2">
-          <p className="text-[10px] uppercase tracking-wide text-[#ababab]">Payment</p>
+        <div className="rounded-lg bg-surface-input px-3 py-2">
+          <p className="text-[10px] uppercase tracking-wide text-content-muted">Payment</p>
           <p
             className={`mt-0.5 text-base font-bold tabular-nums ${
               paymentNegative ? "text-red-400" : "text-brand"
@@ -75,7 +75,7 @@ const ExtraWorkEntryCard = ({ entry, onDelete }) => {
       ) : null}
 
       {entry.description ? (
-        <p className="mt-3 line-clamp-2 text-xs text-[#ababab]">{entry.description}</p>
+        <p className="mt-3 line-clamp-2 text-xs text-content-muted">{entry.description}</p>
       ) : null}
     </div>
   );

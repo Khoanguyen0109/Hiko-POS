@@ -78,14 +78,14 @@ const DocsActionsMenu = ({
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="p-2 rounded-lg text-[#ababab] hover:bg-[#2a2a2a] hover:text-[#f5f5f5] transition-colors"
+        className="p-2 rounded-lg text-content-muted hover:bg-surface-hover hover:text-content transition-colors"
         aria-label="Document actions"
       >
         <MdMoreVert size={22} />
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-1 z-20 min-w-[180px] bg-[#262626] border border-[#343434] rounded-xl shadow-lg overflow-hidden">
+        <div className="absolute right-0 top-full mt-1 z-20 min-w-[180px] bg-surface-input border border-line rounded-xl shadow-lg overflow-hidden">
           {items.map((item) => (
             <button
               key={item.label}
@@ -98,7 +98,7 @@ const DocsActionsMenu = ({
               className={`w-full flex items-center gap-3 px-4 py-3 text-sm text-left transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                 item.danger
                   ? "text-red-400 hover:bg-red-900/20"
-                  : "text-[#f5f5f5] hover:bg-[#2a2a2a]"
+                  : "text-content hover:bg-surface-hover"
               }`}
             >
               {item.icon}

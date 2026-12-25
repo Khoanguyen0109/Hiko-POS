@@ -31,10 +31,10 @@ const Auth = () => {
       </div>
 
       {/* Right Section - Full width on mobile, half width on large screens */}
-      <div className="w-full lg:w-1/2 min-h-screen bg-[#1a1a1a] p-6 sm:p-10">
+      <div className="w-full lg:w-1/2 min-h-screen bg-surface p-6 sm:p-10">
         <div className="flex flex-col items-center gap-2">
           <img src={logo} alt="Hiko Logo" className="h-14 w-14 border-2 rounded-full p-1" />
-          <h1 className="text-lg font-semibold text-[#f5f5f5] tracking-wide">Hiko</h1>
+          <h1 className="text-lg font-semibold text-content tracking-wide">Hiko</h1>
         </div>
 
         <h2 className="text-2xl sm:text-3xl lg:text-4xl text-center mt-6 sm:mt-10 font-semibold text-brand mb-6 sm:mb-10">
@@ -46,7 +46,7 @@ const Auth = () => {
 
 
         <div className="flex justify-center mt-6">
-          <p className="text-sm text-[#ababab]">
+          <p className="text-sm text-content-muted">
             {isRegister ? "Already have an account?" : "Don 27t have an account?"}
             <a onClick={() => setIsRegister(!isRegister)} className="text-brand font-semibold hover:underline" href="#">
               {isRegister ? "Sign in" : "Sign up"}

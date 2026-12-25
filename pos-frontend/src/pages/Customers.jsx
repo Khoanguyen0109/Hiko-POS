@@ -67,15 +67,15 @@ const Customers = () => {
   };
 
   return (
-    <div className="bg-[#1f1f1f] min-h-screen pb-20">
+    <div className="bg-surface-raised min-h-screen pb-20">
       <div className="p-4 md:p-6 space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between flex-wrap gap-3">
-          <h1 className="text-[#f5f5f5] text-2xl font-bold flex items-center gap-2">
+          <h1 className="text-content text-2xl font-bold flex items-center gap-2">
             <MdPeople className="text-brand" size={28} />
             Customers
             {!loading && (
-              <span className="text-sm font-normal text-[#ababab] ml-2">
+              <span className="text-sm font-normal text-content-muted ml-2">
                 ({customers.length})
               </span>
             )}
@@ -86,14 +86,14 @@ const Customers = () => {
         <div className="relative max-w-md">
           <MdSearch
             size={20}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6a6a6a]"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-content-subtle"
           />
           <input
             type="text"
             placeholder="Search by phone or name…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 bg-[#262626] border border-[#343434] rounded-lg text-[#f5f5f5] text-sm focus:outline-none focus:border-brand placeholder-[#6a6a6a]"
+            className="w-full pl-10 pr-4 py-2.5 bg-surface-input border border-line rounded-lg text-content text-sm focus:outline-none focus:border-brand placeholder-content-subtle"
           />
         </div>
 
@@ -101,15 +101,15 @@ const Customers = () => {
         {loading && (
           <div className="text-center py-12">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-brand mx-auto mb-3" />
-            <p className="text-[#ababab] text-sm">Loading customers…</p>
+            <p className="text-content-muted text-sm">Loading customers…</p>
           </div>
         )}
 
         {/* Empty */}
         {!loading && filtered.length === 0 && (
           <div className="text-center py-16">
-            <MdPeople size={48} className="text-[#6a6a6a] mx-auto mb-3" />
-            <p className="text-[#ababab] text-lg font-medium">
+            <MdPeople size={48} className="text-content-subtle mx-auto mb-3" />
+            <p className="text-content-muted text-lg font-medium">
               {search ? "No matches found" : "No customers yet"}
             </p>
           </div>
@@ -117,9 +117,9 @@ const Customers = () => {
 
         {/* Table */}
         {!loading && filtered.length > 0 && (
-          <div className="bg-[#262626] rounded-xl border border-[#343434] overflow-hidden">
+          <div className="bg-surface-input rounded-xl border border-line overflow-hidden">
             {/* Desktop header */}
-            <div className="hidden md:grid md:grid-cols-[48px_1fr_1fr_100px_80px] gap-4 px-4 py-3 border-b border-[#343434] text-[#6a6a6a] text-xs uppercase tracking-wider font-semibold">
+            <div className="hidden md:grid md:grid-cols-[48px_1fr_1fr_100px_80px] gap-4 px-4 py-3 border-b border-line text-content-subtle text-xs uppercase tracking-wider font-semibold">
               <span />
               <span>Name</span>
               <span>Phone</span>
@@ -127,7 +127,7 @@ const Customers = () => {
               <span />
             </div>
 
-            <div className="divide-y divide-[#343434]">
+            <div className="divide-y divide-line">
               {filtered.map((c) => (
                 <div
                   key={c._id}
@@ -140,16 +140,16 @@ const Customers = () => {
 
                   {/* Name */}
                   <div className="flex-1 min-w-0 md:flex-none">
-                    <p className="text-[#f5f5f5] text-sm font-medium truncate">
+                    <p className="text-content text-sm font-medium truncate">
                       {c.name || c.nickname || "—"}
                     </p>
-                    <p className="text-[#6a6a6a] text-xs md:hidden">
+                    <p className="text-content-subtle text-xs md:hidden">
                       {c.phone}
                     </p>
                   </div>
 
                   {/* Phone (desktop) */}
-                  <p className="hidden md:block text-[#ababab] text-sm">
+                  <p className="hidden md:block text-content-muted text-sm">
                     {c.phone}
                   </p>
 
@@ -162,7 +162,7 @@ const Customers = () => {
                   <div className="flex-shrink-0">
                     <button
                       onClick={() => openDetail(c)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#ababab] hover:bg-[#343434] hover:text-[#f5f5f5] transition-colors"
+                      className="px-3 py-1.5 rounded-lg text-xs font-medium text-content-muted hover:bg-line hover:text-content transition-colors"
                     >
                       View
                     </button>
@@ -186,14 +186,14 @@ const Customers = () => {
             <div className="flex justify-end gap-3">
               <button
                 onClick={closeDetail}
-                className="rounded-lg px-4 py-2 text-sm font-medium text-[#ababab] transition-colors hover:bg-[#343434]"
+                className="rounded-lg px-4 py-2 text-sm font-medium text-content-muted transition-colors hover:bg-line"
               >
                 Close
               </button>
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-[#f5f5f5] transition-colors hover:bg-brand-hover disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-content transition-colors hover:bg-brand-hover disabled:opacity-50"
               >
                 <MdEdit size={14} />
                 {saving ? "Saving…" : "Save"}
@@ -208,10 +208,10 @@ const Customers = () => {
                   {getInitials(selectedCustomer)}
                 </div>
                 <div>
-                  <p className="text-[#f5f5f5] font-medium">
+                  <p className="text-content font-medium">
                     {selectedCustomer.phone}
                   </p>
-                  <p className="text-[#6a6a6a] text-xs">
+                  <p className="text-content-subtle text-xs">
                     {selectedCustomer.totalDishCount ?? 0} dishes ordered
                   </p>
                 </div>
@@ -220,7 +220,7 @@ const Customers = () => {
               {/* Edit fields */}
               <div className="space-y-3">
                 <div>
-                  <label className="block text-[#ababab] text-xs mb-1.5">
+                  <label className="block text-content-muted text-xs mb-1.5">
                     Name
                   </label>
                   <input
@@ -228,11 +228,11 @@ const Customers = () => {
                     onChange={(e) =>
                       setEditForm((f) => ({ ...f, name: e.target.value }))
                     }
-                    className="w-full bg-[#1f1f1f] border border-[#343434] rounded-lg px-3 py-2 text-[#f5f5f5] text-sm focus:outline-none focus:border-brand"
+                    className="w-full bg-surface-raised border border-line rounded-lg px-3 py-2 text-content text-sm focus:outline-none focus:border-brand"
                   />
                 </div>
                 <div>
-                  <label className="block text-[#ababab] text-xs mb-1.5">
+                  <label className="block text-content-muted text-xs mb-1.5">
                     Nickname
                   </label>
                   <input
@@ -240,7 +240,7 @@ const Customers = () => {
                     onChange={(e) =>
                       setEditForm((f) => ({ ...f, nickname: e.target.value }))
                     }
-                    className="w-full bg-[#1f1f1f] border border-[#343434] rounded-lg px-3 py-2 text-[#f5f5f5] text-sm focus:outline-none focus:border-brand"
+                    className="w-full bg-surface-raised border border-line rounded-lg px-3 py-2 text-content text-sm focus:outline-none focus:border-brand"
                   />
                 </div>
               </div>

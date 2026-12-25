@@ -1,7 +1,7 @@
 import PropTypes from "prop-types";
 
 const TrainingSegmentedControl = ({ segments, value, onChange }) => (
-  <div className="flex gap-1 rounded-lg border border-[#343434] bg-[#141414] p-1" role="tablist">
+  <div className="flex gap-1 rounded-lg border border-line bg-[#141414] p-1" role="tablist">
     {segments.map((segment) => {
       const isActive = segment.id === value;
       return (
@@ -13,13 +13,13 @@ const TrainingSegmentedControl = ({ segments, value, onChange }) => (
           onClick={() => onChange(segment.id)}
           className={`flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors ${
             isActive
-              ? "bg-[#262626] text-brand shadow-sm"
-              : "text-[#ababab] hover:bg-[#262626]/60 hover:text-[#f5f5f5]"
+              ? "bg-surface-input text-brand shadow-sm"
+              : "text-content-muted hover:bg-surface-input/60 hover:text-content"
           }`}
         >
           <span>{segment.label}</span>
           {segment.badge ? (
-            <span className="text-xs text-[#ababab]">{segment.badge}</span>
+            <span className="text-xs text-content-muted">{segment.badge}</span>
           ) : null}
         </button>
       );

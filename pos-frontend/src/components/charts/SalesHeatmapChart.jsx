@@ -161,13 +161,13 @@ const SalesHeatmapChart = ({ orders }) => {
   };
 
   return (
-    <div className="bg-[#1a1a1a] rounded-lg p-6 border border-[#343434]">
+    <div className="bg-surface rounded-lg p-6 border border-line">
       <div className="h-80">
         <Bar data={chartData} options={options} />
       </div>
       {/* Legend for heatmap intensity */}
       <div className="mt-4 flex items-center justify-center gap-4">
-        <span className="text-[#ababab] text-xs">Low Activity</span>
+        <span className="text-content-muted text-xs">Low Activity</span>
         <div className="flex gap-1">
           {[0.3, 0.5, 0.7, 0.9, 1.0].map((opacity, index) => (
             <div
@@ -177,7 +177,7 @@ const SalesHeatmapChart = ({ orders }) => {
             />
           ))}
         </div>
-        <span className="text-[#ababab] text-xs">High Activity</span>
+        <span className="text-content-muted text-xs">High Activity</span>
       </div>
     </div>
   );

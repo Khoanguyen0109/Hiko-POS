@@ -11,10 +11,10 @@ const OrderList = ({ order }) => {
       </button>
       <div className="flex items-center justify-between w-[100%]">
         <div className="flex flex-col items-start gap-1">
-          <h1 className="text-[#f5f5f5] text-lg font-semibold tracking-wide">
+          <h1 className="text-content text-lg font-semibold tracking-wide">
             {order.customerDetails?.name}
           </h1>
-          <p className="text-[#ababab] text-sm">{order.items.reduce((total, item) => total + item.quantity, 0)} Items</p>
+          <p className="text-content-muted text-sm">{order.items.reduce((total, item) => total + item.quantity, 0)} Items</p>
         </div>
 
 

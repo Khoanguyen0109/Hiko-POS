@@ -21,7 +21,7 @@ const ToolbarButton = ({ onClick, active, children, title }) => (
     className={`p-2 md:p-1.5 rounded transition-colors shrink-0 ${
       active
         ? "bg-brand-20 text-brand"
-        : "text-[#ababab] hover:bg-[#2a2a2a] hover:text-[#f5f5f5]"
+        : "text-content-muted hover:bg-surface-hover hover:text-content"
     }`}
   >
     {children}
@@ -55,7 +55,7 @@ const DocsEditor = forwardRef(({ content, onChange, editable = true }, ref) => {
     editorProps: {
       attributes: {
         class:
-          "prose prose-invert max-w-none min-h-[240px] lg:min-h-[320px] px-4 py-3 focus:outline-none text-[#f5f5f5]",
+          "prose prose-invert max-w-none min-h-[240px] lg:min-h-[320px] px-4 py-3 focus:outline-none text-content",
       },
     },
   });
@@ -97,9 +97,9 @@ const DocsEditor = forwardRef(({ content, onChange, editable = true }, ref) => {
 
   if (!editor) {
     return (
-      <div className="border border-[#343434] rounded-xl overflow-hidden bg-[#1a1a1a]">
+      <div className="border border-line rounded-xl overflow-hidden bg-surface">
         <div
-          className="prose prose-invert max-w-none min-h-[240px] lg:min-h-[320px] px-4 py-3 text-[#f5f5f5]"
+          className="prose prose-invert max-w-none min-h-[240px] lg:min-h-[320px] px-4 py-3 text-content"
           dangerouslySetInnerHTML={{ __html: content || "" }}
         />
       </div>
@@ -107,9 +107,9 @@ const DocsEditor = forwardRef(({ content, onChange, editable = true }, ref) => {
   }
 
   return (
-    <div className="border border-[#343434] rounded-xl overflow-hidden bg-[#1a1a1a]">
+    <div className="border border-line rounded-xl overflow-hidden bg-surface">
       {editable && (
-        <div className="flex items-center gap-1 px-2 py-2 border-b border-[#343434] bg-[#1f1f1f] overflow-x-auto scrollbar-hide">
+        <div className="flex items-center gap-1 px-2 py-2 border-b border-line bg-surface-raised overflow-x-auto scrollbar-hide">
           <div className="flex items-center gap-1 flex-nowrap min-w-max">
             <ToolbarButton
               onClick={() => editor.chain().focus().toggleBold().run()}

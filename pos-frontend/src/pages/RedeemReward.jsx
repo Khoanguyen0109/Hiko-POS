@@ -39,13 +39,13 @@ const PreviewCard = ({ preview, onConfirm, onCancel, isRedeeming }) => {
   const canRedeem = preview.valid && preview.status === VOUCHER_STATUS.ACTIVE;
 
   return (
-    <div className="mx-auto w-full max-w-md rounded-xl border border-[#343434] bg-[#262626] p-5 shadow-lg">
+    <div className="mx-auto w-full max-w-md rounded-xl border border-line bg-surface-input p-5 shadow-lg">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-wider text-[#6a6a6a]">
+          <p className="text-xs uppercase tracking-wider text-content-subtle">
             Voucher preview
           </p>
-          <h2 className="mt-1 text-xl font-semibold text-[#f5f5f5]">
+          <h2 className="mt-1 text-xl font-semibold text-content">
             {preview.rewardLabel}
           </h2>
         </div>
@@ -60,9 +60,9 @@ const PreviewCard = ({ preview, onConfirm, onCancel, isRedeeming }) => {
       </div>
 
       <dl className="space-y-3 text-sm">
-        <div className="flex justify-between gap-4 border-b border-[#343434] pb-3">
-          <dt className="text-[#ababab]">Reward type</dt>
-          <dd className="text-right text-[#f5f5f5]">
+        <div className="flex justify-between gap-4 border-b border-line pb-3">
+          <dt className="text-content-muted">Reward type</dt>
+          <dd className="text-right text-content">
             {rewardTypeLabel(
               preview.rewardType,
               preview.discountPercent,
@@ -70,24 +70,24 @@ const PreviewCard = ({ preview, onConfirm, onCancel, isRedeeming }) => {
             )}
           </dd>
         </div>
-        <div className="flex justify-between gap-4 border-b border-[#343434] pb-3">
-          <dt className="text-[#ababab]">Voucher code</dt>
-          <dd className="font-mono text-[#f5f5f5]">{preview.voucherCode}</dd>
+        <div className="flex justify-between gap-4 border-b border-line pb-3">
+          <dt className="text-content-muted">Voucher code</dt>
+          <dd className="font-mono text-content">{preview.voucherCode}</dd>
         </div>
-        <div className="flex justify-between gap-4 border-b border-[#343434] pb-3">
-          <dt className="text-[#ababab]">Customer phone</dt>
-          <dd className="text-[#f5f5f5]">{preview.phone || "—"}</dd>
+        <div className="flex justify-between gap-4 border-b border-line pb-3">
+          <dt className="text-content-muted">Customer phone</dt>
+          <dd className="text-content">{preview.phone || "—"}</dd>
         </div>
         {preview.campaignName ? (
-          <div className="flex justify-between gap-4 border-b border-[#343434] pb-3">
-            <dt className="text-[#ababab]">Campaign</dt>
-            <dd className="text-right text-[#f5f5f5]">{preview.campaignName}</dd>
+          <div className="flex justify-between gap-4 border-b border-line pb-3">
+            <dt className="text-content-muted">Campaign</dt>
+            <dd className="text-right text-content">{preview.campaignName}</dd>
           </div>
         ) : null}
         {preview.expiresAt ? (
           <div className="flex justify-between gap-4">
-            <dt className="text-[#ababab]">Expires</dt>
-            <dd className="text-[#f5f5f5]">
+            <dt className="text-content-muted">Expires</dt>
+            <dd className="text-content">
               {new Date(preview.expiresAt).toLocaleDateString()}
             </dd>
           </div>
@@ -105,7 +105,7 @@ const PreviewCard = ({ preview, onConfirm, onCancel, isRedeeming }) => {
           type="button"
           onClick={onCancel}
           disabled={isRedeeming}
-          className="flex-1 rounded-lg border border-[#343434] px-4 py-2.5 text-sm font-medium text-[#ababab] transition-colors hover:bg-[#1a1a1a] hover:text-[#f5f5f5] disabled:opacity-50"
+          className="flex-1 rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-content-muted transition-colors hover:bg-surface hover:text-content disabled:opacity-50"
         >
           Scan another
         </button>
@@ -113,7 +113,7 @@ const PreviewCard = ({ preview, onConfirm, onCancel, isRedeeming }) => {
           type="button"
           onClick={onConfirm}
           disabled={!canRedeem || isRedeeming}
-          className="flex-1 rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-[#f5f5f5] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex-1 rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-content transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {isRedeeming ? "Redeeming…" : "Confirm redeem"}
         </button>
@@ -291,15 +291,15 @@ const RedeemReward = () => {
       <main className="mx-auto max-w-2xl px-4 py-6 sm:px-6">
         {viewState === "scanning" ? (
           <div className="space-y-6">
-            <div className="rounded-xl border border-[#343434] bg-[#1a1a1a] p-4">
-              <div className="mb-3 flex items-center gap-2 text-[#f5f5f5]">
+            <div className="rounded-xl border border-line bg-surface p-4">
+              <div className="mb-3 flex items-center gap-2 text-content">
                 <MdQrCodeScanner size={20} className="text-brand" />
                 <h2 className="text-sm font-medium">Scan customer QR code</h2>
               </div>
 
               <div
                 id={SCANNER_ELEMENT_ID}
-                className="overflow-hidden rounded-lg border border-[#343434] bg-black [&_video]:rounded-lg"
+                className="overflow-hidden rounded-lg border border-line bg-black [&_video]:rounded-lg"
               />
 
               {cameraError ? (
@@ -309,14 +309,14 @@ const RedeemReward = () => {
               ) : null}
 
               {isValidating ? (
-                <p className="mt-3 text-center text-sm text-[#ababab]">
+                <p className="mt-3 text-center text-sm text-content-muted">
                   Validating voucher…
                 </p>
               ) : null}
             </div>
 
-            <div className="rounded-xl border border-[#343434] bg-[#1a1a1a] p-4">
-              <p className="mb-3 text-sm font-medium text-[#f5f5f5]">
+            <div className="rounded-xl border border-line bg-surface p-4">
+              <p className="mb-3 text-sm font-medium text-content">
                 Manual entry
               </p>
               <form onSubmit={handleManualSubmit} className="flex flex-col gap-3 sm:flex-row">
@@ -325,12 +325,12 @@ const RedeemReward = () => {
                   value={manualCode}
                   onChange={(event) => setManualCode(event.target.value)}
                   placeholder="QR token or voucher code"
-                  className="flex-1 rounded-lg border border-[#343434] bg-[#262626] px-3 py-2.5 text-sm text-[#f5f5f5] placeholder:text-[#6a6a6a] outline-none focus:border-brand"
+                  className="flex-1 rounded-lg border border-line bg-surface-input px-3 py-2.5 text-sm text-content placeholder:text-content-subtle outline-none focus:border-brand"
                 />
                 <button
                   type="submit"
                   disabled={isValidating || !manualCode.trim()}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-[#f5f5f5] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-content transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <MdSearch size={18} />
                   Look up
@@ -350,12 +350,12 @@ const RedeemReward = () => {
         ) : null}
 
         {viewState === "success" && successData ? (
-          <div className="mx-auto w-full max-w-md rounded-xl border border-emerald-500/30 bg-[#262626] p-6 text-center">
+          <div className="mx-auto w-full max-w-md rounded-xl border border-emerald-500/30 bg-surface-input p-6 text-center">
             <MdCheckCircle size={56} className="mx-auto text-emerald-400" />
-            <h2 className="mt-4 text-xl font-semibold text-[#f5f5f5]">
+            <h2 className="mt-4 text-xl font-semibold text-content">
               Voucher redeemed
             </h2>
-            <p className="mt-2 text-sm text-[#ababab]">
+            <p className="mt-2 text-sm text-content-muted">
               {successData.rewardLabel}
             </p>
             <p className="mt-1 font-mono text-sm text-brand">
@@ -364,7 +364,7 @@ const RedeemReward = () => {
             <button
               type="button"
               onClick={resetToScanning}
-              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-[#f5f5f5] transition-opacity hover:opacity-90"
+              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-medium text-content transition-opacity hover:opacity-90"
             >
               <MdRefresh size={18} />
               Scan next voucher
@@ -373,16 +373,16 @@ const RedeemReward = () => {
         ) : null}
 
         {viewState === "error" ? (
-          <div className="mx-auto w-full max-w-md rounded-xl border border-red-500/30 bg-[#262626] p-6 text-center">
+          <div className="mx-auto w-full max-w-md rounded-xl border border-red-500/30 bg-surface-input p-6 text-center">
             <MdErrorOutline size={56} className="mx-auto text-red-400" />
-            <h2 className="mt-4 text-xl font-semibold text-[#f5f5f5]">
+            <h2 className="mt-4 text-xl font-semibold text-content">
               Unable to proceed
             </h2>
-            <p className="mt-2 text-sm text-[#ababab]">{errorMessage}</p>
+            <p className="mt-2 text-sm text-content-muted">{errorMessage}</p>
             <button
               type="button"
               onClick={resetToScanning}
-              className="mt-6 inline-flex items-center gap-2 rounded-lg border border-[#343434] px-5 py-2.5 text-sm font-medium text-[#f5f5f5] transition-colors hover:bg-[#1a1a1a]"
+              className="mt-6 inline-flex items-center gap-2 rounded-lg border border-line px-5 py-2.5 text-sm font-medium text-content transition-colors hover:bg-surface"
             >
               <MdRefresh size={18} />
               Try again

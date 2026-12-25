@@ -42,11 +42,11 @@ const Dishes = () => {
 
   return (
     <>
-      <section className="min-h-screen bg-[#1f1f1f] pb-20">
+      <section className="min-h-screen bg-surface-raised pb-20">
         <div className="flex flex-col gap-3 px-4 py-4 sm:px-10 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-center gap-4">
             <BackButton />
-            <h1 className="text-xl font-bold tracking-wider text-[#f5f5f5] sm:text-2xl">
+            <h1 className="text-xl font-bold tracking-wider text-content sm:text-2xl">
               Dishes
             </h1>
           </div>
@@ -67,15 +67,15 @@ const Dishes = () => {
         {/* Filter Section */}
         <div className="px-4 sm:px-10 mb-6">
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <span className="text-[#ababab] text-sm font-medium">Filter:</span>
+            <span className="text-content-muted text-sm font-medium">Filter:</span>
             {["all", "active", "inactive"].map((status) => (
               <button
                 key={status}
                 onClick={() => setFilterStatus(status)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                   filterStatus === status
-                    ? "bg-brand text-[#f5f5f5]"
-                    : "bg-[#1a1a1a] text-[#ababab] hover:bg-[#262626] hover:text-[#f5f5f5] border border-[#343434]"
+                    ? "bg-brand text-content"
+                    : "bg-surface text-content-muted hover:bg-surface-input hover:text-content border border-line"
                 }`}
               >
                 {status.charAt(0).toUpperCase() + status.slice(1)}

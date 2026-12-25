@@ -26,11 +26,12 @@ import { unwrapList } from "../redux/api/queryResult";
 import { enqueueSnackbar } from "notistack";
 import { getRecipeTotalCost } from "../utils/recipeCost";
 import { DISH_SIZE } from "@/constants/order";
+import { cn } from "@/shared/lib/cn";
 import { formatInstant } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";
 
-const thClass = "px-4 py-3 text-left text-xs font-medium text-[#ababab] uppercase tracking-wider";
-const tdClass = "px-4 py-3 text-sm text-[#f5f5f5] whitespace-nowrap";
+const thClass = "px-4 py-3 text-left text-xs font-medium text-content-muted uppercase tracking-wider";
+const tdClass = "px-4 py-3 text-sm text-content whitespace-nowrap";
 
 const getDishFromRecipe = (recipe) =>
   typeof recipe.dishId === "object" ? recipe.dishId : null;
@@ -301,7 +302,7 @@ const Recipes = () => {
     : (toppingError?.data || (toppingError ? "Failed to load topping recipes" : null));
 
   return (
-    <section className="bg-[#1f1f1f] min-h-screen pb-20">
+    <section className="bg-surface-raised min-h-screen pb-20">
       <FeaturePageHeader
         title="Recipes"
         tabs={[
@@ -333,21 +334,21 @@ const Recipes = () => {
         {error && <ErrorBanner message={error} className="mb-4" />}
 
         <div className="mb-4 flex flex-wrap gap-3">
-          <div className="min-w-[220px] flex-1 rounded-lg border border-[#343434] bg-[#262626] p-4 sm:max-w-xs sm:p-5">
+          <div className="min-w-[220px] flex-1 rounded-lg border border-line bg-surface-input p-4 sm:max-w-xs sm:p-5">
             <div className="mb-3 flex items-center justify-between">
               <MdPieChart className="text-xl text-brand sm:text-2xl" />
-              <span className="text-xs text-[#ababab] sm:text-sm">
+              <span className="text-xs text-content-muted sm:text-sm">
                 {activeTab === "dishes" ? "Dishes" : "Toppings"}
               </span>
             </div>
-            <h3 className="mb-1 text-lg font-bold text-[#f5f5f5] sm:text-2xl">
+            <h3 className="mb-1 text-lg font-bold text-content sm:text-2xl">
               {averageFoodCost.value !== null
                 ? `${averageFoodCost.value.toFixed(1)}%`
                 : "—"}
             </h3>
-            <p className="text-xs text-[#ababab] sm:text-sm">Avg food cost</p>
+            <p className="text-xs text-content-muted sm:text-sm">Avg food cost</p>
             {averageFoodCost.sampleCount > 0 ? (
-              <p className="mt-2 text-xs text-[#6a6a6a]">
+              <p className="mt-2 text-xs text-content-subtle">
                 {averageFoodCost.recipeCount} recipe
                 {averageFoodCost.recipeCount === 1 ? "" : "s"}
                 {averageFoodCost.sampleCount !== averageFoodCost.recipeCount
@@ -359,34 +360,34 @@ const Recipes = () => {
 
           {activeTab === "dishes" ? (
             <>
-              <div className="min-w-[220px] flex-1 rounded-lg border border-[#343434] bg-[#262626] p-4 sm:max-w-xs sm:p-5">
+              <div className="min-w-[220px] flex-1 rounded-lg border border-line bg-surface-input p-4 sm:max-w-xs sm:p-5">
                 <div className="mb-3 flex items-center justify-between">
                   <MdPayments className="text-xl text-blue-400 sm:text-2xl" />
-                  <span className="text-xs text-[#ababab] sm:text-sm">Medium</span>
+                  <span className="text-xs text-content-muted sm:text-sm">Medium</span>
                 </div>
-                <h3 className="mb-1 text-lg font-bold text-[#f5f5f5] sm:text-2xl">
+                <h3 className="mb-1 text-lg font-bold text-content sm:text-2xl">
                   {mediumTotalCost.total !== null ? formatVND(mediumTotalCost.total) : "—"}
                 </h3>
-                <p className="text-xs text-[#ababab] sm:text-sm">Total recipe cost (M)</p>
+                <p className="text-xs text-content-muted sm:text-sm">Total recipe cost (M)</p>
                 {mediumTotalCost.recipeCount > 0 ? (
-                  <p className="mt-2 text-xs text-[#6a6a6a]">
+                  <p className="mt-2 text-xs text-content-subtle">
                     {mediumTotalCost.recipeCount} recipe
                     {mediumTotalCost.recipeCount === 1 ? "" : "s"}
                   </p>
                 ) : null}
               </div>
 
-              <div className="min-w-[220px] flex-1 rounded-lg border border-[#343434] bg-[#262626] p-4 sm:max-w-xs sm:p-5">
+              <div className="min-w-[220px] flex-1 rounded-lg border border-line bg-surface-input p-4 sm:max-w-xs sm:p-5">
                 <div className="mb-3 flex items-center justify-between">
                   <MdPayments className="text-xl text-purple-400 sm:text-2xl" />
-                  <span className="text-xs text-[#ababab] sm:text-sm">Large</span>
+                  <span className="text-xs text-content-muted sm:text-sm">Large</span>
                 </div>
-                <h3 className="mb-1 text-lg font-bold text-[#f5f5f5] sm:text-2xl">
+                <h3 className="mb-1 text-lg font-bold text-content sm:text-2xl">
                   {largeTotalCost.total !== null ? formatVND(largeTotalCost.total) : "—"}
                 </h3>
-                <p className="text-xs text-[#ababab] sm:text-sm">Total recipe cost (L)</p>
+                <p className="text-xs text-content-muted sm:text-sm">Total recipe cost (L)</p>
                 {largeTotalCost.recipeCount > 0 ? (
-                  <p className="mt-2 text-xs text-[#6a6a6a]">
+                  <p className="mt-2 text-xs text-content-subtle">
                     {largeTotalCost.recipeCount} recipe
                     {largeTotalCost.recipeCount === 1 ? "" : "s"}
                   </p>
@@ -398,17 +399,17 @@ const Recipes = () => {
 
         {activeTab === "dishes" && foodCostByCategory.length > 0 ? (
           <div className="mb-4">
-            <h2 className="mb-3 text-xs font-medium uppercase tracking-wider text-[#ababab]">
+            <h2 className="mb-3 text-xs font-medium uppercase tracking-wider text-content-muted">
               Food cost by category
             </h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {foodCostByCategory.map((entry) => (
                 <div
                   key={entry.category}
-                  className="rounded-lg border border-[#343434] bg-[#262626] p-4"
+                  className="rounded-lg border border-line bg-surface-input p-4"
                 >
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="truncate text-sm font-medium text-[#f5f5f5]">
+                    <span className="truncate text-sm font-medium text-content">
                       {entry.category}
                     </span>
                     <MdPieChart className="shrink-0 text-base text-brand" />
@@ -416,12 +417,12 @@ const Recipes = () => {
                   <p className="text-lg font-bold text-brand sm:text-xl">
                     {entry.avgRecipeCost !== null ? formatVND(entry.avgRecipeCost) : "—"}
                   </p>
-                  <p className="mt-1 text-xs text-[#ababab]">Avg recipe cost</p>
-                  <p className="mt-2 text-sm font-semibold text-[#f5f5f5]">
+                  <p className="mt-1 text-xs text-content-muted">Avg recipe cost</p>
+                  <p className="mt-2 text-sm font-semibold text-content">
                     {entry.avgFoodCost !== null ? `${entry.avgFoodCost.toFixed(1)}%` : "—"}
-                    <span className="ml-1 text-xs font-normal text-[#6a6a6a]">food cost</span>
+                    <span className="ml-1 text-xs font-normal text-content-subtle">food cost</span>
                   </p>
-                  <p className="mt-1 text-xs text-[#6a6a6a]">
+                  <p className="mt-1 text-xs text-content-subtle">
                     {entry.recipeCount} recipe{entry.recipeCount === 1 ? "" : "s"}
                     {entry.sampleCount !== entry.recipeCount
                       ? ` · ${entry.sampleCount} sizes`
@@ -443,7 +444,7 @@ const Recipes = () => {
                 ? "Search by dish name..."
                 : "Search by topping name..."
             }
-            className="w-full max-w-md bg-[#262626] border border-[#343434] rounded-lg px-4 py-2.5 text-[#f5f5f5] focus:outline-none focus:border-brand"
+            className="w-full max-w-md bg-surface-input border border-line rounded-lg px-4 py-2.5 text-content focus:outline-none focus:border-brand"
           />
         </div>
 
@@ -453,9 +454,9 @@ const Recipes = () => {
           ) : filteredDishRecipes.length === 0 ? (
             <EmptyState icon={MdRestaurant} message="No dish recipes found. Create one from a dish." />
           ) : (
-            <div className="overflow-x-auto rounded-lg border border-[#343434]">
+            <div className="overflow-x-auto rounded-lg border border-line">
               <table className="w-full min-w-[800px]">
-                <thead className="bg-[#262626]">
+                <thead className="bg-surface-input">
                   <tr>
                     <th className={thClass}>Dish</th>
                     <th className={thClass}>Lines</th>
@@ -465,7 +466,7 @@ const Recipes = () => {
                     <th className={`${thClass} text-right`}>Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#343434]">
+                <tbody className="divide-y divide-line">
                   {filteredDishRecipes.map((recipe) => {
                     const dish = getDishFromRecipe(recipe);
                     const lineCount =
@@ -479,13 +480,13 @@ const Recipes = () => {
                     return (
                       <tr
                         key={recipe._id}
-                        className="bg-[#1f1f1f] hover:bg-[#262626] transition-colors"
+                        className="bg-surface-raised hover:bg-surface-input transition-colors"
                       >
                         <td className={tdClass}>
                           <span className="font-medium">{dish?.name || "Unknown dish"}</span>
                         </td>
                         <td className={tdClass}>{lineCount}</td>
-                        <td className={`${tdClass} text-brand font-semibold`}>
+                        <td className={cn(tdClass, "text-brand font-semibold")}>
                           {getDishRecipeCostSummary(recipe)}
                         </td>
                         <td className={tdClass}>{getDishFoodCostPercent(recipe)}</td>
@@ -521,9 +522,9 @@ const Recipes = () => {
         ) : filteredToppingRecipes.length === 0 ? (
           <EmptyState icon={MdLocalOffer} message="No topping recipes found. Create one from a topping." />
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-[#343434]">
+          <div className="overflow-x-auto rounded-lg border border-line">
             <table className="w-full min-w-[800px]">
-              <thead className="bg-[#262626]">
+              <thead className="bg-surface-input">
                 <tr>
                   <th className={thClass}>Topping</th>
                   <th className={thClass}>Lines</th>
@@ -533,20 +534,20 @@ const Recipes = () => {
                   <th className={`${thClass} text-right`}>Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#343434]">
+              <tbody className="divide-y divide-line">
                 {filteredToppingRecipes.map((recipe) => {
                   const topping = getToppingFromRecipe(recipe);
 
                   return (
                     <tr
                       key={recipe._id}
-                      className="bg-[#1f1f1f] hover:bg-[#262626] transition-colors"
+                      className="bg-surface-raised hover:bg-surface-input transition-colors"
                     >
                       <td className={tdClass}>
                         <span className="font-medium">{topping?.name || "Unknown topping"}</span>
                       </td>
                       <td className={tdClass}>{recipe.ingredients?.length || 0}</td>
-                      <td className={`${tdClass} text-brand font-semibold`}>
+                      <td className={cn(tdClass, "text-brand font-semibold")}>
                         {formatVND(getRecipeTotalCost(recipe.totalIngredientCost, recipe.otherCost))}
                       </td>
                       <td className={tdClass}>{getToppingFoodCostPercent(recipe)}</td>

@@ -8,14 +8,14 @@ const TrainingProgressBar = ({ label, value, total, suffix = "" }) => {
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="text-[#ababab]">{label}</span>
-        <span className={isComplete ? "font-semibold text-brand" : "text-[#f5f5f5]"}>
+        <span className="text-content-muted">{label}</span>
+        <span className={isComplete ? "font-semibold text-brand" : "text-content"}>
           {value}/{total}
           {suffix ? ` ${suffix}` : ""}
         </span>
       </div>
       <div
-        className="h-2 w-full overflow-hidden rounded-full bg-[#343434]"
+        className="h-2 w-full overflow-hidden rounded-full bg-line"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={total}

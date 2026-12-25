@@ -17,8 +17,8 @@ export const filterStorageItemOption = (option, query) => {
 export const renderStorageItemOption = (option) => (
   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
     <span className="font-medium">{option.item.name}</span>
-    <span className="text-[#ababab]">({option.item.code})</span>
-    <span className="text-[#ababab] text-xs">
+    <span className="text-content-muted">({option.item.code})</span>
+    <span className="text-content-muted text-xs">
       Stock: {option.item.currentStock} {option.item.unit}
     </span>
   </div>
@@ -41,7 +41,7 @@ export const renderRecipeStorageItemOption = (option, formatVND, formatPackageLa
     <div className="flex flex-col gap-0.5">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <span className="font-medium">{option.item.name}</span>
-        <span className="text-[#ababab]">({option.item.code})</span>
+        <span className="text-content-muted">({option.item.code})</span>
         {costLabel ? (
           <span className="text-brand text-xs">
             {costLabel}/{option.item.unit}
@@ -49,7 +49,7 @@ export const renderRecipeStorageItemOption = (option, formatVND, formatPackageLa
         ) : null}
       </div>
       {packageLabel ? (
-        <span className="text-[#ababab] text-xs">{packageLabel}</span>
+        <span className="text-content-muted text-xs">{packageLabel}</span>
       ) : null}
     </div>
   );

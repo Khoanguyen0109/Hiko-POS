@@ -47,15 +47,15 @@ const WheelSlotEditor = ({ slots, onChange, dishes = [], errors = {} }) => {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-medium text-[#f5f5f5]">Wheel slots</h3>
-          <p className="text-xs text-[#ababab] mt-1">
+          <h3 className="text-sm font-medium text-content">Wheel slots</h3>
+          <p className="text-xs text-content-muted mt-1">
             At least 2 slots required. Total weight: {totalWeight}
           </p>
         </div>
         <button
           type="button"
           onClick={addSlot}
-          className="inline-flex items-center px-3 py-1.5 text-sm bg-[#262626] border border-[#343434] rounded-md text-[#f5f5f5] hover:bg-[#2a2a2a] transition-colors"
+          className="inline-flex items-center px-3 py-1.5 text-sm bg-surface-input border border-line rounded-md text-content hover:bg-surface-hover transition-colors"
         >
           <MdAdd size={16} className="mr-1" />
           Add slot
@@ -70,15 +70,15 @@ const WheelSlotEditor = ({ slots, onChange, dishes = [], errors = {} }) => {
         {slots.map((slot, index) => (
           <div
             key={index}
-            className="p-4 bg-[#262626] border border-[#343434] rounded-lg space-y-3"
+            className="p-4 bg-surface-input border border-line rounded-lg space-y-3"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <span
-                  className="w-4 h-4 rounded-full shrink-0 border border-[#343434]"
+                  className="w-4 h-4 rounded-full shrink-0 border border-line"
                   style={{ backgroundColor: slot.color || "#5d6b63" }}
                 />
-                <span className="text-sm font-medium text-[#f5f5f5]">
+                <span className="text-sm font-medium text-content">
                   Slot {index + 1}
                 </span>
                 <span className="text-xs text-brand">
@@ -98,7 +98,7 @@ const WheelSlotEditor = ({ slots, onChange, dishes = [], errors = {} }) => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-[#ababab] mb-1">
+                <label className="block text-xs font-medium text-content-muted mb-1">
                   Label
                 </label>
                 <input
@@ -107,12 +107,12 @@ const WheelSlotEditor = ({ slots, onChange, dishes = [], errors = {} }) => {
                   onChange={(e) => updateSlot(index, "label", e.target.value)}
                   placeholder="e.g. 10% Off"
                   maxLength={100}
-                  className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#343434] rounded-md text-[#f5f5f5] placeholder-[#666] focus:outline-none focus:border-brand text-sm"
+                  className="w-full px-3 py-2 bg-surface border border-line rounded-md text-content placeholder-[#666] focus:outline-none focus:border-brand text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#ababab] mb-1">
+                <label className="block text-xs font-medium text-content-muted mb-1">
                   Reward type
                 </label>
                 <select
@@ -120,7 +120,7 @@ const WheelSlotEditor = ({ slots, onChange, dishes = [], errors = {} }) => {
                   onChange={(e) =>
                     updateSlot(index, "rewardType", e.target.value)
                   }
-                  className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#343434] rounded-md text-[#f5f5f5] focus:outline-none focus:border-brand text-sm"
+                  className="w-full px-3 py-2 bg-surface border border-line rounded-md text-content focus:outline-none focus:border-brand text-sm"
                 >
                   {REWARD_TYPES.map((type) => (
                     <option key={type.value} value={type.value}>
@@ -132,7 +132,7 @@ const WheelSlotEditor = ({ slots, onChange, dishes = [], errors = {} }) => {
 
               {slot.rewardType === CAMPAIGN_REWARD_TYPE.PERCENTAGE_DISCOUNT && (
                 <div>
-                  <label className="block text-xs font-medium text-[#ababab] mb-1">
+                  <label className="block text-xs font-medium text-content-muted mb-1">
                     Discount %
                   </label>
                   <input
@@ -144,14 +144,14 @@ const WheelSlotEditor = ({ slots, onChange, dishes = [], errors = {} }) => {
                       updateSlot(index, "discountPercent", e.target.value)
                     }
                     placeholder="10"
-                    className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#343434] rounded-md text-[#f5f5f5] placeholder-[#666] focus:outline-none focus:border-brand text-sm"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-md text-content placeholder-[#666] focus:outline-none focus:border-brand text-sm"
                   />
                 </div>
               )}
 
               {slot.rewardType === CAMPAIGN_REWARD_TYPE.FREE_PRODUCT && (
                 <div>
-                  <label className="block text-xs font-medium text-[#ababab] mb-1">
+                  <label className="block text-xs font-medium text-content-muted mb-1">
                     Free dish
                   </label>
                   <select
@@ -159,7 +159,7 @@ const WheelSlotEditor = ({ slots, onChange, dishes = [], errors = {} }) => {
                     onChange={(e) =>
                       updateSlot(index, "freeDish", e.target.value)
                     }
-                    className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#343434] rounded-md text-[#f5f5f5] focus:outline-none focus:border-brand text-sm"
+                    className="w-full px-3 py-2 bg-surface border border-line rounded-md text-content focus:outline-none focus:border-brand text-sm"
                   >
                     <option value="">Select dish</option>
                     {dishes.map((dish) => (
@@ -172,7 +172,7 @@ const WheelSlotEditor = ({ slots, onChange, dishes = [], errors = {} }) => {
               )}
 
               <div>
-                <label className="block text-xs font-medium text-[#ababab] mb-1">
+                <label className="block text-xs font-medium text-content-muted mb-1">
                   Weight
                 </label>
                 <input
@@ -180,12 +180,12 @@ const WheelSlotEditor = ({ slots, onChange, dishes = [], errors = {} }) => {
                   min="1"
                   value={slot.weight}
                   onChange={(e) => updateSlot(index, "weight", e.target.value)}
-                  className="w-full px-3 py-2 bg-[#1a1a1a] border border-[#343434] rounded-md text-[#f5f5f5] focus:outline-none focus:border-brand text-sm"
+                  className="w-full px-3 py-2 bg-surface border border-line rounded-md text-content focus:outline-none focus:border-brand text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#ababab] mb-1">
+                <label className="block text-xs font-medium text-content-muted mb-1">
                   Color
                 </label>
                 <div className="flex items-center gap-2">
@@ -193,7 +193,7 @@ const WheelSlotEditor = ({ slots, onChange, dishes = [], errors = {} }) => {
                     type="color"
                     value={slot.color || "#5d6b63"}
                     onChange={(e) => updateSlot(index, "color", e.target.value)}
-                    className="w-10 h-10 rounded border border-[#343434] bg-transparent cursor-pointer"
+                    className="w-10 h-10 rounded border border-line bg-transparent cursor-pointer"
                   />
                   <input
                     type="text"
@@ -201,7 +201,7 @@ const WheelSlotEditor = ({ slots, onChange, dishes = [], errors = {} }) => {
                     onChange={(e) => updateSlot(index, "color", e.target.value)}
                     placeholder="#b9d77a"
                     pattern="^#[0-9A-Fa-f]{6}$"
-                    className="flex-1 px-3 py-2 bg-[#1a1a1a] border border-[#343434] rounded-md text-[#f5f5f5] placeholder-[#666] focus:outline-none focus:border-brand text-sm font-mono"
+                    className="flex-1 px-3 py-2 bg-surface border border-line rounded-md text-content placeholder-[#666] focus:outline-none focus:border-brand text-sm font-mono"
                   />
                 </div>
               </div>

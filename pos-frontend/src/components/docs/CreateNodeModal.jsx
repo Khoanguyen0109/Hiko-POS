@@ -60,8 +60,8 @@ const CreateNodeModal = ({
       ]}
     >
       {parentTitle != null && (
-        <p className="text-sm text-[#ababab] mb-4">
-          Inside: <span className="text-[#f5f5f5]">{parentTitle}</span>
+        <p className="text-sm text-content-muted mb-4">
+          Inside: <span className="text-content">{parentTitle}</span>
         </p>
       )}
       <FormField

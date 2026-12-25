@@ -128,9 +128,9 @@ const CategoryModal = ({ setIsCategoryModalOpen, editingCategory }) => {
   const title = (
     <div className="flex items-center gap-3">
       <div className="rounded-lg bg-brand p-2">
-        <MdCategory size={24} className="text-[#f5f5f5]" />
+        <MdCategory size={24} className="text-content" />
       </div>
-      <h2 className="text-xl font-semibold text-[#f5f5f5]">
+      <h2 className="text-xl font-semibold text-content">
         {editingCategory ? "Edit Category" : "Add Category"}
       </h2>
     </div>
@@ -147,10 +147,10 @@ const CategoryModal = ({ setIsCategoryModalOpen, editingCategory }) => {
       <form onSubmit={handleSubmit} className="space-y-5">
           {/* Category Name */}
           <div>
-            <label className="block text-[#ababab] mb-2 text-sm font-medium">
+            <label className="block text-content-muted mb-2 text-sm font-medium">
               Category Name *
             </label>
-            <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+            <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
               <input
                 type="text"
                 name="name"
@@ -162,17 +162,17 @@ const CategoryModal = ({ setIsCategoryModalOpen, editingCategory }) => {
                 maxLength={50}
               />
             </div>
-            <p className="text-[#ababab] text-xs mt-1">
+            <p className="text-content-muted text-xs mt-1">
               {categoryData.name.length}/50 characters
             </p>
           </div>
 
           {/* Description */}
           <div>
-            <label className="block text-[#ababab] mb-2 text-sm font-medium">
+            <label className="block text-content-muted mb-2 text-sm font-medium">
               Description <span className="text-xs">(Optional)</span>
             </label>
-            <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+            <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
               <textarea
                 name="description"
                 value={categoryData.description}
@@ -183,30 +183,30 @@ const CategoryModal = ({ setIsCategoryModalOpen, editingCategory }) => {
                 maxLength={200}
               />
             </div>
-            <p className="text-[#ababab] text-xs mt-1">
+            <p className="text-content-muted text-xs mt-1">
               {categoryData.description.length}/200 characters
             </p>
           </div>
 
           {/* Color Selection */}
           <div>
-            <label className="block text-[#ababab] mb-3 text-sm font-medium">
+            <label className="block text-content-muted mb-3 text-sm font-medium">
               <MdColorLens className="inline mr-2" size={16} />
               Category Color
             </label>
 
             {/* Selected Color Preview */}
-            <div className="mb-4 p-3 bg-[#1f1f1f] rounded-lg border border-[#343434]">
+            <div className="mb-4 p-3 bg-surface-raised rounded-lg border border-line">
               <div className="flex items-center gap-3">
                 <div
-                  className="w-8 h-8 rounded-full border-2 border-[#343434]"
+                  className="w-8 h-8 rounded-full border-2 border-line"
                   style={{ backgroundColor: categoryData.color }}
                 ></div>
                 <div>
-                  <p className="text-[#f5f5f5] font-medium">
+                  <p className="text-content font-medium">
                     {getSelectedColorName()}
                   </p>
-                  <p className="text-[#ababab] text-xs">
+                  <p className="text-content-muted text-xs">
                     {categoryData.color}
                   </p>
                 </div>
@@ -223,7 +223,7 @@ const CategoryModal = ({ setIsCategoryModalOpen, editingCategory }) => {
                   className={`relative w-12 h-12 rounded-lg border-2 transition-all duration-200 hover:scale-110 ${
                     categoryData.color === color.value
                       ? "border-brand shadow-lg scale-110"
-                      : "border-[#343434] hover:border-brand"
+                      : "border-line hover:border-brand"
                   }`}
                   style={{ backgroundColor: color.value }}
                   title={color.name}
@@ -239,12 +239,12 @@ const CategoryModal = ({ setIsCategoryModalOpen, editingCategory }) => {
           </div>
 
           {/* Active Status */}
-          <div className="flex items-center justify-between p-3 bg-[#1f1f1f] rounded-lg border border-[#343434]">
+          <div className="flex items-center justify-between p-3 bg-surface-raised rounded-lg border border-line">
             <div>
-              <label className="text-[#f5f5f5] font-medium">
+              <label className="text-content font-medium">
                 Active Category
               </label>
-              <p className="text-[#ababab] text-xs">
+              <p className="text-content-muted text-xs">
                 Active categories will be available for dish assignment
               </p>
             </div>
@@ -256,13 +256,13 @@ const CategoryModal = ({ setIsCategoryModalOpen, editingCategory }) => {
                 onChange={handleInputChange}
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-[#343434] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand"></div>
+              <div className="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand"></div>
             </label>
           </div>
 
           {/* Preview Card */}
-          <div className="p-4 bg-[#1f1f1f] rounded-lg border border-[#343434]">
-            <h3 className="text-[#ababab] text-sm font-medium mb-3">
+          <div className="p-4 bg-surface-raised rounded-lg border border-line">
+            <h3 className="text-content-muted text-sm font-medium mb-3">
               Preview:
             </h3>
             <div
@@ -272,7 +272,7 @@ const CategoryModal = ({ setIsCategoryModalOpen, editingCategory }) => {
               {categoryData.name || "Category Name"}
             </div>
             {categoryData.description && (
-              <p className="text-[#ababab] text-sm mt-2 text-center">
+              <p className="text-content-muted text-sm mt-2 text-center">
                 {categoryData.description}
               </p>
             )}

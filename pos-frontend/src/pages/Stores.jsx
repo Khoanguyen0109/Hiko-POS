@@ -138,10 +138,10 @@ const Stores = () => {
     return (
       <div className="min-h-screen bg-[#0f0f0f] flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-[#f5f5f5] text-xl font-semibold mb-4">
+          <h2 className="text-content text-xl font-semibold mb-4">
             Access Denied
           </h2>
-          <p className="text-[#ababab]">
+          <p className="text-content-muted">
             You don&apos;t have permission to access this page.
           </p>
         </div>
@@ -182,7 +182,7 @@ const Stores = () => {
         <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:gap-4">
           <div className="relative max-w-md flex-1">
             <MdSearch
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#ababab]"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-content-muted"
               size={20}
             />
             <input
@@ -190,14 +190,14 @@ const Stores = () => {
               placeholder="Search stores by name, code, or address..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full rounded-lg border border-[#343434] bg-[#262626] py-2 pl-10 pr-4 text-[#f5f5f5] placeholder-[#ababab] transition-colors focus:border-brand focus:outline-none"
+              className="w-full rounded-lg border border-line bg-surface-input py-2 pl-10 pr-4 text-content placeholder-content-muted transition-colors focus:border-brand focus:outline-none"
             />
           </div>
           <div className="relative">
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="min-w-[140px] cursor-pointer rounded-lg border border-[#343434] bg-[#262626] px-4 py-2 text-[#f5f5f5] transition-colors focus:border-brand focus:outline-none"
+              className="min-w-[140px] cursor-pointer rounded-lg border border-line bg-surface-input px-4 py-2 text-content transition-colors focus:border-brand focus:outline-none"
             >
               <option value="all">All Stores</option>
               <option value="active">Active Only</option>
@@ -226,13 +226,13 @@ const Stores = () => {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="w-16 h-16 bg-[#262626] rounded-full flex items-center justify-center mb-4">
-              <MdStore size={32} className="text-[#ababab]" />
+            <div className="w-16 h-16 bg-surface-input rounded-full flex items-center justify-center mb-4">
+              <MdStore size={32} className="text-content-muted" />
             </div>
-            <h3 className="text-[#f5f5f5] text-lg font-semibold mb-2">
+            <h3 className="text-content text-lg font-semibold mb-2">
               No Stores Found
             </h3>
-            <p className="text-[#ababab] text-sm max-w-md">
+            <p className="text-content-muted text-sm max-w-md">
               {searchTerm
                 ? `No stores found matching "${searchTerm}". Try a different search term.`
                 : "No stores have been created yet. Click 'Add Store' to create your first store."}
@@ -240,7 +240,7 @@ const Stores = () => {
             {!searchTerm && (
               <button
                 onClick={handleCreateStore}
-                className="mt-4 px-4 py-2 bg-brand text-[#f5f5f5] rounded-lg text-sm font-medium hover:bg-brand-hover transition-colors"
+                className="mt-4 px-4 py-2 bg-brand text-content rounded-lg text-sm font-medium hover:bg-brand-hover transition-colors"
               >
                 Add First Store
               </button>
@@ -287,9 +287,9 @@ const StoreCard = ({ store, onEdit, onDelete, onToggleActive, toggleLoading }) =
 
   return (
     <div
-      className={`bg-[#1f1f1f] rounded-lg p-6 border transition-all duration-200 ${
+      className={`bg-surface-raised rounded-lg p-6 border transition-all duration-200 ${
         isActive
-          ? "border-[#343434] hover:border-brand-30"
+          ? "border-line hover:border-brand-30"
           : "border-red-900/50 opacity-75"
       }`}
     >
@@ -300,16 +300,16 @@ const StoreCard = ({ store, onEdit, onDelete, onToggleActive, toggleLoading }) =
             isActive ? "bg-brand" : "bg-gray-600"
           }`}
         >
-          <MdStore size={24} className="text-[#f5f5f5]" />
+          <MdStore size={24} className="text-content" />
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => onToggleActive(store)}
             disabled={toggleLoading}
-            className={`p-2 rounded-lg hover:bg-[#343434] transition-colors ${
+            className={`p-2 rounded-lg hover:bg-line transition-colors ${
               isActive
-                ? "bg-[#262626] text-green-400"
-                : "bg-[#262626] text-gray-500"
+                ? "bg-surface-input text-green-400"
+                : "bg-surface-input text-gray-500"
             }`}
             title={isActive ? "Deactivate Store" : "Activate Store"}
           >
@@ -317,14 +317,14 @@ const StoreCard = ({ store, onEdit, onDelete, onToggleActive, toggleLoading }) =
           </button>
           <button
             onClick={() => onEdit(store)}
-            className="p-2 bg-[#262626] text-brand rounded-lg hover:bg-[#343434] transition-colors"
+            className="p-2 bg-surface-input text-brand rounded-lg hover:bg-line transition-colors"
             title="Edit Store"
           >
             <MdEdit size={16} />
           </button>
           <button
             onClick={() => onDelete(store)}
-            className="p-2 bg-[#262626] text-red-400 rounded-lg hover:bg-[#343434] transition-colors"
+            className="p-2 bg-surface-input text-red-400 rounded-lg hover:bg-line transition-colors"
             title="Delete Store"
           >
             <MdDelete size={16} />
@@ -336,7 +336,7 @@ const StoreCard = ({ store, onEdit, onDelete, onToggleActive, toggleLoading }) =
       <div className="space-y-3">
         <div>
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-[#f5f5f5] text-lg font-semibold">
+            <h3 className="text-content text-lg font-semibold">
               {store.name}
             </h3>
             <div
@@ -357,13 +357,13 @@ const StoreCard = ({ store, onEdit, onDelete, onToggleActive, toggleLoading }) =
 
         <div className="space-y-2">
           {store.address && (
-            <div className="flex items-center gap-3 text-[#ababab]">
+            <div className="flex items-center gap-3 text-content-muted">
               <MdLocationOn size={14} />
               <span className="text-sm truncate">{store.address}</span>
             </div>
           )}
           {store.phone && (
-            <div className="flex items-center gap-3 text-[#ababab]">
+            <div className="flex items-center gap-3 text-content-muted">
               <MdPhone size={14} />
               <span className="text-sm">{store.phone}</span>
             </div>
@@ -376,7 +376,7 @@ const StoreCard = ({ store, onEdit, onDelete, onToggleActive, toggleLoading }) =
             </div>
           )}
           {(store.settings?.openTime || store.settings?.closeTime) && (
-            <div className="flex items-center gap-3 text-[#ababab]">
+            <div className="flex items-center gap-3 text-content-muted">
               <MdAccessTime size={14} />
               <span className="text-sm">
                 {store.settings.openTime || "--:--"} -{" "}
@@ -387,13 +387,13 @@ const StoreCard = ({ store, onEdit, onDelete, onToggleActive, toggleLoading }) =
         </div>
 
         {/* Footer */}
-        <div className="pt-3 border-t border-[#343434] flex items-center justify-between">
-          <p className="text-[#ababab] text-xs">
+        <div className="pt-3 border-t border-line flex items-center justify-between">
+          <p className="text-content-muted text-xs">
             Created:{" "}
             {formatInstant(store.createdAt, "monthDayYear")}
           </p>
           {store.settings?.currency && (
-            <span className="text-xs text-[#ababab] bg-[#262626] px-2 py-0.5 rounded">
+            <span className="text-xs text-content-muted bg-surface-input px-2 py-0.5 rounded">
               {store.settings.currency}
             </span>
           )}

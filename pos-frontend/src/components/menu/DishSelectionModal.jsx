@@ -169,18 +169,18 @@ const DishSelectionModal = ({ dish, selectedCategory, onClose, onAddToOrder }) =
       <div className="mb-4 space-y-2">
         {getToppingsPrice() > 0 && (
           <div className="flex items-center justify-between">
-            <span className="text-[#ababab]">Toppings:</span>
-            <span className="text-[#f5f5f5]">{formatVND(getToppingsPrice())}</span>
+            <span className="text-content-muted">Toppings:</span>
+            <span className="text-content">{formatVND(getToppingsPrice())}</span>
           </div>
         )}
 
         <div className="flex items-center justify-between">
-          <span className="text-[#ababab]">Quantity:</span>
-          <span className="text-[#f5f5f5]">×{quantity}</span>
+          <span className="text-content-muted">Quantity:</span>
+          <span className="text-content">×{quantity}</span>
         </div>
 
-        <div className="flex items-center justify-between border-t border-[#343434] pt-2">
-          <span className="text-lg font-medium text-[#ababab]">Total:</span>
+        <div className="flex items-center justify-between border-t border-line pt-2">
+          <span className="text-lg font-medium text-content-muted">Total:</span>
           <span className="text-2xl font-bold text-brand">
             {formatVND(totalPrice)}
           </span>
@@ -190,7 +190,7 @@ const DishSelectionModal = ({ dish, selectedCategory, onClose, onAddToOrder }) =
       <button
         onClick={handleAddToCart}
         disabled={!dish.isAvailable}
-        className="flex h-10 w-full items-center justify-center gap-3 rounded-lg bg-brand px-6 text-sm font-bold text-[#f5f5f5] transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex h-10 w-full items-center justify-center gap-3 rounded-lg bg-brand px-6 text-sm font-bold text-content transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
       >
         <FaShoppingCart size={16} />
         {dish.isAvailable ? 'Add to Cart' : 'Not Available'}
@@ -209,7 +209,7 @@ const DishSelectionModal = ({ dish, selectedCategory, onClose, onAddToOrder }) =
     >
         {/* Dish Image */}
         <div className="p-6 pb-4">
-          <div className="w-full h-48 rounded-lg  bg-[#2a2a2a] relative mb-4">
+          <div className="w-full h-48 rounded-lg  bg-surface-hover relative mb-4">
             <img 
               src={dish.image || defaultDishImage} 
               alt={dish.name}
@@ -234,9 +234,9 @@ const DishSelectionModal = ({ dish, selectedCategory, onClose, onAddToOrder }) =
 
           {/* Dish Info */}
           <div className="mb-4">
-            <h3 className="text-[#f5f5f5] text-2xl font-bold mb-2">{dish.name}</h3>
+            <h3 className="text-content text-2xl font-bold mb-2">{dish.name}</h3>
             {dish.note && (
-              <p className="text-[#ababab] text-sm leading-relaxed mb-3">
+              <p className="text-content-muted text-sm leading-relaxed mb-3">
                 {dish.note}
               </p>
             )}
@@ -251,7 +251,7 @@ const DishSelectionModal = ({ dish, selectedCategory, onClose, onAddToOrder }) =
         {/* Size Variants Selection */}
         {dish.hasSizeVariants && dish.sizeVariants?.length > 0 && (
           <div className="px-6 pb-4">
-            <h4 className="text-[#f5f5f5] font-semibold mb-3">Choose Size</h4>
+            <h4 className="text-content font-semibold mb-3">Choose Size</h4>
             <div className="grid grid-cols-2 gap-2">
               {dish.sizeVariants.map((variant, index) => {
                 const isSelected = selectedVariant?.size === variant.size;
@@ -263,18 +263,18 @@ const DishSelectionModal = ({ dish, selectedCategory, onClose, onAddToOrder }) =
                     onClick={() => handleVariantChange(variant)}
                     className={`relative h-10 px-4 rounded-lg text-left transition-all duration-200 border-2 ${
                       isSelected 
-                        ? 'bg-brand text-[#f5f5f5] border-brand shadow-lg' 
-                        : 'bg-[#262626] text-[#f5f5f5] border-[#343434] hover:border-brand hover:bg-[#343434]'
+                        ? 'bg-brand text-content border-brand shadow-lg' 
+                        : 'bg-surface-input text-content border-line hover:border-brand hover:bg-line'
                     }`}
                   >
                     {isDefault && (
-                      <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-[#1f1f1f]"></div>
+                      <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-surface-raised"></div>
                     )}
                     <div className="flex items-center flex-row justify-between">
                       <div className="flex flex-1">
                         <span className="font-bold text-lg">{variant.size}</span>
                         {isDefault && (
-                          <span className={`ml-2 text-xs ${isSelected ? 'text-[#f5f5f5]/70' : 'text-[#ababab]'}`}>
+                          <span className={`ml-2 text-xs ${isSelected ? 'text-content/70' : 'text-content-muted'}`}>
                             (Default)
                           </span>
                         )}
@@ -290,7 +290,7 @@ const DishSelectionModal = ({ dish, selectedCategory, onClose, onAddToOrder }) =
         {/* Toppings Selection Accordion */}
         {Object.keys(toppingsByCategory).length > 0 && (
           <div className="px-6 pb-4">
-            <h4 className="text-[#f5f5f5] font-semibold mb-3">Add Toppings (Optional)</h4>
+            <h4 className="text-content font-semibold mb-3">Add Toppings (Optional)</h4>
             <div className="space-y-2">
               {Object.entries(toppingsByCategory).map(([categoryName, toppings]) => {
                 const isExpanded = expandedCategories[categoryName];
@@ -299,38 +299,38 @@ const DishSelectionModal = ({ dish, selectedCategory, onClose, onAddToOrder }) =
                 ).length;
                 
                 return (
-                  <div key={categoryName} className="border border-[#343434] rounded-lg overflow-hidden">
+                  <div key={categoryName} className="border border-line rounded-lg overflow-hidden">
                     <button
                       onClick={() => toggleCategory(categoryName)}
-                      className="w-full h-10 px-4 bg-[#262626] hover:bg-[#343434] transition-colors flex items-center justify-between text-left"
+                      className="w-full h-10 px-4 bg-surface-input hover:bg-line transition-colors flex items-center justify-between text-left"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="text-[#f5f5f5] font-medium">{categoryName}</span>
+                        <span className="text-content font-medium">{categoryName}</span>
                         {categoryToppingsCount > 0 && (
-                          <span className="bg-brand text-[#f5f5f5] text-xs px-2 py-1 rounded-full font-medium">
+                          <span className="bg-brand text-content text-xs px-2 py-1 rounded-full font-medium">
                             {categoryToppingsCount} selected
                           </span>
                         )}
                       </div>
                       {isExpanded ? (
-                        <IoMdArrowUp className="text-[#ababab]" size={20} />
+                        <IoMdArrowUp className="text-content-muted" size={20} />
                       ) : (
-                        <IoMdArrowDown className="text-[#ababab]" size={20} />
+                        <IoMdArrowDown className="text-content-muted" size={20} />
                       )}
                     </button>
                     
                     {isExpanded && (
-                      <div className="bg-[#1f1f1f] border-t border-[#343434]">
+                      <div className="bg-surface-raised border-t border-line">
                         {toppings.filter(topping => topping.isAvailable).map((topping) => {
                           const quantity = selectedToppings[topping._id] || 0;
                           
                           return (
-                            <div key={topping._id} className="p-4 border-b border-[#343434] last:border-b-0">
+                            <div key={topping._id} className="p-4 border-b border-line last:border-b-0">
                               <div className="flex items-center justify-between mb-2">
                                 <div>
-                                  <h5 className="text-[#f5f5f5] font-medium">{topping.name}</h5>
+                                  <h5 className="text-content font-medium">{topping.name}</h5>
                                   {topping.description && (
-                                    <p className="text-[#ababab] text-sm">{topping.description}</p>
+                                    <p className="text-content-muted text-sm">{topping.description}</p>
                                   )}
                                   <p className="text-brand font-bold">{formatVND(topping.price)}</p>
                                 </div>
@@ -339,18 +339,18 @@ const DishSelectionModal = ({ dish, selectedCategory, onClose, onAddToOrder }) =
                                   <button
                                     onClick={() => handleToppingQuantityChange(topping._id, -1)}
                                     disabled={quantity <= 0}
-                                    className="h-10 w-10 rounded-lg bg-[#262626] text-brand hover:bg-[#343434] disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
+                                    className="h-10 w-10 rounded-lg bg-surface-input text-brand hover:bg-line disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
                                   >
                                     <MdRemove size={16} />
                                   </button>
                                   
-                                  <span className="text-[#f5f5f5] font-bold min-w-[30px] text-center">
+                                  <span className="text-content font-bold min-w-[30px] text-center">
                                     {quantity}
                                   </span>
                                   
                                   <button
                                     onClick={() => handleToppingQuantityChange(topping._id, 1)}
-                                    className="h-10 w-10 rounded-lg bg-[#262626] text-brand hover:bg-[#343434] transition-colors flex items-center justify-center"
+                                    className="h-10 w-10 rounded-lg bg-surface-input text-brand hover:bg-line transition-colors flex items-center justify-center"
                                   >
                                     <MdAdd size={16} />
                                   </button>
@@ -369,7 +369,7 @@ const DishSelectionModal = ({ dish, selectedCategory, onClose, onAddToOrder }) =
                         })}
                         
                         {toppings.filter(topping => topping.isAvailable).length === 0 && (
-                          <div className="p-4 text-center text-[#ababab]">
+                          <div className="p-4 text-center text-content-muted">
                             No available toppings in this category
                           </div>
                         )}
@@ -383,7 +383,7 @@ const DishSelectionModal = ({ dish, selectedCategory, onClose, onAddToOrder }) =
             {toppingsLoading && (
               <div className="text-center py-4">
                 <div className="inline-block w-6 h-6 border-2 border-brand border-t-transparent rounded-full animate-spin"></div>
-                <p className="text-[#ababab] text-sm mt-2">Loading toppings...</p>
+                <p className="text-content-muted text-sm mt-2">Loading toppings...</p>
               </div>
             )}
           </div>
@@ -391,21 +391,21 @@ const DishSelectionModal = ({ dish, selectedCategory, onClose, onAddToOrder }) =
 
         {/* Quantity Selection */}
         <div className="px-6 pb-4">
-          <h4 className="text-[#f5f5f5] font-semibold mb-3">Quantity</h4>
+          <h4 className="text-content font-semibold mb-3">Quantity</h4>
           <div className="flex items-center justify-center gap-4">
             <button
               onClick={() => handleQuantityChange(-1)}
               disabled={quantity <= 1}
-              className="h-10 w-10 rounded-lg bg-[#262626] text-brand hover:bg-[#343434] disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
+              className="h-10 w-10 rounded-lg bg-surface-input text-brand hover:bg-line disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
             >
               <MdRemove size={16} />
             </button>
-            <span className="text-[#f5f5f5] text-2xl font-bold min-w-[60px] text-center">
+            <span className="text-content text-2xl font-bold min-w-[60px] text-center">
               {quantity}
             </span>
             <button
               onClick={() => handleQuantityChange(1)}
-              className="h-10 w-10 rounded-lg bg-[#262626] text-brand hover:bg-[#343434] transition-colors flex items-center justify-center"
+              className="h-10 w-10 rounded-lg bg-surface-input text-brand hover:bg-line transition-colors flex items-center justify-center"
             >
               <MdAdd size={16} />
             </button>
@@ -414,16 +414,16 @@ const DishSelectionModal = ({ dish, selectedCategory, onClose, onAddToOrder }) =
 
         {/* Special Instructions */}
         <div className="px-6 pb-4">
-          <h4 className="text-[#f5f5f5] font-semibold mb-3">Special Instructions (Optional)</h4>
+          <h4 className="text-content font-semibold mb-3">Special Instructions (Optional)</h4>
           <textarea
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Any special requests or modifications..."
-            className="w-full p-3 rounded-lg bg-[#262626] text-[#f5f5f5] border border-[#343434] focus:border-brand focus:outline-none resize-none"
+            className="w-full p-3 rounded-lg bg-surface-input text-content border border-line focus:border-brand focus:outline-none resize-none"
             rows="3"
             maxLength={200}
           />
-          <p className="text-[#ababab] text-xs mt-1">
+          <p className="text-content-muted text-xs mt-1">
             {note.length}/200 characters
           </p>
         </div>

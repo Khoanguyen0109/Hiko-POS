@@ -79,14 +79,14 @@ const Header = () => {
   }, []);
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-40 flex justify-between items-center py-4 px-4 md:px-8 bg-[#1a1a1a]/95 backdrop-blur-sm border-b border-[#1a1a1a]">
+    <header ref={headerRef} className="sticky top-0 z-40 flex justify-between items-center py-4 px-4 md:px-8 bg-surface/95 backdrop-blur-sm border-b border-surface">
       <StoreSwitcher />
 
       {/* LOGGED USER DETAILS */}
       <div className="flex items-center gap-2 md:gap-4">
         {canManageStore(userData.role) && (
-          <div onClick={() => navigate("/dashboard")} className="bg-[#1f1f1f] rounded-[15px] p-2 md:p-3 cursor-pointer">
-            <MdDashboard className="text-[#f5f5f5] text-xl md:text-2xl" />
+          <div onClick={() => navigate("/dashboard")} className="bg-surface-raised rounded-[15px] p-2 md:p-3 cursor-pointer">
+            <MdDashboard className="text-content text-xl md:text-2xl" />
           </div>
         )}
         
@@ -94,19 +94,19 @@ const Header = () => {
         <div className="relative" ref={userMenuRef}>
           <div 
             onClick={toggleUserMenu}
-            className="flex items-center gap-2 md:gap-3 cursor-pointer bg-[#1f1f1f] rounded-[15px] p-2 md:p-3 hover:bg-[#262626] transition-colors"
+            className="flex items-center gap-2 md:gap-3 cursor-pointer bg-surface-raised rounded-[15px] p-2 md:p-3 hover:bg-surface-input transition-colors"
           >
-            <FaUserCircle className="text-[#f5f5f5] text-2xl md:text-4xl" />
+            <FaUserCircle className="text-content text-2xl md:text-4xl" />
             <div className="hidden lg:flex flex-col items-start">
-              <h1 className="text-md text-[#f5f5f5] font-semibold tracking-wide">
+              <h1 className="text-md text-content font-semibold tracking-wide">
                 {userData.name || "TEST USER"}
               </h1>
-              <p className="text-xs text-[#ababab] font-medium">
+              <p className="text-xs text-content-muted font-medium">
                 {userData.role || "Role"}
               </p>
             </div>
             <MdKeyboardArrowDown 
-              className={`text-[#f5f5f5] transition-transform duration-200 hidden md:block ${
+              className={`text-content transition-transform duration-200 hidden md:block ${
                 showUserMenu ? 'rotate-180' : ''
               }`}
               size={20}
@@ -115,40 +115,40 @@ const Header = () => {
 
           {/* Dropdown Menu */}
           {showUserMenu && (
-            <div className="absolute right-0 mt-2 w-56 bg-[#1f1f1f] rounded-lg border border-[#343434] shadow-xl z-50">
+            <div className="absolute right-0 mt-2 w-56 bg-surface-raised rounded-lg border border-line shadow-xl z-50">
               {/* User Info Header */}
-              <div className="px-4 py-3 border-b border-[#343434]">
-                <p className="text-[#f5f5f5] font-medium text-sm">Signed in as</p>
-                <p className="text-[#ababab] text-xs">{userData.email || "user@example.com"}</p>
+              <div className="px-4 py-3 border-b border-line">
+                <p className="text-content font-medium text-sm">Signed in as</p>
+                <p className="text-content-muted text-xs">{userData.email || "user@example.com"}</p>
               </div>
 
               {/* Menu Items */}
               <div className="py-2">
                 <button
                   onClick={() => handleMenuClick(ROUTES.ACCOUNT_SETTINGS)}
-                  className="w-full flex items-center gap-3 px-4 py-3 text-[#f5f5f5] hover:bg-[#262626] transition-colors text-left"
+                  className="w-full flex items-center gap-3 px-4 py-3 text-content hover:bg-surface-input transition-colors text-left"
                 >
-                  <MdPerson size={18} className="text-[#ababab]" />
+                  <MdPerson size={18} className="text-content-muted" />
                   <span className="text-sm">Account Settings</span>
                 </button>
                 
                 <button
                   onClick={() => handleMenuClick(ROUTES.SETTINGS)}
-                  className="w-full flex items-center gap-3 px-4 py-3 text-[#f5f5f5] hover:bg-[#262626] transition-colors text-left"
+                  className="w-full flex items-center gap-3 px-4 py-3 text-content hover:bg-surface-input transition-colors text-left"
                 >
-                  <MdSettings size={18} className="text-[#ababab]" />
+                  <MdSettings size={18} className="text-content-muted" />
                   <span className="text-sm">Settings</span>
                 </button>
               </div>
 
               {/* Divider */}
-              <div className="border-t border-[#343434]"></div>
+              <div className="border-t border-line"></div>
 
               {/* Logout Button */}
               <div className="py-2">
                 <button
                   onClick={handleLogout}
-                  className="w-full flex items-center gap-3 px-4 py-3 text-red-400 hover:bg-[#262626] transition-colors text-left"
+                  className="w-full flex items-center gap-3 px-4 py-3 text-red-400 hover:bg-surface-input transition-colors text-left"
                 >
                   <IoLogOut size={18} />
                   <span className="text-sm">Sign Out</span>

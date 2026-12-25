@@ -50,7 +50,7 @@ const OrderAddItemsModal = ({ onClose, onAddItem }) => {
   };
 
   const title = (
-    <h2 className="flex items-center gap-2 text-base font-semibold text-[#f5f5f5]">
+    <h2 className="flex items-center gap-2 text-base font-semibold text-content">
       <MdRestaurantMenu size={20} />
       Add items to order
     </h2>
@@ -66,13 +66,13 @@ const OrderAddItemsModal = ({ onClose, onAddItem }) => {
         bodyClassName="flex min-h-0 flex-1 flex-col p-0"
       >
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="flex shrink-0 gap-1.5 overflow-x-auto border-b border-[#343434] px-3 py-2">
+          <div className="flex shrink-0 gap-1.5 overflow-x-auto border-b border-line px-3 py-2">
             <button
               onClick={() => setSelectedCategory("all")}
               className={`px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                 selectedCategory === "all"
-                  ? "bg-brand text-[#f5f5f5]"
-                  : "bg-[#262626] text-[#ababab] hover:bg-[#343434] hover:text-[#f5f5f5]"
+                  ? "bg-brand text-content"
+                  : "bg-surface-input text-content-muted hover:bg-line hover:text-content"
               }`}
             >
               All
@@ -83,8 +83,8 @@ const OrderAddItemsModal = ({ onClose, onAddItem }) => {
                 onClick={() => setSelectedCategory(cat)}
                 className={`px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                   selectedCategory?._id === cat._id
-                    ? "bg-brand text-[#f5f5f5]"
-                    : "bg-[#262626] text-[#ababab] hover:bg-[#343434] hover:text-[#f5f5f5]"
+                    ? "bg-brand text-content"
+                    : "bg-surface-input text-content-muted hover:bg-line hover:text-content"
                 }`}
               >
                 {cat.name}
@@ -95,8 +95,8 @@ const OrderAddItemsModal = ({ onClose, onAddItem }) => {
               onClick={() => setSelectedCategory(POS_TOPPING_CATEGORY)}
               className={`px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                 isToppingCategory
-                  ? "bg-brand text-[#f5f5f5]"
-                  : "bg-[#262626] text-[#ababab] hover:bg-[#343434] hover:text-[#f5f5f5]"
+                  ? "bg-brand text-content"
+                  : "bg-surface-input text-content-muted hover:bg-line hover:text-content"
               }`}
             >
               Topping
@@ -106,7 +106,7 @@ const OrderAddItemsModal = ({ onClose, onAddItem }) => {
           <div className="flex-1 overflow-y-auto p-3">
             {isToppingCategory ? (
               toppings.length === 0 ? (
-                <div className="text-center py-8 text-[#ababab]">
+                <div className="text-center py-8 text-content-muted">
                   <MdRestaurantMenu size={36} className="mx-auto mb-2 opacity-50" />
                   <p className="text-sm">No available toppings</p>
                 </div>
@@ -117,9 +117,9 @@ const OrderAddItemsModal = ({ onClose, onAddItem }) => {
                       key={topping._id}
                       type="button"
                       onClick={() => handleToppingClick(topping)}
-                      className="flex flex-col p-2 rounded-lg bg-[#262626] border border-[#343434] hover:border-brand hover:bg-[#2a2a2a] transition-colors text-left"
+                      className="flex flex-col p-2 rounded-lg bg-surface-input border border-line hover:border-brand hover:bg-surface-hover transition-colors text-left"
                     >
-                      <h3 className="text-[#f5f5f5] font-medium text-xs line-clamp-2 leading-tight">
+                      <h3 className="text-content font-medium text-xs line-clamp-2 leading-tight">
                         {topping.name}
                       </h3>
                       <p className="text-brand text-xs font-bold mt-1">
@@ -130,7 +130,7 @@ const OrderAddItemsModal = ({ onClose, onAddItem }) => {
                 </div>
               )
             ) : filteredDishes.length === 0 ? (
-              <div className="text-center py-8 text-[#ababab]">
+              <div className="text-center py-8 text-content-muted">
                 <MdRestaurantMenu size={36} className="mx-auto mb-2 opacity-50" />
                 <p className="text-sm">No available dishes</p>
               </div>
@@ -142,9 +142,9 @@ const OrderAddItemsModal = ({ onClose, onAddItem }) => {
                     type="button"
                     onClick={() => handleDishClick(dish)}
                     disabled={!dish.isAvailable}
-                    className="flex flex-col p-2 rounded-lg bg-[#262626] border border-[#343434] hover:border-brand hover:bg-[#2a2a2a] transition-colors text-left disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex flex-col p-2 rounded-lg bg-surface-input border border-line hover:border-brand hover:bg-surface-hover transition-colors text-left disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <div className="w-full aspect-square rounded-md bg-[#343434] mb-1.5 overflow-hidden">
+                    <div className="w-full aspect-square rounded-md bg-line mb-1.5 overflow-hidden">
                       <img
                         src={dish.image || defaultDishImage}
                         alt={dish.name}
@@ -154,7 +154,7 @@ const OrderAddItemsModal = ({ onClose, onAddItem }) => {
                         }}
                       />
                     </div>
-                    <h3 className="text-[#f5f5f5] font-medium text-xs line-clamp-2 leading-tight">
+                    <h3 className="text-content font-medium text-xs line-clamp-2 leading-tight">
                       {dish.name}
                     </h3>
                   </button>

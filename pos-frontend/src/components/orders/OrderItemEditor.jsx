@@ -17,8 +17,8 @@ const OrderItemEditor = ({ item, index, onQuantityChange, onRemove }) => {
   const itemPrice = item.price ?? pricePerQty * item.quantity;
 
   return (
-    <div className="flex items-start gap-4 p-4 bg-[#262626] rounded-lg border border-[#343434]">
-      <div className="w-16 h-16 bg-[#343434] rounded-lg flex-shrink-0 flex items-center justify-center">
+    <div className="flex items-start gap-4 p-4 bg-surface-input rounded-lg border border-line">
+      <div className="w-16 h-16 bg-line rounded-lg flex-shrink-0 flex items-center justify-center">
         {item.image ? (
           <img
             src={item.image}
@@ -29,33 +29,33 @@ const OrderItemEditor = ({ item, index, onQuantityChange, onRemove }) => {
             }}
           />
         ) : (
-          <MdReceipt className="text-[#ababab]" size={24} />
+          <MdReceipt className="text-content-muted" size={24} />
         )}
       </div>
 
       <div className="flex-1 min-w-0">
         <div className="flex justify-between items-start gap-2">
           <div>
-            <h3 className="text-[#f5f5f5] font-medium">{item.name}</h3>
+            <h3 className="text-content font-medium">{item.name}</h3>
             {item.category && (
-              <p className="text-[#ababab] text-xs">{item.category}</p>
+              <p className="text-content-muted text-xs">{item.category}</p>
             )}
           </div>
           <div className="text-right flex-shrink-0">
             <p className="text-brand font-semibold">{formatVND(itemPrice)}</p>
-            <p className="text-[#ababab] text-xs">
+            <p className="text-content-muted text-xs">
               {formatVND(pricePerQty)} × {item.quantity}
             </p>
           </div>
         </div>
 
         {(item.variant || (item.toppings && item.toppings.length > 0)) && (
-          <div className="mt-2 pt-2 border-t border-[#343434] space-y-1">
+          <div className="mt-2 pt-2 border-t border-line space-y-1">
             {item.variant?.size && (
-              <p className="text-[#ababab] text-xs">Size: {item.variant.size}</p>
+              <p className="text-content-muted text-xs">Size: {item.variant.size}</p>
             )}
             {item.toppings?.length > 0 && (
-              <p className="text-[#ababab] text-xs">
+              <p className="text-content-muted text-xs">
                 Toppings: {item.toppings.map((t) => t.name).join(", ")}
               </p>
             )}
@@ -63,27 +63,27 @@ const OrderItemEditor = ({ item, index, onQuantityChange, onRemove }) => {
         )}
 
         {item.note && (
-          <p className="mt-2 text-[#ababab] text-xs">Note: {item.note}</p>
+          <p className="mt-2 text-content-muted text-xs">Note: {item.note}</p>
         )}
 
         <div className="flex items-center gap-3 mt-3">
-          <div className="flex items-center gap-2 bg-[#1f1f1f] rounded-lg p-1 border border-[#343434]">
+          <div className="flex items-center gap-2 bg-surface-raised rounded-lg p-1 border border-line">
             <button
               type="button"
               onClick={handleDecrement}
               disabled={item.quantity <= 1}
-              className="h-8 w-8 rounded-md bg-[#262626] text-brand hover:bg-[#343434] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center transition-colors"
+              className="h-8 w-8 rounded-md bg-surface-input text-brand hover:bg-line disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center transition-colors"
               aria-label="Decrease quantity"
             >
               <MdRemove size={16} />
             </button>
-            <span className="text-[#f5f5f5] font-semibold min-w-[28px] text-center text-sm">
+            <span className="text-content font-semibold min-w-[28px] text-center text-sm">
               {item.quantity}
             </span>
             <button
               type="button"
               onClick={handleIncrement}
-              className="h-8 w-8 rounded-md bg-[#262626] text-brand hover:bg-[#343434] flex items-center justify-center transition-colors"
+              className="h-8 w-8 rounded-md bg-surface-input text-brand hover:bg-line flex items-center justify-center transition-colors"
               aria-label="Increase quantity"
             >
               <MdAdd size={16} />

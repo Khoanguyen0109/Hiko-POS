@@ -70,7 +70,7 @@ const BottomNav = ({ moreOpen, onMoreOpen, onMoreClose }) => {
   return (
     <>
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#343434] bg-[#1a1a1a]/95 backdrop-blur-sm lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur-sm lg:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
         aria-label="Main navigation"
       >
@@ -87,7 +87,7 @@ const BottomNav = ({ moreOpen, onMoreOpen, onMoreClose }) => {
                 className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 py-2 text-[11px] font-medium transition-colors ${
                   active
                     ? "text-brand"
-                    : "text-[#ababab] hover:text-[#f5f5f5]"
+                    : "text-content-muted hover:text-content"
                 }`}
                 aria-current={active ? "page" : undefined}
               >
@@ -103,7 +103,7 @@ const BottomNav = ({ moreOpen, onMoreOpen, onMoreClose }) => {
             className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 py-2 text-[11px] font-medium transition-colors ${
               moreActive
                 ? "text-brand"
-                : "text-[#ababab] hover:text-[#f5f5f5]"
+                : "text-content-muted hover:text-content"
             }`}
             aria-expanded={moreOpen}
             aria-haspopup="dialog"

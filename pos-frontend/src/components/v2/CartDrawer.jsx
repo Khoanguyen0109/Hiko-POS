@@ -56,31 +56,31 @@ const CartDrawer = ({ isOpen, onClose }) => {
         role="dialog"
         aria-modal="true"
         aria-label="Cart"
-        className="absolute inset-x-0 bottom-0 flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden rounded-t-2xl border border-[#343434] bg-[#1a1a1a] shadow-2xl"
+        className="absolute inset-x-0 bottom-0 flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-2xl"
       >
-        <div className="shrink-0 border-b border-[#343434]">
+        <div className="shrink-0 border-b border-line">
           <div className="relative flex justify-center px-3 pt-3 pb-1">
             <div className="h-1 w-10 rounded-full bg-[#555]" aria-hidden="true" />
             <button
               type="button"
               onClick={requestClose}
-              className="absolute right-2 top-1.5 rounded-lg p-2 text-[#ababab] hover:bg-[#262626] hover:text-[#f5f5f5]"
+              className="absolute right-2 top-1.5 rounded-lg p-2 text-content-muted hover:bg-surface-input hover:text-content"
               aria-label="Close"
             >
               <MdClose size={20} />
             </button>
           </div>
           <div className="px-4 pb-2">
-            <h2 className="text-base font-semibold text-[#f5f5f5]">Cart</h2>
+            <h2 className="text-base font-semibold text-content">Cart</h2>
           </div>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto scrollbar-hide">
           <CustomerLookup />
           <RewardSelector />
-          <hr className="border-[#2a2a2a] border-t-2" />
+          <hr className="border-surface-hover border-t-2" />
           <CartInfo />
-          <hr className="border-[#2a2a2a] border-t-2" />
+          <hr className="border-surface-hover border-t-2" />
           <Bill
             ref={billRef}
             inDrawer
@@ -90,7 +90,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
         </div>
 
         <div
-          className="shrink-0 border-t border-[#343434] bg-[#1a1a1a] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+          className="shrink-0 border-t border-line bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         >
           {v2UiEnabled ? (
             <>
@@ -108,7 +108,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
               <button
                 type="button"
                 onClick={() => billRef.current?.handlePrintReceipt()}
-                className="min-h-[48px] rounded-lg bg-[#025cca] px-4 py-3 text-base font-semibold text-[#f5f5f5] transition-colors hover:bg-[#0248a3]"
+                className="min-h-[48px] rounded-lg bg-[#025cca] px-4 py-3 text-base font-semibold text-content transition-colors hover:bg-[#0248a3]"
               >
                 Print Receipt
               </button>
@@ -116,7 +116,7 @@ const CartDrawer = ({ isOpen, onClose }) => {
                 type="button"
                 onClick={() => billRef.current?.handlePlaceOrder()}
                 disabled={cartEmpty || loading}
-                className="min-h-[48px] rounded-lg bg-brand px-4 py-3 text-base font-semibold text-[#f5f5f5] transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-[48px] rounded-lg bg-brand px-4 py-3 text-base font-semibold text-content transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {loading ? "Placing Order..." : "Place Order"}
               </button>

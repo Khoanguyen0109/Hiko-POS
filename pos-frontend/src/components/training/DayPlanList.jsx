@@ -20,8 +20,8 @@ const DayPlanList = ({ day, startDate, canToggle, onToggle }) => {
 
   return (
     <div className="space-y-3">
-      <div className="space-y-3 rounded-xl border border-[#343434] bg-[#262626] p-4">
-        <p className="text-xs text-[#ababab]">
+      <div className="space-y-3 rounded-xl border border-line bg-surface-input p-4">
+        <p className="text-xs text-content-muted">
           {startDate
             ? `Started ${formatCalendarDay(startDate, "weekdayMonthDayYear")}${
                 day.currentDay ? ` · Day ${day.currentDay} today` : ""

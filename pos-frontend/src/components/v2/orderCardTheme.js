@@ -81,7 +81,7 @@ export const ITEM_CATEGORY_COLORS = {
     label: "Food",
   },
   default: {
-    chip: "bg-[#343434] text-[#ababab] border border-[#4a4a4a]",
+    chip: "bg-line text-content-muted border border-[#4a4a4a]",
     label: "Item",
   },
 };

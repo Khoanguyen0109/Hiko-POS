@@ -146,17 +146,17 @@ const RewardPrograms = () => {
   }, [deleteRewardProgram]);
 
   return (
-    <div className="bg-[#1f1f1f] min-h-screen pb-20">
+    <div className="bg-surface-raised min-h-screen pb-20">
       <div className="p-4 md:p-6 space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between flex-wrap gap-3">
-          <h1 className="text-[#f5f5f5] text-2xl font-bold flex items-center gap-2">
+          <h1 className="text-content text-2xl font-bold flex items-center gap-2">
             <MdCardGiftcard className="text-brand" size={28} />
             Reward Programs
           </h1>
           <button
             onClick={openCreate}
-            className="flex items-center gap-2 bg-brand text-[#f5f5f5] px-4 py-2 rounded-lg text-sm font-semibold hover:bg-brand-hover transition-colors"
+            className="flex items-center gap-2 bg-brand text-content px-4 py-2 rounded-lg text-sm font-semibold hover:bg-brand-hover transition-colors"
           >
             <MdAdd size={18} />
             New Program
@@ -167,7 +167,7 @@ const RewardPrograms = () => {
         {programsLoading && (
           <div className="text-center py-12">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-brand mx-auto mb-3" />
-            <p className="text-[#ababab] text-sm">Loading programs…</p>
+            <p className="text-content-muted text-sm">Loading programs…</p>
           </div>
         )}
 
@@ -176,12 +176,12 @@ const RewardPrograms = () => {
           <div className="text-center py-16">
             <MdCardGiftcard
               size={48}
-              className="text-[#6a6a6a] mx-auto mb-3"
+              className="text-content-subtle mx-auto mb-3"
             />
-            <p className="text-[#ababab] text-lg font-medium">
+            <p className="text-content-muted text-lg font-medium">
               No reward programs yet
             </p>
-            <p className="text-[#6a6a6a] text-sm mt-1">
+            <p className="text-content-subtle text-sm mt-1">
               Create one to start rewarding your customers.
             </p>
           </div>
@@ -192,7 +192,7 @@ const RewardPrograms = () => {
           {programs.map((p) => (
             <div
               key={p._id}
-              className="bg-[#262626] rounded-xl border border-[#343434] p-4 flex flex-col gap-3"
+              className="bg-surface-input rounded-xl border border-line p-4 flex flex-col gap-3"
             >
               {/* Top row */}
               <div className="flex items-start justify-between">
@@ -201,10 +201,10 @@ const RewardPrograms = () => {
                     {p.type === REWARD_PROGRAM_TYPE.FREE_DISH ? "🍜" : "🎫"}
                   </span>
                   <div className="min-w-0">
-                    <h3 className="text-[#f5f5f5] font-semibold text-sm truncate">
+                    <h3 className="text-content font-semibold text-sm truncate">
                       {p.name}
                     </h3>
-                    <p className="text-[#ababab] text-xs capitalize">
+                    <p className="text-content-muted text-xs capitalize">
                       {p.type?.replace("_", " ")}
                     </p>
                   </div>
@@ -230,32 +230,32 @@ const RewardPrograms = () => {
 
               {/* Details */}
               <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="bg-[#1f1f1f] rounded-lg px-3 py-2">
-                  <p className="text-[#6a6a6a]">Threshold</p>
-                  <p className="text-[#f5f5f5] font-bold">
+                <div className="bg-surface-raised rounded-lg px-3 py-2">
+                  <p className="text-content-subtle">Threshold</p>
+                  <p className="text-content font-bold">
                     {p.dishThreshold} dishes
                   </p>
                 </div>
                 {p.type === REWARD_PROGRAM_TYPE.PERCENTAGE_DISCOUNT && (
-                  <div className="bg-[#1f1f1f] rounded-lg px-3 py-2">
-                    <p className="text-[#6a6a6a]">Discount</p>
+                  <div className="bg-surface-raised rounded-lg px-3 py-2">
+                    <p className="text-content-subtle">Discount</p>
                     <p className="text-brand font-bold">
                       {p.discountPercent}%
                     </p>
                   </div>
                 )}
                 {p.type === REWARD_PROGRAM_TYPE.FREE_DISH && (
-                  <div className="bg-[#1f1f1f] rounded-lg px-3 py-2">
-                    <p className="text-[#6a6a6a]">Max Value</p>
+                  <div className="bg-surface-raised rounded-lg px-3 py-2">
+                    <p className="text-content-subtle">Max Value</p>
                     <p className="text-brand font-bold">
                       {p.maxFreeDishValue || "—"}
                     </p>
                   </div>
                 )}
                 {p.cycleLength && (
-                  <div className="bg-[#1f1f1f] rounded-lg px-3 py-2">
-                    <p className="text-[#6a6a6a]">Cycle</p>
-                    <p className="text-[#f5f5f5] font-bold">
+                  <div className="bg-surface-raised rounded-lg px-3 py-2">
+                    <p className="text-content-subtle">Cycle</p>
+                    <p className="text-content font-bold">
                       {p.cycleLength} dishes
                     </p>
                   </div>
@@ -267,7 +267,7 @@ const RewardPrograms = () => {
                   {p.eligibleCategories.map((cat) => (
                     <span
                       key={cat._id || cat}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#1f1f1f] text-[#ababab] border border-[#343434]"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-surface-raised text-content-muted border border-line"
                     >
                       {cat.color && (
                         <span
@@ -282,28 +282,28 @@ const RewardPrograms = () => {
               )}
 
               {p.description && (
-                <p className="text-[#6a6a6a] text-xs line-clamp-2">
+                <p className="text-content-subtle text-xs line-clamp-2">
                   {p.description}
                 </p>
               )}
 
               {/* Actions */}
-              <div className="flex items-center gap-2 mt-auto pt-2 border-t border-[#343434]">
+              <div className="flex items-center gap-2 mt-auto pt-2 border-t border-line">
                 <button
                   onClick={() => openEdit(p)}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium text-[#ababab] hover:bg-[#343434] hover:text-[#f5f5f5] transition-colors"
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium text-content-muted hover:bg-line hover:text-content transition-colors"
                 >
                   <MdEdit size={14} /> Edit
                 </button>
                 <button
                   onClick={() => handleDelete(p._id)}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium text-[#ababab] hover:bg-red-500/10 hover:text-red-400 transition-colors"
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium text-content-muted hover:bg-red-500/10 hover:text-red-400 transition-colors"
                 >
                   <MdDelete size={14} /> Delete
                 </button>
                 <span
                   className={`ml-auto text-[10px] font-semibold uppercase tracking-wide ${
-                    p.isActive !== false ? "text-green-400" : "text-[#6a6a6a]"
+                    p.isActive !== false ? "text-green-400" : "text-content-subtle"
                   }`}
                 >
                   {p.isActive !== false ? "Active" : "Inactive"}
@@ -325,7 +325,7 @@ const RewardPrograms = () => {
         >
           <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-[#ababab] text-xs mb-1.5">
+                <label className="block text-content-muted text-xs mb-1.5">
                   Name
                 </label>
                 <input
@@ -333,12 +333,12 @@ const RewardPrograms = () => {
                   required
                   value={form.name}
                   onChange={handleChange}
-                  className="w-full bg-[#1f1f1f] border border-[#343434] rounded-lg px-3 py-2 text-[#f5f5f5] text-sm focus:outline-none focus:border-brand"
+                  className="w-full bg-surface-raised border border-line rounded-lg px-3 py-2 text-content text-sm focus:outline-none focus:border-brand"
                 />
               </div>
 
               <div>
-                <label className="block text-[#ababab] text-xs mb-1.5">
+                <label className="block text-content-muted text-xs mb-1.5">
                   Description
                 </label>
                 <textarea
@@ -346,19 +346,19 @@ const RewardPrograms = () => {
                   rows={2}
                   value={form.description}
                   onChange={handleChange}
-                  className="w-full bg-[#1f1f1f] border border-[#343434] rounded-lg px-3 py-2 text-[#f5f5f5] text-sm focus:outline-none focus:border-brand resize-none"
+                  className="w-full bg-surface-raised border border-line rounded-lg px-3 py-2 text-content text-sm focus:outline-none focus:border-brand resize-none"
                 />
               </div>
 
               <div>
-                <label className="block text-[#ababab] text-xs mb-1.5">
+                <label className="block text-content-muted text-xs mb-1.5">
                   Type
                 </label>
                 <select
                   name="type"
                   value={form.type}
                   onChange={handleChange}
-                  className="w-full bg-[#1f1f1f] border border-[#343434] rounded-lg px-3 py-2 text-[#f5f5f5] text-sm focus:outline-none focus:border-brand"
+                  className="w-full bg-surface-raised border border-line rounded-lg px-3 py-2 text-content text-sm focus:outline-none focus:border-brand"
                 >
                   {toOptions(REWARD_PROGRAM_TYPE_LABEL).map(({ value, label }) => (
                     <option key={value} value={value}>{label}</option>
@@ -367,14 +367,14 @@ const RewardPrograms = () => {
               </div>
 
               <div>
-                <label className="block text-[#ababab] text-xs mb-1.5">
+                <label className="block text-content-muted text-xs mb-1.5">
                   Eligible Categories
                 </label>
-                <p className="text-[#6a6a6a] text-[11px] mb-2">
+                <p className="text-content-subtle text-[11px] mb-2">
                   Leave empty to count all dishes. Select categories to only
                   count dishes from those categories.
                 </p>
-                <div className="flex flex-wrap gap-2 p-2 bg-[#1f1f1f] border border-[#343434] rounded-lg min-h-[40px]">
+                <div className="flex flex-wrap gap-2 p-2 bg-surface-raised border border-line rounded-lg min-h-[40px]">
                   {categories.map((cat) => {
                     const isSelected = form.eligibleCategories.includes(
                       cat._id
@@ -395,8 +395,8 @@ const RewardPrograms = () => {
                         }
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                           isSelected
-                            ? "bg-brand text-[#f5f5f5]"
-                            : "bg-[#262626] text-[#ababab] hover:bg-[#343434]"
+                            ? "bg-brand text-content"
+                            : "bg-surface-input text-content-muted hover:bg-line"
                         }`}
                       >
                         <span
@@ -408,7 +408,7 @@ const RewardPrograms = () => {
                     );
                   })}
                   {categories.length === 0 && (
-                    <span className="text-[#6a6a6a] text-xs">
+                    <span className="text-content-subtle text-xs">
                       No categories available
                     </span>
                   )}
@@ -417,7 +417,7 @@ const RewardPrograms = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[#ababab] text-xs mb-1.5">
+                  <label className="block text-content-muted text-xs mb-1.5">
                     Dish Threshold
                   </label>
                   <input
@@ -427,12 +427,12 @@ const RewardPrograms = () => {
                     min={1}
                     value={form.dishThreshold}
                     onChange={handleChange}
-                    className="w-full bg-[#1f1f1f] border border-[#343434] rounded-lg px-3 py-2 text-[#f5f5f5] text-sm focus:outline-none focus:border-brand"
+                    className="w-full bg-surface-raised border border-line rounded-lg px-3 py-2 text-content text-sm focus:outline-none focus:border-brand"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[#ababab] text-xs mb-1.5">
+                  <label className="block text-content-muted text-xs mb-1.5">
                     Cycle Length
                   </label>
                   <input
@@ -442,12 +442,12 @@ const RewardPrograms = () => {
                     value={form.cycleLength}
                     onChange={handleChange}
                     placeholder="Same as threshold"
-                    className="w-full bg-[#1f1f1f] border border-[#343434] rounded-lg px-3 py-2 text-[#f5f5f5] text-sm focus:outline-none focus:border-brand placeholder-[#4a4a4a]"
+                    className="w-full bg-surface-raised border border-line rounded-lg px-3 py-2 text-content text-sm focus:outline-none focus:border-brand placeholder-[#4a4a4a]"
                   />
                 </div>
               </div>
 
-              <p className="text-[#6a6a6a] text-[11px] -mt-2">
+              <p className="text-content-subtle text-[11px] -mt-2">
                 Cycle length controls how often this reward repeats. Set the same
                 value on linked programs to prevent double-triggering. Leave empty
                 if this program is standalone.
@@ -456,7 +456,7 @@ const RewardPrograms = () => {
               <div className="grid grid-cols-2 gap-3">
                 {form.type === REWARD_PROGRAM_TYPE.PERCENTAGE_DISCOUNT && (
                   <div>
-                    <label className="block text-[#ababab] text-xs mb-1.5">
+                    <label className="block text-content-muted text-xs mb-1.5">
                       Discount %
                     </label>
                     <input
@@ -467,14 +467,14 @@ const RewardPrograms = () => {
                       max={100}
                       value={form.discountPercent}
                       onChange={handleChange}
-                      className="w-full bg-[#1f1f1f] border border-[#343434] rounded-lg px-3 py-2 text-[#f5f5f5] text-sm focus:outline-none focus:border-brand"
+                      className="w-full bg-surface-raised border border-line rounded-lg px-3 py-2 text-content text-sm focus:outline-none focus:border-brand"
                     />
                   </div>
                 )}
 
                 {form.type === REWARD_PROGRAM_TYPE.FREE_DISH && (
                   <div>
-                    <label className="block text-[#ababab] text-xs mb-1.5">
+                    <label className="block text-content-muted text-xs mb-1.5">
                       Max Value (opt.)
                     </label>
                     <input
@@ -483,14 +483,14 @@ const RewardPrograms = () => {
                       min={0}
                       value={form.maxFreeDishValue}
                       onChange={handleChange}
-                      className="w-full bg-[#1f1f1f] border border-[#343434] rounded-lg px-3 py-2 text-[#f5f5f5] text-sm focus:outline-none focus:border-brand"
+                      className="w-full bg-surface-raised border border-line rounded-lg px-3 py-2 text-content text-sm focus:outline-none focus:border-brand"
                     />
                   </div>
                 )}
               </div>
 
               <div>
-                <label className="block text-[#ababab] text-xs mb-1.5">
+                <label className="block text-content-muted text-xs mb-1.5">
                   Priority
                 </label>
                 <input
@@ -499,7 +499,7 @@ const RewardPrograms = () => {
                   min={0}
                   value={form.priority}
                   onChange={handleChange}
-                  className="w-full bg-[#1f1f1f] border border-[#343434] rounded-lg px-3 py-2 text-[#f5f5f5] text-sm focus:outline-none focus:border-brand"
+                  className="w-full bg-surface-raised border border-line rounded-lg px-3 py-2 text-content text-sm focus:outline-none focus:border-brand"
                 />
               </div>
 
@@ -507,14 +507,14 @@ const RewardPrograms = () => {
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-[#ababab] hover:bg-[#343434] transition-colors"
+                  className="px-4 py-2 rounded-lg text-sm font-medium text-content-muted hover:bg-line transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 rounded-lg text-sm font-semibold bg-brand text-[#f5f5f5] hover:bg-brand-hover transition-colors disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg text-sm font-semibold bg-brand text-content hover:bg-brand-hover transition-colors disabled:opacity-50"
                 >
                   {submitting
                     ? "Saving…"

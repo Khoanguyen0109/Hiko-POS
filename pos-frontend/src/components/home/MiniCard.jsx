@@ -4,20 +4,20 @@ import { formatVND } from '@/shared/lib/money';
 const CHANGE_COLOR = {
   up: "text-green-400",
   down: "text-red-400",
-  flat: "text-[#ababab]",
+  flat: "text-content-muted",
 };
 
 const MiniCard = ({title, icon, number, change}) => {
   const isLoading = number === "...";
   
   return (
-    <div className='bg-[#1a1a1a] py-4 sm:py-5 px-4 sm:px-5 rounded-lg w-full sm:w-[50%]'>
+    <div className='bg-surface py-4 sm:py-5 px-4 sm:px-5 rounded-lg w-full sm:w-[50%]'>
         <div className='flex items-start justify-between'>
-            <h1 className='text-[#f5f5f5] text-base sm:text-lg font-semibold tracking-wide'>{title}</h1>
-            <button className={`${title === "Total Earnings" ? "bg-[#02ca3a]" : "bg-brand"} p-2 sm:p-3 rounded-lg text-[#f5f5f5] text-xl sm:text-2xl`}>{icon}</button>
+            <h1 className='text-content text-base sm:text-lg font-semibold tracking-wide'>{title}</h1>
+            <button className={`${title === "Total Earnings" ? "bg-[#02ca3a]" : "bg-brand"} p-2 sm:p-3 rounded-lg text-content text-xl sm:text-2xl`}>{icon}</button>
         </div>
         <div>
-            <h1 className='text-[#f5f5f5] text-2xl sm:text-3xl lg:text-4xl font-bold mt-3 sm:mt-5'>
+            <h1 className='text-content text-2xl sm:text-3xl lg:text-4xl font-bold mt-3 sm:mt-5'>
               {isLoading ? (
                 <span className="animate-pulse">Loading...</span>
               ) : title === "Total Earnings" ? (
@@ -29,7 +29,7 @@ const MiniCard = ({title, icon, number, change}) => {
             {change ? (
               <p className={`mt-1 text-sm font-semibold ${CHANGE_COLOR[change.direction]}`}>
                 {change.text}
-                <span className="ml-1 font-normal text-[#ababab]">vs yesterday</span>
+                <span className="ml-1 font-normal text-content-muted">vs yesterday</span>
               </p>
             ) : null}
         </div>

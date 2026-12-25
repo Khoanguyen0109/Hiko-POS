@@ -15,5 +15,5 @@ export const toPercent = (value, total) => {
 export const STORE_ROLE_BADGE_CLASSES = {
   [STORE_ROLE.OWNER]: "bg-yellow-500/15 text-yellow-400 border-yellow-700",
   [STORE_ROLE.MANAGER]: "bg-blue-500/15 text-blue-400 border-blue-700",
-  [STORE_ROLE.STAFF]: "bg-[#343434] text-[#ababab] border-[#3a3a3a]",
+  [STORE_ROLE.STAFF]: "bg-line text-content-muted border-line-strong",
 };

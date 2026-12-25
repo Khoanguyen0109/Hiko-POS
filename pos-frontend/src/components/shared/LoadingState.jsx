@@ -21,7 +21,7 @@ const LoadingState = ({
       className={`animate-spin rounded-full border-b-2 border-brand ${SPINNER_SIZES[size]} ${centered ? "mx-auto mb-4" : ""}`}
     />
     {message ? (
-      <p className={`text-[#ababab] ${centered ? "" : "ml-3"}`}>{message}</p>
+      <p className={`text-content-muted ${centered ? "" : "ml-3"}`}>{message}</p>
     ) : null}
   </div>
 );

@@ -38,8 +38,8 @@ const HomeHeader = () => {
         className="text-left"
         aria-label={`${greeting}, ${displayName}`}
       >
-        <p className="text-sm text-[#ababab]">{greeting}</p>
-        <h1 className="text-2xl font-semibold text-[#f5f5f5]">{displayName}</h1>
+        <p className="text-sm text-content-muted">{greeting}</p>
+        <h1 className="text-2xl font-semibold text-content">{displayName}</h1>
       </button>
 
       {v2UiEnabled ? (

@@ -7,13 +7,13 @@ const TrainingCheckRow = ({ item, disabled = false, locked = false, onToggle, ne
   const subItems = item.subItems || [];
 
   const checkbox = locked ? (
-    <span className="flex h-7 w-7 items-center justify-center text-[#6a6a6a]" aria-hidden="true">
+    <span className="flex h-7 w-7 items-center justify-center text-content-subtle" aria-hidden="true">
       <MdLock size={18} />
     </span>
   ) : (
     <span
       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${
-        isChecked ? "border-brand bg-brand text-[#f5f5f5]" : "border-[#4a4a4a] bg-[#1f1f1f]"
+        isChecked ? "border-brand bg-brand text-content" : "border-[#4a4a4a] bg-surface-raised"
       } ${disabled ? "opacity-50" : ""}`}
       aria-hidden="true"
     >
@@ -27,18 +27,18 @@ const TrainingCheckRow = ({ item, disabled = false, locked = false, onToggle, ne
       <span className="min-w-0 flex-1 py-1 text-left">
         <span
           className={`block text-sm font-medium ${
-            isChecked && !locked ? "text-[#ababab] line-through decoration-[#6a6a6a]" : "text-[#f5f5f5]"
+            isChecked && !locked ? "text-content-muted line-through decoration-content-subtle" : "text-content"
           }`}
         >
           {item.title}
         </span>
         {item.detail ? (
-          <span className="mt-0.5 block whitespace-pre-line text-xs text-[#ababab]">
+          <span className="mt-0.5 block whitespace-pre-line text-xs text-content-muted">
             {item.detail}
           </span>
         ) : null}
         {isChecked && item.checkedBy?.name ? (
-          <span className="mt-1 block text-xs text-[#6a6a6a]">
+          <span className="mt-1 block text-xs text-content-subtle">
             Checked by {item.checkedBy.name}
           </span>
         ) : null}
@@ -59,7 +59,7 @@ const TrainingCheckRow = ({ item, disabled = false, locked = false, onToggle, ne
       disabled={!canToggle}
       onClick={() => onToggle(item, !isChecked)}
       className={`flex ${rowClass} w-full items-start gap-2 rounded-lg px-2 py-1.5 transition-colors ${
-        canToggle ? "hover:bg-[#2e2e2e] active:bg-[#343434]" : "cursor-default"
+        canToggle ? "hover:bg-[#2e2e2e] active:bg-line" : "cursor-default"
       }`}
     >
       {content}
@@ -70,7 +70,7 @@ const TrainingCheckRow = ({ item, disabled = false, locked = false, onToggle, ne
     <li>
       {row}
       {subItems.length > 0 ? (
-        <ul className="ml-8 border-l border-[#343434] pl-2">
+        <ul className="ml-8 border-l border-line pl-2">
           {subItems.map((subItem) => (
             <TrainingCheckRow
               key={subItem._id}

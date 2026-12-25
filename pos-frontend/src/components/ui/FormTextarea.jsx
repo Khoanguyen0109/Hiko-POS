@@ -35,7 +35,7 @@ const FormTextarea = ({
     <div className={`space-y-2 ${className}`}>
       {/* Label */}
       {label && (
-        <label className="block text-sm font-medium text-[#ababab] mb-2">
+        <label className="block text-sm font-medium text-content-muted mb-2">
           {icon && <span className="inline mr-2 text-base">{icon}</span>}
           {label} 
           {required && <span className="text-red-500 ml-1">*</span>}
@@ -63,7 +63,7 @@ const FormTextarea = ({
       
       {/* Help Text */}
       {helpText && !error && (
-        <p className="text-[#ababab] text-sm mt-1">
+        <p className="text-content-muted text-sm mt-1">
           {helpText}
         </p>
       )}

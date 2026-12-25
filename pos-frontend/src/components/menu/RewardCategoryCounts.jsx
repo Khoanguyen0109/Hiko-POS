@@ -15,9 +15,9 @@ const RewardCategoryCounts = ({ progress, className = "" }) => {
           <span
             key={String(program.rewardProgramId)}
             title={program.name}
-            className="inline-flex items-center gap-1 rounded-full border border-[#343434] bg-[#1f1f1f] px-2 py-0.5 text-[11px]"
+            className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-raised px-2 py-0.5 text-[11px]"
           >
-            <span className="text-[#ababab]">{label}</span>
+            <span className="text-content-muted">{label}</span>
             <span className="font-semibold text-brand">
               {program.dishCount}/{program.dishThreshold}
             </span>

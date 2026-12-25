@@ -306,7 +306,7 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
 
       {/* Detailed Bill Breakdown */}
       <div className="px-5 mt-2">
-        <div className="bg-[#262626] rounded-md px-3 py-1.5 border border-[#343434]">
+        <div className="bg-surface-input rounded-md px-3 py-1.5 border border-line">
           <div className="space-y-1.5">
             {/* Discount */}
             {appliedCoupon && discount > 0 && (
@@ -317,7 +317,7 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
                   </p>
                   <p className="text-green-400 text-sm">-{formatVND(discount)}</p>
                 </div>
-                <hr className="border-[#343434]" />
+                <hr className="border-line" />
               </>
             )}
 
@@ -332,15 +332,15 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
                     -{formatVND(rewardDiscount)}
                   </p>
                 </div>
-                <hr className="border-[#343434]" />
+                <hr className="border-line" />
               </>
             )}
 
             {/* Final Total */}
             <div className="flex items-center justify-between">
-              <p className="text-[#f5f5f5] text-sm font-bold">
+              <p className="text-content text-sm font-bold">
                 Total{" "}
-                <span className="text-[#ababab] text-xs font-normal">
+                <span className="text-content-muted text-xs font-normal">
                   ({cartData.items?.length || 0} items)
                 </span>
               </p>
@@ -374,8 +374,8 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
                         AUTO-APPLIED
                       </span>
                     </div>
-                    <p className="text-[#f5f5f5] text-sm mt-1">{currentHappyHour.name}</p>
-                    <p className="text-[#ababab] text-xs mt-1">
+                    <p className="text-content text-sm mt-1">{currentHappyHour.name}</p>
+                    <p className="text-content-muted text-xs mt-1">
                       {currentHappyHour.discountType === 'percentage' && currentHappyHour.discount?.percentage && `${currentHappyHour.discount.percentage}% off`}
                       {currentHappyHour.discountType === 'fixed_amount' && currentHappyHour.discount?.fixedAmount && `${formatVND(currentHappyHour.discount.fixedAmount)} off`}
                       {currentHappyHour.discountType === 'uniform_price' && currentHappyHour.discount?.uniformPrice && `All variants ${formatVND(currentHappyHour.discount.uniformPrice)}`}
@@ -407,7 +407,7 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
           <button
             type="button"
             onClick={handlePrintReceipt}
-            className="mt-3 hidden min-h-[48px] w-full rounded-lg bg-[#262626] px-4 py-3 text-sm font-semibold text-[#f5f5f5] transition-colors hover:bg-[#343434] md:block"
+            className="mt-3 hidden min-h-[48px] w-full rounded-lg bg-surface-input px-4 py-3 text-sm font-semibold text-content transition-colors hover:bg-line md:block"
           >
             Print Receipt
           </button>
@@ -419,7 +419,7 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
           <button
             type="button"
             onClick={handlePrintReceipt}
-            className="bg-[#025cca] px-4 py-3 w-full rounded-lg text-[#f5f5f5] font-semibold text-lg hover:bg-[#0248a3] transition-colors min-h-[48px]"
+            className="bg-[#025cca] px-4 py-3 w-full rounded-lg text-content font-semibold text-lg hover:bg-[#0248a3] transition-colors min-h-[48px]"
           >
             Print Receipt
           </button>
@@ -427,7 +427,7 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
             type="button"
             onClick={() => handlePlaceOrder()}
             disabled={cartData.items?.length === 0 || loading}
-            className="bg-brand px-4 py-3 w-full rounded-lg text-[#f5f5f5] font-semibold text-lg hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-h-[48px]"
+            className="bg-brand px-4 py-3 w-full rounded-lg text-content font-semibold text-lg hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors min-h-[48px]"
           >
             {loading ? "Placing Order..." : "Place Order"}
           </button>

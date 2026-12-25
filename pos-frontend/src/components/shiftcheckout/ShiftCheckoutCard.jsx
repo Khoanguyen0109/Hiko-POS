@@ -30,8 +30,8 @@ const ShiftCheckoutCard = ({
 
   return (
     <article
-      className={`overflow-hidden rounded-xl border bg-[#262626] transition-colors hover:border-[#454545] ${
-        isOwnShift ? "border-brand/50" : "border-[#343434]"
+      className={`overflow-hidden rounded-xl border bg-surface-input transition-colors hover:border-[#454545] ${
+        isOwnShift ? "border-brand/50" : "border-line"
       }`}
       style={{ boxShadow: `inset 3px 0 0 0 ${accentColor}` }}
     >
@@ -39,7 +39,7 @@ const ShiftCheckoutCard = ({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="truncate font-semibold text-[#f5f5f5]">
+              <h3 className="truncate font-semibold text-content">
                 {shiftName}
               </h3>
               {isOwnShift ? (
@@ -49,11 +49,11 @@ const ShiftCheckoutCard = ({
               ) : null}
             </div>
             {memberName ? (
-              <p className="mt-0.5 truncate text-sm text-[#ababab]">
+              <p className="mt-0.5 truncate text-sm text-content-muted">
                 {memberName}
               </p>
             ) : null}
-            <p className="mt-1 flex items-center gap-1 text-sm text-[#6a6a6a]">
+            <p className="mt-1 flex items-center gap-1 text-sm text-content-subtle">
               <MdAccessTime size={14} className="shrink-0" />
               {startTime} – {endTime}
             </p>
@@ -84,14 +84,14 @@ const ShiftCheckoutCard = ({
               showCounted
             />
             {checkIn ? (
-              <p className="mt-2 text-xs text-[#6a6a6a]">
+              <p className="mt-2 text-xs text-content-subtle">
                 Shift collected:{" "}
-                <span className="text-[#ababab]">
+                <span className="text-content-muted">
                   {formatVND(checkout.countedCash - checkIn.openingCash)}
                 </span>
                 {" · "}
                 Expected drawer:{" "}
-                <span className="text-[#ababab]">
+                <span className="text-content-muted">
                   {formatVND(checkIn.openingCash + checkout.expectedCash)}
                 </span>
               </p>
@@ -107,7 +107,7 @@ const ShiftCheckoutCard = ({
         ) : null}
       </div>
 
-      <div className="flex items-center justify-end gap-2 border-t border-[#343434] bg-[#1f1f1f] px-4 py-3">
+      <div className="flex items-center justify-end gap-2 border-t border-line bg-surface-raised px-4 py-3">
         {showCheckInButton ? (
           <button
             type="button"
@@ -122,7 +122,7 @@ const ShiftCheckoutCard = ({
           onClick={onCheckout}
           disabled={checkoutDisabled}
           title={checkoutDisabled ? "Check in before checking out" : undefined}
-          className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-[#f5f5f5] transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-content transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-40"
         >
           {checkoutLabel}
         </button>

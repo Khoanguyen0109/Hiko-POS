@@ -15,10 +15,11 @@ import EmptyState from "../components/shared/EmptyState";
 import BottomSheet from "../components/shared/BottomSheet";
 import ImportModal from "../components/storage/ImportModal";
 import ExportModal from "../components/storage/ExportModal";
+import { cn } from "@/shared/lib/cn";
 import { formatInstantDateTime, getDateRangeByPeriod, getVietnamToday } from "@/shared/lib/date";
 
-const thClass = "px-4 py-3 text-left text-xs font-medium text-[#ababab] uppercase tracking-wider";
-const tdClass = "px-4 py-3 text-sm text-[#f5f5f5] whitespace-nowrap";
+const thClass = "px-4 py-3 text-left text-xs font-medium text-content-muted uppercase tracking-wider";
+const tdClass = "px-4 py-3 text-sm text-content whitespace-nowrap";
 
 function errorText(error, fallback) {
   if (typeof error?.data === "string" && error.data) return error.data;
@@ -58,7 +59,7 @@ function cellClass(cell) {
   if (!cell.isActive) return "text-[#8a8a8a]";
   if (cell.isOutOfStock) return "bg-red-500/25 text-red-200";
   if (cell.isLowStock) return "bg-amber-500/25 text-amber-100";
-  return "text-[#f5f5f5]";
+  return "text-content";
 }
 
 function lowCountForStore(items, storeId) {
@@ -147,16 +148,16 @@ const ItemConfigSheet = ({ selection, onClose }) => {
     >
       {selection ? (
         <div className="space-y-4 p-6">
-          <p className="text-sm text-[#ababab]">
+          <p className="text-sm text-content-muted">
             {store?.name}
             {store?.code ? ` (${store.code})` : ""} · {row?.code} · {row?.unit}
           </p>
           {cell ? (
             <>
-              <p className="text-sm text-[#f5f5f5]">
+              <p className="text-sm text-content">
                 On hand: {formatQty(cell.currentStock)} {cell.unit || row?.unit}
               </p>
-              <label className="block text-sm text-[#ababab]">
+              <label className="block text-sm text-content-muted">
                 Min stock
                 <input
                   type="number"
@@ -164,10 +165,10 @@ const ItemConfigSheet = ({ selection, onClose }) => {
                   step="0.01"
                   value={minStock}
                   onChange={(event) => setMinStock(event.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#343434] bg-[#1f1f1f] px-3 py-2 text-[#f5f5f5] focus:border-brand focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-line bg-surface-raised px-3 py-2 text-content focus:border-brand focus:outline-none"
                 />
               </label>
-              <label className="block text-sm text-[#ababab]">
+              <label className="block text-sm text-content-muted">
                 Max stock
                 <input
                   type="number"
@@ -175,10 +176,10 @@ const ItemConfigSheet = ({ selection, onClose }) => {
                   step="0.01"
                   value={maxStock}
                   onChange={(event) => setMaxStock(event.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#343434] bg-[#1f1f1f] px-3 py-2 text-[#f5f5f5] focus:border-brand focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-line bg-surface-raised px-3 py-2 text-content focus:border-brand focus:outline-none"
                 />
               </label>
-              <label className="flex items-center gap-2 text-sm text-[#f5f5f5]">
+              <label className="flex items-center gap-2 text-sm text-content">
                 <input
                   type="checkbox"
                   checked={isActive}
@@ -190,21 +191,21 @@ const ItemConfigSheet = ({ selection, onClose }) => {
                 type="button"
                 onClick={saveEdit}
                 disabled={saving}
-                className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-[#f5f5f5] disabled:opacity-50"
+                className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-content disabled:opacity-50"
               >
                 {saving ? "Saving..." : "Save"}
               </button>
             </>
           ) : (
             <>
-              <p className="text-sm text-[#ababab]">
+              <p className="text-sm text-content-muted">
                 This store has no copy of this item. Adding it starts stock at 0 and copies the name, code, and unit.
               </p>
               <button
                 type="button"
                 onClick={addToStore}
                 disabled={saving}
-                className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-[#f5f5f5] disabled:opacity-50"
+                className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-content disabled:opacity-50"
               >
                 {saving ? "Adding..." : "Add to this store"}
               </button>
@@ -227,7 +228,7 @@ ItemConfigSheet.propTypes = {
 
 function MovementRow({ row, extra }) {
   return (
-    <tr className="bg-[#1f1f1f]">
+    <tr className="bg-surface-raised">
       <td className={tdClass}>{row.itemName}</td>
       <td className={tdClass}>{row.itemCode}</td>
       <td className={tdClass}>{formatQty(row.quantity)} {row.unit}</td>
@@ -247,12 +248,12 @@ MovementRow.propTypes = {
 
 function MovementTable({ rows, extraHeader, renderExtra }) {
   if (!rows?.length) {
-    return <p className="text-sm text-[#ababab]">None in this date range.</p>;
+    return <p className="text-sm text-content-muted">None in this date range.</p>;
   }
   return (
-    <div className="overflow-x-auto rounded-lg border border-[#343434]">
+    <div className="overflow-x-auto rounded-lg border border-line">
       <table className="w-full min-w-[880px]">
-        <thead className="bg-[#262626]">
+        <thead className="bg-surface-input">
           <tr>
             <th className={thClass}>Item</th>
             <th className={thClass}>Code</th>
@@ -264,7 +265,7 @@ function MovementTable({ rows, extraHeader, renderExtra }) {
             <th className={thClass}>{extraHeader}</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#343434]">
+        <tbody className="divide-y divide-line">
           {rows.map((row) => (
             <MovementRow key={row.id} row={row} extra={renderExtra(row)} />
           ))}
@@ -333,7 +334,7 @@ const StorageOverview = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#1a1a1a]">
+    <div className="min-h-screen bg-surface">
         <FeaturePageHeader
           title="Storage overview"
           tabs={tabs}
@@ -349,12 +350,12 @@ const StorageOverview = () => {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search by name or code..."
-                className="min-w-[16rem] flex-1 rounded-lg border border-[#343434] bg-[#1f1f1f] px-4 py-2 text-sm text-[#f5f5f5] focus:border-brand focus:outline-none"
+                className="min-w-[16rem] flex-1 rounded-lg border border-line bg-surface-raised px-4 py-2 text-sm text-content focus:border-brand focus:outline-none"
               />
               <select
                 value={category}
                 onChange={(event) => setCategory(event.target.value)}
-                className="rounded-lg border border-[#343434] bg-[#1f1f1f] px-3 py-2 text-sm text-[#f5f5f5] focus:border-brand focus:outline-none"
+                className="rounded-lg border border-line bg-surface-raised px-3 py-2 text-sm text-content focus:border-brand focus:outline-none"
               >
                 <option value="all">All categories</option>
                 {categories.map((name) => (
@@ -367,12 +368,12 @@ const StorageOverview = () => {
                 className={`rounded-lg px-3 py-2 text-sm font-medium ${
                   lowOnly
                     ? "bg-amber-500/30 text-amber-100"
-                    : "border border-[#343434] bg-[#1f1f1f] text-[#ababab]"
+                    : "border border-line bg-surface-raised text-content-muted"
                 }`}
               >
                 Low stock only
               </button>
-              <span className="text-xs text-[#ababab]">
+              <span className="text-xs text-content-muted">
                 <span className="mr-3 inline-block rounded bg-red-500/25 px-2 py-1 text-red-200">Out</span>
                 <span className="inline-block rounded bg-amber-500/25 px-2 py-1 text-amber-100">Low</span>
               </span>
@@ -392,11 +393,11 @@ const StorageOverview = () => {
             ) : null}
 
             {filtered.length > 0 ? (
-              <div className="overflow-x-auto rounded-lg border border-[#343434]">
+              <div className="overflow-x-auto rounded-lg border border-line">
                 <table className="w-full min-w-[960px]">
-                  <thead className="bg-[#262626]">
+                  <thead className="bg-surface-input">
                     <tr>
-                      <th className={`${thClass} sticky left-0 z-[1] bg-[#262626]`}>Item</th>
+                      <th className={`${thClass} sticky left-0 z-[1] bg-surface-input`}>Item</th>
                       {stores.map((store) => {
                         const lows = lowCountForStore(filtered, store._id);
                         return (
@@ -417,12 +418,12 @@ const StorageOverview = () => {
                       <th className={thClass}>Gap</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#343434]">
+                  <tbody className="divide-y divide-line">
                     {filtered.map((row) => (
-                      <tr key={row.code} className="bg-[#1f1f1f] hover:bg-[#262626]">
-                        <td className={`${tdClass} sticky left-0 z-[1] bg-[#1f1f1f]`}>
+                      <tr key={row.code} className="bg-surface-raised hover:bg-surface-input">
+                        <td className={`${tdClass} sticky left-0 z-[1] bg-surface-raised`}>
                           <div className="font-medium">{row.name}</div>
-                          <div className="text-xs text-[#ababab]">{row.code} · {row.unit}</div>
+                          <div className="text-xs text-content-muted">{row.code} · {row.unit}</div>
                         </td>
                         {stores.map((store) => {
                           const cell = row.stores?.[store._id];
@@ -451,7 +452,7 @@ const StorageOverview = () => {
                         <td className={tdClass}>{formatQty(row.totalStock)} {row.unit}</td>
                         <td className={tdClass}>{extremeLabel(row.lowest, row.unit)}</td>
                         <td className={tdClass}>{extremeLabel(row.highest, row.unit)}</td>
-                        <td className={`${tdClass} ${row.gap > 0 ? "text-amber-100" : ""}`}>
+                        <td className={cn(tdClass, row.gap > 0 && "text-amber-100")}>
                           {formatQty(row.gap)} {row.unit}
                         </td>
                       </tr>
@@ -464,22 +465,22 @@ const StorageOverview = () => {
         ) : (
           <div className="w-full space-y-8 px-6 py-6">
             <div className="flex flex-wrap items-end gap-3">
-              <label className="text-sm text-[#ababab]">
+              <label className="text-sm text-content-muted">
                 From
                 <input
                   type="date"
                   value={from}
                   onChange={(event) => setFrom(event.target.value)}
-                  className="mt-1 block rounded-lg border border-[#343434] bg-[#1f1f1f] px-3 py-2 text-[#f5f5f5]"
+                  className="mt-1 block rounded-lg border border-line bg-surface-raised px-3 py-2 text-content"
                 />
               </label>
-              <label className="text-sm text-[#ababab]">
+              <label className="text-sm text-content-muted">
                 To
                 <input
                   type="date"
                   value={to}
                   onChange={(event) => setTo(event.target.value)}
-                  className="mt-1 block rounded-lg border border-[#343434] bg-[#1f1f1f] px-3 py-2 text-[#f5f5f5]"
+                  className="mt-1 block rounded-lg border border-line bg-surface-raised px-3 py-2 text-content"
                 />
               </label>
             </div>
@@ -498,7 +499,7 @@ const StorageOverview = () => {
                     <MdWarning />
                     Not received ({mismatches.notReceived?.length || 0})
                   </h2>
-                  <p className="text-sm text-[#ababab]">
+                  <p className="text-sm text-content-muted">
                     Exported to another store, and that store has no matching import yet. Find the stock or record the import.
                   </p>
                   <MovementTable
@@ -513,7 +514,7 @@ const StorageOverview = () => {
                 </section>
 
                 <section className="space-y-3">
-                  <h2 className="text-base font-semibold text-[#f5f5f5]">
+                  <h2 className="text-base font-semibold text-content">
                     Import with no export ({mismatches.importWithoutExport?.length || 0})
                   </h2>
                   <MovementTable
@@ -524,15 +525,15 @@ const StorageOverview = () => {
                 </section>
 
                 <section className="space-y-3">
-                  <h2 className="text-base font-semibold text-[#f5f5f5]">
+                  <h2 className="text-base font-semibold text-content">
                     Quantity differs ({mismatches.quantityDiffers?.length || 0})
                   </h2>
                   {(mismatches.quantityDiffers || []).length === 0 ? (
-                    <p className="text-sm text-[#ababab]">None in this date range.</p>
+                    <p className="text-sm text-content-muted">None in this date range.</p>
                   ) : (
-                    <div className="overflow-x-auto rounded-lg border border-[#343434]">
+                    <div className="overflow-x-auto rounded-lg border border-line">
                       <table className="w-full min-w-[880px]">
-                        <thead className="bg-[#262626]">
+                        <thead className="bg-surface-input">
                           <tr>
                             <th className={thClass}>Item</th>
                             <th className={thClass}>From</th>
@@ -542,9 +543,9 @@ const StorageOverview = () => {
                             <th className={thClass}>Records</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#343434]">
+                        <tbody className="divide-y divide-line">
                           {mismatches.quantityDiffers.map((pair) => (
-                            <tr key={`${pair.export.id}-${pair.import.id}`} className="bg-[#1f1f1f]">
+                            <tr key={`${pair.export.id}-${pair.import.id}`} className="bg-surface-raised">
                               <td className={tdClass}>{pair.export.itemName} ({pair.export.itemCode})</td>
                               <td className={tdClass}>{pair.export.sourceStoreName}</td>
                               <td className={tdClass}>{pair.export.destinationStoreName}</td>
@@ -559,8 +560,8 @@ const StorageOverview = () => {
                   )}
                 </section>
 
-                <details className="rounded-lg border border-[#343434] bg-[#1f1f1f] p-4">
-                  <summary className="cursor-pointer text-sm font-medium text-[#ababab]">
+                <details className="rounded-lg border border-line bg-surface-raised p-4">
+                  <summary className="cursor-pointer text-sm font-medium text-content-muted">
                     Matched transfers ({mismatches.matched?.length || 0})
                   </summary>
                   <div className="mt-4">
@@ -585,7 +586,7 @@ const StorageOverview = () => {
         <button
           type="button"
           onClick={() => setImportOpen(true)}
-          className="flex min-h-[48px] items-center gap-2 rounded-full border border-[#343434] bg-[#262626] px-4 py-2 text-sm font-semibold text-[#f5f5f5] shadow-lg"
+          className="flex min-h-[48px] items-center gap-2 rounded-full border border-line bg-surface-input px-4 py-2 text-sm font-semibold text-content shadow-lg"
         >
           <MdInput size={18} />
           Import
@@ -593,7 +594,7 @@ const StorageOverview = () => {
         <button
           type="button"
           onClick={() => setExportOpen(true)}
-          className="flex min-h-[48px] items-center gap-2 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-[#f5f5f5] shadow-lg"
+          className="flex min-h-[48px] items-center gap-2 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-content shadow-lg"
         >
           <MdOutput size={18} />
           Export

@@ -305,7 +305,7 @@ const WeeklyHeatmapChart = ({ orders }) => {
   };
 
   return (
-    <div className="bg-[#1a1a1a] rounded-lg border border-[#343434] overflow-hidden">
+    <div className="bg-surface rounded-lg border border-line overflow-hidden">
       <div className="p-6">
         <div className="flex gap-4">
           {/* Main Chart */}
@@ -336,41 +336,41 @@ const WeeklyHeatmapChart = ({ orders }) => {
         </div>
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center justify-center gap-4 mt-6 pt-4 border-t border-[#343434]">
+        <div className="flex flex-wrap items-center justify-center gap-4 mt-6 pt-4 border-t border-line">
           <div className="flex items-center gap-2">
             <div className="w-6 h-4 rounded" style={{ background: 'rgba(255, 250, 205, 0.5)' }}></div>
-            <span className="text-[#ababab] text-xs">Rất thấp (1-2)</span>
+            <span className="text-content-muted text-xs">Rất thấp (1-2)</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-6 h-4 rounded" style={{ background: 'rgba(255, 232, 124, 0.7)' }}></div>
-            <span className="text-[#ababab] text-xs">Thấp (3-4)</span>
+            <span className="text-content-muted text-xs">Thấp (3-4)</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-6 h-4 rounded" style={{ background: 'rgba(255, 215, 0, 0.8)' }}></div>
-            <span className="text-[#ababab] text-xs">Trung bình (5-8)</span>
+            <span className="text-content-muted text-xs">Trung bình (5-8)</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-6 h-4 rounded" style={{ background: 'rgba(255, 165, 0, 0.85)' }}></div>
-            <span className="text-[#ababab] text-xs">Cao (9-10)</span>
+            <span className="text-content-muted text-xs">Cao (9-10)</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-6 h-4 rounded" style={{ background: 'rgba(255, 99, 71, 0.9)' }}></div>
-            <span className="text-[#ababab] text-xs">Rất cao (11-12)</span>
+            <span className="text-content-muted text-xs">Rất cao (11-12)</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-6 h-4 rounded" style={{ background: 'rgba(220, 20, 60, 0.95)' }}></div>
-            <span className="text-[#ababab] text-xs">Cực cao (13-14)</span>
+            <span className="text-content-muted text-xs">Cực cao (13-14)</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-6 h-4 rounded" style={{ background: 'rgba(139, 0, 0, 1)' }}></div>
-            <span className="text-[#ababab] text-xs">Đỉnh điểm (15+)</span>
+            <span className="text-content-muted text-xs">Đỉnh điểm (15+)</span>
           </div>
         </div>
 
         {/* Info Note */}
-        <div className="mt-4 p-3 bg-[#262626] rounded-lg border border-[#343434]">
-          <p className="text-[#ababab] text-xs text-center">
-            💡 <span className="text-[#f5f5f5] font-medium">Mẹo:</span> Màu càng đậm = Khách càng đông. 
+        <div className="mt-4 p-3 bg-surface-input rounded-lg border border-line">
+          <p className="text-content-muted text-xs text-center">
+            💡 <span className="text-content font-medium">Mẹo:</span> Màu càng đậm = Khách càng đông. 
             Sử dụng để tối ưu hóa nhân viên và chuẩn bị nguyên liệu theo giờ cao điểm.
           </p>
         </div>

@@ -22,7 +22,7 @@ const SupplierCard = ({ supplier, onEdit, onDelete, onToggleStatus }) => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
-      className="bg-[#1f1f1f] rounded-[20px] p-6 hover:bg-[#252525] transition-colors duration-200 border border-transparent hover:border-[#343434] relative"
+      className="bg-surface-raised rounded-[20px] p-6 hover:bg-[#252525] transition-colors duration-200 border border-transparent hover:border-line relative"
     >
       {/* Action Buttons */}
       <div className="absolute top-4 right-4 flex items-center gap-2">
@@ -69,13 +69,13 @@ const SupplierCard = ({ supplier, onEdit, onDelete, onToggleStatus }) => {
         {/* Supplier Header */}
         <div className="flex items-center gap-4 mb-4">
           {/* Supplier Icon */}
-          <div className="w-12 h-12 rounded-full border-2 border-[#343434] bg-brand-20 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-full border-2 border-line bg-brand-20 flex items-center justify-center">
             <MdBusiness size={20} className="text-brand" />
           </div>
 
           {/* Supplier Info */}
           <div className="flex-1">
-            <h3 className="text-[#f5f5f5] text-lg font-semibold mb-1">
+            <h3 className="text-content text-lg font-semibold mb-1">
               {supplier.name}
             </h3>
             <div className="flex items-center gap-3">
@@ -89,7 +89,7 @@ const SupplierCard = ({ supplier, onEdit, onDelete, onToggleStatus }) => {
                 {supplier.isActive ? "Active" : "Inactive"}
               </span>
               {supplier.code && (
-                <span className="text-[#ababab] text-xs">
+                <span className="text-content-muted text-xs">
                   Code: {supplier.code}
                 </span>
               )}
@@ -100,25 +100,25 @@ const SupplierCard = ({ supplier, onEdit, onDelete, onToggleStatus }) => {
         {/* Supplier Details */}
         <div className="space-y-2">
           {supplier.email && (
-            <div className="flex items-center gap-2 text-[#ababab] text-sm">
+            <div className="flex items-center gap-2 text-content-muted text-sm">
               <MdEmail size={16} />
               <span>{supplier.email}</span>
             </div>
           )}
           {supplier.phone && (
-            <div className="flex items-center gap-2 text-[#ababab] text-sm">
+            <div className="flex items-center gap-2 text-content-muted text-sm">
               <MdPhone size={16} />
               <span>{supplier.phone}</span>
             </div>
           )}
           {supplier.address && (
-            <div className="flex items-center gap-2 text-[#ababab] text-sm">
+            <div className="flex items-center gap-2 text-content-muted text-sm">
               <MdLocationOn size={16} />
               <span>{supplier.address}</span>
             </div>
           )}
           {supplier.taxId && (
-            <div className="text-[#ababab] text-xs">
+            <div className="text-content-muted text-xs">
               Tax ID: {supplier.taxId}
             </div>
           )}
@@ -126,9 +126,9 @@ const SupplierCard = ({ supplier, onEdit, onDelete, onToggleStatus }) => {
 
         {/* Notes */}
         {supplier.notes && (
-          <div className="mt-4 pt-4 border-t border-[#343434]">
-            <p className="text-[#ababab] text-xs mb-1">Notes:</p>
-            <p className="text-[#ababab] text-sm">{supplier.notes}</p>
+          <div className="mt-4 pt-4 border-t border-line">
+            <p className="text-content-muted text-xs mb-1">Notes:</p>
+            <p className="text-content-muted text-sm">{supplier.notes}</p>
           </div>
         )}
       </div>
@@ -237,7 +237,7 @@ const Suppliers = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#1a1a1a] pb-20 overflow-x-hidden">
+    <div className="min-h-screen bg-surface pb-20 overflow-x-hidden">
       <FeaturePageHeader
         title="Supplier Management"
         subtitle="Manage your suppliers and vendors"
@@ -262,7 +262,7 @@ const Suppliers = () => {
               placeholder="Search suppliers by name, code, or email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full px-4 py-2 bg-[#1f1f1f] border border-[#343434] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-brand"
+              className="w-full px-4 py-2 bg-surface-raised border border-line rounded-lg text-content focus:outline-none focus:border-brand"
             />
           </div>
 
@@ -272,8 +272,8 @@ const Suppliers = () => {
               onClick={() => setFilterStatus("all")}
               className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                 filterStatus === "all"
-                  ? "bg-brand text-[#f5f5f5]"
-                  : "bg-[#1f1f1f] text-[#ababab] border border-[#343434]"
+                  ? "bg-brand text-content"
+                  : "bg-surface-raised text-content-muted border border-line"
               }`}
             >
               All
@@ -282,8 +282,8 @@ const Suppliers = () => {
               onClick={() => setFilterStatus("active")}
               className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                 filterStatus === "active"
-                  ? "bg-brand text-[#f5f5f5]"
-                  : "bg-[#1f1f1f] text-[#ababab] border border-[#343434]"
+                  ? "bg-brand text-content"
+                  : "bg-surface-raised text-content-muted border border-line"
               }`}
             >
               Active
@@ -292,8 +292,8 @@ const Suppliers = () => {
               onClick={() => setFilterStatus("inactive")}
               className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                 filterStatus === "inactive"
-                  ? "bg-brand text-[#f5f5f5]"
-                  : "bg-[#1f1f1f] text-[#ababab] border border-[#343434]"
+                  ? "bg-brand text-content"
+                  : "bg-surface-raised text-content-muted border border-line"
               }`}
             >
               Inactive
@@ -307,8 +307,8 @@ const Suppliers = () => {
         {/* Suppliers Grid */}
         {filteredSuppliers.length === 0 ? (
           <div className="text-center py-12">
-            <MdBusiness size={64} className="text-[#343434] mx-auto mb-4" />
-            <p className="text-[#ababab] text-lg">
+            <MdBusiness size={64} className="text-line mx-auto mb-4" />
+            <p className="text-content-muted text-lg">
               {searchQuery
                 ? "No suppliers found matching your search"
                 : "No suppliers found"}
@@ -316,7 +316,7 @@ const Suppliers = () => {
             {!searchQuery && (
               <button
                 onClick={handleAddSupplier}
-                className="mt-4 px-6 py-2 bg-brand text-[#f5f5f5] rounded-lg font-semibold hover:bg-brand-hover transition-colors"
+                className="mt-4 px-6 py-2 bg-brand text-content rounded-lg font-semibold hover:bg-brand-hover transition-colors"
               >
                 Add Your First Supplier
               </button>

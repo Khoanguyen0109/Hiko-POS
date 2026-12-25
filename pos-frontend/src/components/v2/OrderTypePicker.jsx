@@ -51,7 +51,7 @@ const OrderTypePicker = () => {
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-medium text-[#ababab]">Order type</label>
+      <label className="text-xs font-medium text-content-muted">Order type</label>
       <div className="flex flex-wrap gap-1.5">
         {VENDOR_OPTIONS.map((option) => {
           const Icon = option.icon;
@@ -66,7 +66,7 @@ const OrderTypePicker = () => {
               className={`flex min-h-[28px] items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-all ${
                 isActive
                   ? option.activeClass
-                  : `border-[#343434] bg-[#262626] text-[#f5f5f5] ${option.hoverClass}`
+                  : `border-line bg-surface-input text-content ${option.hoverClass}`
               } disabled:cursor-not-allowed disabled:opacity-50`}
             >
               <Icon size={12} />

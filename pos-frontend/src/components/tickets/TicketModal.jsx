@@ -74,7 +74,7 @@ const TicketModal = ({ isOpen, onClose, ticket, members }) => {
   const activeMembers = members.filter((m) => m.isActive !== false);
   const loading = createLoading || updateLoading;
   const title = (
-    <h2 className="flex items-center gap-2 text-lg font-semibold text-[#f5f5f5]">
+    <h2 className="flex items-center gap-2 text-lg font-semibold text-content">
       <MdStar className="text-brand" />
       {isEdit ? "Edit Ticket" : "New Ticket"}
     </h2>
@@ -92,7 +92,7 @@ const TicketModal = ({ isOpen, onClose, ticket, members }) => {
           {/* Member select — only on create */}
           {!isEdit && (
             <div>
-              <label className="block text-[#ababab] text-sm mb-1.5 font-medium">
+              <label className="block text-content-muted text-sm mb-1.5 font-medium">
                 <MdPerson className="inline mr-1.5" />
                 Member
               </label>
@@ -100,7 +100,7 @@ const TicketModal = ({ isOpen, onClose, ticket, members }) => {
                 name="memberId"
                 value={form.memberId}
                 onChange={handleChange}
-                className="w-full bg-[#262626] border border-[#343434] rounded-lg px-3 py-2.5 text-[#f5f5f5] text-sm focus:outline-none focus:border-brand"
+                className="w-full bg-surface-input border border-line rounded-lg px-3 py-2.5 text-content text-sm focus:outline-none focus:border-brand"
               >
                 <option value="">Select a member…</option>
                 {activeMembers.map((m) => (
@@ -115,7 +115,7 @@ const TicketModal = ({ isOpen, onClose, ticket, members }) => {
 
           {/* Title */}
           <div>
-            <label className="block text-[#ababab] text-sm mb-1.5 font-medium">Title</label>
+            <label className="block text-content-muted text-sm mb-1.5 font-medium">Title</label>
             <input
               type="text"
               name="title"
@@ -123,15 +123,15 @@ const TicketModal = ({ isOpen, onClose, ticket, members }) => {
               onChange={handleChange}
               maxLength={200}
               placeholder="e.g. Excellent customer service"
-              className="w-full bg-[#262626] border border-[#343434] rounded-lg px-3 py-2.5 text-[#f5f5f5] text-sm focus:outline-none focus:border-brand"
+              className="w-full bg-surface-input border border-line rounded-lg px-3 py-2.5 text-content text-sm focus:outline-none focus:border-brand"
             />
             {errors.title && <p className="text-red-400 text-xs mt-1">{errors.title}</p>}
           </div>
 
           {/* Score */}
           <div>
-            <label className="block text-[#ababab] text-sm mb-1.5 font-medium">
-              Score <span className="text-[#6a6a6a] text-xs">(whole number ≥ 1)</span>
+            <label className="block text-content-muted text-sm mb-1.5 font-medium">
+              Score <span className="text-content-subtle text-xs">(whole number ≥ 1)</span>
             </label>
             <input
               type="number"
@@ -141,15 +141,15 @@ const TicketModal = ({ isOpen, onClose, ticket, members }) => {
               min={1}
               step={1}
               placeholder="10"
-              className="w-full bg-[#262626] border border-[#343434] rounded-lg px-3 py-2.5 text-[#f5f5f5] text-sm focus:outline-none focus:border-brand"
+              className="w-full bg-surface-input border border-line rounded-lg px-3 py-2.5 text-content text-sm focus:outline-none focus:border-brand"
             />
             {errors.score && <p className="text-red-400 text-xs mt-1">{errors.score}</p>}
           </div>
 
           {/* Note */}
           <div>
-            <label className="block text-[#ababab] text-sm mb-1.5 font-medium">
-              Note <span className="text-[#6a6a6a] text-xs">(optional)</span>
+            <label className="block text-content-muted text-sm mb-1.5 font-medium">
+              Note <span className="text-content-subtle text-xs">(optional)</span>
             </label>
             <textarea
               name="note"
@@ -157,7 +157,7 @@ const TicketModal = ({ isOpen, onClose, ticket, members }) => {
               onChange={handleChange}
               rows={3}
               placeholder="Additional details…"
-              className="w-full bg-[#262626] border border-[#343434] rounded-lg px-3 py-2.5 text-[#f5f5f5] text-sm focus:outline-none focus:border-brand resize-none"
+              className="w-full bg-surface-input border border-line rounded-lg px-3 py-2.5 text-content text-sm focus:outline-none focus:border-brand resize-none"
             />
           </div>
 
@@ -167,14 +167,14 @@ const TicketModal = ({ isOpen, onClose, ticket, members }) => {
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="flex-1 py-2.5 rounded-lg border border-[#343434] text-[#ababab] text-sm font-medium hover:bg-[#262626] transition-colors"
+              className="flex-1 py-2.5 rounded-lg border border-line text-content-muted text-sm font-medium hover:bg-surface-input transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 py-2.5 rounded-lg bg-brand text-[#f5f5f5] text-sm font-semibold hover:bg-brand-hover transition-colors disabled:opacity-50"
+              className="flex-1 py-2.5 rounded-lg bg-brand text-content text-sm font-semibold hover:bg-brand-hover transition-colors disabled:opacity-50"
             >
               {loading ? "Saving…" : isEdit ? "Update" : "Create"}
             </button>

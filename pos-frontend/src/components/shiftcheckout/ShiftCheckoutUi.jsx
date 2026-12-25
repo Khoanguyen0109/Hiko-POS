@@ -26,7 +26,7 @@ export const CheckoutStatusBadge = ({ status }) => {
     );
   }
   return (
-    <span className="rounded-full border border-[#343434] bg-[#262626] px-2.5 py-0.5 text-xs font-medium text-[#ababab]">
+    <span className="rounded-full border border-line bg-surface-input px-2.5 py-0.5 text-xs font-medium text-content-muted">
       Not submitted
     </span>
   );
@@ -45,7 +45,7 @@ export const CheckInStatusBadge = ({ status }) => {
     );
   }
   return (
-    <span className="rounded-full border border-[#343434] bg-[#262626] px-2.5 py-0.5 text-xs font-medium text-[#ababab]">
+    <span className="rounded-full border border-line bg-surface-input px-2.5 py-0.5 text-xs font-medium text-content-muted">
       Not checked in
     </span>
   );
@@ -56,20 +56,20 @@ CheckInStatusBadge.propTypes = {
 };
 
 const metricCardClass =
-  "rounded-lg border border-[#343434] bg-[#1a1a1a] p-3 min-w-0";
+  "rounded-lg border border-line bg-surface p-3 min-w-0";
 
-export const MetricCard = ({ icon: Icon, label, value, sub, accent = "text-[#f5f5f5]" }) => (
+export const MetricCard = ({ icon: Icon, label, value, sub, accent = "text-content" }) => (
   <div className={metricCardClass}>
     <div className="mb-1.5 flex items-center gap-1.5">
-      {Icon ? <Icon size={14} className="shrink-0 text-[#6a6a6a]" /> : null}
-      <p className="truncate text-[10px] font-medium uppercase tracking-wide text-[#6a6a6a]">
+      {Icon ? <Icon size={14} className="shrink-0 text-content-subtle" /> : null}
+      <p className="truncate text-[10px] font-medium uppercase tracking-wide text-content-subtle">
         {label}
       </p>
     </div>
     <p className={`truncate text-sm font-semibold sm:text-base ${accent}`}>
       {value}
     </p>
-    {sub ? <p className="mt-0.5 truncate text-xs text-[#6a6a6a]">{sub}</p> : null}
+    {sub ? <p className="mt-0.5 truncate text-xs text-content-subtle">{sub}</p> : null}
   </div>
 );
 
@@ -100,7 +100,7 @@ export const ShiftMetricsGrid = ({
         label="Total bill"
         value={formatVND(totalBill)}
         sub={orderCount != null ? `${orderCount} orders` : undefined}
-        accent="text-[#f5f5f5]"
+        accent="text-content"
       />
       <MetricCard
         icon={MdPayments}
@@ -115,7 +115,7 @@ export const ShiftMetricsGrid = ({
           label="Counted"
           value={formatVND(countedCash)}
           sub={`Banking ${formatVND(countedBanking)}`}
-          accent="text-[#f5f5f5]"
+          accent="text-content"
         />
       ) : (
         <MetricCard
@@ -144,7 +144,7 @@ export const DiffPill = ({ label, value }) => {
   const isZero = value === 0;
   return (
     <div className="flex items-center justify-between gap-2 rounded-lg bg-[#141414] px-3 py-2">
-      <span className="text-xs text-[#ababab]">{label}</span>
+      <span className="text-xs text-content-muted">{label}</span>
       <span
         className={`text-sm font-semibold ${
           isZero ? "text-green-400" : "text-amber-400"
@@ -162,12 +162,12 @@ DiffPill.propTypes = {
 };
 
 const detailRowClass =
-  "grid grid-cols-2 gap-x-3 gap-y-1 border-b border-[#343434] py-2.5 last:border-0 sm:grid-cols-4";
+  "grid grid-cols-2 gap-x-3 gap-y-1 border-b border-line py-2.5 last:border-0 sm:grid-cols-4";
 
 const DetailCell = ({ label, value, accent }) => (
   <div>
-    <p className="text-[10px] uppercase tracking-wide text-[#6a6a6a]">{label}</p>
-    <p className={`mt-0.5 text-sm font-semibold ${accent || "text-[#f5f5f5]"}`}>
+    <p className="text-[10px] uppercase tracking-wide text-content-subtle">{label}</p>
+    <p className={`mt-0.5 text-sm font-semibold ${accent || "text-content"}`}>
       {value}
     </p>
   </div>
@@ -204,16 +204,16 @@ export const CheckoutFullDetail = ({
   const bankingDiff = checkout?.bankingDifference;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[#343434] bg-[#141414]">
-      <div className="border-b border-[#343434] bg-[#1a1a1a] px-4 py-3">
+    <div className="overflow-hidden rounded-xl border border-line bg-[#141414]">
+      <div className="border-b border-line bg-surface px-4 py-3">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#6a6a6a]">
+          <p className="text-xs font-semibold uppercase tracking-wide text-content-subtle">
             Shift totals
           </p>
-          <p className="text-sm font-bold text-[#f5f5f5]">
+          <p className="text-sm font-bold text-content">
             {formatVND(totalBill)}
             {orderCount != null ? (
-              <span className="ml-1 text-xs font-normal text-[#6a6a6a]">
+              <span className="ml-1 text-xs font-normal text-content-subtle">
                 ({orderCount} orders)
               </span>
             ) : null}
@@ -261,7 +261,7 @@ export const CheckoutFullDetail = ({
         )}
 
         {hasCounted ? (
-          <div className={`${detailRowClass} bg-[#1a1a1a]/50 -mx-4 px-4`}>
+          <div className={`${detailRowClass} bg-surface/50 -mx-4 px-4`}>
             <DetailCell
               label="Counted in drawer"
               value={formatVND(countedCash)}

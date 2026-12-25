@@ -72,7 +72,7 @@ const MyScheduleView = ({ year, week }) => {
 
         return (
           <div key={date}>
-            <div className={`flex items-center gap-2 mb-2 ${isToday ? "text-brand" : "text-[#ababab]"}`}>
+            <div className={`flex items-center gap-2 mb-2 ${isToday ? "text-brand" : "text-content-muted"}`}>
               <MdCalendarToday size={14} />
               <span className="text-xs font-bold uppercase tracking-wider">
                 {formatCalendarDay(date, "weekdayLong")} {formatCalendarDay(date, "monthDay")}
@@ -89,16 +89,16 @@ const MyScheduleView = ({ year, week }) => {
                 {shifts.map((shift) => (
                   <div
                     key={shift.scheduleId}
-                    className="bg-[#1f1f1f] rounded-lg p-4 border border-[#343434] flex items-center gap-4"
+                    className="bg-surface-raised rounded-lg p-4 border border-line flex items-center gap-4"
                   >
                     <div
                       className="w-1 h-12 rounded-full flex-shrink-0"
                       style={{ backgroundColor: shift.color }}
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="text-[#f5f5f5] font-medium text-sm">{shift.shiftName}</p>
+                      <p className="text-content font-medium text-sm">{shift.shiftName}</p>
                       <div className="flex items-center gap-3 mt-1">
-                        <span className="text-xs text-[#ababab] flex items-center gap-1">
+                        <span className="text-xs text-content-muted flex items-center gap-1">
                           <MdAccessTime size={12} />
                           {shift.startTime} - {shift.endTime}
                         </span>
@@ -106,7 +106,7 @@ const MyScheduleView = ({ year, week }) => {
                       </div>
                     </div>
                     <div className="flex flex-col items-end gap-2 flex-shrink-0">
-                      <div className="flex items-center gap-1.5 bg-[#262626] rounded-lg px-3 py-1.5">
+                      <div className="flex items-center gap-1.5 bg-surface-input rounded-lg px-3 py-1.5">
                         <MdStore size={14} className="text-purple-400" />
                         <span className="text-xs text-[#ccc] font-medium">{shift.storeName}</span>
                       </div>
@@ -114,7 +114,7 @@ const MyScheduleView = ({ year, week }) => {
                         <button
                           type="button"
                           onClick={() => handleCheckout(shift)}
-                          className="flex items-center gap-1 text-xs px-3 py-1.5 bg-brand text-[#f5f5f5] font-medium rounded-lg hover:bg-brand-hover"
+                          className="flex items-center gap-1 text-xs px-3 py-1.5 bg-brand text-content font-medium rounded-lg hover:bg-brand-hover"
                         >
                           <MdAccountBalanceWallet size={14} />
                           Check out
@@ -125,7 +125,7 @@ const MyScheduleView = ({ year, week }) => {
                 ))}
               </div>
             ) : (
-              <div className="bg-[#1a1a1a] rounded-lg p-4 border border-dashed border-[#2a2a2a] text-center">
+              <div className="bg-surface rounded-lg p-4 border border-dashed border-surface-hover text-center">
                 <span className="text-[#4a4a4a] text-sm">Day Off</span>
               </div>
             )}
@@ -133,14 +133,14 @@ const MyScheduleView = ({ year, week }) => {
         );
       })}
 
-      <div className="bg-[#1f1f1f] rounded-lg p-4 border border-[#343434] mt-4">
+      <div className="bg-surface-raised rounded-lg p-4 border border-line mt-4">
         <div className="flex items-center justify-between">
-          <span className="text-[#ababab] text-sm">This week</span>
+          <span className="text-content-muted text-sm">This week</span>
           <div className="flex items-center gap-4">
-            <span className="text-[#f5f5f5] text-sm font-medium">
+            <span className="text-content text-sm font-medium">
               {totalShifts} shift{totalShifts !== 1 ? "s" : ""}
             </span>
-            <span className="text-[#4ECDC4] text-sm font-bold">{totalHours.toFixed(1)} hours</span>
+            <span className="text-accent text-sm font-bold">{totalHours.toFixed(1)} hours</span>
           </div>
         </div>
       </div>

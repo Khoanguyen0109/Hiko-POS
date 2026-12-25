@@ -166,9 +166,9 @@ const AllStoresWeekGrid = ({
   if (orderedStores.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
-        <MdStore size={48} className="text-[#6a6a6a] mb-4" />
-        <h3 className="text-[#f5f5f5] text-lg font-semibold mb-2">No Stores Found</h3>
-        <p className="text-[#ababab] text-sm">Create a store to start scheduling shifts.</p>
+        <MdStore size={48} className="text-content-subtle mb-4" />
+        <h3 className="text-content text-lg font-semibold mb-2">No Stores Found</h3>
+        <p className="text-content-muted text-sm">Create a store to start scheduling shifts.</p>
       </div>
     );
   }
@@ -176,9 +176,9 @@ const AllStoresWeekGrid = ({
   return (
     <div className="space-y-4">
       {/* Toolbar: jump-to-store chips + expand/collapse all */}
-      <div className="bg-[#1f1f1f] rounded-lg border border-[#343434] p-3 flex flex-col lg:flex-row lg:items-center gap-3">
+      <div className="bg-surface-raised rounded-lg border border-line p-3 flex flex-col lg:flex-row lg:items-center gap-3">
         <div className="flex items-center gap-2 flex-wrap flex-1">
-          <span className="text-[#6a6a6a] text-xs uppercase tracking-wider mr-1">Jump to</span>
+          <span className="text-content-subtle text-xs uppercase tracking-wider mr-1">Jump to</span>
           {orderedStores.map((store) => {
             const isActive = store._id === activeStoreId;
             const st = statsByStore[store._id];
@@ -189,7 +189,7 @@ const AllStoresWeekGrid = ({
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors border ${
                   isActive
                     ? "bg-brand/15 border-brand/40 text-brand"
-                    : "bg-[#262626] border-[#343434] text-[#ababab] hover:text-[#f5f5f5] hover:border-[#4a4a4a]"
+                    : "bg-surface-input border-line text-content-muted hover:text-content hover:border-[#4a4a4a]"
                 }`}
                 title={`Go to ${store.name}`}
               >
@@ -204,7 +204,7 @@ const AllStoresWeekGrid = ({
         </div>
         <button
           onClick={toggleAll}
-          className="shrink-0 flex items-center gap-2 px-3 py-1.5 bg-[#262626] hover:bg-[#343434] text-[#f5f5f5] rounded-lg text-sm transition-colors"
+          className="shrink-0 flex items-center gap-2 px-3 py-1.5 bg-surface-input hover:bg-line text-content rounded-lg text-sm transition-colors"
         >
           {allCollapsed ? <MdUnfoldMore size={16} /> : <MdUnfoldLess size={16} />}
           {allCollapsed ? "Expand all" : "Collapse all"}
@@ -223,53 +223,53 @@ const AllStoresWeekGrid = ({
           <div
             key={store._id}
             ref={(el) => { sectionRefs.current[store._id] = el; }}
-            className={`bg-[#1f1f1f] rounded-lg border overflow-hidden scroll-mt-4 ${
-              isActive ? "border-brand/40" : "border-[#343434]"
+            className={`bg-surface-raised rounded-lg border overflow-hidden scroll-mt-4 ${
+              isActive ? "border-brand/40" : "border-line"
             }`}
           >
             {/* Store header */}
             <button
               onClick={() => toggleStore(store._id)}
-              className="w-full flex items-center justify-between gap-3 px-4 sm:px-6 py-4 hover:bg-[#262626]/50 transition-colors text-left"
+              className="w-full flex items-center justify-between gap-3 px-4 sm:px-6 py-4 hover:bg-surface-input/50 transition-colors text-left"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                  isActive ? "bg-brand-20" : "bg-[#262626]"
+                  isActive ? "bg-brand-20" : "bg-surface-input"
                 }`}>
-                  <MdStore className={isActive ? "text-brand" : "text-[#ababab]"} size={20} />
+                  <MdStore className={isActive ? "text-brand" : "text-content-muted"} size={20} />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h4 className="text-[#f5f5f5] font-semibold truncate">{store.name}</h4>
+                    <h4 className="text-content font-semibold truncate">{store.name}</h4>
                     {isActive && (
                       <span className="flex items-center gap-1 text-[10px] font-medium text-brand bg-brand-10 px-1.5 py-0.5 rounded">
                         <MdCheckCircle size={11} /> Current
                       </span>
                     )}
                   </div>
-                  <p className="text-[#6a6a6a] text-xs mt-0.5">{store.code}</p>
+                  <p className="text-content-subtle text-xs mt-0.5">{store.code}</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-4 shrink-0">
                 <div className="hidden sm:flex items-center gap-4 text-xs">
                   <div className="text-center">
-                    <div className="text-[#4ECDC4] font-bold">{st.assigned}</div>
-                    <div className="text-[#6a6a6a]">assigned</div>
+                    <div className="text-accent font-bold">{st.assigned}</div>
+                    <div className="text-content-subtle">assigned</div>
                   </div>
                   <div className="text-center">
-                    <div className="text-[#f5f5f5] font-bold">{staffCount}</div>
-                    <div className="text-[#6a6a6a]">staff</div>
+                    <div className="text-content font-bold">{staffCount}</div>
+                    <div className="text-content-subtle">staff</div>
                   </div>
                   <div className="text-center">
                     <div className="text-brand font-bold">{st.hours.toFixed(0)}h</div>
-                    <div className="text-[#6a6a6a]">hours</div>
+                    <div className="text-content-subtle">hours</div>
                   </div>
                 </div>
                 {isCollapsed ? (
-                  <MdExpandMore className="text-[#ababab]" size={22} />
+                  <MdExpandMore className="text-content-muted" size={22} />
                 ) : (
-                  <MdExpandLess className="text-[#ababab]" size={22} />
+                  <MdExpandLess className="text-content-muted" size={22} />
                 )}
               </div>
             </button>
@@ -277,8 +277,8 @@ const AllStoresWeekGrid = ({
             {/* Weekly grid */}
             {!isCollapsed && (
               storeTemplates.length === 0 ? (
-                <div className="border-t border-[#343434] px-6 py-10 text-center">
-                  <p className="text-[#ababab] text-sm">
+                <div className="border-t border-line px-6 py-10 text-center">
+                  <p className="text-content-muted text-sm">
                     {readOnly
                       ? "No shift templates for this store."
                       : "No shift templates for this store. Switch to this store and create templates in Shift Templates."}
@@ -288,25 +288,25 @@ const AllStoresWeekGrid = ({
               <div
                 ref={(el) => setTableScrollRef(store._id, el)}
                 onScroll={(event) => syncTableScroll(event.currentTarget)}
-                className="overflow-x-auto border-t border-[#343434] [scrollbar-gutter:stable]"
+                className="overflow-x-auto border-t border-line [scrollbar-gutter:stable]"
               >
                 <table className="w-full min-w-[1000px]">
                   <thead>
-                    <tr className="border-b border-[#343434]">
-                      <th className="px-4 py-3 text-left text-[#ababab] text-sm font-medium w-32">
+                    <tr className="border-b border-line">
+                      <th className="px-4 py-3 text-left text-content-muted text-sm font-medium w-32">
                         Shift
                       </th>
                       {weekDates.map((date, index) => (
-                        <th key={index} className="px-4 py-3 text-center text-[#ababab] text-sm font-medium">
+                        <th key={index} className="px-4 py-3 text-center text-content-muted text-sm font-medium">
                           <div>{formatCalendarDay(date, "weekdayShort")}</div>
-                          <div className="text-[#f5f5f5] font-semibold mt-1">{formatCalendarDay(date, "monthDay")}</div>
+                          <div className="text-content font-semibold mt-1">{formatCalendarDay(date, "monthDay")}</div>
                         </th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {storeTemplates.map((template) => (
-                      <tr key={template._id} className="border-b border-[#343434] last:border-0">
+                      <tr key={template._id} className="border-b border-line last:border-0">
                         <td className="px-4 py-6 align-top">
                           <div className="flex items-start gap-2">
                             <div
@@ -314,11 +314,11 @@ const AllStoresWeekGrid = ({
                               style={{ backgroundColor: template.color }}
                             />
                             <div>
-                              <div className="text-[#f5f5f5] font-medium text-sm">{template.name}</div>
-                              <div className="text-[#ababab] text-xs mt-1">
+                              <div className="text-content font-medium text-sm">{template.name}</div>
+                              <div className="text-content-muted text-xs mt-1">
                                 {template.startTime} - {template.endTime}
                               </div>
-                              <div className="text-[#6a6a6a] text-xs mt-0.5">{template.durationHours}h</div>
+                              <div className="text-content-subtle text-xs mt-0.5">{template.durationHours}h</div>
                             </div>
                           </div>
                         </td>
@@ -326,7 +326,7 @@ const AllStoresWeekGrid = ({
                           const schedule = byStore[store._id]?.[date]?.[template._id] || null;
                           const shiftEnded = isShiftOver(date, template.endTime);
                           return (
-                            <td key={dateIndex} className="px-2 py-3 align-top bg-[#262626]/30">
+                            <td key={dateIndex} className="px-2 py-3 align-top bg-surface-input/30">
                               <ScheduleCell
                                 schedule={schedule}
                                 shiftTemplate={template}

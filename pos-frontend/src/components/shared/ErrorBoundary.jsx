@@ -44,23 +44,23 @@ class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-[#1f1f1f] px-4">
+        <div className="min-h-screen flex items-center justify-center bg-surface-raised px-4">
           <div className="max-w-md w-full text-center">
             <MdErrorOutline className="mx-auto text-6xl text-red-500 mb-4" />
             <h2 className="text-red-400 text-2xl font-bold mb-2">
               Something went wrong
             </h2>
-            <p className="text-[#ababab] text-sm mb-6">
+            <p className="text-content-muted text-sm mb-6">
               An unexpected error occurred. Please try refreshing the page or contact support if the problem persists.
             </p>
             
             {import.meta.env.DEV && this.state.error && (
-              <div className="mb-6 p-4 bg-[#262626] border border-[#343434] rounded-lg text-left">
+              <div className="mb-6 p-4 bg-surface-input border border-line rounded-lg text-left">
                 <p className="text-red-400 text-xs font-mono mb-2">
                   {this.state.error.toString()}
                 </p>
                 {this.state.errorInfo && (
-                  <details className="text-[#ababab] text-xs">
+                  <details className="text-content-muted text-xs">
                     <summary className="cursor-pointer mb-2">Stack trace</summary>
                     <pre className="overflow-auto max-h-40 text-xs">
                       {this.state.errorInfo.componentStack}
@@ -73,14 +73,14 @@ class ErrorBoundary extends React.Component {
             <div className="flex gap-3 justify-center">
               <button
                 onClick={this.handleReset}
-                className="px-4 py-2 bg-[#262626] text-[#f5f5f5] rounded-lg hover:bg-[#343434] border border-[#343434] transition-colors flex items-center gap-2"
+                className="px-4 py-2 bg-surface-input text-content rounded-lg hover:bg-line border border-line transition-colors flex items-center gap-2"
               >
                 <MdRefresh size={18} />
                 Try Again
               </button>
               <button
                 onClick={this.handleReload}
-                className="px-4 py-2 bg-brand text-[#f5f5f5] rounded-lg font-semibold hover:bg-brand-hover transition-colors"
+                className="px-4 py-2 bg-brand text-content rounded-lg font-semibold hover:bg-brand-hover transition-colors"
               >
                 Reload Page
               </button>

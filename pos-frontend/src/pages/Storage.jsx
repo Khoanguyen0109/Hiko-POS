@@ -45,6 +45,7 @@ import {
   EXPORT_REASON_LABEL,
   STORAGE_RECORD_STATUS,
 } from "@/constants/storage";
+import { cn } from "@/shared/lib/cn";
 import { formatCalendarDay, formatInstant, getDateRangeByPeriod } from "@/shared/lib/date";
 
 const XLS_PAGE_SIZE = 200;
@@ -70,14 +71,14 @@ const fetchAllQueryPages = async (trigger, baseParams) => {
   return all;
 };
 
-const thClass = "px-4 py-3 text-left text-xs font-medium text-[#ababab] uppercase tracking-wider";
-const tdClass = "px-4 py-3 text-sm text-[#f5f5f5] whitespace-nowrap";
+const thClass = "px-4 py-3 text-left text-xs font-medium text-content-muted uppercase tracking-wider";
+const tdClass = "px-4 py-3 text-sm text-content whitespace-nowrap";
 
 const EditButton = ({ onClick }) => (
   <button
     type="button"
     onClick={onClick}
-    className="px-3 py-1 text-xs bg-[#262626] text-[#f5f5f5] hover:bg-[#343434] border border-[#343434] rounded transition-colors"
+    className="px-3 py-1 text-xs bg-surface-input text-content hover:bg-line border border-line rounded transition-colors"
   >
     Edit
   </button>
@@ -99,11 +100,11 @@ const ImportList = memo(({ imports, loading, onCancel }) => {
   if (imports.length === 0) return <EmptyState icon={MdInput} message="No imports found" />;
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-[#343434]">
+    <div className="overflow-x-auto rounded-lg border border-line">
       <table className="w-full min-w-[820px]">
-        <thead className="bg-[#262626]">
+        <thead className="bg-surface-input">
           <tr>
-            <th className={`${thClass} sticky left-0 bg-[#262626] z-[1]`}>Item</th>
+            <th className={`${thClass} sticky left-0 bg-surface-input z-[1]`}>Item</th>
             <th className={thClass}>Qty</th>
             <th className={thClass}>Unit Cost</th>
             <th className={thClass}>Total</th>
@@ -115,15 +116,15 @@ const ImportList = memo(({ imports, loading, onCancel }) => {
             <th className={`${thClass} text-right`}>Action</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#343434]">
+        <tbody className="divide-y divide-line">
           {imports.map((r) => (
-            <tr key={r._id} className="bg-[#1f1f1f] hover:bg-[#262626] transition-colors">
-              <td className={`${tdClass} sticky left-0 bg-[#1f1f1f] z-[1] shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)]`}>
+            <tr key={r._id} className="bg-surface-raised hover:bg-surface-input transition-colors">
+              <td className={`${tdClass} sticky left-0 bg-surface-raised z-[1] shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)]`}>
                 <span className="font-medium">{r.storageItemId?.name || "N/A"}</span>
               </td>
               <td className={tdClass}>{r.quantity} {r.unit}</td>
               <td className={tdClass}>{r.unitCost?.toLocaleString("vi-VN")}</td>
-              <td className={`${tdClass} text-brand font-semibold`}>{r.totalCost?.toLocaleString("vi-VN")}</td>
+              <td className={cn(tdClass, "text-brand font-semibold")}>{r.totalCost?.toLocaleString("vi-VN")}</td>
               <td className={tdClass}>{IMPORT_SOURCE_LABEL[r.source] || r.source || "Supplier"}</td>
               <td className={tdClass}>{r.supplierName || "—"}</td>
               <td className={tdClass}>{r.importedBy?.userName || r.importedBy?.userId?.name || "N/A"}</td>
@@ -151,11 +152,11 @@ const ExportList = memo(({ exports, loading, onCancel, onEdit }) => {
   if (exports.length === 0) return <EmptyState icon={MdOutput} message="No exports found" />;
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-[#343434]">
+    <div className="overflow-x-auto rounded-lg border border-line">
       <table className="w-full min-w-[700px]">
-        <thead className="bg-[#262626]">
+        <thead className="bg-surface-input">
           <tr>
-            <th className={`${thClass} sticky left-0 bg-[#262626] z-[1]`}>Item</th>
+            <th className={`${thClass} sticky left-0 bg-surface-input z-[1]`}>Item</th>
             <th className={thClass}>Qty</th>
             <th className={thClass}>Reason</th>
             <th className={thClass}>Exported By</th>
@@ -164,10 +165,10 @@ const ExportList = memo(({ exports, loading, onCancel, onEdit }) => {
             <th className={`${thClass} text-right`}>Action</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#343434]">
+        <tbody className="divide-y divide-line">
           {exports.map((r) => (
-            <tr key={r._id} className="bg-[#1f1f1f] hover:bg-[#262626] transition-colors">
-              <td className={`${tdClass} sticky left-0 bg-[#1f1f1f] z-[1] shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)]`}>
+            <tr key={r._id} className="bg-surface-raised hover:bg-surface-input transition-colors">
+              <td className={`${tdClass} sticky left-0 bg-surface-raised z-[1] shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)]`}>
                 <span className="font-medium">{r.storageItemId?.name || "N/A"}</span>
               </td>
               <td className={tdClass}>{r.quantity} {r.unit}</td>
@@ -203,11 +204,11 @@ const TransferList = memo(({ rows, loading }) => {
   if (rows.length === 0) return <EmptyState icon={MdSwapHoriz} message="No store-to-store transfers found" />;
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-[#343434]">
+    <div className="overflow-x-auto rounded-lg border border-line">
       <table className="w-full min-w-[760px]">
-        <thead className="bg-[#262626]">
+        <thead className="bg-surface-input">
           <tr>
-            <th className={`${thClass} sticky left-0 bg-[#262626] z-[1]`}>Item</th>
+            <th className={`${thClass} sticky left-0 bg-surface-input z-[1]`}>Item</th>
             <th className={thClass}>Direction</th>
             <th className={thClass}>Qty</th>
             <th className={thClass}>From</th>
@@ -217,10 +218,10 @@ const TransferList = memo(({ rows, loading }) => {
             <th className={thClass}>Status</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#343434]">
+        <tbody className="divide-y divide-line">
           {rows.map((r) => (
-            <tr key={r.id} className="bg-[#1f1f1f] hover:bg-[#262626] transition-colors">
-              <td className={`${tdClass} sticky left-0 bg-[#1f1f1f] z-[1] shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)]`}>
+            <tr key={r.id} className="bg-surface-raised hover:bg-surface-input transition-colors">
+              <td className={`${tdClass} sticky left-0 bg-surface-raised z-[1] shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)]`}>
                 <span className="font-medium">{r.itemName}</span>
               </td>
               <td className={tdClass}>
@@ -261,16 +262,16 @@ const StockList = memo(({ items, loading, searchQuery = "" }) => {
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-[#343434]">
+    <div className="overflow-x-auto rounded-lg border border-line">
       <table className="w-full min-w-[420px]">
-        <thead className="bg-[#262626]">
+        <thead className="bg-surface-input">
           <tr>
-            <th className={`${thClass} sticky left-0 bg-[#262626] z-[1]`}>Item</th>
+            <th className={`${thClass} sticky left-0 bg-surface-input z-[1]`}>Item</th>
             <th className={thClass}>Current Stock</th>
             <th className={thClass}>Avg Cost</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#343434]">
+        <tbody className="divide-y divide-line">
           {activeItems.map((item) => {
             const isOut = item.currentStock === 0;
             const isLow = !isOut && item.currentStock <= item.minStock;
@@ -282,11 +283,11 @@ const StockList = memo(({ items, loading, searchQuery = "" }) => {
                     ? "bg-red-950/20 hover:bg-red-950/30"
                     : isLow
                     ? "bg-yellow-950/15 hover:bg-yellow-950/25"
-                    : "bg-[#1f1f1f] hover:bg-[#262626]"
+                    : "bg-surface-raised hover:bg-surface-input"
                 }`}
               >
                 <td className={`${tdClass} sticky left-0 z-[1] shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)] ${
-                  isOut ? "bg-red-950/20" : isLow ? "bg-yellow-950/15" : "bg-[#1f1f1f]"
+                  isOut ? "bg-red-950/20" : isLow ? "bg-yellow-950/15" : "bg-surface-raised"
                 }`}>
                   <span className="font-medium">{item.name}</span>
                 </td>
@@ -295,12 +296,12 @@ const StockList = memo(({ items, loading, searchQuery = "" }) => {
                     {item.currentStock}
                   </span>
                   {item.unit ? (
-                    <span className="ml-1 text-[#ababab]">{item.unit}</span>
+                    <span className="ml-1 text-content-muted">{item.unit}</span>
                   ) : null}
                 </td>
                 <td className={tdClass}>
                   {(item.averageCost ?? 0).toLocaleString("vi-VN")}
-                  <span className="ml-1 text-[#ababab] text-xs">
+                  <span className="ml-1 text-content-muted text-xs">
                     VND{item.unit ? `/${item.unit}` : ""}
                   </span>
                 </td>
@@ -357,7 +358,7 @@ const StorageMobileFab = ({ activeTab, onImport, onExport }) => (
         <button
           type="button"
           onClick={onImport}
-          className="flex min-h-[48px] items-center gap-2 rounded-full bg-[#262626] px-4 py-2 text-sm font-semibold text-[#f5f5f5] shadow-lg border border-[#343434]"
+          className="flex min-h-[48px] items-center gap-2 rounded-full bg-surface-input px-4 py-2 text-sm font-semibold text-content shadow-lg border border-line"
         >
           <MdInput size={18} />
           Import
@@ -365,7 +366,7 @@ const StorageMobileFab = ({ activeTab, onImport, onExport }) => (
         <button
           type="button"
           onClick={onExport}
-          className="flex min-h-[48px] items-center gap-2 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-[#f5f5f5] shadow-lg"
+          className="flex min-h-[48px] items-center gap-2 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-content shadow-lg"
         >
           <MdOutput size={18} />
           Export
@@ -375,7 +376,7 @@ const StorageMobileFab = ({ activeTab, onImport, onExport }) => (
       <button
         type="button"
         onClick={activeTab === "imports" ? onImport : onExport}
-        className="flex min-h-[48px] items-center gap-2 rounded-full bg-brand px-5 py-3 text-sm font-semibold text-[#f5f5f5] shadow-lg"
+        className="flex min-h-[48px] items-center gap-2 rounded-full bg-brand px-5 py-3 text-sm font-semibold text-content shadow-lg"
       >
         <IoMdAdd size={20} />
         New {activeTab === "imports" ? "Import" : "Export"}
@@ -645,7 +646,7 @@ const Storage = () => {
   if (transfersLoading && transferRows.length === 0 && activeTab === "transfers") return <FullScreenLoader />;
 
   return (
-    <div className="min-h-screen bg-[#1a1a1a] pb-20 overflow-x-hidden">
+    <div className="min-h-screen bg-surface pb-20 overflow-x-hidden">
       <FeaturePageHeader
         title="Storage Management"
         subtitle="Manage imports and exports"
@@ -718,22 +719,22 @@ const Storage = () => {
       >
         {activeTab === "stock" ? (
           <div className="relative max-w-md">
-            <MdSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-[#ababab]" size={20} />
+            <MdSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-content-muted" size={20} />
             <input
               type="search"
               placeholder="Search stock by name or code..."
               value={stockSearchInput}
               onChange={(e) => setStockSearchInput(e.target.value)}
-              className="w-full rounded-lg border border-[#343434] bg-[#262626] py-2 pl-10 pr-4 text-[#f5f5f5] placeholder-[#ababab] transition-colors focus:border-brand focus:outline-none"
+              className="w-full rounded-lg border border-line bg-surface-input py-2 pl-10 pr-4 text-content placeholder-content-muted transition-colors focus:border-brand focus:outline-none"
               aria-label="Search stock by name or code"
             />
           </div>
         ) : null}
         {activeTab !== "stock" && showDateFilter ? (
           <div className="flex flex-col gap-2">
-            <p className="text-xs text-[#ababab]">
+            <p className="text-xs text-content-muted">
               Showing {activeTab === "imports" ? "imports" : activeTab === "exports" ? "exports" : "transfers"} for{" "}
-              <span className="font-medium text-[#f5f5f5]">{activeDateLabel}</span>
+              <span className="font-medium text-content">{activeDateLabel}</span>
             </p>
             <DateFilterBar
               compact

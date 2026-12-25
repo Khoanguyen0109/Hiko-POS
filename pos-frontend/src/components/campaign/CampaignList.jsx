@@ -62,14 +62,14 @@ const CampaignList = ({
 
   if (loading) {
     return (
-      <div className="p-12 text-center text-[#ababab]">Loading campaigns...</div>
+      <div className="p-12 text-center text-content-muted">Loading campaigns...</div>
     );
   }
 
   if (campaigns.length === 0) {
     return (
       <div className="p-12 text-center">
-        <p className="text-[#ababab]">No campaigns yet.</p>
+        <p className="text-content-muted">No campaigns yet.</p>
         <p className="text-sm text-[#666] mt-1">
           Create your first spin campaign to get started.
         </p>
@@ -79,38 +79,38 @@ const CampaignList = ({
 
   return (
     <div className="overflow-x-auto">
-      <table className="min-w-full divide-y divide-[#343434]">
-        <thead className="bg-[#262626]">
+      <table className="min-w-full divide-y divide-line">
+        <thead className="bg-surface-input">
           <tr>
-            <th className="px-6 py-3 text-left text-xs font-medium text-[#ababab] uppercase tracking-wider">
+            <th className="px-6 py-3 text-left text-xs font-medium text-content-muted uppercase tracking-wider">
               Campaign
             </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-[#ababab] uppercase tracking-wider">
+            <th className="px-6 py-3 text-left text-xs font-medium text-content-muted uppercase tracking-wider">
               Slug
             </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-[#ababab] uppercase tracking-wider">
+            <th className="px-6 py-3 text-left text-xs font-medium text-content-muted uppercase tracking-wider">
               Dates
             </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-[#ababab] uppercase tracking-wider">
+            <th className="px-6 py-3 text-left text-xs font-medium text-content-muted uppercase tracking-wider">
               Slots
             </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-[#ababab] uppercase tracking-wider">
+            <th className="px-6 py-3 text-left text-xs font-medium text-content-muted uppercase tracking-wider">
               Status
             </th>
-            <th className="px-6 py-3 text-left text-xs font-medium text-[#ababab] uppercase tracking-wider">
+            <th className="px-6 py-3 text-left text-xs font-medium text-content-muted uppercase tracking-wider">
               Actions
             </th>
           </tr>
         </thead>
-        <tbody className="bg-[#1a1a1a] divide-y divide-[#343434]">
+        <tbody className="bg-surface divide-y divide-line">
           {campaigns.map((campaign) => (
-            <tr key={campaign._id} className="hover:bg-[#262626]">
+            <tr key={campaign._id} className="hover:bg-surface-input">
               <td className="px-6 py-4">
-                <div className="text-sm font-medium text-[#f5f5f5]">
+                <div className="text-sm font-medium text-content">
                   {campaign.name}
                 </div>
                 {campaign.description && (
-                  <div className="text-xs text-[#ababab] mt-1 max-w-xs truncate">
+                  <div className="text-xs text-content-muted mt-1 max-w-xs truncate">
                     {campaign.description}
                   </div>
                 )}
@@ -121,15 +121,15 @@ const CampaignList = ({
               </td>
 
               <td className="px-6 py-4 whitespace-nowrap">
-                <div className="text-sm text-[#f5f5f5]">
+                <div className="text-sm text-content">
                   {formatInstant(campaign.startDate, "monthDayYear") || "—"}
                 </div>
-                <div className="text-sm text-[#ababab]">
+                <div className="text-sm text-content-muted">
                   to {formatInstant(campaign.endDate, "monthDayYear") || "—"}
                 </div>
               </td>
 
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-[#f5f5f5]">
+              <td className="px-6 py-4 whitespace-nowrap text-sm text-content">
                 {campaign.wheelSlots?.length ?? 0} slots
               </td>
 

@@ -182,7 +182,7 @@ function Copilot() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className={`fixed z-30 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-[#f5f5f5] shadow-lg ${fabPosition}`}
+          className={`fixed z-30 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-content shadow-lg ${fabPosition}`}
           aria-label="Copilot"
         >
           <MdChat size={22} />
@@ -201,23 +201,23 @@ function Copilot() {
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col overflow-hidden rounded-t-2xl border border-[#343434] bg-[#1a1a1a] lg:inset-x-auto lg:bottom-4 lg:left-[72px] lg:h-[min(560px,70vh)] lg:w-[380px] lg:rounded-2xl"
+            className="absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col overflow-hidden rounded-t-2xl border border-line bg-surface lg:inset-x-auto lg:bottom-4 lg:left-[72px] lg:h-[min(560px,70vh)] lg:w-[380px] lg:rounded-2xl"
             style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
           >
             <div className="flex shrink-0 justify-center pt-3 lg:hidden">
               <div className="h-1 w-10 rounded-full bg-[#555]" />
             </div>
-            <header className="flex shrink-0 items-center justify-between border-b border-[#343434] px-4 py-3">
+            <header className="flex shrink-0 items-center justify-between border-b border-line px-4 py-3">
               <div>
-                <h2 id={titleId} className="text-base font-semibold text-[#f5f5f5]">
+                <h2 id={titleId} className="text-base font-semibold text-content">
                   {activeStore.name}
                 </h2>
-                <p className="text-xs text-[#ababab]">{role || "Staff"}</p>
+                <p className="text-xs text-content-muted">{role || "Staff"}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-lg p-2 text-[#ababab] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                className="rounded-lg p-2 text-content-muted hover:bg-surface-input hover:text-content"
                 aria-label="Close"
               >
                 <MdClose size={20} />
@@ -233,7 +233,7 @@ function Copilot() {
                       type="button"
                       disabled={busy}
                       onClick={() => send(prompt.label)}
-                      className="min-h-[48px] rounded-lg border border-[#343434] bg-[#262626] px-3 text-left text-sm font-medium text-[#f5f5f5] hover:bg-[#343434]"
+                      className="min-h-[48px] rounded-lg border border-line bg-surface-input px-3 text-left text-sm font-medium text-content hover:bg-line"
                     >
                       {prompt.label}
                     </button>
@@ -242,13 +242,13 @@ function Copilot() {
               ) : (
                 messages.map((message) =>
                   message.role === "user" ? (
-                    <p key={message.id} className="text-sm text-[#f5f5f5]">
+                    <p key={message.id} className="text-sm text-content">
                       {message.text}
                     </p>
                   ) : (
                     <div key={message.id} className="flex flex-col gap-2">
                       {message.text ? (
-                        <p className="text-sm text-[#ababab]">{message.text}</p>
+                        <p className="text-sm text-content-muted">{message.text}</p>
                       ) : null}
                       {message.slip ? (
                         <Slip
@@ -264,7 +264,7 @@ function Copilot() {
                           type="button"
                           disabled={busy}
                           onClick={() => send(choice.text, choice.label)}
-                          className="min-h-[48px] rounded-lg border border-[#343434] bg-[#262626] px-3 text-left text-sm font-medium text-[#f5f5f5] hover:bg-[#343434]"
+                          className="min-h-[48px] rounded-lg border border-line bg-surface-input px-3 text-left text-sm font-medium text-content hover:bg-line"
                         >
                           {choice.label}
                         </button>
@@ -276,14 +276,14 @@ function Copilot() {
             </div>
 
             {messages.length > 0 ? (
-              <div className="flex shrink-0 gap-2 overflow-x-auto border-t border-[#343434] px-4 py-2">
+              <div className="flex shrink-0 gap-2 overflow-x-auto border-t border-line px-4 py-2">
                 {prompts.map((prompt) => (
                   <button
                     key={prompt.id}
                     type="button"
                     disabled={busy}
                     onClick={() => send(prompt.label)}
-                    className="shrink-0 rounded-full border border-[#343434] px-3 py-2 text-xs font-medium text-[#f5f5f5] hover:bg-[#262626]"
+                    className="shrink-0 rounded-full border border-line px-3 py-2 text-xs font-medium text-content hover:bg-surface-input"
                   >
                     {prompt.label}
                   </button>
@@ -292,7 +292,7 @@ function Copilot() {
             ) : null}
 
             <form
-              className="flex shrink-0 gap-2 border-t border-[#343434] px-4 py-3"
+              className="flex shrink-0 gap-2 border-t border-line px-4 py-3"
               onSubmit={(event) => {
                 event.preventDefault();
                 send(draft, null);
@@ -303,11 +303,11 @@ function Copilot() {
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
                 placeholder="Ask about stock or the week"
-                className="min-h-[48px] min-w-0 flex-1 rounded-lg border border-[#343434] bg-[#262626] px-3 text-sm text-[#f5f5f5] outline-none placeholder:text-[#666]"
+                className="min-h-[48px] min-w-0 flex-1 rounded-lg border border-line bg-surface-input px-3 text-sm text-content outline-none placeholder:text-[#666]"
               />
               <button
                 type="submit"
-                className="min-h-[48px] rounded-lg bg-brand px-4 text-sm font-semibold text-[#f5f5f5] disabled:opacity-50"
+                className="min-h-[48px] rounded-lg bg-brand px-4 text-sm font-semibold text-content disabled:opacity-50"
                 disabled={!draft.trim() || busy}
               >
                 Send
@@ -322,30 +322,30 @@ function Copilot() {
 
 function Slip({ slip, busy, onConfirm, onCancel }) {
   return (
-    <div className="rounded-lg border border-[#343434] bg-[#262626] p-3">
-      <p className="text-sm font-semibold text-[#f5f5f5]">{slip.title}</p>
+    <div className="rounded-lg border border-line bg-surface-input p-3">
+      <p className="text-sm font-semibold text-content">{slip.title}</p>
       <dl className="mt-2 flex flex-col gap-1">
         {slip.rows.map(([label, value]) => (
           <div key={label} className="flex items-baseline justify-between gap-3 text-sm">
-            <dt className="text-[#ababab]">{label}</dt>
-            <dd className="text-right text-[#f5f5f5]">{value}</dd>
+            <dt className="text-content-muted">{label}</dt>
+            <dd className="text-right text-content">{value}</dd>
           </div>
         ))}
       </dl>
-      {slip.blocked ? <p className="mt-2 text-xs text-[#ababab]">{slip.blocked}</p> : null}
+      {slip.blocked ? <p className="mt-2 text-xs text-content-muted">{slip.blocked}</p> : null}
       <div className="mt-3 flex gap-2">
         <button
           type="button"
           disabled={Boolean(slip.blocked) || busy}
           onClick={onConfirm}
-          className="min-h-[48px] flex-1 rounded-lg bg-brand px-3 text-sm font-semibold text-[#f5f5f5] disabled:cursor-not-allowed disabled:opacity-50"
+          className="min-h-[48px] flex-1 rounded-lg bg-brand px-3 text-sm font-semibold text-content disabled:cursor-not-allowed disabled:opacity-50"
         >
           {slip.confirm}
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="min-h-[48px] rounded-lg border border-[#343434] px-3 text-sm font-semibold text-[#f5f5f5] hover:bg-[#343434]"
+          className="min-h-[48px] rounded-lg border border-line px-3 text-sm font-semibold text-content hover:bg-line"
         >
           Cancel
         </button>

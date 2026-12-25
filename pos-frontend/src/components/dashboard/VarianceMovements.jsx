@@ -7,6 +7,7 @@ import {
   EXPORT_REASON,
   EXPORT_REASON_LABEL,
 } from "@/constants/storage";
+import { cn } from "@/shared/lib/cn";
 import { formatInstantDateTime } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";
 
@@ -26,15 +27,15 @@ const MOVEMENT_REASON_LABEL = {
 const dash = (value) => (value ? value : "—");
 
 const thClass = "text-left py-2 px-2 text-[#8d8d8d] text-[11px] font-medium whitespace-nowrap";
-const tdClass = "py-2 px-2 text-[#f5f5f5] text-xs align-top";
+const tdClass = "py-2 px-2 text-content text-xs align-top";
 
 const MovementTable = ({ title, empty, children }) => (
     <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-[#ababab] mb-2">{title}</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-content-muted mb-2">{title}</p>
         {empty ? (
             <p className="text-xs text-[#8d8d8d] mb-1">{empty}</p>
         ) : (
-            <div className="overflow-x-auto rounded-md border border-[#343434]">
+            <div className="overflow-x-auto rounded-md border border-line">
                 <table className="w-full min-w-[880px]">{children}</table>
             </div>
         )}
@@ -57,7 +58,7 @@ const VarianceMovements = ({ storeId, storageItemId, startDate, endDate, scopeAl
     });
 
     if (isLoading || (isFetching && !data)) {
-        return <p className="text-xs text-[#ababab] py-2">Loading imports and exports...</p>;
+        return <p className="text-xs text-content-muted py-2">Loading imports and exports...</p>;
     }
 
     if (error) {
@@ -78,7 +79,7 @@ const VarianceMovements = ({ storeId, storageItemId, startDate, endDate, scopeAl
             </p>
             <MovementTable title="Imports" empty={imports.length === 0 ? "No imports in this period." : ""}>
                 <thead>
-                    <tr className="border-b border-[#343434] bg-[#1a1a1a]">
+                    <tr className="border-b border-line bg-surface">
                         <th className={thClass}>Import no</th>
                         <th className={thClass}>Qty</th>
                         <th className={thClass}>Unit cost</th>
@@ -95,11 +96,11 @@ const VarianceMovements = ({ storeId, storageItemId, startDate, endDate, scopeAl
                 </thead>
                 <tbody>
                     {imports.map((row) => (
-                        <tr key={row.id} className="border-b border-[#2a2a2a] last:border-0">
+                        <tr key={row.id} className="border-b border-surface-hover last:border-0">
                             <td className={`${tdClass} font-medium whitespace-nowrap`}>{row.importNumber}</td>
                             <td className={`${tdClass} whitespace-nowrap`}>{formatQty(row.quantity)} {row.unit}</td>
                             <td className={tdClass}>{formatVND(row.unitCost)}</td>
-                            <td className={`${tdClass} text-brand font-medium`}>{formatVND(row.totalCost)}</td>
+                            <td className={cn(tdClass, "text-brand font-medium")}>{formatVND(row.totalCost)}</td>
                             <td className={tdClass}>{MOVEMENT_SOURCE_LABEL[row.source] || row.source || "—"}</td>
                             <td className={tdClass}>{dash(row.supplierName)}</td>
                             <td className={tdClass}>{dash(row.supplierInvoice)}</td>
@@ -114,7 +115,7 @@ const VarianceMovements = ({ storeId, storageItemId, startDate, endDate, scopeAl
             </MovementTable>
             <MovementTable title="Exports" empty={exports.length === 0 ? "No exports in this period." : ""}>
                 <thead>
-                    <tr className="border-b border-[#343434] bg-[#1a1a1a]">
+                    <tr className="border-b border-line bg-surface">
                         <th className={thClass}>Export no</th>
                         <th className={thClass}>Qty</th>
                         <th className={thClass}>Reason</th>
@@ -127,7 +128,7 @@ const VarianceMovements = ({ storeId, storageItemId, startDate, endDate, scopeAl
                 </thead>
                 <tbody>
                     {exports.map((row) => (
-                        <tr key={row.id} className="border-b border-[#2a2a2a] last:border-0">
+                        <tr key={row.id} className="border-b border-surface-hover last:border-0">
                             <td className={`${tdClass} font-medium whitespace-nowrap`}>{row.exportNumber}</td>
                             <td className={`${tdClass} whitespace-nowrap`}>{formatQty(row.quantity)} {row.unit}</td>
                             <td className={tdClass}>{MOVEMENT_REASON_LABEL[row.reason] || row.reason || "—"}</td>

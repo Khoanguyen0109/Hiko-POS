@@ -434,7 +434,7 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
 
             {formData.type !== PROMOTION_TYPE.FREE_TOPPING && (
             <div>
-              <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+              <label className="block text-sm font-medium text-content mb-2">
                 {formData.type === PROMOTION_TYPE.HAPPY_HOUR && formData.discountType === DISCOUNT_TYPE.UNIFORM_PRICE 
                   ? 'Uniform Price *' 
                   : 'Discount Value *'
@@ -452,12 +452,12 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
                         max="100"
                         value={formData.discount.percentage}
                         onChange={(e) => handleInputChange('discount.percentage', parseFloat(e.target.value) || '')}
-                        className={`w-full px-3 py-2 pr-8 bg-[#262626] border rounded-md text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand ${
-                          errors['discount.percentage'] ? 'border-red-500' : 'border-[#343434]'
+                        className={`w-full px-3 py-2 pr-8 bg-surface-input border rounded-md text-content placeholder-content-muted focus:outline-none focus:border-brand ${
+                          errors['discount.percentage'] ? 'border-red-500' : 'border-line'
                         }`}
                         placeholder="25"
                       />
-                      <span className="absolute right-3 top-2 text-[#ababab]">%</span>
+                      <span className="absolute right-3 top-2 text-content-muted">%</span>
                     </div>
                   )}
                   
@@ -469,12 +469,12 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
                         step="0.01"
                         value={formData.discount.fixedAmount}
                         onChange={(e) => handleInputChange('discount.fixedAmount', parseFloat(e.target.value) || '')}
-                        className={`w-full px-3 py-2 pl-8 bg-[#262626] border rounded-md text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand ${
-                          errors['discount.fixedAmount'] ? 'border-red-500' : 'border-[#343434]'
+                        className={`w-full px-3 py-2 pl-8 bg-surface-input border rounded-md text-content placeholder-content-muted focus:outline-none focus:border-brand ${
+                          errors['discount.fixedAmount'] ? 'border-red-500' : 'border-line'
                         }`}
                         placeholder="10000"
                       />
-                      <span className="absolute left-3 top-2 text-[#ababab]">₫</span>
+                      <span className="absolute left-3 top-2 text-content-muted">₫</span>
                     </div>
                   )}
                   
@@ -486,13 +486,13 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
                         step="0.01"
                         value={formData.discount.uniformPrice}
                         onChange={(e) => handleInputChange('discount.uniformPrice', parseFloat(e.target.value) || '')}
-                        className={`w-full px-3 py-2 pl-8 bg-[#262626] border rounded-md text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand ${
-                          errors['discount.uniformPrice'] ? 'border-red-500' : 'border-[#343434]'
+                        className={`w-full px-3 py-2 pl-8 bg-surface-input border rounded-md text-content placeholder-content-muted focus:outline-none focus:border-brand ${
+                          errors['discount.uniformPrice'] ? 'border-red-500' : 'border-line'
                         }`}
                         placeholder="35000"
                       />
-                      <span className="absolute left-3 top-2 text-[#ababab]">₫</span>
-                      <div className="text-xs text-[#ababab] mt-1">
+                      <span className="absolute left-3 top-2 text-content-muted">₫</span>
+                      <div className="text-xs text-content-muted mt-1">
                         All variants in selected categories/dishes will be this price
                       </div>
                     </div>
@@ -509,12 +509,12 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
                         max="100"
                         value={formData.discount.percentage}
                         onChange={(e) => handleInputChange('discount.percentage', parseFloat(e.target.value) || '')}
-                        className={`w-full px-3 py-2 pr-8 bg-[#262626] border rounded-md text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand ${
-                          errors['discount.percentage'] ? 'border-red-500' : 'border-[#343434]'
+                        className={`w-full px-3 py-2 pr-8 bg-surface-input border rounded-md text-content placeholder-content-muted focus:outline-none focus:border-brand ${
+                          errors['discount.percentage'] ? 'border-red-500' : 'border-line'
                         }`}
                         placeholder="10"
                       />
-                      <span className="absolute right-3 top-2 text-[#ababab]">%</span>
+                      <span className="absolute right-3 top-2 text-content-muted">%</span>
                     </div>
                   ) : (
                     <div className="relative">
@@ -524,12 +524,12 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
                         step="0.01"
                         value={formData.discount.fixedAmount}
                         onChange={(e) => handleInputChange('discount.fixedAmount', parseFloat(e.target.value) || '')}
-                        className={`w-full px-3 py-2 pl-8 bg-[#262626] border rounded-md text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand ${
-                          errors['discount.fixedAmount'] ? 'border-red-500' : 'border-[#343434]'
+                        className={`w-full px-3 py-2 pl-8 bg-surface-input border rounded-md text-content placeholder-content-muted focus:outline-none focus:border-brand ${
+                          errors['discount.fixedAmount'] ? 'border-red-500' : 'border-line'
                         }`}
                         placeholder="5.00"
                       />
-                      <span className="absolute left-3 top-2 text-[#ababab]">₫</span>
+                      <span className="absolute left-3 top-2 text-content-muted">₫</span>
                     </div>
                   )}
                 </>
@@ -543,22 +543,22 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
 
           {formData.type === PROMOTION_TYPE.HAPPY_HOUR && (
             <div>
-              <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+              <label className="block text-sm font-medium text-content mb-2">
                 Applicable Sizes
               </label>
-              <p className="text-xs text-[#ababab] mb-2">
+              <p className="text-xs text-content-muted mb-2">
                 Leave empty to apply to every size. Select the dish variants this Happy Hour covers.
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {DISH_SIZE_OPTIONS.map(({ value, label }) => (
-                  <label key={value} className="flex items-center space-x-2 p-2 bg-[#262626] border border-[#343434] rounded-md hover:bg-[#2a2a2a] cursor-pointer">
+                  <label key={value} className="flex items-center space-x-2 p-2 bg-surface-input border border-line rounded-md hover:bg-surface-hover cursor-pointer">
                     <input
                       type="checkbox"
                       checked={(formData.applicableSizes || []).includes(value)}
                       onChange={(e) => handleArrayChange('applicableSizes', value, e.target.checked)}
-                      className="rounded border-[#343434] bg-[#262626] text-brand focus:ring-brand focus:ring-2"
+                      className="rounded border-line bg-surface-input text-brand focus:ring-brand focus:ring-2"
                     />
-                    <span className="text-sm text-[#f5f5f5]">{label}</span>
+                    <span className="text-sm text-content">{label}</span>
                   </label>
                 ))}
               </div>
@@ -568,13 +568,13 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
 
           {/* Applicable Items */}
           <div>
-            <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+            <label className="block text-sm font-medium text-content mb-2">
               Apply To
             </label>
             <select
               value={formData.applicableItems}
               onChange={(e) => handleInputChange('applicableItems', e.target.value)}
-              className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-md text-[#f5f5f5] focus:outline-none focus:border-brand"
+              className="w-full px-3 py-2 bg-surface-input border border-line rounded-md text-content focus:outline-none focus:border-brand"
             >
               {toOptions(PROMOTION_SCOPE_LABEL).map(({ value, label }) => (
                 <option key={value} value={value}>{label}</option>
@@ -585,14 +585,14 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
           {/* Specific Dishes Selection */}
           {formData.applicableItems === PROMOTION_SCOPE.SPECIFIC_DISHES && (
             <div>
-              <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+              <label className="block text-sm font-medium text-content mb-2">
                 Select Dishes *
               </label>
-              <div className="max-h-48 overflow-y-auto bg-[#262626] border border-[#343434] rounded-md p-3">
+              <div className="max-h-48 overflow-y-auto bg-surface-input border border-line rounded-md p-3">
                 {dishesLoading ? (
-                  <div className="text-[#ababab] text-sm py-4 text-center">Loading dishes...</div>
+                  <div className="text-content-muted text-sm py-4 text-center">Loading dishes...</div>
                 ) : dishes.length === 0 ? (
-                  <div className="text-[#ababab] text-sm py-4 text-center">No dishes available</div>
+                  <div className="text-content-muted text-sm py-4 text-center">No dishes available</div>
                 ) : (
                   dishes.map(dish => (
                     <label key={dish._id} className="flex items-center space-x-2 py-1">
@@ -602,7 +602,7 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
                         onChange={(e) => handleArrayChange('specificDishes', toId(dish._id), e.target.checked)}
                         className="rounded border-gray-300"
                       />
-                      <span className="text-sm text-[#f5f5f5]">{dish.name} - {dish.price ? `${dish.price}₫` : 'No price'}</span>
+                      <span className="text-sm text-content">{dish.name} - {dish.price ? `${dish.price}₫` : 'No price'}</span>
                     </label>
                   ))
                 )}
@@ -614,14 +614,14 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
           {/* Categories Selection */}
           {formData.applicableItems === PROMOTION_SCOPE.CATEGORIES && (
             <div>
-              <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+              <label className="block text-sm font-medium text-content mb-2">
                 Select Categories *
               </label>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                 {categoriesLoading ? (
-                  <div className="col-span-full text-[#ababab] text-sm py-4 text-center">Loading categories...</div>
+                  <div className="col-span-full text-content-muted text-sm py-4 text-center">Loading categories...</div>
                 ) : categories.length === 0 ? (
-                  <div className="col-span-full text-[#ababab] text-sm py-4 text-center">No categories available</div>
+                  <div className="col-span-full text-content-muted text-sm py-4 text-center">No categories available</div>
                 ) : (
                   categories.map(category => (
                     <label key={category._id} className="flex items-center space-x-2">
@@ -631,7 +631,7 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
                         onChange={(e) => handleArrayChange('categories', toId(category._id), e.target.checked)}
                         className="rounded border-gray-300"
                       />
-                      <span className="text-sm text-[#f5f5f5]">{category.name}</span>
+                      <span className="text-sm text-content">{category.name}</span>
                     </label>
                   ))
                 )}
@@ -642,17 +642,17 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
 
           {formData.type === PROMOTION_TYPE.FREE_TOPPING && (
             <div>
-              <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+              <label className="block text-sm font-medium text-content mb-2">
                 Free Toppings *
               </label>
-              <p className="text-xs text-[#ababab] mb-2">
+              <p className="text-xs text-content-muted mb-2">
                 Matching toppings on eligible items in the order become free
               </p>
-              <div className="max-h-48 overflow-y-auto bg-[#262626] border border-[#343434] rounded-md p-3">
+              <div className="max-h-48 overflow-y-auto bg-surface-input border border-line rounded-md p-3">
                 {toppingsLoading ? (
-                  <div className="text-[#ababab] text-sm py-4 text-center">Loading toppings...</div>
+                  <div className="text-content-muted text-sm py-4 text-center">Loading toppings...</div>
                 ) : !toppings || toppings.length === 0 ? (
-                  <div className="text-[#ababab] text-sm py-4 text-center">No toppings available</div>
+                  <div className="text-content-muted text-sm py-4 text-center">No toppings available</div>
                 ) : (
                   toppings.map((topping) => (
                     <label key={topping._id} className="flex items-center space-x-2 py-1">
@@ -662,7 +662,7 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
                         onChange={(e) => handleArrayChange('freeToppings', toId(topping._id), e.target.checked)}
                         className="rounded border-gray-300"
                       />
-                      <span className="text-sm text-[#f5f5f5]">
+                      <span className="text-sm text-content">
                         {topping.name}
                         {topping.category ? ` (${topping.category})` : ''}
                         {topping.price != null ? ` - ${topping.price}₫` : ''}
@@ -673,22 +673,22 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
               </div>
               {errors.freeToppings && <p className="text-red-500 text-sm mt-1">{errors.freeToppings}</p>}
 
-              <label className="block text-sm font-medium text-[#f5f5f5] mb-2 mt-4">
+              <label className="block text-sm font-medium text-content mb-2 mt-4">
                 Applicable Sizes
               </label>
-              <p className="text-xs text-[#ababab] mb-2">
+              <p className="text-xs text-content-muted mb-2">
                 Leave empty to apply to every size. Select Large, Medium, etc. to limit the offer.
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {DISH_SIZE_OPTIONS.map(({ value, label }) => (
-                  <label key={value} className="flex items-center space-x-2 p-2 bg-[#262626] border border-[#343434] rounded-md hover:bg-[#2a2a2a] cursor-pointer">
+                  <label key={value} className="flex items-center space-x-2 p-2 bg-surface-input border border-line rounded-md hover:bg-surface-hover cursor-pointer">
                     <input
                       type="checkbox"
                       checked={(formData.applicableSizes || []).includes(value)}
                       onChange={(e) => handleArrayChange('applicableSizes', value, e.target.checked)}
-                      className="rounded border-[#343434] bg-[#262626] text-brand focus:ring-brand focus:ring-2"
+                      className="rounded border-line bg-surface-input text-brand focus:ring-brand focus:ring-2"
                     />
-                    <span className="text-sm text-[#f5f5f5]">{label}</span>
+                    <span className="text-sm text-content">{label}</span>
                   </label>
                 ))}
               </div>
@@ -697,11 +697,11 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
 
           {/* Conditions */}
           <div className="border-t pt-6">
-            <h3 className="text-lg font-medium text-[#f5f5f5] mb-4">Conditions</h3>
+            <h3 className="text-lg font-medium text-content mb-4">Conditions</h3>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+                <label className="block text-sm font-medium text-content mb-2">
                   Minimum Order Amount (₫)
                 </label>
                 <input
@@ -710,13 +710,13 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
                   step="0.01"
                   value={formData.conditions.minOrderAmount}
                   onChange={(e) => handleInputChange('conditions.minOrderAmount', parseFloat(e.target.value) || '')}
-                  className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-md text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand"
+                  className="w-full px-3 py-2 bg-surface-input border border-line rounded-md text-content placeholder-content-muted focus:outline-none focus:border-brand"
                   placeholder="0"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+                <label className="block text-sm font-medium text-content mb-2">
                   Maximum Order Amount (₫)
                 </label>
                 <input
@@ -725,13 +725,13 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
                   step="0.01"
                   value={formData.conditions.maxOrderAmount}
                   onChange={(e) => handleInputChange('conditions.maxOrderAmount', parseFloat(e.target.value) || '')}
-                  className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-md text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand"
+                  className="w-full px-3 py-2 bg-surface-input border border-line rounded-md text-content placeholder-content-muted focus:outline-none focus:border-brand"
                   placeholder="No limit"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+                <label className="block text-sm font-medium text-content mb-2">
                   Usage Limit
                 </label>
                 <input
@@ -739,13 +739,13 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
                   min="1"
                   value={formData.conditions.usageLimit}
                   onChange={(e) => handleInputChange('conditions.usageLimit', parseInt(e.target.value) || '')}
-                  className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-md text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand"
+                  className="w-full px-3 py-2 bg-surface-input border border-line rounded-md text-content placeholder-content-muted focus:outline-none focus:border-brand"
                   placeholder="Unlimited"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+                <label className="block text-sm font-medium text-content mb-2">
                   Per Customer Limit
                 </label>
                 <input
@@ -753,7 +753,7 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
                   min="1"
                   value={formData.conditions.perCustomerLimit}
                   onChange={(e) => handleInputChange('conditions.perCustomerLimit', parseInt(e.target.value) || '')}
-                  className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-md text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand"
+                  className="w-full px-3 py-2 bg-surface-input border border-line rounded-md text-content placeholder-content-muted focus:outline-none focus:border-brand"
                   placeholder="Unlimited"
                 />
               </div>
@@ -762,19 +762,19 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
 
           {/* Days of Week */}
           <div>
-            <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+            <label className="block text-sm font-medium text-content mb-2">
               Active Days (leave empty for all days)
             </label>
             <div className="grid grid-cols-7 gap-2">
               {toOptions(WEEKDAY_LABEL).map(({ value, label }) => (
-                <label key={value} className="flex items-center space-x-2 p-2 bg-[#262626] border border-[#343434] rounded-md hover:bg-[#2a2a2a] cursor-pointer">
+                <label key={value} className="flex items-center space-x-2 p-2 bg-surface-input border border-line rounded-md hover:bg-surface-hover cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.conditions.daysOfWeek.includes(value)}
                     onChange={(e) => handleArrayChange('conditions.daysOfWeek', value, e.target.checked)}
-                    className="rounded border-[#343434] bg-[#262626] text-brand focus:ring-brand focus:ring-2"
+                    className="rounded border-line bg-surface-input text-brand focus:ring-brand focus:ring-2"
                   />
-                  <span className="text-sm capitalize text-[#f5f5f5]">{label.slice(0, 3)}</span>
+                  <span className="text-sm capitalize text-content">{label.slice(0, 3)}</span>
                 </label>
               ))}
             </div>
@@ -783,7 +783,7 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
           {/* Time Slots */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="block text-sm font-medium text-[#f5f5f5]">
+              <label className="block text-sm font-medium text-content">
                 Time Slots (for Happy Hour)
               </label>
               <button
@@ -796,19 +796,19 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
             </div>
             
             {formData.conditions.timeSlots.map((slot, index) => (
-              <div key={index} className="flex items-center space-x-2 mb-2 p-3 bg-[#262626] border border-[#343434] rounded-md">
+              <div key={index} className="flex items-center space-x-2 mb-2 p-3 bg-surface-input border border-line rounded-md">
                 <input
                   type="time"
                   value={slot.start}
                   onChange={(e) => handleTimeSlotChange(index, 'start', e.target.value)}
-                  className="px-3 py-2 bg-[#1a1a1a] border border-[#343434] rounded-md text-[#f5f5f5] focus:outline-none focus:border-brand"
+                  className="px-3 py-2 bg-surface border border-line rounded-md text-content focus:outline-none focus:border-brand"
                 />
-                <span className="text-[#ababab]">to</span>
+                <span className="text-content-muted">to</span>
                 <input
                   type="time"
                   value={slot.end}
                   onChange={(e) => handleTimeSlotChange(index, 'end', e.target.value)}
-                  className="px-3 py-2 bg-[#1a1a1a] border border-[#343434] rounded-md text-[#f5f5f5] focus:outline-none focus:border-brand"
+                  className="px-3 py-2 bg-surface border border-line rounded-md text-content focus:outline-none focus:border-brand"
                 />
                 <button
                   type="button"
@@ -827,30 +827,30 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
           {/* Validity Period */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+              <label className="block text-sm font-medium text-content mb-2">
                 Start Date *
               </label>
               <input
                 type="date"
                 value={formData.startDate}
                 onChange={(e) => handleInputChange('startDate', e.target.value)}
-                className={`w-full px-3 py-2 bg-[#262626] border rounded-md text-[#f5f5f5] focus:outline-none focus:border-brand ${
-                  errors.startDate ? 'border-red-500' : 'border-[#343434]'
+                className={`w-full px-3 py-2 bg-surface-input border rounded-md text-content focus:outline-none focus:border-brand ${
+                  errors.startDate ? 'border-red-500' : 'border-line'
                 }`}
               />
               {errors.startDate && <p className="text-red-500 text-sm mt-1">{errors.startDate}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+              <label className="block text-sm font-medium text-content mb-2">
                 End Date *
               </label>
               <input
                 type="date"
                 value={formData.endDate}
                 onChange={(e) => handleInputChange('endDate', e.target.value)}
-                className={`w-full px-3 py-2 bg-[#262626] border rounded-md text-[#f5f5f5] focus:outline-none focus:border-brand ${
-                  errors.endDate ? 'border-red-500' : 'border-[#343434]'
+                className={`w-full px-3 py-2 bg-surface-input border rounded-md text-content focus:outline-none focus:border-brand ${
+                  errors.endDate ? 'border-red-500' : 'border-line'
                 }`}
               />
               {errors.endDate && <p className="text-red-500 text-sm mt-1">{errors.endDate}</p>}
@@ -860,44 +860,44 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
           {/* Status and Priority */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="flex items-center space-x-2 p-3 bg-[#262626] border border-[#343434] rounded-md hover:bg-[#2a2a2a] cursor-pointer">
+              <label className="flex items-center space-x-2 p-3 bg-surface-input border border-line rounded-md hover:bg-surface-hover cursor-pointer">
                 <input
                   type="checkbox"
                   checked={formData.isActive}
                   onChange={(e) => handleInputChange('isActive', e.target.checked)}
-                  className="rounded border-[#343434] bg-[#262626] text-brand focus:ring-brand focus:ring-2"
+                  className="rounded border-line bg-surface-input text-brand focus:ring-brand focus:ring-2"
                 />
-                <span className="text-sm font-medium text-[#f5f5f5]">Active</span>
+                <span className="text-sm font-medium text-content">Active</span>
               </label>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+              <label className="block text-sm font-medium text-content mb-2">
                 Priority (higher = applied first)
               </label>
               <input
                 type="number"
                 value={formData.priority}
                 onChange={(e) => handleInputChange('priority', parseInt(e.target.value) || 0)}
-                className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-md text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand"
+                className="w-full px-3 py-2 bg-surface-input border border-line rounded-md text-content placeholder-content-muted focus:outline-none focus:border-brand"
                 placeholder="0"
               />
             </div>
           </div>
 
           {/* Form Actions */}
-          <div className="flex justify-end space-x-3 pt-6 border-t border-[#343434]">
+          <div className="flex justify-end space-x-3 pt-6 border-t border-line">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-[#ababab] bg-[#262626] border border-[#343434] rounded-md hover:bg-[#2a2a2a] hover:text-[#f5f5f5] transition-colors"
+              className="px-4 py-2 text-content-muted bg-surface-input border border-line rounded-md hover:bg-surface-hover hover:text-content transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2 bg-brand text-[#f5f5f5] rounded-md hover:bg-brand-hover disabled:bg-brand-50 disabled:cursor-not-allowed transition-colors font-medium"
+              className="px-6 py-2 bg-brand text-content rounded-md hover:bg-brand-hover disabled:bg-brand-50 disabled:cursor-not-allowed transition-colors font-medium"
             >
               {loading ? 'Saving...' : (promotion ? 'Update' : 'Create')} Promotion
             </button>

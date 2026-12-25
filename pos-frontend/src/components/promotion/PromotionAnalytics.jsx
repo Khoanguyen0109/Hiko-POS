@@ -42,10 +42,10 @@ const PromotionAnalytics = () => {
 
   if (loading) {
     return (
-      <div className="bg-[#1a1a1a] rounded-lg shadow-sm p-6">
+      <div className="bg-surface rounded-lg shadow-sm p-6">
         <div className="flex items-center justify-center py-8">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-          <span className="ml-2 text-[#ababab]">Loading analytics...</span>
+          <span className="ml-2 text-content-muted">Loading analytics...</span>
         </div>
       </div>
     );
@@ -53,11 +53,11 @@ const PromotionAnalytics = () => {
 
   if (!analytics) {
     return (
-      <div className="bg-[#1a1a1a] rounded-lg shadow-sm p-6">
+      <div className="bg-surface rounded-lg shadow-sm p-6">
         <div className="text-center py-8">
-          <ChartBarIcon size={48} className="text-[#ababab] mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-[#f5f5f5] mb-2">No analytics data</h3>
-          <p className="text-[#ababab]">Analytics data will appear here once you have promotions.</p>
+          <ChartBarIcon size={48} className="text-content-muted mx-auto mb-4" />
+          <h3 className="text-lg font-medium text-content mb-2">No analytics data</h3>
+          <p className="text-content-muted">Analytics data will appear here once you have promotions.</p>
         </div>
       </div>
     );
@@ -66,19 +66,19 @@ const PromotionAnalytics = () => {
   const { summary, typeBreakdown, topPromotions } = analytics;
 
   return (
-    <div className="bg-[#1a1a1a] rounded-lg shadow-sm">
+    <div className="bg-surface rounded-lg shadow-sm">
       {/* Header */}
-      <div className="p-6 border-b border-[#343434]">
+      <div className="p-6 border-b border-line">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <ChartBarIcon size={24} className="text-blue-600" />
-            <h2 className="text-lg font-semibold text-[#f5f5f5]">Promotion Analytics</h2>
+            <h2 className="text-lg font-semibold text-content">Promotion Analytics</h2>
           </div>
           
           {/* Date Range Filter */}
           <div className="flex items-center space-x-3">
             <div>
-              <label className="block text-xs text-[#ababab] mb-1">From</label>
+              <label className="block text-xs text-content-muted mb-1">From</label>
               <input
                 type="date"
                 value={dateRange.startDate}
@@ -87,7 +87,7 @@ const PromotionAnalytics = () => {
               />
             </div>
             <div>
-              <label className="block text-xs text-[#ababab] mb-1">To</label>
+              <label className="block text-xs text-content-muted mb-1">To</label>
               <input
                 type="date"
                 value={dateRange.endDate}
@@ -102,41 +102,41 @@ const PromotionAnalytics = () => {
       <div className="p-6">
         {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-[#262626] p-4 rounded-lg border border-[#343434]">
+          <div className="bg-surface-input p-4 rounded-lg border border-line">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-brand text-sm font-medium">Total Promotions</p>
-                <p className="text-2xl font-bold text-[#f5f5f5]">{summary.totalPromotions || 0}</p>
+                <p className="text-2xl font-bold text-content">{summary.totalPromotions || 0}</p>
               </div>
               <TagIcon size={32} className="text-brand" />
             </div>
           </div>
 
-          <div className="bg-[#262626] p-4 rounded-lg border border-[#343434]">
+          <div className="bg-surface-input p-4 rounded-lg border border-line">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-green-400 text-sm font-medium">Active Promotions</p>
-                <p className="text-2xl font-bold text-[#f5f5f5]">{summary.activePromotions || 0}</p>
+                <p className="text-2xl font-bold text-content">{summary.activePromotions || 0}</p>
               </div>
               <TrendingUpIcon size={32} className="text-green-400" />
             </div>
           </div>
 
-          <div className="bg-[#262626] p-4 rounded-lg border border-[#343434]">
+          <div className="bg-surface-input p-4 rounded-lg border border-line">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-purple-400 text-sm font-medium">Total Usage</p>
-                <p className="text-2xl font-bold text-[#f5f5f5]">{summary.totalUsage || 0}</p>
+                <p className="text-2xl font-bold text-content">{summary.totalUsage || 0}</p>
               </div>
               <UsersIcon size={32} className="text-purple-400" />
             </div>
           </div>
 
-          <div className="bg-[#262626] p-4 rounded-lg border border-[#343434]">
+          <div className="bg-surface-input p-4 rounded-lg border border-line">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-brand text-sm font-medium">Avg Usage</p>
-                <p className="text-2xl font-bold text-[#f5f5f5]">
+                <p className="text-2xl font-bold text-content">
                   {summary.averageUsage ? Math.round(summary.averageUsage * 10) / 10 : 0}
                 </p>
               </div>
@@ -148,33 +148,33 @@ const PromotionAnalytics = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Promotion Type Breakdown */}
           <div>
-            <h3 className="text-lg font-medium text-[#f5f5f5] mb-4">Promotion Types</h3>
+            <h3 className="text-lg font-medium text-content mb-4">Promotion Types</h3>
             <div className="space-y-4">
               {typeBreakdown && typeBreakdown.length > 0 ? (
                 typeBreakdown.map((type) => (
-                  <div key={type._id} className="flex items-center justify-between p-4 bg-[#262626] rounded-lg">
+                  <div key={type._id} className="flex items-center justify-between p-4 bg-surface-input rounded-lg">
                     <div className="flex items-center space-x-3">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${getTypeColor(type._id)}`}>
                         {getTypeDisplayName(type._id)}
                       </span>
                       <div>
-                        <p className="text-sm font-medium text-[#f5f5f5]">
+                        <p className="text-sm font-medium text-content">
                           {type.count} promotion{type.count !== 1 ? 's' : ''}
                         </p>
-                        <p className="text-xs text-[#ababab]">
+                        <p className="text-xs text-content-muted">
                           {type.activeCount} active
                         </p>
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-sm font-medium text-[#f5f5f5]">{type.totalUsage}</p>
-                      <p className="text-xs text-[#ababab]">total uses</p>
+                      <p className="text-sm font-medium text-content">{type.totalUsage}</p>
+                      <p className="text-xs text-content-muted">total uses</p>
                     </div>
                   </div>
                 ))
               ) : (
-                <div className="text-center py-8 text-[#ababab]">
-                  <ChartBarIcon size={32} className="mx-auto mb-2 text-[#ababab]" />
+                <div className="text-center py-8 text-content-muted">
+                  <ChartBarIcon size={32} className="mx-auto mb-2 text-content-muted" />
                   <p>No promotion types data available</p>
                 </div>
               )}
@@ -183,21 +183,21 @@ const PromotionAnalytics = () => {
 
           {/* Top Performing Promotions */}
           <div>
-            <h3 className="text-lg font-medium text-[#f5f5f5] mb-4">Top Performing Promotions</h3>
+            <h3 className="text-lg font-medium text-content mb-4">Top Performing Promotions</h3>
             <div className="space-y-4">
               {topPromotions && topPromotions.length > 0 ? (
                 topPromotions.map((promotion, index) => (
-                  <div key={promotion._id} className="flex items-center justify-between p-4 bg-[#262626] rounded-lg">
+                  <div key={promotion._id} className="flex items-center justify-between p-4 bg-surface-input rounded-lg">
                     <div className="flex items-center space-x-3">
                       <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
                         index === 0 ? 'bg-yellow-400 text-white' : 
                         index === 1 ? 'bg-gray-400 text-white' : 
-                        index === 2 ? 'bg-orange-400 text-white' : 'bg-gray-200 text-[#ababab]'
+                        index === 2 ? 'bg-orange-400 text-white' : 'bg-gray-200 text-content-muted'
                       }`}>
                         {index + 1}
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-[#f5f5f5]">{promotion.name}</p>
+                        <p className="text-sm font-medium text-content">{promotion.name}</p>
                         <div className="flex items-center space-x-2">
                           <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getTypeColor(promotion.type)}`}>
                             {getTypeDisplayName(promotion.type)}
@@ -211,14 +211,14 @@ const PromotionAnalytics = () => {
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-lg font-bold text-[#f5f5f5]">{promotion.usageCount}</p>
-                      <p className="text-xs text-[#ababab]">uses</p>
+                      <p className="text-lg font-bold text-content">{promotion.usageCount}</p>
+                      <p className="text-xs text-content-muted">uses</p>
                     </div>
                   </div>
                 ))
               ) : (
-                <div className="text-center py-8 text-[#ababab]">
-                  <TrendingUpIcon size={32} className="mx-auto mb-2 text-[#ababab]" />
+                <div className="text-center py-8 text-content-muted">
+                  <TrendingUpIcon size={32} className="mx-auto mb-2 text-content-muted" />
                   <p>No promotion usage data available</p>
                 </div>
               )}

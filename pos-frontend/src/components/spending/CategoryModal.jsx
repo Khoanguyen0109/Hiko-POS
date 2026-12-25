@@ -124,7 +124,7 @@ const CategoryModal = ({
 
       <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <label className="block text-[#ababab] text-sm mb-2">
+            <label className="block text-content-muted text-sm mb-2">
               Category Name <span className="text-red-500">*</span>
             </label>
             <input
@@ -134,26 +134,26 @@ const CategoryModal = ({
               onChange={handleInputChange}
               disabled={isViewMode}
               required
-              className="w-full bg-[#1a1a1a] text-[#f5f5f5] border border-[#343434] rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
+              className="w-full bg-surface text-content border border-line rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
               placeholder="Enter category name"
             />
           </div>
 
           <div>
-            <label className="block text-[#ababab] text-sm mb-2">Description</label>
+            <label className="block text-content-muted text-sm mb-2">Description</label>
             <textarea
               name="description"
               value={formData.description}
               onChange={handleInputChange}
               disabled={isViewMode}
               rows={3}
-              className="w-full bg-[#1a1a1a] text-[#f5f5f5] border border-[#343434] rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
+              className="w-full bg-surface text-content border border-line rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
               placeholder="Enter category description"
             />
           </div>
 
           <div>
-            <label className="block text-[#ababab] text-sm mb-2">
+            <label className="block text-content-muted text-sm mb-2">
               <MdColorLens className="inline mr-1" />
               Color
             </label>
@@ -161,10 +161,10 @@ const CategoryModal = ({
               {/* Color Preview */}
               <div className="flex items-center gap-3">
                 <div
-                  className="w-8 h-8 rounded-full border-2 border-[#343434]"
+                  className="w-8 h-8 rounded-full border-2 border-line"
                   style={{ backgroundColor: formData.color }}
                 ></div>
-                <span className="text-[#f5f5f5] font-medium">{formData.color}</span>
+                <span className="text-content font-medium">{formData.color}</span>
               </div>
 
               {/* Color Options */}
@@ -178,7 +178,7 @@ const CategoryModal = ({
                       className={`w-8 h-8 rounded-full border-2 transition-all ${
                         formData.color === color 
                           ? "border-brand scale-110" 
-                          : "border-[#343434] hover:border-[#ababab]"
+                          : "border-line hover:border-content-muted"
                       }`}
                       style={{ backgroundColor: color }}
                       title={color}
@@ -190,12 +190,12 @@ const CategoryModal = ({
               {/* Custom Color Input */}
               {!isViewMode && (
                 <div>
-                  <label className="block text-[#ababab] text-xs mb-1">Custom Color</label>
+                  <label className="block text-content-muted text-xs mb-1">Custom Color</label>
                   <input
                     type="color"
                     value={formData.color}
                     onChange={(e) => handleColorSelect(e.target.value)}
-                    className="w-full h-10 bg-[#1a1a1a] border border-[#343434] rounded-lg cursor-pointer"
+                    className="w-full h-10 bg-surface border border-line rounded-lg cursor-pointer"
                   />
                 </div>
               )}
@@ -203,7 +203,7 @@ const CategoryModal = ({
           </div>
 
           <div className="flex items-center">
-            <label className="flex items-center text-[#ababab] text-sm">
+            <label className="flex items-center text-content-muted text-sm">
               <input
                 type="checkbox"
                 name="isActive"
@@ -217,19 +217,19 @@ const CategoryModal = ({
           </div>
 
           {/* Preview */}
-          <div className="bg-[#1a1a1a] rounded-lg p-4 border border-[#343434]">
-            <h3 className="text-[#f5f5f5] font-medium mb-2">Preview</h3>
+          <div className="bg-surface rounded-lg p-4 border border-line">
+            <h3 className="text-content font-medium mb-2">Preview</h3>
             <div className="flex items-center gap-3">
               <div
                 className="w-4 h-4 rounded-full"
                 style={{ backgroundColor: formData.color }}
               ></div>
               <div>
-                <p className="text-[#f5f5f5] font-medium">
+                <p className="text-content font-medium">
                   {formData.name || "Category Name"}
                 </p>
                 {formData.description && (
-                  <p className="text-[#ababab] text-sm">{formData.description}</p>
+                  <p className="text-content-muted text-sm">{formData.description}</p>
                 )}
               </div>
               <span className={`ml-auto px-2 py-1 rounded text-xs font-medium ${
@@ -242,18 +242,18 @@ const CategoryModal = ({
 
           {/* Actions */}
           {!isViewMode && (
-            <div className="flex items-center justify-end gap-4 pt-6 border-t border-[#343434]">
+            <div className="flex items-center justify-end gap-4 pt-6 border-t border-line">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-6 py-2 bg-[#1a1a1a] text-[#f5f5f5] rounded-lg hover:bg-[#343434] transition-colors flex items-center gap-2"
+                className="px-6 py-2 bg-surface text-content rounded-lg hover:bg-line transition-colors flex items-center gap-2"
               >
                 <MdCancel /> Cancel
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="px-6 py-2 bg-brand text-[#f5f5f5] rounded-lg hover:bg-brand-hover transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-6 py-2 bg-brand text-content rounded-lg hover:bg-brand-hover transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <MdSave />
                 {loading ? "Saving..." : mode === "create" ? "Create Category" : "Update Category"}

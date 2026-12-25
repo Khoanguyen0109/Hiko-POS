@@ -114,23 +114,23 @@ const PromotionManager = () => {
   }, { active: 0, inactive: 0 });
 
   return (
-    <div className="min-h-screen bg-[#1f1f1f] pb-20 overflow-x-hidden">
+    <div className="min-h-screen bg-surface-raised pb-20 overflow-x-hidden">
       <div className="container mx-auto px-4 md:px-6">
         {/* Header */}
-        <div className="bg-[#1a1a1a] rounded-lg border border-[#343434] p-4 sm:p-6 mb-6">
+        <div className="bg-surface rounded-lg border border-line p-4 sm:p-6 mb-6">
           <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 mb-4">
             <div className="flex items-center gap-3 min-w-0">
               <TagIcon size={28} className="text-blue-600 shrink-0" />
               <div className="min-w-0">
-                <h1 className="text-xl sm:text-2xl font-bold text-[#f5f5f5]">Promotion Manager</h1>
-                <p className="text-[#ababab] text-sm">Manage your restaurant promotions and discounts</p>
+                <h1 className="text-xl sm:text-2xl font-bold text-content">Promotion Manager</h1>
+                <p className="text-content-muted text-sm">Manage your restaurant promotions and discounts</p>
               </div>
             </div>
             
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full lg:w-auto">
                 <button
                   onClick={() => setShowAnalytics(!showAnalytics)}
-                  className="flex items-center justify-center px-4 py-2 bg-[#1f1f1f] hover:bg-[#262626] text-[#f5f5f5] rounded-lg border border-[#343434] transition-colors text-sm whitespace-nowrap"
+                  className="flex items-center justify-center px-4 py-2 bg-surface-raised hover:bg-surface-input text-content rounded-lg border border-line transition-colors text-sm whitespace-nowrap"
                 >
                   <ChartBarIcon size={20} className="mr-2" />
                   Analytics
@@ -141,7 +141,7 @@ const PromotionManager = () => {
                     setEditingPromotion(null);
                     setShowForm(true);
                   }}
-                  className="flex items-center justify-center px-4 py-2 bg-brand hover:bg-brand-hover text-[#f5f5f5] rounded-lg font-semibold transition-colors text-sm whitespace-nowrap"
+                  className="flex items-center justify-center px-4 py-2 bg-brand hover:bg-brand-hover text-content rounded-lg font-semibold transition-colors text-sm whitespace-nowrap"
                 >
                   <PlusIcon size={20} className="mr-2" />
                   New Promotion
@@ -151,41 +151,41 @@ const PromotionManager = () => {
 
           {/* Stats Cards */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="bg-[#262626] p-4 rounded-lg border border-[#343434]">
+            <div className="bg-surface-input p-4 rounded-lg border border-line">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-brand text-sm font-medium">Total Promotions</p>
-                  <p className="text-2xl font-bold text-[#f5f5f5]">{promotions.length}</p>
+                  <p className="text-2xl font-bold text-content">{promotions.length}</p>
                 </div>
                 <TagIcon size={32} className="text-brand" />
               </div>
             </div>
 
-            <div className="bg-[#262626] p-4 rounded-lg border border-[#343434]">
+            <div className="bg-surface-input p-4 rounded-lg border border-line">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-green-400 text-sm font-medium">Active</p>
-                  <p className="text-2xl font-bold text-[#f5f5f5]">{statusCounts.active}</p>
+                  <p className="text-2xl font-bold text-content">{statusCounts.active}</p>
                 </div>
                 <CheckCircleIcon size={32} className="text-green-400" />
               </div>
             </div>
 
-            <div className="bg-[#262626] p-4 rounded-lg border border-[#343434]">
+            <div className="bg-surface-input p-4 rounded-lg border border-line">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-red-400 text-sm font-medium">Inactive</p>
-                  <p className="text-2xl font-bold text-[#f5f5f5]">{statusCounts.inactive}</p>
+                  <p className="text-2xl font-bold text-content">{statusCounts.inactive}</p>
                 </div>
                 <XCircleIcon size={32} className="text-red-400" />
               </div>
             </div>
 
-            <div className="bg-[#262626] p-4 rounded-lg border border-[#343434]">
+            <div className="bg-surface-input p-4 rounded-lg border border-line">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-brand text-sm font-medium">Total Usage</p>
-                  <p className="text-2xl font-bold text-[#f5f5f5]">
+                  <p className="text-2xl font-bold text-content">
                     {promotions.reduce((sum, p) => sum + p.usageCount, 0)}
                   </p>
                 </div>
@@ -203,12 +203,12 @@ const PromotionManager = () => {
         )}
 
         {/* Main Content */}
-        <div className="bg-[#1a1a1a] rounded-lg border border-[#343434]">
+        <div className="bg-surface rounded-lg border border-line">
           {/* Filters */}
-          <div className="p-6 border-b border-[#343434]">
+          <div className="p-6 border-b border-line">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div>
-                <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+                <label className="block text-sm font-medium text-content mb-2">
                   Search
                 </label>
                 <input
@@ -216,18 +216,18 @@ const PromotionManager = () => {
                   placeholder="Search promotions..."
                   value={filters.search}
                   onChange={(e) => handleFilterChange('search', e.target.value)}
-                  className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-md text-[#f5f5f5] placeholder-[#ababab] focus:outline-none focus:border-brand"
+                  className="w-full px-3 py-2 bg-surface-input border border-line rounded-md text-content placeholder-content-muted focus:outline-none focus:border-brand"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+                <label className="block text-sm font-medium text-content mb-2">
                   Status
                 </label>
                 <select
                   value={filters.isActive}
                   onChange={(e) => handleFilterChange('isActive', e.target.value)}
-                  className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-md text-[#f5f5f5] focus:outline-none focus:border-brand"
+                  className="w-full px-3 py-2 bg-surface-input border border-line rounded-md text-content focus:outline-none focus:border-brand"
                 >
                   <option value="">All Status</option>
                   <option value="true">Active</option>
@@ -236,13 +236,13 @@ const PromotionManager = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+                <label className="block text-sm font-medium text-content mb-2">
                   Type
                 </label>
                 <select
                   value={filters.type}
                   onChange={(e) => handleFilterChange('type', e.target.value)}
-                  className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-md text-[#f5f5f5] focus:outline-none focus:border-brand"
+                  className="w-full px-3 py-2 bg-surface-input border border-line rounded-md text-content focus:outline-none focus:border-brand"
                 >
                   <option value="">All Types</option>
                   {toOptions(PROMOTION_TYPE_LABEL).map(({ value, label }) => (
@@ -252,13 +252,13 @@ const PromotionManager = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
+                <label className="block text-sm font-medium text-content mb-2">
                   Per Page
                 </label>
                 <select
                   value={filters.limit}
                   onChange={(e) => handleFilterChange('limit', e.target.value)}
-                  className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-md text-[#f5f5f5] focus:outline-none focus:border-brand"
+                  className="w-full px-3 py-2 bg-surface-input border border-line rounded-md text-content focus:outline-none focus:border-brand"
                 >
                   <option value="5">5</option>
                   <option value="10">10</option>

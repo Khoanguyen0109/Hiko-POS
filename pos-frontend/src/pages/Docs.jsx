@@ -378,7 +378,7 @@ const Docs = () => {
   const adminActionButtons = isAdmin && isDocSelected && (
     <>
       {!isPublished && (
-        <span className="text-xs px-2 py-1 rounded bg-[#383838] text-[#ababab]">
+        <span className="text-xs px-2 py-1 rounded bg-[#383838] text-content-muted">
           Draft
         </span>
       )}
@@ -437,7 +437,7 @@ const Docs = () => {
   }
 
   return (
-    <section className="bg-[#1f1f1f] min-h-[calc(100vh-80px)] pb-24 px-4 py-4 md:py-6 md:px-8">
+    <section className="bg-surface-raised min-h-[calc(100vh-80px)] pb-24 px-4 py-4 md:py-6 md:px-8">
       {/* Browse header — mobile full, desktop always */}
       <div
         className={`flex items-center justify-between mb-4 lg:mb-6 gap-3 ${
@@ -448,7 +448,7 @@ const Docs = () => {
           <BackButton onClick={handleLeaveDocs} />
           <div className="flex items-center gap-2 min-w-0">
             <MdMenuBook size={22} className="text-brand shrink-0" />
-            <h1 className="text-xl lg:text-2xl font-semibold text-[#f5f5f5] truncate">
+            <h1 className="text-xl lg:text-2xl font-semibold text-content truncate">
               Documentation
             </h1>
           </div>
@@ -493,7 +493,7 @@ const Docs = () => {
             <MdChevronLeft size={22} />
             Browse
           </button>
-          <h2 className="text-base font-semibold text-[#f5f5f5] truncate flex-1 text-center px-2">
+          <h2 className="text-base font-semibold text-content truncate flex-1 text-center px-2">
             {selectedDoc?.title || "Document"}
           </h2>
           {isAdmin && isDocSelected ? (
@@ -517,14 +517,14 @@ const Docs = () => {
       <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-4 min-h-[500px] lg:min-h-[600px]">
         {/* Tree — browse view on mobile, always visible on desktop */}
         <aside
-          className={`bg-[#1f1f1f] rounded-2xl border border-[#343434] overflow-hidden ${
+          className={`bg-surface-raised rounded-2xl border border-line overflow-hidden ${
             showDocView ? "hidden lg:block" : "block"
           }`}
         >
-          <div className="px-3 py-3 border-b border-[#343434]">
+          <div className="px-3 py-3 border-b border-line">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
-                <p className="text-xs uppercase tracking-wide text-[#ababab]">
+                <p className="text-xs uppercase tracking-wide text-content-muted">
                   Browse
                 </p>
                 <p className="text-xs text-[#888] mt-1 truncate">
@@ -557,7 +557,7 @@ const Docs = () => {
                 </div>
               )}
               {isAdmin && isRootSelected && (
-                <span className="text-[10px] uppercase tracking-wide text-[#ababab] shrink-0">
+                <span className="text-[10px] uppercase tracking-wide text-content-muted shrink-0">
                   Root
                 </span>
               )}
@@ -581,14 +581,14 @@ const Docs = () => {
 
         {/* Content — doc view on mobile, side panel on desktop */}
         <main
-          className={`bg-[#1f1f1f] rounded-2xl border border-[#343434] p-4 md:p-6 min-h-[400px] ${
+          className={`bg-surface-raised rounded-2xl border border-line p-4 md:p-6 min-h-[400px] ${
             showBrowseView ? "hidden lg:block" : "block"
           }`}
         >
           {docLoading && <FullScreenLoader />}
 
           {!docId && !docLoading && (
-            <div className="hidden lg:flex flex-col items-center justify-center h-full min-h-[360px] text-center text-[#ababab]">
+            <div className="hidden lg:flex flex-col items-center justify-center h-full min-h-[360px] text-center text-content-muted">
               <MdMenuBook size={48} className="mb-4 text-[#808080]" />
               <p className="text-lg text-[#d4d4d4]">
                 Select a document from the tree
@@ -602,7 +602,7 @@ const Docs = () => {
           )}
 
           {docId && !docLoading && !selectedDoc && (
-            <div className="flex flex-col items-center justify-center h-full min-h-[360px] text-[#ababab]">
+            <div className="flex flex-col items-center justify-center h-full min-h-[360px] text-content-muted">
               <p>Document not found</p>
               <button
                 type="button"
@@ -625,10 +625,10 @@ const Docs = () => {
                       setEditTitle(e.target.value);
                       setIsDirty(true);
                     }}
-                    className="flex-1 min-w-0 w-full lg:min-w-[200px] text-lg lg:text-xl font-semibold bg-transparent border-b border-[#343434] pb-2 text-[#f5f5f5] focus:outline-none focus:border-brand"
+                    className="flex-1 min-w-0 w-full lg:min-w-[200px] text-lg lg:text-xl font-semibold bg-transparent border-b border-line pb-2 text-content focus:outline-none focus:border-brand"
                   />
                 ) : (
-                  <h2 className="hidden lg:block text-xl font-semibold text-[#f5f5f5]">
+                  <h2 className="hidden lg:block text-xl font-semibold text-content">
                     {selectedDoc.title}
                   </h2>
                 )}
@@ -639,7 +639,7 @@ const Docs = () => {
               </div>
 
               {isAdmin && isDocSelected && !isPublished && (
-                <span className="lg:hidden inline-block text-xs px-2 py-1 rounded bg-[#383838] text-[#ababab]">
+                <span className="lg:hidden inline-block text-xs px-2 py-1 rounded bg-[#383838] text-content-muted">
                   Draft
                 </span>
               )}
@@ -662,7 +662,7 @@ const Docs = () => {
 
               {isAdmin && isFolderNode(selectedDoc) && (
                 <div className="text-center py-8 space-y-4">
-                  <p className="text-[#ababab] text-sm">
+                  <p className="text-content-muted text-sm">
                     Folder selected. Create or open a document inside this folder.
                   </p>
                   <div className="flex items-center justify-center gap-2 flex-wrap">
@@ -689,7 +689,7 @@ const Docs = () => {
               )}
 
               {!isAdmin && isDocSelected && !isPublished && (
-                <div className="text-[#ababab] text-sm py-8 text-center">
+                <div className="text-content-muted text-sm py-8 text-center">
                   This document is not available.
                 </div>
               )}

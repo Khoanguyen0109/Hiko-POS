@@ -95,7 +95,7 @@ const StoreAssignmentModal = ({ isOpen, onClose, member, onUpdated }) => {
       ]}
     >
       <div className="space-y-2">
-        <p className="text-[#ababab] text-sm mb-4">
+        <p className="text-content-muted text-sm mb-4">
           Select which stores{" "}
           <span className="text-yellow-400 font-medium">{member.name}</span>{" "}
           can access and their role in each store.
@@ -106,7 +106,7 @@ const StoreAssignmentModal = ({ isOpen, onClose, member, onUpdated }) => {
             <div className="w-6 h-6 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin" />
           </div>
         ) : activeStores.length === 0 ? (
-          <p className="text-[#ababab] text-sm text-center py-8">
+          <p className="text-content-muted text-sm text-center py-8">
             No stores available. Create a store first.
           </p>
         ) : (
@@ -119,13 +119,13 @@ const StoreAssignmentModal = ({ isOpen, onClose, member, onUpdated }) => {
                   className={`flex items-center gap-3 p-3 rounded-lg border transition-all cursor-pointer ${
                     isSelected
                       ? "border-yellow-400/50 bg-yellow-400/5"
-                      : "border-[#343434] bg-[#1a1a1a] hover:border-[#555]"
+                      : "border-line bg-surface hover:border-[#555]"
                   }`}
                   onClick={() => toggleStore(store._id)}
                 >
                   <div
                     className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                      isSelected ? "bg-yellow-400/20" : "bg-[#262626]"
+                      isSelected ? "bg-yellow-400/20" : "bg-surface-input"
                     }`}
                   >
                     {isSelected ? (
@@ -136,7 +136,7 @@ const StoreAssignmentModal = ({ isOpen, onClose, member, onUpdated }) => {
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <p className="text-[#f5f5f5] text-sm font-medium truncate">
+                    <p className="text-content text-sm font-medium truncate">
                       {store.name}
                     </p>
                     <div className="flex items-center gap-2 text-xs text-[#888]">
@@ -161,7 +161,7 @@ const StoreAssignmentModal = ({ isOpen, onClose, member, onUpdated }) => {
                         changeRole(store._id, e.target.value);
                       }}
                       onClick={(e) => e.stopPropagation()}
-                      className="bg-[#262626] border border-[#444] rounded-md px-2 py-1 text-xs text-[#f5f5f5] focus:outline-none focus:border-yellow-400 flex-shrink-0"
+                      className="bg-surface-input border border-[#444] rounded-md px-2 py-1 text-xs text-content focus:outline-none focus:border-yellow-400 flex-shrink-0"
                     >
                       {STORE_ROLES.map((r) => (
                         <option key={r} value={r}>
@@ -176,7 +176,7 @@ const StoreAssignmentModal = ({ isOpen, onClose, member, onUpdated }) => {
           </div>
         )}
 
-        <div className="pt-3 border-t border-[#343434] mt-4">
+        <div className="pt-3 border-t border-line mt-4">
           <p className="text-[#888] text-xs">
             {Object.keys(selections).length} store
             {Object.keys(selections).length !== 1 ? "s" : ""} assigned

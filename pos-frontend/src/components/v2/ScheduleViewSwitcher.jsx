@@ -6,7 +6,7 @@ const VIEW_OPTIONS = toOptions(SCHEDULE_VIEW_MODE_LABEL);
 
 const ScheduleViewSwitcher = ({ value, onChange }) => (
   <div
-    className="flex w-full max-w-full gap-1 overflow-x-auto rounded-lg bg-[#1a1a1a] p-1 sm:w-fit"
+    className="flex w-full max-w-full gap-1 overflow-x-auto rounded-lg bg-surface p-1 sm:w-fit"
     role="tablist"
     aria-label="Schedule view mode"
   >
@@ -21,8 +21,8 @@ const ScheduleViewSwitcher = ({ value, onChange }) => (
           onClick={() => onChange(option.value)}
           className={`whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium transition-all ${
             isActive
-              ? "bg-brand text-[#f5f5f5]"
-              : "text-[#ababab] hover:bg-[#262626] hover:text-[#f5f5f5]"
+              ? "bg-brand text-content"
+              : "text-content-muted hover:bg-surface-input hover:text-content"
           }`}
         >
           {option.label}

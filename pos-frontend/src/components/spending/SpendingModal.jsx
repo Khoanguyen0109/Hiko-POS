@@ -150,13 +150,13 @@ const SpendingModal = ({
       <form onSubmit={handleSubmit} className="space-y-6 p-6">
           {/* Basic Information */}
           <div className="space-y-4">
-            <h3 className="text-lg font-medium text-[#f5f5f5] border-b border-[#343434] pb-2">
+            <h3 className="text-lg font-medium text-content border-b border-line pb-2">
               Basic Information
             </h3>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">
+                <label className="block text-content-muted text-sm mb-2">
                   Title <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -166,13 +166,13 @@ const SpendingModal = ({
                   onChange={handleInputChange}
                   disabled={isViewMode}
                   required
-                  className="w-full bg-[#1a1a1a] text-[#f5f5f5] border border-[#343434] rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
+                  className="w-full bg-surface text-content border border-line rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
                   placeholder="Enter expense title"
                 />
               </div>
 
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">
+                <label className="block text-content-muted text-sm mb-2">
                   Amount <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -184,7 +184,7 @@ const SpendingModal = ({
                   required
                   min="0"
                   step="0.01"
-                  className="w-full bg-[#1a1a1a] text-[#f5f5f5] border border-[#343434] rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
+                  className="w-full bg-surface text-content border border-line rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
                   placeholder="0.00"
                 />
               </div>
@@ -193,13 +193,13 @@ const SpendingModal = ({
 
           {/* Categorization */}
           <div className="space-y-4">
-            <h3 className="text-lg font-medium text-[#f5f5f5] border-b border-[#343434] pb-2">
+            <h3 className="text-lg font-medium text-content border-b border-line pb-2">
               Categorization
             </h3>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">
+                <label className="block text-content-muted text-sm mb-2">
                   Category <span className="text-red-500">*</span>
                 </label>
                 <select
@@ -208,7 +208,7 @@ const SpendingModal = ({
                   onChange={handleInputChange}
                   disabled={isViewMode}
                   required
-                  className="w-full bg-[#1a1a1a] text-[#f5f5f5] border border-[#343434] rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
+                  className="w-full bg-surface text-content border border-line rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
                 >
                   <option value="">Select Category</option>
                   {categories.map((cat) => (
@@ -220,13 +220,13 @@ const SpendingModal = ({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">Vendor</label>
+                <label className="block text-content-muted text-sm mb-2">Vendor</label>
                 <select
                   name="vendor"
                   value={formData.vendor}
                   onChange={handleInputChange}
                   disabled={isViewMode}
-                  className="w-full bg-[#1a1a1a] text-[#f5f5f5] border border-[#343434] rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
+                  className="w-full bg-surface text-content border border-line rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
                 >
                   <option value="">Select Vendor</option>
                   {vendors.map((vendor) => (
@@ -236,14 +236,14 @@ const SpendingModal = ({
               </div>
 
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">Vendor Name (if not in list)</label>
+                <label className="block text-content-muted text-sm mb-2">Vendor Name (if not in list)</label>
                 <input
                   type="text"
                   name="vendorName"
                   value={formData.vendorName}
                   onChange={handleInputChange}
                   disabled={isViewMode}
-                  className="w-full bg-[#1a1a1a] text-[#f5f5f5] border border-[#343434] rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
+                  className="w-full bg-surface text-content border border-line rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
                   placeholder="Enter vendor name"
                 />
               </div>
@@ -252,19 +252,19 @@ const SpendingModal = ({
 
           {/* Payment Information */}
           <div className="space-y-4">
-            <h3 className="text-lg font-medium text-[#f5f5f5] border-b border-[#343434] pb-2">
+            <h3 className="text-lg font-medium text-content border-b border-line pb-2">
               Payment Information
             </h3>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">Payment Status</label>
+                <label className="block text-content-muted text-sm mb-2">Payment Status</label>
                 <select
                   name="paymentStatus"
                   value={formData.paymentStatus}
                   onChange={handleInputChange}
                   disabled={isViewMode}
-                  className="w-full bg-[#1a1a1a] text-[#f5f5f5] border border-[#343434] rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
+                  className="w-full bg-surface text-content border border-line rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
                 >
                   {toOptions(SPENDING_PAYMENT_STATUS_LABEL).map(({ value, label }) => (
                     <option key={value} value={value}>{label}</option>
@@ -273,13 +273,13 @@ const SpendingModal = ({
               </div>
 
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">Payment Method</label>
+                <label className="block text-content-muted text-sm mb-2">Payment Method</label>
                 <select
                   name="paymentMethod"
                   value={formData.paymentMethod}
                   onChange={handleInputChange}
                   disabled={isViewMode}
-                  className="w-full bg-[#1a1a1a] text-[#f5f5f5] border border-[#343434] rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
+                  className="w-full bg-surface text-content border border-line rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
                 >
                   {toOptions(SPENDING_PAYMENT_METHOD_LABEL).map(({ value, label }) => (
                     <option key={value} value={value}>{label}</option>
@@ -288,41 +288,41 @@ const SpendingModal = ({
               </div>
 
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">Payment Date</label>
+                <label className="block text-content-muted text-sm mb-2">Payment Date</label>
                 <input
                   type="date"
                   name="paymentDate"
                   value={formData.paymentDate}
                   onChange={handleInputChange}
                   disabled={isViewMode}
-                  className="w-full bg-[#1a1a1a] text-[#f5f5f5] border border-[#343434] rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
+                  className="w-full bg-surface text-content border border-line rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">Payment Reference</label>
+                <label className="block text-content-muted text-sm mb-2">Payment Reference</label>
                 <input
                   type="text"
                   name="paymentReference"
                   value={formData.paymentReference}
                   onChange={handleInputChange}
                   disabled={isViewMode}
-                  className="w-full bg-[#1a1a1a] text-[#f5f5f5] border border-[#343434] rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
+                  className="w-full bg-surface text-content border border-line rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
                   placeholder="Transaction ID, Check number, etc."
                 />
               </div>
 
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">Receipt/Invoice Number</label>
+                <label className="block text-content-muted text-sm mb-2">Receipt/Invoice Number</label>
                 <input
                   type="text"
                   name="receiptNumber"
                   value={formData.receiptNumber}
                   onChange={handleInputChange}
                   disabled={isViewMode}
-                  className="w-full bg-[#1a1a1a] text-[#f5f5f5] border border-[#343434] rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
+                  className="w-full bg-surface text-content border border-line rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
                   placeholder="Receipt or invoice number"
                 />
               </div>
@@ -331,11 +331,11 @@ const SpendingModal = ({
 
           {/* Summary (for view mode) */}
           {isViewMode && formData.amount && (
-            <div className="bg-[#1a1a1a] rounded-lg p-4 border border-[#343434]">
-              <h3 className="text-lg font-medium text-[#f5f5f5] mb-3">Summary</h3>
+            <div className="bg-surface rounded-lg p-4 border border-line">
+              <h3 className="text-lg font-medium text-content mb-3">Summary</h3>
               <div className="text-sm">
-                <div className="pt-2 border-t border-[#343434]">
-                  <span className="text-[#ababab]">Total Amount:</span>
+                <div className="pt-2 border-t border-line">
+                  <span className="text-content-muted">Total Amount:</span>
                   <span className="text-brand ml-2 font-semibold text-lg">
                     {formatVND(parseFloat(formData.amount))}
                   </span>
@@ -346,18 +346,18 @@ const SpendingModal = ({
 
           {/* Actions */}
           {!isViewMode && (
-            <div className="flex items-center justify-end gap-4 pt-6 border-t border-[#343434]">
+            <div className="flex items-center justify-end gap-4 pt-6 border-t border-line">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-6 py-2 bg-[#1a1a1a] text-[#f5f5f5] rounded-lg hover:bg-[#343434] transition-colors flex items-center gap-2"
+                className="px-6 py-2 bg-surface text-content rounded-lg hover:bg-line transition-colors flex items-center gap-2"
               >
                 <MdCancel /> Cancel
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="px-6 py-2 bg-brand text-[#f5f5f5] rounded-lg hover:bg-brand-hover transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-6 py-2 bg-brand text-content rounded-lg hover:bg-brand-hover transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <MdSave />
                 {loading ? "Saving..." : mode === "create" ? "Create Expense" : "Update Expense"}

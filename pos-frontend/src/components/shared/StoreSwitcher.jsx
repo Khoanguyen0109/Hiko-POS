@@ -48,22 +48,22 @@ const StoreSwitcher = () => {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 bg-[#1f1f1f] rounded-[15px] px-3 py-2 md:py-3 hover:bg-[#262626] transition-colors"
+        className="flex items-center gap-2 bg-surface-raised rounded-[15px] px-3 py-2 md:py-3 hover:bg-surface-input transition-colors"
       >
         <MdStore className="text-yellow-400 text-lg" />
-        <span className="text-[#f5f5f5] text-sm font-medium max-w-[120px] truncate">
+        <span className="text-content text-sm font-medium max-w-[120px] truncate">
           {activeStore.name}
         </span>
         <MdKeyboardArrowDown
-          className={`text-[#f5f5f5] transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          className={`text-content transition-transform duration-200 ${open ? "rotate-180" : ""}`}
           size={18}
         />
       </button>
 
       {open && (
-        <div className="absolute left-0 mt-2 w-64 bg-[#1f1f1f] rounded-lg border border-[#343434] shadow-xl z-50">
-          <div className="px-4 py-2 border-b border-[#343434]">
-            <p className="text-[#ababab] text-xs font-medium uppercase tracking-wider">
+        <div className="absolute left-0 mt-2 w-64 bg-surface-raised rounded-lg border border-line shadow-xl z-50">
+          <div className="px-4 py-2 border-b border-line">
+            <p className="text-content-muted text-xs font-medium uppercase tracking-wider">
               Switch Store
             </p>
           </div>
@@ -72,13 +72,13 @@ const StoreSwitcher = () => {
               <button
                 key={store._id}
                 onClick={() => handleSwitch(store)}
-                className={`w-full flex items-center gap-3 px-4 py-3 hover:bg-[#262626] transition-colors text-left ${
-                  activeStore._id === store._id ? "bg-[#262626]" : ""
+                className={`w-full flex items-center gap-3 px-4 py-3 hover:bg-surface-input transition-colors text-left ${
+                  activeStore._id === store._id ? "bg-surface-input" : ""
                 }`}
               >
-                <MdStore className="text-[#ababab] text-lg flex-shrink-0" />
+                <MdStore className="text-content-muted text-lg flex-shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <p className="text-[#f5f5f5] text-sm font-medium truncate">{store.name}</p>
+                  <p className="text-content text-sm font-medium truncate">{store.name}</p>
                   <p className="text-[#666] text-xs">{store.code}</p>
                 </div>
                 {activeStore._id === store._id && (
@@ -87,7 +87,7 @@ const StoreSwitcher = () => {
               </button>
             ))}
             {storeList.length === 0 && (
-              <p className="px-4 py-3 text-[#ababab] text-sm">No stores available</p>
+              <p className="px-4 py-3 text-content-muted text-sm">No stores available</p>
             )}
           </div>
         </div>

@@ -21,9 +21,9 @@ const RecentOrders = () => {
 
   return (
     <div className="px-8 mt-6">
-      <div className="bg-[#1a1a1a] w-full h-[450px] rounded-lg">
+      <div className="bg-surface w-full h-[450px] rounded-lg">
         <div className="flex justify-between items-center px-6 py-4">
-          <h1 className="text-[#f5f5f5] text-lg font-semibold tracking-wide flex items-center gap-2">
+          <h1 className="text-content text-lg font-semibold tracking-wide flex items-center gap-2">
             <FaClock className="text-orange-500" />
             Orders in Progress
           </h1>
@@ -32,12 +32,12 @@ const RecentOrders = () => {
           </a>
         </div>
 
-        <div className="flex items-center gap-4 bg-[#1f1f1f] rounded-[15px] px-6 py-4 mx-6">
-          <FaSearch className="text-[#f5f5f5]" />
+        <div className="flex items-center gap-4 bg-surface-raised rounded-[15px] px-6 py-4 mx-6">
+          <FaSearch className="text-content" />
           <input
             type="text"
             placeholder="Search orders in progress"
-            className="bg-[#1f1f1f] outline-none text-[#f5f5f5]"
+            className="bg-surface-raised outline-none text-content"
           />
         </div>
 

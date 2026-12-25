@@ -18,14 +18,14 @@ const SelfLearningList = ({ self, canToggle, onToggle }) => {
   }
 
   return (
-    <div className="rounded-xl border border-[#343434] bg-[#262626]">
-      <div className="border-b border-[#343434] p-4">
+    <div className="rounded-xl border border-line bg-surface-input">
+      <div className="border-b border-line p-4">
         <TrainingProgressBar label="Self-learning" value={self.checked} total={self.total} />
         {!canToggle ? (
-          <p className="mt-2 text-xs text-[#6a6a6a]">Only the member or a manager can tick these.</p>
+          <p className="mt-2 text-xs text-content-subtle">Only the member or a manager can tick these.</p>
         ) : null}
       </div>
-      <ul className="divide-y divide-[#343434] p-2">
+      <ul className="divide-y divide-line p-2">
         {items.map((item) => (
           <TrainingCheckRow
             key={item._id}

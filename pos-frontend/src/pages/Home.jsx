@@ -199,7 +199,7 @@ const Home = () => {
   }, [loading, yesterdayLoading, yesterdayError, todayStats, yesterdayStats]);
 
   return (
-    <section className="bg-[#1f1f1f] pb-20 flex flex-col h-auto lg:flex-row gap-3">
+    <section className="bg-surface-raised pb-20 flex flex-col h-auto lg:flex-row gap-3">
       {/* Left Div */}
       <div className="flex-1 lg:flex-[3]">
         <HomeHeader />
@@ -252,34 +252,34 @@ const Home = () => {
         </div>
 
         <div className="px-4 sm:px-8 mt-3">
-          <div className="bg-[#262626] rounded-lg p-4 border border-[#343434]">
+          <div className="bg-surface-input rounded-lg p-4 border border-line">
             <div className="flex items-center gap-2 mb-3">
               <MdLocalOffer className="text-green-400" size={18} />
-              <h2 className="text-[#f5f5f5] text-sm font-semibold">
+              <h2 className="text-content text-sm font-semibold">
                 Discount summary
               </h2>
-              <span className="text-xs text-[#ababab] bg-[#343434] px-2 py-0.5 rounded-full ml-auto">
+              <span className="text-xs text-content-muted bg-line px-2 py-0.5 rounded-full ml-auto">
                 {loading
                   ? "..."
                   : `${todayStats.discountedOrders} order${todayStats.discountedOrders === 1 ? "" : "s"}`}
               </span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="bg-[#1f1f1f] rounded-lg p-3 border border-[#343434]">
-                <p className="text-xs text-[#ababab]">Promotions</p>
+              <div className="bg-surface-raised rounded-lg p-3 border border-line">
+                <p className="text-xs text-content-muted">Promotions</p>
                 <p className="text-green-400 font-bold text-base mt-1">
                   {loading ? "..." : formatVND(todayStats.totalPromotionDiscount)}
                 </p>
               </div>
-              <div className="bg-[#1f1f1f] rounded-lg p-3 border border-[#343434]">
-                <p className="text-xs text-[#ababab]">Rewards</p>
+              <div className="bg-surface-raised rounded-lg p-3 border border-line">
+                <p className="text-xs text-content-muted">Rewards</p>
                 <p className="text-green-400 font-bold text-base mt-1">
                   {loading ? "..." : formatVND(todayStats.totalRewardDiscount)}
                 </p>
               </div>
-              <div className="bg-[#1f1f1f] rounded-lg p-3 border border-[#343434]">
-                <p className="text-xs text-[#ababab]">Total given</p>
-                <p className="text-[#f5f5f5] font-bold text-base mt-1">
+              <div className="bg-surface-raised rounded-lg p-3 border border-line">
+                <p className="text-xs text-content-muted">Total given</p>
+                <p className="text-content font-bold text-base mt-1">
                   {loading ? "..." : formatVND(todayStats.totalDiscount)}
                 </p>
               </div>
@@ -289,115 +289,115 @@ const Home = () => {
 
         {/* Third Party Vendor Income Breakdown */}
         <div className="px-4 sm:px-8 mt-6">
-          <div className="bg-[#262626] rounded-lg p-6 border border-[#343434]">
+          <div className="bg-surface-input rounded-lg p-6 border border-line">
             <div className="flex items-center gap-2 mb-4">
               <MdStore className="text-brand" size={20} />
-              <h2 className="text-[#f5f5f5] text-lg font-semibold">
+              <h2 className="text-content text-lg font-semibold">
                 Income by Platform
               </h2>
             </div>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {/* Direct Orders */}
-              <div className="bg-[#1f1f1f] rounded-lg p-4 border border-[#343434]">
+              <div className="bg-surface-raised rounded-lg p-4 border border-line">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <MdStorefront className="text-green-400" size={18} />
-                    <span className="text-[#f5f5f5] font-medium text-sm">Direct</span>
+                    <span className="text-content font-medium text-sm">Direct</span>
                   </div>
-                  <span className="text-xs text-[#ababab] bg-[#343434] px-2 py-1 rounded-full">
+                  <span className="text-xs text-content-muted bg-line px-2 py-1 rounded-full">
                     {loading ? "..." : `${todayStats.vendorBreakdown[VENDOR.NONE].orders} orders`}
                   </span>
                 </div>
                 <div className="text-green-400 font-bold text-lg">
                   {loading ? "..." : formatVND(todayStats.vendorBreakdown[VENDOR.NONE].earnings)}
                 </div>
-                <div className="text-xs text-[#ababab] mt-1">
+                <div className="text-xs text-content-muted mt-1">
                   Restaurant orders
                 </div>
               </div>
 
               {/* Shopee Orders */}
-              <div className="bg-[#1f1f1f] rounded-lg p-4 border border-[#343434]">
+              <div className="bg-surface-raised rounded-lg p-4 border border-line">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <MdStore className="text-orange-400" size={18} />
-                    <span className="text-[#f5f5f5] font-medium text-sm">Shopee</span>
+                    <span className="text-content font-medium text-sm">Shopee</span>
                   </div>
-                  <span className="text-xs text-[#ababab] bg-[#343434] px-2 py-1 rounded-full">
+                  <span className="text-xs text-content-muted bg-line px-2 py-1 rounded-full">
                     {loading ? "..." : `${todayStats.vendorBreakdown[VENDOR.SHOPEE].orders} orders`}
                   </span>
                 </div>
                 <div className="text-orange-400 font-bold text-lg">
                   {loading ? "..." : formatVND(todayStats.vendorBreakdown[VENDOR.SHOPEE].earnings)}
                 </div>
-                <div className="text-xs text-[#ababab] mt-1">
+                <div className="text-xs text-content-muted mt-1">
                   Shopee Food delivery
                 </div>
               </div>
 
               {/* Grab Orders */}
-              <div className="bg-[#1f1f1f] rounded-lg p-4 border border-[#343434]">
+              <div className="bg-surface-raised rounded-lg p-4 border border-line">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <MdStore className="text-blue-400" size={18} />
-                    <span className="text-[#f5f5f5] font-medium text-sm">Grab</span>
+                    <span className="text-content font-medium text-sm">Grab</span>
                   </div>
-                  <span className="text-xs text-[#ababab] bg-[#343434] px-2 py-1 rounded-full">
+                  <span className="text-xs text-content-muted bg-line px-2 py-1 rounded-full">
                     {loading ? "..." : `${todayStats.vendorBreakdown[VENDOR.GRAB].orders} orders`}
                   </span>
                 </div>
                 <div className="text-blue-400 font-bold text-lg">
                   {loading ? "..." : formatVND(todayStats.vendorBreakdown[VENDOR.GRAB].earnings)}
                 </div>
-                <div className="text-xs text-[#ababab] mt-1">
+                <div className="text-xs text-content-muted mt-1">
                   Grab Food delivery
                 </div>
               </div>
 
               {/* BeFood Orders */}
-              <div className="bg-[#1f1f1f] rounded-lg p-4 border border-[#343434]">
+              <div className="bg-surface-raised rounded-lg p-4 border border-line">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <MdStore className="text-purple-400" size={18} />
-                    <span className="text-[#f5f5f5] font-medium text-sm">BeFood</span>
+                    <span className="text-content font-medium text-sm">BeFood</span>
                   </div>
-                  <span className="text-xs text-[#ababab] bg-[#343434] px-2 py-1 rounded-full">
+                  <span className="text-xs text-content-muted bg-line px-2 py-1 rounded-full">
                     {loading ? "..." : `${todayStats.vendorBreakdown[VENDOR.BE_FOOD].orders} orders`}
                   </span>
                 </div>
                 <div className="text-purple-400 font-bold text-lg">
                   {loading ? "..." : formatVND(todayStats.vendorBreakdown[VENDOR.BE_FOOD].earnings)}
                 </div>
-                <div className="text-xs text-[#ababab] mt-1">
+                <div className="text-xs text-content-muted mt-1">
                   BeFood delivery
                 </div>
               </div>
 
               {/* XanhSM Orders */}
-              <div className="bg-[#1f1f1f] rounded-lg p-4 border border-[#343434]">
+              <div className="bg-surface-raised rounded-lg p-4 border border-line">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <MdStore className="text-teal-400" size={18} />
-                    <span className="text-[#f5f5f5] font-medium text-sm">XanhSM</span>
+                    <span className="text-content font-medium text-sm">XanhSM</span>
                   </div>
-                  <span className="text-xs text-[#ababab] bg-[#343434] px-2 py-1 rounded-full">
+                  <span className="text-xs text-content-muted bg-line px-2 py-1 rounded-full">
                     {loading ? "..." : `${todayStats.vendorBreakdown[VENDOR.XANH_SM].orders} orders`}
                   </span>
                 </div>
                 <div className="text-teal-400 font-bold text-lg">
                   {loading ? "..." : formatVND(todayStats.vendorBreakdown[VENDOR.XANH_SM].earnings)}
                 </div>
-                <div className="text-xs text-[#ababab] mt-1">
+                <div className="text-xs text-content-muted mt-1">
                   XanhSM delivery
                 </div>
               </div>
             </div>
 
             {/* Summary */}
-            <div className="mt-4 pt-4 border-t border-[#343434]">
+            <div className="mt-4 pt-4 border-t border-line">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm">
-                <span className="text-[#ababab]">Platform Distribution:</span>
+                <span className="text-content-muted">Platform Distribution:</span>
                 <div className="flex flex-wrap items-center gap-2 sm:gap-4">
                   <span className="text-green-400">
                     Direct: {loading ? "..." : `${((todayStats.vendorBreakdown[VENDOR.NONE].earnings / todayStats.totalEarnings) * 100 || 0).toFixed(1)}%`}
@@ -437,15 +437,15 @@ const Home = () => {
                     }
                   : undefined
               }
-              className={`bg-[#262626] rounded-lg p-6 border border-red-900/40 ${
+              className={`bg-surface-input rounded-lg p-6 border border-red-900/40 ${
                 v2UiEnabled
-                  ? "cursor-pointer transition-colors hover:border-red-700/60 hover:bg-[#2a2a2a] active:scale-[0.99]"
+                  ? "cursor-pointer transition-colors hover:border-red-700/60 hover:bg-surface-hover active:scale-[0.99]"
                   : ""
               }`}
             >
               <div className="flex items-center gap-2 mb-4">
                 <MdWarning className="text-red-400" size={20} />
-                <h2 className="text-[#f5f5f5] text-lg font-semibold">
+                <h2 className="text-content text-lg font-semibold">
                   Low Stock Alert
                 </h2>
                 <span className="text-xs text-red-300 bg-red-900/30 px-2 py-0.5 rounded-full ml-auto">
@@ -453,7 +453,7 @@ const Home = () => {
                 </span>
               </div>
               {v2UiEnabled ? (
-                <p className="mb-4 text-xs text-[#ababab]">Tap to open storage</p>
+                <p className="mb-4 text-xs text-content-muted">Tap to open storage</p>
               ) : null}
 
               <div className="space-y-3 max-h-[400px] overflow-y-auto scrollbar-hide">
@@ -473,7 +473,7 @@ const Home = () => {
                     >
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-[#f5f5f5] font-medium text-sm truncate">
+                          <span className="text-content font-medium text-sm truncate">
                             {item.name}
                           </span>
                           {isOutOfStock && (
@@ -483,7 +483,7 @@ const Home = () => {
                           )}
                         </div>
                         <div className="flex items-center gap-2 mt-1.5">
-                          <div className="flex-1 h-1.5 bg-[#1f1f1f] rounded-full overflow-hidden">
+                          <div className="flex-1 h-1.5 bg-surface-raised rounded-full overflow-hidden">
                             <div
                               className={`h-full rounded-full transition-all ${
                                 isOutOfStock
@@ -506,7 +506,7 @@ const Home = () => {
                         >
                           {item.currentStock}
                         </span>
-                        <span className="text-xs text-[#ababab]">
+                        <span className="text-xs text-content-muted">
                           {" "}/ {item.minStock} {item.unit}
                         </span>
                       </div>

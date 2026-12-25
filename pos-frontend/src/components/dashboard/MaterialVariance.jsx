@@ -19,7 +19,7 @@ const formatPct = (pct) => {
 const varianceClass = (value) => {
     if (value > 0) return "text-red-400";
     if (value < 0) return "text-amber-400";
-    return "text-[#f5f5f5]";
+    return "text-content";
 };
 
 const MaterialVariance = ({ dateFilter, customDateRange }) => {
@@ -127,19 +127,19 @@ const MaterialVariance = ({ dateFilter, customDateRange }) => {
 
     const storeFilterBar = (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-[#ababab]">
+            <p className="text-sm text-content-muted">
                 {storeFilter
                     ? `${selectedStoreName || "Store"} · theoretical usage vs production exports`
                     : "All stores · theoretical usage vs production exports"}
             </p>
             {storeOptions.length > 0 && (
-                <label className="flex items-center gap-2 text-sm text-[#ababab]">
+                <label className="flex items-center gap-2 text-sm text-content-muted">
                     <MdStore size={18} className="flex-shrink-0" />
                     <span>Store</span>
                     <select
                         value={storeFilter}
                         onChange={(event) => setStoreFilter(event.target.value)}
-                        className="rounded-lg border border-[#343434] bg-[#262626] px-3 py-2 text-sm text-[#f5f5f5] focus:border-brand focus:outline-none"
+                        className="rounded-lg border border-line bg-surface-input px-3 py-2 text-sm text-content focus:border-brand focus:outline-none"
                     >
                         <option value="">All stores</option>
                         {storeOptions.map((store) => (
@@ -169,7 +169,7 @@ const MaterialVariance = ({ dateFilter, customDateRange }) => {
                 <div className="text-center py-12">
                     <MdWarning className="mx-auto text-6xl text-red-500 mb-4" />
                     <p className="text-red-400 text-lg mb-2">Error loading variance</p>
-                    <p className="text-[#ababab] text-sm">{error?.data || "Failed to load variance"}</p>
+                    <p className="text-content-muted text-sm">{error?.data || "Failed to load variance"}</p>
                 </div>
             </div>
         );
@@ -180,8 +180,8 @@ const MaterialVariance = ({ dateFilter, customDateRange }) => {
             <div className="container mx-auto px-4 md:px-6 space-y-4">
                 {storeFilterBar}
                 <div className="text-center py-12">
-                    <MdInventory className="mx-auto text-6xl text-[#ababab] mb-4" />
-                    <p className="text-[#ababab] text-lg">No order or production export data for this period.</p>
+                    <MdInventory className="mx-auto text-6xl text-content-muted mb-4" />
+                    <p className="text-content-muted text-lg">No order or production export data for this period.</p>
                 </div>
             </div>
         );
@@ -201,7 +201,7 @@ const MaterialVariance = ({ dateFilter, customDateRange }) => {
                                     Coverage gaps — variance may be understated
                                 </p>
                                 {filteredMissing.length > 0 && (
-                                    <ul className="text-sm text-[#f5f5f5] space-y-1">
+                                    <ul className="text-sm text-content space-y-1">
                                         {filteredMissing.map((row) => (
                                             <li key={`${row.type}-${row.storeId}-${row.id}`}>
                                                 {row.portions} {row.type} portions sold with no recipe: {row.name}
@@ -211,7 +211,7 @@ const MaterialVariance = ({ dateFilter, customDateRange }) => {
                                     </ul>
                                 )}
                                 {filteredMismatches.length > 0 && (
-                                    <ul className="text-sm text-[#f5f5f5] space-y-1">
+                                    <ul className="text-sm text-content space-y-1">
                                         {filteredMismatches.map((row) => (
                                             <li key={`${row.storeId}-${row.storageItemId}-${row.fromUnit}`}>
                                                 Cannot convert {row.name} {row.fromUnit}
@@ -226,45 +226,45 @@ const MaterialVariance = ({ dateFilter, customDateRange }) => {
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
-                    <div className="bg-[#262626] rounded-lg p-4 sm:p-5 lg:p-6 border border-[#343434]">
+                    <div className="bg-surface-input rounded-lg p-4 sm:p-5 lg:p-6 border border-line">
                         <div className="flex items-center justify-between mb-3">
                             <MdTrendingUp className="text-xl text-green-500" />
-                            <span className="text-[#ababab] text-xs">Theoretical</span>
+                            <span className="text-content-muted text-xs">Theoretical</span>
                         </div>
-                        <h3 className="text-lg sm:text-xl font-bold text-[#f5f5f5]">
+                        <h3 className="text-lg sm:text-xl font-bold text-content">
                             {formatVND(displaySummary?.theoreticalCost || 0)}
                         </h3>
-                        <p className="text-[#ababab] text-xs sm:text-sm">Recipe usage from completed orders</p>
+                        <p className="text-content-muted text-xs sm:text-sm">Recipe usage from completed orders</p>
                     </div>
-                    <div className="bg-[#262626] rounded-lg p-4 sm:p-5 lg:p-6 border border-[#343434]">
+                    <div className="bg-surface-input rounded-lg p-4 sm:p-5 lg:p-6 border border-line">
                         <div className="flex items-center justify-between mb-3">
                             <MdTrendingDown className="text-xl text-orange-500" />
-                            <span className="text-[#ababab] text-xs">Actual</span>
+                            <span className="text-content-muted text-xs">Actual</span>
                         </div>
-                        <h3 className="text-lg sm:text-xl font-bold text-[#f5f5f5]">
+                        <h3 className="text-lg sm:text-xl font-bold text-content">
                             {formatVND(displaySummary?.actualCost || 0)}
                         </h3>
-                        <p className="text-[#ababab] text-xs sm:text-sm">Production exports</p>
+                        <p className="text-content-muted text-xs sm:text-sm">Production exports</p>
                     </div>
-                    <div className="bg-[#262626] rounded-lg p-4 sm:p-5 lg:p-6 border border-[#343434]">
+                    <div className="bg-surface-input rounded-lg p-4 sm:p-5 lg:p-6 border border-line">
                         <div className="flex items-center justify-between mb-3">
                             <MdInventory className="text-xl text-brand" />
-                            <span className="text-[#ababab] text-xs">Variance</span>
+                            <span className="text-content-muted text-xs">Variance</span>
                         </div>
                         <h3 className={`text-lg sm:text-xl font-bold ${varianceClass(displaySummary?.varianceCost || 0)}`}>
                             {formatVND(displaySummary?.varianceCost || 0)}
                         </h3>
-                        <p className="text-[#ababab] text-xs sm:text-sm">Actual minus theoretical</p>
+                        <p className="text-content-muted text-xs sm:text-sm">Actual minus theoretical</p>
                     </div>
-                    <div className="bg-[#262626] rounded-lg p-4 sm:p-5 lg:p-6 border border-[#343434]">
+                    <div className="bg-surface-input rounded-lg p-4 sm:p-5 lg:p-6 border border-line">
                         <div className="flex items-center justify-between mb-3">
                             <MdReceipt className="text-xl text-brand" />
-                            <span className="text-[#ababab] text-xs">Orders</span>
+                            <span className="text-content-muted text-xs">Orders</span>
                         </div>
-                        <h3 className="text-lg sm:text-xl font-bold text-[#f5f5f5]">
+                        <h3 className="text-lg sm:text-xl font-bold text-content">
                             {displaySummary?.completedOrderCount || 0}
                         </h3>
-                        <p className="text-[#ababab] text-xs sm:text-sm">Completed in this period</p>
+                        <p className="text-content-muted text-xs sm:text-sm">Completed in this period</p>
                     </div>
                 </div>
 
@@ -293,22 +293,22 @@ const MaterialVariance = ({ dateFilter, customDateRange }) => {
                 )}
 
                 {filteredItems.length > 0 && (
-                    <div className="bg-[#262626] rounded-lg p-4 sm:p-5 lg:p-6 border border-[#343434]">
-                        <h2 className="text-xl font-semibold text-[#f5f5f5] mb-4">Material variance</h2>
+                    <div className="bg-surface-input rounded-lg p-4 sm:p-5 lg:p-6 border border-line">
+                        <h2 className="text-xl font-semibold text-content mb-4">Material variance</h2>
                         <div className="overflow-x-auto">
                             <table className="w-full">
                                 <thead>
-                                    <tr className="border-b border-[#343434]">
+                                    <tr className="border-b border-line">
                                         {displayScope === "all" && (
-                                            <th className="text-left py-3 px-2 text-[#ababab] text-xs font-medium">Store</th>
+                                            <th className="text-left py-3 px-2 text-content-muted text-xs font-medium">Store</th>
                                         )}
-                                        <th className="text-left py-3 px-2 text-[#ababab] text-xs font-medium">Item</th>
-                                        <th className="text-right py-3 px-2 text-[#ababab] text-xs font-medium">Unit</th>
-                                        <th className="text-right py-3 px-2 text-[#ababab] text-xs font-medium">Theoretical</th>
-                                        <th className="text-right py-3 px-2 text-[#ababab] text-xs font-medium">Actual</th>
-                                        <th className="text-right py-3 px-2 text-[#ababab] text-xs font-medium">Var qty</th>
-                                        <th className="text-right py-3 px-2 text-[#ababab] text-xs font-medium">Var %</th>
-                                        <th className="text-right py-3 px-2 text-[#ababab] text-xs font-medium">Var VND</th>
+                                        <th className="text-left py-3 px-2 text-content-muted text-xs font-medium">Item</th>
+                                        <th className="text-right py-3 px-2 text-content-muted text-xs font-medium">Unit</th>
+                                        <th className="text-right py-3 px-2 text-content-muted text-xs font-medium">Theoretical</th>
+                                        <th className="text-right py-3 px-2 text-content-muted text-xs font-medium">Actual</th>
+                                        <th className="text-right py-3 px-2 text-content-muted text-xs font-medium">Var qty</th>
+                                        <th className="text-right py-3 px-2 text-content-muted text-xs font-medium">Var %</th>
+                                        <th className="text-right py-3 px-2 text-content-muted text-xs font-medium">Var VND</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -318,7 +318,7 @@ const MaterialVariance = ({ dateFilter, customDateRange }) => {
                                         return (
                                             <Fragment key={rowKey}>
                                                 <tr
-                                                    className="border-b border-[#343434] hover:bg-[#1f1f1f] cursor-pointer"
+                                                    className="border-b border-line hover:bg-surface-raised cursor-pointer"
                                                     onClick={() => toggleRow(rowKey)}
                                                     onKeyDown={(event) => {
                                                         if (event.key === "Enter" || event.key === " ") {
@@ -330,7 +330,7 @@ const MaterialVariance = ({ dateFilter, customDateRange }) => {
                                                     aria-expanded={open}
                                                 >
                                                     {displayScope === "all" && (
-                                                        <td className="py-3 px-2 text-[#ababab] text-xs whitespace-nowrap">
+                                                        <td className="py-3 px-2 text-content-muted text-xs whitespace-nowrap">
                                                             {item.storeName}
                                                         </td>
                                                     )}
@@ -338,19 +338,19 @@ const MaterialVariance = ({ dateFilter, customDateRange }) => {
                                                         <div className="flex items-start gap-2">
                                                             <MdKeyboardArrowDown
                                                                 size={18}
-                                                                className={`mt-0.5 flex-shrink-0 text-[#ababab] transition-transform ${open ? "rotate-180" : ""}`}
+                                                                className={`mt-0.5 flex-shrink-0 text-content-muted transition-transform ${open ? "rotate-180" : ""}`}
                                                             />
                                                             <div className="flex flex-col">
-                                                                <span className="text-[#f5f5f5] font-medium text-sm">{item.name}</span>
-                                                                <span className="text-[#ababab] text-xs">{item.code}</span>
+                                                                <span className="text-content font-medium text-sm">{item.name}</span>
+                                                                <span className="text-content-muted text-xs">{item.code}</span>
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td className="py-3 px-2 text-right text-[#ababab] text-xs">{item.unit}</td>
-                                                    <td className="py-3 px-2 text-right text-[#f5f5f5] text-sm">
+                                                    <td className="py-3 px-2 text-right text-content-muted text-xs">{item.unit}</td>
+                                                    <td className="py-3 px-2 text-right text-content text-sm">
                                                         {formatQty(item.theoreticalQty)}
                                                     </td>
-                                                    <td className="py-3 px-2 text-right text-[#f5f5f5] text-sm">
+                                                    <td className="py-3 px-2 text-right text-content text-sm">
                                                         {formatQty(item.actualQty)}
                                                     </td>
                                                     <td className={`py-3 px-2 text-right text-sm font-medium ${varianceClass(item.varianceQty)}`}>
@@ -364,7 +364,7 @@ const MaterialVariance = ({ dateFilter, customDateRange }) => {
                                                     </td>
                                                 </tr>
                                                 {open && (
-                                                    <tr className="border-b border-[#343434] bg-[#1a1a1a]">
+                                                    <tr className="border-b border-line bg-surface">
                                                         <td colSpan={columnCount} className="px-3 py-3">
                                                             <VarianceMovements
                                                                 storeId={item.storeId}

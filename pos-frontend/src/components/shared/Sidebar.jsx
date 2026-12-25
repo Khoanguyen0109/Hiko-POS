@@ -327,7 +327,7 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
             navigate(ROUTES.MENU_ORDER);
             onClose();
           }}
-          className={`fixed bottom-4 right-4 z-30 bg-brand text-[#f5f5f5] rounded-full p-3 md:p-4 shadow-lg ${
+          className={`fixed bottom-4 right-4 z-30 bg-brand text-content rounded-full p-3 md:p-4 shadow-lg ${
             v2UiEnabled ? "hidden lg:flex" : ""
           }`}
         >
@@ -346,26 +346,26 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
       {/* Sidebar — mobile: slide in/out fully, desktop: collapse to icons */}
       <aside
         ref={sidebarRef}
-        className={`fixed top-0 left-0 h-full bg-[#1a1a1a] border-r border-[#343434] z-50 flex flex-col transition-all duration-300 ease-in-out ${
+        className={`fixed top-0 left-0 h-full bg-surface border-r border-line z-50 flex flex-col transition-all duration-300 ease-in-out ${
           isOpen
             ? "w-64 translate-x-0"
             : "w-[56px] translate-x-0"
         }`}
       >
         {/* Sidebar header */}
-        <div className="flex items-center justify-between px-3 py-4 border-b border-[#343434] min-h-[57px]">
+        <div className="flex items-center justify-between px-3 py-4 border-b border-line min-h-[57px]">
           {isOpen ? (
             <>
-              <span className="text-[#f5f5f5] text-lg font-bold tracking-wide ml-1">
+              <span className="text-content text-lg font-bold tracking-wide ml-1">
                 Menu
               </span>
               <Tooltip label="Close menu">
                 <button
                   onClick={onClose}
-                  className="p-1 rounded-lg hover:bg-[#262626] transition-colors"
+                  className="p-1 rounded-lg hover:bg-surface-input transition-colors"
                   aria-label="Close menu"
                 >
-                  <MdClose size={20} className="text-[#ababab]" />
+                  <MdClose size={20} className="text-content-muted" />
                 </button>
               </Tooltip>
             </>
@@ -373,11 +373,11 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
             <Tooltip label="Open menu">
               <button
                 onClick={onOpen}
-                className="p-1 rounded-lg hover:bg-[#262626] transition-colors mx-auto"
+                className="p-1 rounded-lg hover:bg-surface-input transition-colors mx-auto"
                 data-sidebar-toggle
                 aria-label="Open menu"
               >
-                <MdMenu size={20} className="text-[#ababab]" />
+                <MdMenu size={20} className="text-content-muted" />
               </button>
             </Tooltip>
           )}
@@ -393,7 +393,7 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
                 </p>
               )}
               {!isOpen && section !== navSections[0] && (
-                <hr className="border-[#343434] mx-1 my-1" />
+                <hr className="border-line mx-1 my-1" />
               )}
               <div className="space-y-0.5">
                 {section.items.map((item) => (
@@ -411,7 +411,7 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
                       } ${
                         isActive(item.path)
                           ? "bg-brand/15 text-brand"
-                          : "text-[#ababab] hover:bg-[#262626] hover:text-[#f5f5f5]"
+                          : "text-content-muted hover:bg-surface-input hover:text-content"
                       }`}
                     >
                       <span className="relative flex-shrink-0">
@@ -432,7 +432,7 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
         </nav>
 
         {/* Sidebar footer */}
-        <div className="px-3 py-3 border-t border-[#343434]">
+        <div className="px-3 py-3 border-t border-line">
           {isOpen ? (
             <p className="text-[#666] text-xs text-center">Hiko POS</p>
           ) : (

@@ -27,19 +27,19 @@ const MenuOrder = () => {
   const useV2MobileCart = v2UiEnabled;
 
   return (
-    <section className="bg-[#1f1f1f] pb-20 flex flex-col lg:flex-row gap-3 min-h-screen relative">
+    <section className="bg-surface-raised pb-20 flex flex-col lg:flex-row gap-3 min-h-screen relative">
       {/* Left Div - Menu Container */}
       <div className="flex-1 lg:flex-[3]">
         <MenuContainer />
       </div>
 
       {/* Right Div - Cart Section (Hidden on mobile) */}
-      <div className="hidden lg:flex lg:flex-[1] bg-[#1a1a1a] mt-4 mr-3 rounded-lg pt-2 flex-col">
+      <div className="hidden lg:flex lg:flex-[1] bg-surface mt-4 mr-3 rounded-lg pt-2 flex-col">
         <CustomerLookup />
         <RewardSelector />
-        <hr className="border-[#2a2a2a] border-t-2" />
+        <hr className="border-surface-hover border-t-2" />
         <CartInfo />
-        <hr className="border-[#2a2a2a] border-t-2" />
+        <hr className="border-surface-hover border-t-2" />
         <Bill />
       </div>
 

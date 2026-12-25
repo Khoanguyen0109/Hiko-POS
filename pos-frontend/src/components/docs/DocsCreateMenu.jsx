@@ -23,21 +23,21 @@ const DocsCreateMenu = ({ onCreateFolder, onCreateDoc }) => {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="p-2 rounded-full bg-brand text-[#f5f5f5] shadow-lg"
+        className="p-2 rounded-full bg-brand text-content shadow-lg"
         aria-label="Create new"
       >
         <MdAdd size={22} />
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-2 z-20 min-w-[160px] bg-[#262626] border border-[#343434] rounded-xl shadow-lg overflow-hidden">
+        <div className="absolute right-0 top-full mt-2 z-20 min-w-[160px] bg-surface-input border border-line rounded-xl shadow-lg overflow-hidden">
           <button
             type="button"
             onClick={() => {
               setOpen(false);
               onCreateFolder();
             }}
-            className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#f5f5f5] hover:bg-[#2a2a2a] text-left"
+            className="w-full flex items-center gap-3 px-4 py-3 text-sm text-content hover:bg-surface-hover text-left"
           >
             <MdCreateNewFolder size={18} className="text-brand" />
             New folder
@@ -48,7 +48,7 @@ const DocsCreateMenu = ({ onCreateFolder, onCreateDoc }) => {
               setOpen(false);
               onCreateDoc();
             }}
-            className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#f5f5f5] hover:bg-[#2a2a2a] text-left border-t border-[#343434]"
+            className="w-full flex items-center gap-3 px-4 py-3 text-sm text-content hover:bg-surface-hover text-left border-t border-line"
           >
             <MdDescription size={18} className="text-brand" />
             New document

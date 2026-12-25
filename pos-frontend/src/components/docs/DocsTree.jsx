@@ -55,7 +55,7 @@ const DocsTreeNode = ({
     <div>
       <div
         className={`w-full flex items-center gap-1 min-h-11 rounded-lg transition-colors ${
-          isSelected ? "bg-brand/15" : "hover:bg-[#2a2a2a]"
+          isSelected ? "bg-brand/15" : "hover:bg-surface-hover"
         }`}
         style={{ paddingLeft: `${depth * 12 + 4}px` }}
       >
@@ -68,9 +68,9 @@ const DocsTreeNode = ({
         >
           {isFolder && hasChildren ? (
             expanded ? (
-              <MdExpandMore size={16} className="shrink-0 text-[#ababab]" />
+              <MdExpandMore size={16} className="shrink-0 text-content-muted" />
             ) : (
-              <MdChevronRight size={16} className="shrink-0 text-[#ababab]" />
+              <MdChevronRight size={16} className="shrink-0 text-content-muted" />
             )
           ) : (
             <span className="w-4 shrink-0" />
@@ -85,7 +85,7 @@ const DocsTreeNode = ({
           ) : (
             <MdDescription
               size={16}
-              className={`shrink-0 ${isDraft ? "text-[#888]" : "text-[#ababab]"}`}
+              className={`shrink-0 ${isDraft ? "text-[#888]" : "text-content-muted"}`}
             />
           )}
 
@@ -101,7 +101,7 @@ const DocsTreeNode = ({
           )}
 
           {isAdmin && isDraft && (
-            <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#383838] text-[#ababab] shrink-0">
+            <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#383838] text-content-muted shrink-0">
               Draft
             </span>
           )}
@@ -183,7 +183,7 @@ const DocsTree = ({
 
   if (loading) {
     return (
-      <div className="p-4 text-sm text-[#ababab]">Loading tree...</div>
+      <div className="p-4 text-sm text-content-muted">Loading tree...</div>
     );
   }
 
@@ -195,20 +195,20 @@ const DocsTree = ({
         className={`w-full flex items-center gap-2 min-h-11 py-2.5 px-3 mx-1 rounded-lg text-left text-sm transition-colors ${
           isRootSelected
             ? "bg-brand/15 text-brand"
-            : "text-[#d4d4d4] hover:bg-[#2a2a2a]"
+            : "text-[#d4d4d4] hover:bg-surface-hover"
         }`}
       >
         <MdHome size={16} className="shrink-0" />
         <span className="font-medium">Root</span>
         {isRootSelected && isAdmin && (
-          <span className="text-[10px] uppercase tracking-wide ml-auto text-[#ababab]">
+          <span className="text-[10px] uppercase tracking-wide ml-auto text-content-muted">
             Create here
           </span>
         )}
       </button>
 
       {!tree?.length ? (
-        <div className="p-4 pt-2 text-sm text-[#ababab]">
+        <div className="p-4 pt-2 text-sm text-content-muted">
           {isAdmin
             ? "No folders or documents yet. Create at root or inside a folder."
             : "No published documentation available."}

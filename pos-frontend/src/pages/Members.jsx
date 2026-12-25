@@ -129,8 +129,8 @@ const Members = () => {
     return (
       <div className="min-h-screen bg-[#0f0f0f] flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-[#f5f5f5] text-xl font-semibold mb-4">Access Denied</h2>
-          <p className="text-[#ababab]">You don&apos;t have permission to access this page.</p>
+          <h2 className="text-content text-xl font-semibold mb-4">Access Denied</h2>
+          <p className="text-content-muted">You don&apos;t have permission to access this page.</p>
         </div>
       </div>
     );
@@ -168,20 +168,20 @@ const Members = () => {
       >
         <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:gap-4">
           <div className="relative max-w-md flex-1">
-            <MdSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-[#ababab]" size={20} />
+            <MdSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-content-muted" size={20} />
             <input
               type="text"
               placeholder="Search members by name, email, phone, or role..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full rounded-lg border border-[#343434] bg-[#262626] py-2 pl-10 pr-4 text-[#f5f5f5] placeholder-[#ababab] transition-colors focus:border-brand focus:outline-none"
+              className="w-full rounded-lg border border-line bg-surface-input py-2 pl-10 pr-4 text-content placeholder-content-muted transition-colors focus:border-brand focus:outline-none"
             />
           </div>
           <div className="relative">
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="min-w-[140px] cursor-pointer rounded-lg border border-[#343434] bg-[#262626] px-4 py-2 text-[#f5f5f5] transition-colors focus:border-brand focus:outline-none"
+              className="min-w-[140px] cursor-pointer rounded-lg border border-line bg-surface-input px-4 py-2 text-content transition-colors focus:border-brand focus:outline-none"
             >
               <option value="all">All Members</option>
               <option value="active">Active Only</option>
@@ -211,11 +211,11 @@ const Members = () => {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="w-16 h-16 bg-[#262626] rounded-full flex items-center justify-center mb-4">
-              <FaUser size={32} className="text-[#ababab]" />
+            <div className="w-16 h-16 bg-surface-input rounded-full flex items-center justify-center mb-4">
+              <FaUser size={32} className="text-content-muted" />
             </div>
-            <h3 className="text-[#f5f5f5] text-lg font-semibold mb-2">No Members Found</h3>
-            <p className="text-[#ababab] text-sm max-w-md">
+            <h3 className="text-content text-lg font-semibold mb-2">No Members Found</h3>
+            <p className="text-content-muted text-sm max-w-md">
               {searchTerm
                 ? `No members found matching "${searchTerm}". Try a different search term.`
                 : "No members have been added yet. Click &apos;Add Member&apos; to create the first member account."}
@@ -223,7 +223,7 @@ const Members = () => {
             {!searchTerm && (
               <button
                 onClick={handleCreateMember}
-                className="mt-4 px-4 py-2 bg-brand text-[#f5f5f5] rounded-lg text-sm font-medium hover:bg-brand-hover transition-colors"
+                className="mt-4 px-4 py-2 bg-brand text-content rounded-lg text-sm font-medium hover:bg-brand-hover transition-colors"
               >
                 Add First Member
               </button>
@@ -321,9 +321,9 @@ const MemberCard = ({ member, onEdit, onDelete, onToggleActive, onManageStores, 
   };
 
   return (
-    <div className={`bg-[#1f1f1f] rounded-lg p-6 border transition-all duration-200 ${
+    <div className={`bg-surface-raised rounded-lg p-6 border transition-all duration-200 ${
       isActive 
-        ? 'border-[#343434] hover:border-brand-30' 
+        ? 'border-line hover:border-brand-30' 
         : 'border-red-900/50 opacity-75'
     }`}>
       {/* Header */}
@@ -331,14 +331,14 @@ const MemberCard = ({ member, onEdit, onDelete, onToggleActive, onManageStores, 
         <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
           isActive ? 'bg-brand' : 'bg-gray-600'
         }`}>
-          <span className="text-[#f5f5f5] font-bold text-lg">
+          <span className="text-content font-bold text-lg">
             {member.name?.charAt(0).toUpperCase()}
           </span>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => onManageStores(member)}
-            className="p-2 bg-[#262626] text-purple-400 rounded-lg hover:bg-[#343434] transition-colors"
+            className="p-2 bg-surface-input text-purple-400 rounded-lg hover:bg-line transition-colors"
             title="Manage Store Access"
           >
             <MdStore size={16} />
@@ -346,10 +346,10 @@ const MemberCard = ({ member, onEdit, onDelete, onToggleActive, onManageStores, 
           <button
             onClick={() => onToggleActive(member)}
             disabled={toggleLoading}
-            className={`p-2 rounded-lg hover:bg-[#343434] transition-colors ${
+            className={`p-2 rounded-lg hover:bg-line transition-colors ${
               isActive 
-                ? 'bg-[#262626] text-green-400' 
-                : 'bg-[#262626] text-gray-500'
+                ? 'bg-surface-input text-green-400' 
+                : 'bg-surface-input text-gray-500'
             }`}
             title={isActive ? "Deactivate Member" : "Activate Member"}
           >
@@ -357,14 +357,14 @@ const MemberCard = ({ member, onEdit, onDelete, onToggleActive, onManageStores, 
           </button>
           <button
             onClick={() => onEdit(member)}
-            className="p-2 bg-[#262626] text-brand rounded-lg hover:bg-[#343434] transition-colors"
+            className="p-2 bg-surface-input text-brand rounded-lg hover:bg-line transition-colors"
             title="Edit Member"
           >
             <MdEdit size={16} />
           </button>
           <button
             onClick={() => onDelete(member)}
-            className="p-2 bg-[#262626] text-red-400 rounded-lg hover:bg-[#343434] transition-colors"
+            className="p-2 bg-surface-input text-red-400 rounded-lg hover:bg-line transition-colors"
             title="Delete Member"
           >
             <MdDelete size={16} />
@@ -376,7 +376,7 @@ const MemberCard = ({ member, onEdit, onDelete, onToggleActive, onManageStores, 
       <div className="space-y-3">
         <div>
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-[#f5f5f5] text-lg font-semibold">{member.name}</h3>
+            <h3 className="text-content text-lg font-semibold">{member.name}</h3>
             <div className={`px-2 py-1 rounded text-xs font-medium ${
               isActive 
                 ? 'bg-green-900/30 text-green-400 border border-green-700' 
@@ -392,11 +392,11 @@ const MemberCard = ({ member, onEdit, onDelete, onToggleActive, onManageStores, 
         </div>
 
         <div className="space-y-2">
-          <div className="flex items-center gap-3 text-[#ababab]">
+          <div className="flex items-center gap-3 text-content-muted">
             <FaEnvelope size={14} />
             <span className="text-sm">{member.email}</span>
           </div>
-          <div className="flex items-center gap-3 text-[#ababab]">
+          <div className="flex items-center gap-3 text-content-muted">
             <FaPhone size={14} />
             <span className="text-sm">{member.phone}</span>
           </div>
@@ -409,9 +409,9 @@ const MemberCard = ({ member, onEdit, onDelete, onToggleActive, onManageStores, 
         </div>
 
         {/* Assigned Stores */}
-        <div className="pt-3 border-t border-[#343434]">
+        <div className="pt-3 border-t border-line">
           <div className="flex items-center justify-between mb-2">
-            <p className="text-[#ababab] text-xs font-medium uppercase tracking-wider">
+            <p className="text-content-muted text-xs font-medium uppercase tracking-wider">
               Stores ({assignedStores.length})
             </p>
           </div>
@@ -420,7 +420,7 @@ const MemberCard = ({ member, onEdit, onDelete, onToggleActive, onManageStores, 
               {assignedStores.map((store) => (
                 <span
                   key={store._id}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#262626] border border-[#3a3a3a] text-xs"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-input border border-line-strong text-xs"
                   title={`${store.name} (${store.storeRole})`}
                 >
                   <MdStore size={10} className="text-purple-400" />
@@ -438,7 +438,7 @@ const MemberCard = ({ member, onEdit, onDelete, onToggleActive, onManageStores, 
 
         {/* Created Date */}
         <div className="pt-2">
-          <p className="text-[#ababab] text-xs">
+          <p className="text-content-muted text-xs">
             Created: {formatInstant(member.createdAt, "monthDayYear")}
           </p>
         </div>

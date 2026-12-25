@@ -113,7 +113,7 @@ const CouponSelector = () => {
   };
 
   return (
-    <div className="bg-[#262626] rounded-lg border border-[#343434]">
+    <div className="bg-surface-input rounded-lg border border-line">
       {/* Applied Coupon Display */}
       {appliedCoupon ? (
         <div className={`flex items-center justify-between p-3 rounded-lg ${
@@ -128,7 +128,7 @@ const CouponSelector = () => {
               <CheckIcon size={16} className="text-green-400 flex-shrink-0" />
             )}
             <div className="flex-1 min-w-0">
-              <div className="text-[#f5f5f5] text-sm font-medium flex items-center space-x-1 flex-wrap">
+              <div className="text-content text-sm font-medium flex items-center space-x-1 flex-wrap">
                 <span className="truncate">{appliedCoupon.name}</span>
                 {appliedCoupon.type === PROMOTION_TYPE.HAPPY_HOUR && (
                   <span className="text-xs bg-orange-500/20 text-orange-400 px-1.5 py-0.5 rounded-full flex-shrink-0">
@@ -155,35 +155,35 @@ const CouponSelector = () => {
           {/* Accordion Header */}
           <button
             onClick={() => setIsAccordionOpen(!isAccordionOpen)}
-            className="w-full flex items-center justify-between p-3 hover:bg-[#2a2a2a] transition-colors rounded-lg focus:outline-none"
+            className="w-full flex items-center justify-between p-3 hover:bg-surface-hover transition-colors rounded-lg focus:outline-none"
           >
             <div className="flex items-center space-x-2">
               <TagIcon size={16} className="text-brand" />
-              <span className="text-[#f5f5f5] text-sm font-medium">
+              <span className="text-content text-sm font-medium">
                 {loading ? 'Loading...' : `Coupons (${activeCoupons.length})`}
               </span>
             </div>
             {isAccordionOpen ? (
-              <ExpandLessIcon size={18} className="text-[#ababab]" />
+              <ExpandLessIcon size={18} className="text-content-muted" />
             ) : (
-              <ExpandMoreIcon size={18} className="text-[#ababab]" />
+              <ExpandMoreIcon size={18} className="text-content-muted" />
             )}
           </button>
 
           {/* Accordion Content */}
           {isAccordionOpen && (
-            <div className="border-t border-[#343434] p-3">
+            <div className="border-t border-line p-3">
               {loading ? (
-                <div className="text-[#ababab] text-center py-3 text-sm">Loading...</div>
+                <div className="text-content-muted text-center py-3 text-sm">Loading...</div>
               ) : activeCoupons.length === 0 ? (
-                <div className="text-[#ababab] text-center py-3 text-sm">No coupons available</div>
+                <div className="text-content-muted text-center py-3 text-sm">No coupons available</div>
               ) : (
                 <div className="space-y-2">
                   {activeCoupons.map(coupon => (
                     <div
                       key={coupon._id}
                       onClick={() => handleSelectCoupon(coupon)}
-                      className="p-2.5 bg-[#1a1a1a] border border-[#343434] rounded-md hover:border-brand hover:bg-[#222] cursor-pointer transition-all"
+                      className="p-2.5 bg-surface border border-line rounded-md hover:border-brand hover:bg-[#222] cursor-pointer transition-all"
                     >
                       <div className="flex items-start justify-between">
                         <div className="flex items-start space-x-2 flex-1 min-w-0">
@@ -199,7 +199,7 @@ const CouponSelector = () => {
                             )}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="text-[#f5f5f5] text-sm font-medium flex items-center space-x-1 flex-wrap">
+                            <div className="text-content text-sm font-medium flex items-center space-x-1 flex-wrap">
                               <span className="truncate">{coupon.name}</span>
                               {coupon.type === PROMOTION_TYPE.HAPPY_HOUR && (
                                 <span className="text-xs bg-orange-500/20 text-orange-400 px-1.5 py-0.5 rounded-full flex-shrink-0">

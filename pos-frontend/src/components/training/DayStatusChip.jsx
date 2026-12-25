@@ -1,8 +1,8 @@
 import PropTypes from "prop-types";
 
 const STATUS_STYLES = {
-  locked: { label: "Locked", className: "bg-[#343434] text-[#ababab]" },
-  today: { label: "Today", className: "bg-brand text-[#f5f5f5]" },
+  locked: { label: "Locked", className: "bg-line text-content-muted" },
+  today: { label: "Today", className: "bg-brand text-content" },
   open: { label: "Open", className: "bg-blue-500/15 text-blue-400" },
   done: { label: "Done", className: "bg-green-500/15 text-green-400" },
 };

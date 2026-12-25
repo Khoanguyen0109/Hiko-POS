@@ -58,10 +58,10 @@ const ScheduleCell = ({ schedule, shiftTemplate, store, date, onCellClick, membe
         disabled
           ? hasCurrentUser
             ? "cursor-default border-yellow-500/40 bg-yellow-400/5"
-            : "cursor-default opacity-70 border-[#3a3a3a] bg-[#1e1e1e]"
+            : "cursor-default opacity-70 border-line-strong bg-[#1e1e1e]"
           : isEmpty
-          ? "bg-[#1e1e1e] border-[#3a3a3a] hover:border-[#4ECDC4] hover:bg-[#252525] cursor-pointer"
-          : "bg-[#2a2a2a] border-[#4a4a4a] hover:border-[#4ECDC4] cursor-pointer"
+          ? "bg-[#1e1e1e] border-line-strong hover:border-accent hover:bg-[#252525] cursor-pointer"
+          : "bg-surface-hover border-[#4a4a4a] hover:border-accent cursor-pointer"
       }`}
       title={
         disabled
@@ -75,10 +75,10 @@ const ScheduleCell = ({ schedule, shiftTemplate, store, date, onCellClick, membe
           style={{ backgroundColor: shiftTemplate.color || "#4ECDC4" }}
         />
         <div className="flex-1 ml-1">
-          <p className="text-xs font-semibold text-[#f5f5f5] truncate">
+          <p className="text-xs font-semibold text-content truncate">
             {shiftTemplate.shortName || shiftTemplate.name}
           </p>
-          <p className="text-xs text-[#ababab]">
+          <p className="text-xs text-content-muted">
             {shiftTemplate.startTime} - {shiftTemplate.endTime}
           </p>
         </div>
@@ -87,7 +87,7 @@ const ScheduleCell = ({ schedule, shiftTemplate, store, date, onCellClick, membe
       {isEmpty ? (
         <div className="flex items-center justify-center py-2">
           {!disabled ? (
-            <div className="flex items-center space-x-1 text-[#6a6a6a]">
+            <div className="flex items-center space-x-1 text-content-subtle">
               <MdAddIcon size={16} />
               <span className="text-xs">Assign</span>
             </div>
@@ -126,7 +126,7 @@ const ScheduleCell = ({ schedule, shiftTemplate, store, date, onCellClick, membe
           })}
 
           {memberCount > 3 && (
-            <div className="text-xs text-[#4ECDC4] font-semibold px-2">
+            <div className="text-xs text-accent font-semibold px-2">
               +{memberCount - 3} more
             </div>
           )}

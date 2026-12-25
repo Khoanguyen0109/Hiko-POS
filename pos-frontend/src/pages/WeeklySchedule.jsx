@@ -311,11 +311,11 @@ const WeeklySchedule = () => {
 
     return (
       <div className="space-y-4">
-        <div className="rounded-xl border border-[#343434] bg-[#1f1f1f] p-4">
-          <h3 className="mb-4 text-lg font-semibold text-[#f5f5f5]">{monthLabel}</h3>
+        <div className="rounded-xl border border-line bg-surface-raised p-4">
+          <h3 className="mb-4 text-lg font-semibold text-content">{monthLabel}</h3>
           <div className="mb-2 grid grid-cols-7 gap-1">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((label) => (
-              <div key={label} className="text-center text-[10px] font-medium uppercase text-[#6a6a6a]">
+              <div key={label} className="text-center text-[10px] font-medium uppercase text-content-subtle">
                 {label}
               </div>
             ))}
@@ -334,18 +334,18 @@ const WeeklySchedule = () => {
                   className={`min-h-[72px] rounded-lg border p-2 text-left transition-colors ${
                     isSelected
                       ? "border-brand bg-brand-10"
-                      : "border-[#343434] bg-[#262626] hover:border-[#4a4a4a]"
+                      : "border-line bg-surface-input hover:border-[#4a4a4a]"
                   } ${inMonth ? "" : "opacity-40"}`}
                 >
                   <span
                     className={`text-sm font-semibold ${
-                      isToday ? "text-brand" : "text-[#f5f5f5]"
+                      isToday ? "text-brand" : "text-content"
                     }`}
                   >
                     {formatCalendarDay(day, "dayOfMonth")}
                   </span>
                   {daySchedules.length > 0 ? (
-                    <span className="mt-2 block text-[10px] font-medium text-[#4ECDC4]">
+                    <span className="mt-2 block text-[10px] font-medium text-accent">
                       {daySchedules.length} shift{daySchedules.length === 1 ? "" : "s"}
                     </span>
                   ) : null}
@@ -356,12 +356,12 @@ const WeeklySchedule = () => {
         </div>
 
         {selectedCalendarDay ? (
-          <div className="rounded-xl border border-[#343434] bg-[#1f1f1f] p-4">
-            <h4 className="mb-3 text-base font-semibold text-[#f5f5f5]">
+          <div className="rounded-xl border border-line bg-surface-raised p-4">
+            <h4 className="mb-3 text-base font-semibold text-content">
               {formatCalendarDay(selectedCalendarDay, "full")}
             </h4>
             {selectedDaySchedules.length === 0 ? (
-              <p className="text-sm text-[#ababab]">No shifts scheduled for this day.</p>
+              <p className="text-sm text-content-muted">No shifts scheduled for this day.</p>
             ) : (
               <div className="space-y-2">
                 {selectedDaySchedules.map((schedule) => {
@@ -379,20 +379,20 @@ const WeeklySchedule = () => {
                   return (
                     <div
                       key={schedule._id}
-                      className="rounded-lg border border-[#343434] bg-[#262626] p-3"
+                      className="rounded-lg border border-line bg-surface-input p-3"
                     >
                       {storeName ? (
-                        <p className="text-[10px] font-medium uppercase tracking-wide text-[#6a6a6a]">
+                        <p className="text-[10px] font-medium uppercase tracking-wide text-content-subtle">
                           {storeName}
                         </p>
                       ) : null}
-                      <p className="text-sm font-medium text-[#f5f5f5]">{shiftName}</p>
+                      <p className="text-sm font-medium text-content">{shiftName}</p>
                       {startTime && endTime ? (
-                        <p className="mt-1 text-xs text-[#ababab]">
+                        <p className="mt-1 text-xs text-content-muted">
                           {startTime} - {endTime}
                         </p>
                       ) : null}
-                      <p className="mt-1 text-xs text-[#4ECDC4]">
+                      <p className="mt-1 text-xs text-accent">
                         {assignedCount} member{assignedCount === 1 ? "" : "s"} assigned
                       </p>
                     </div>
@@ -402,7 +402,7 @@ const WeeklySchedule = () => {
             )}
           </div>
         ) : (
-          <p className="text-sm text-[#ababab]">Tap a day to view shift details.</p>
+          <p className="text-sm text-content-muted">Tap a day to view shift details.</p>
         )}
       </div>
     );
@@ -437,14 +437,14 @@ const WeeklySchedule = () => {
               <button
                 type="button"
                 onClick={() => handleOpenExtraWorkModal()}
-                className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-[#f5f5f5] transition-colors hover:bg-brand-hover sm:px-4 sm:text-sm"
+                className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-content transition-colors hover:bg-brand-hover sm:px-4 sm:text-sm"
               >
                 <MdAccessTime size={16} />
                 Log Extra Work
               </button>
               <Link
                 to={ROUTES.SHIFT_TEMPLATES}
-                className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#343434] bg-[#262626] px-3 py-2 text-xs font-medium text-[#f5f5f5] transition-colors hover:bg-[#343434] sm:px-4 sm:text-sm"
+                className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-line bg-surface-input px-3 py-2 text-xs font-medium text-content transition-colors hover:bg-line sm:px-4 sm:text-sm"
               >
                 <MdSettings size={16} />
                 Templates
@@ -479,8 +479,8 @@ const WeeklySchedule = () => {
                   onClick={() => setActiveTab(tab.key)}
                   className={`flex min-h-[40px] min-w-[5.5rem] flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors sm:flex-none ${
                     isActive
-                      ? "bg-[#262626] text-brand shadow-sm"
-                      : "text-[#ababab] hover:bg-[#262626]/60 hover:text-[#f5f5f5]"
+                      ? "bg-surface-input text-brand shadow-sm"
+                      : "text-content-muted hover:bg-surface-input/60 hover:text-content"
                   }`}
                 >
                   <Icon size={16} />
@@ -505,30 +505,30 @@ const WeeklySchedule = () => {
 
                 {/* Summary Stats */}
                 {!canManage && allMembersSchedules && allMembersSchedules.length > 0 && (
-                  <div className="bg-[#1f1f1f] rounded-lg p-6 border border-[#343434]">
-                    <h4 className="text-[#f5f5f5] text-lg font-semibold mb-4">
+                  <div className="bg-surface-raised rounded-lg p-6 border border-line">
+                    <h4 className="text-content text-lg font-semibold mb-4">
                       Week Summary
                     </h4>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                      <div className="bg-[#262626] rounded-lg p-4">
-                        <div className="text-[#ababab] text-xs mb-1">Total Shifts</div>
-                        <div className="text-[#f5f5f5] text-2xl font-bold">{allMembersSchedules.length}</div>
+                      <div className="bg-surface-input rounded-lg p-4">
+                        <div className="text-content-muted text-xs mb-1">Total Shifts</div>
+                        <div className="text-content text-2xl font-bold">{allMembersSchedules.length}</div>
                       </div>
-                      <div className="bg-[#262626] rounded-lg p-4">
-                        <div className="text-[#ababab] text-xs mb-1">Assigned</div>
-                        <div className="text-[#4ECDC4] text-2xl font-bold">
+                      <div className="bg-surface-input rounded-lg p-4">
+                        <div className="text-content-muted text-xs mb-1">Assigned</div>
+                        <div className="text-accent text-2xl font-bold">
                           {allMembersSchedules.filter(s => s.assignedMembers && s.assignedMembers.length > 0).length}
                         </div>
                       </div>
-                      <div className="bg-[#262626] rounded-lg p-4">
-                        <div className="text-[#ababab] text-xs mb-1">Empty</div>
+                      <div className="bg-surface-input rounded-lg p-4">
+                        <div className="text-content-muted text-xs mb-1">Empty</div>
                         <div className="text-brand text-2xl font-bold">
                           {allMembersSchedules.filter(s => !s.assignedMembers || s.assignedMembers.length === 0).length}
                         </div>
                       </div>
-                      <div className="bg-[#262626] rounded-lg p-4">
-                        <div className="text-[#ababab] text-xs mb-1">Total Members</div>
-                        <div className="text-[#f5f5f5] text-2xl font-bold">
+                      <div className="bg-surface-input rounded-lg p-4">
+                        <div className="text-content-muted text-xs mb-1">Total Members</div>
+                        <div className="text-content text-2xl font-bold">
                           {new Set(allMembersSchedules.flatMap(s => s.assignedMembers || []).map(am => {
                             const memberId = am?.member?._id || am?.member || am;
                             return typeof memberId === 'string' ? memberId : memberId?._id;
@@ -541,15 +541,15 @@ const WeeklySchedule = () => {
 
                 {/* Extra Work Entries View (admin only) */}
                 {canManage && (
-                  <div className="bg-[#1f1f1f] rounded-lg border border-[#343434] overflow-hidden">
-                    <div className="p-4 sm:p-6 border-b border-[#343434]">
+                  <div className="bg-surface-raised rounded-lg border border-line overflow-hidden">
+                    <div className="p-4 sm:p-6 border-b border-line">
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                         <div>
-                          <h4 className="text-[#f5f5f5] text-lg font-semibold flex items-center gap-2">
+                          <h4 className="text-content text-lg font-semibold flex items-center gap-2">
                             <MdAccessTime className="text-brand" size={20} />
                             Extra Work Entries
                           </h4>
-                          <p className="text-[#ababab] text-sm mt-1">
+                          <p className="text-content-muted text-sm mt-1">
                             {isOrgAdmin
                               ? "Logged extra work hours from every store"
                               : "Logged extra work hours for this store"}
@@ -568,11 +568,11 @@ const WeeklySchedule = () => {
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
                         {isOrgAdmin ? (
                         <div>
-                          <label className="block text-xs text-[#ababab] mb-2">Filter by Store</label>
+                          <label className="block text-xs text-content-muted mb-2">Filter by Store</label>
                           <select
                             value={extraWorkFilters.storeId}
                             onChange={(e) => handleFilterChange("storeId", e.target.value)}
-                            className="w-full px-3 py-2 bg-[#262626] border border-[#3a3a3a] rounded-lg text-[#f5f5f5] text-sm focus:outline-none focus:border-[#4ECDC4]"
+                            className="w-full px-3 py-2 bg-surface-input border border-line-strong rounded-lg text-content text-sm focus:outline-none focus:border-accent"
                           >
                             <option value="">All Stores</option>
                             {allStores.filter((store) => store.isActive !== false).map((store) => (
@@ -582,7 +582,7 @@ const WeeklySchedule = () => {
                         </div>
                         ) : null}
                         <div>
-                          <label className="block text-xs text-[#ababab] mb-2">Filter by Member</label>
+                          <label className="block text-xs text-content-muted mb-2">Filter by Member</label>
                           <Autocomplete
                             name="memberId"
                             value={extraWorkFilters.memberId}
@@ -595,18 +595,18 @@ const WeeklySchedule = () => {
                           />
                         </div>
                         <div>
-                          <label className="block text-xs text-[#ababab] mb-2">Start Date</label>
+                          <label className="block text-xs text-content-muted mb-2">Start Date</label>
                           <input type="date" value={extraWorkFilters.startDate} onChange={(e) => handleFilterChange("startDate", e.target.value)}
-                            className="w-full px-3 py-2 bg-[#262626] border border-[#3a3a3a] rounded-lg text-[#f5f5f5] text-sm focus:outline-none focus:border-[#4ECDC4]" />
+                            className="w-full px-3 py-2 bg-surface-input border border-line-strong rounded-lg text-content text-sm focus:outline-none focus:border-accent" />
                         </div>
                         <div>
-                          <label className="block text-xs text-[#ababab] mb-2">End Date</label>
+                          <label className="block text-xs text-content-muted mb-2">End Date</label>
                           <input type="date" value={extraWorkFilters.endDate} onChange={(e) => handleFilterChange("endDate", e.target.value)}
-                            className="w-full px-3 py-2 bg-[#262626] border border-[#3a3a3a] rounded-lg text-[#f5f5f5] text-sm focus:outline-none focus:border-[#4ECDC4]" />
+                            className="w-full px-3 py-2 bg-surface-input border border-line-strong rounded-lg text-content text-sm focus:outline-none focus:border-accent" />
                         </div>
                         <div className="flex items-end">
                           <button onClick={clearFilters}
-                            className="w-full px-4 py-2 bg-[#3a3a3a] hover:bg-[#4a4a4a] text-[#f5f5f5] rounded-lg text-sm transition-colors flex items-center justify-center gap-2">
+                            className="w-full px-4 py-2 bg-line-strong hover:bg-[#4a4a4a] text-content rounded-lg text-sm transition-colors flex items-center justify-center gap-2">
                             <MdFilterList size={16} /> Clear Filters
                           </button>
                         </div>
@@ -614,18 +614,18 @@ const WeeklySchedule = () => {
 
                       {extraWorkEntries.length > 0 && (
                         <div className="grid grid-cols-3 gap-4 mt-4">
-                          <div className="bg-[#262626] rounded-lg p-3">
-                            <div className="text-[#ababab] text-xs mb-1">Total Entries</div>
-                            <div className="text-[#f5f5f5] text-xl font-bold">{extraWorkEntries.length}</div>
+                          <div className="bg-surface-input rounded-lg p-3">
+                            <div className="text-content-muted text-xs mb-1">Total Entries</div>
+                            <div className="text-content text-xl font-bold">{extraWorkEntries.length}</div>
                           </div>
-                          <div className="bg-[#262626] rounded-lg p-3">
-                            <div className="text-[#ababab] text-xs mb-1">Total Hours</div>
-                            <div className={`text-xl font-bold ${totalHours < 0 ? "text-red-400" : "text-[#4ECDC4]"}`}>
+                          <div className="bg-surface-input rounded-lg p-3">
+                            <div className="text-content-muted text-xs mb-1">Total Hours</div>
+                            <div className={`text-xl font-bold ${totalHours < 0 ? "text-red-400" : "text-accent"}`}>
                               {totalHours.toFixed(2)}h
                             </div>
                           </div>
-                          <div className="bg-[#262626] rounded-lg p-3">
-                            <div className="text-[#ababab] text-xs mb-1">Total Payment</div>
+                          <div className="bg-surface-input rounded-lg p-3">
+                            <div className="text-content-muted text-xs mb-1">Total Payment</div>
                             <div className={`text-xl font-bold ${totalPayment < 0 ? "text-red-400" : "text-brand"}`}>
                               ${totalPayment.toFixed(2)}
                             </div>
@@ -652,24 +652,24 @@ const WeeklySchedule = () => {
                           </div>
                           <table className="hidden w-full md:table">
                           <thead>
-                            <tr className="border-b border-[#343434] bg-[#262626]">
-                              <th className="px-4 py-3 text-left text-[#ababab] text-xs font-medium">Date</th>
-                              <th className="px-4 py-3 text-left text-[#ababab] text-xs font-medium">Store</th>
-                              <th className="px-4 py-3 text-left text-[#ababab] text-xs font-medium">Member</th>
-                              <th className="px-4 py-3 text-left text-[#ababab] text-xs font-medium">Duration</th>
-                              <th className="px-4 py-3 text-left text-[#ababab] text-xs font-medium">Type</th>
-                              <th className="px-4 py-3 text-left text-[#ababab] text-xs font-medium">Payment</th>
-                              <th className="px-4 py-3 text-left text-[#ababab] text-xs font-medium">Description</th>
-                              <th className="px-4 py-3 text-center text-[#ababab] text-xs font-medium">Actions</th>
+                            <tr className="border-b border-line bg-surface-input">
+                              <th className="px-4 py-3 text-left text-content-muted text-xs font-medium">Date</th>
+                              <th className="px-4 py-3 text-left text-content-muted text-xs font-medium">Store</th>
+                              <th className="px-4 py-3 text-left text-content-muted text-xs font-medium">Member</th>
+                              <th className="px-4 py-3 text-left text-content-muted text-xs font-medium">Duration</th>
+                              <th className="px-4 py-3 text-left text-content-muted text-xs font-medium">Type</th>
+                              <th className="px-4 py-3 text-left text-content-muted text-xs font-medium">Payment</th>
+                              <th className="px-4 py-3 text-left text-content-muted text-xs font-medium">Description</th>
+                              <th className="px-4 py-3 text-center text-content-muted text-xs font-medium">Actions</th>
                             </tr>
                           </thead>
                           <tbody>
                             {extraWorkEntries.map((entry) => (
-                              <tr key={entry._id} className="border-b border-[#343434] hover:bg-[#262626] transition-colors">
-                                <td className="px-4 py-3 text-[#f5f5f5] text-sm">{formatInstant(entry.date, "monthDay")}</td>
-                                <td className="px-4 py-3 text-[#f5f5f5] text-sm">{entry.store?.name || "—"}</td>
-                                <td className="px-4 py-3 text-[#f5f5f5] text-sm">{entry.member?.name || "Unknown"}</td>
-                                <td className={`px-4 py-3 text-sm font-medium ${entry.durationHours < 0 ? "text-red-400" : "text-[#4ECDC4]"}`}>
+                              <tr key={entry._id} className="border-b border-line hover:bg-surface-input transition-colors">
+                                <td className="px-4 py-3 text-content text-sm">{formatInstant(entry.date, "monthDay")}</td>
+                                <td className="px-4 py-3 text-content text-sm">{entry.store?.name || "—"}</td>
+                                <td className="px-4 py-3 text-content text-sm">{entry.member?.name || "Unknown"}</td>
+                                <td className={`px-4 py-3 text-sm font-medium ${entry.durationHours < 0 ? "text-red-400" : "text-accent"}`}>
                                   {entry.durationHours.toFixed(2)}h
                                 </td>
                                 <td className="px-4 py-3">
@@ -680,7 +680,7 @@ const WeeklySchedule = () => {
                                 <td className={`px-4 py-3 text-sm font-medium ${entry.paymentAmount < 0 ? "text-red-400" : "text-brand"}`}>
                                   ${entry.paymentAmount.toFixed(2)}
                                 </td>
-                                <td className="px-4 py-3 text-[#ababab] text-sm max-w-xs truncate">{entry.description || "-"}</td>
+                                <td className="px-4 py-3 text-content-muted text-sm max-w-xs truncate">{entry.description || "-"}</td>
                                 <td className="px-4 py-3 text-center">
                                   <button
                                     onClick={() => handleDeleteExtraWork(entry)}

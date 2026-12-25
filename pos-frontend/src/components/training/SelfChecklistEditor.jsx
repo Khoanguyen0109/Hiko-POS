@@ -3,9 +3,9 @@ import { MdAdd } from "react-icons/md";
 import ChecklistItemEditor from "./ChecklistItemEditor";
 
 const SelfChecklistEditor = ({ items, onChange, onMove, onDelete, onAdd, onAddSubItem, onMoveSubItem }) => (
-  <div className="space-y-3 rounded-xl border border-[#343434] bg-[#262626] p-3">
+  <div className="space-y-3 rounded-xl border border-line bg-surface-input p-3">
     {items.length === 0 ? (
-      <p className="px-1 py-4 text-center text-sm text-[#ababab]">No self-learning items yet.</p>
+      <p className="px-1 py-4 text-center text-sm text-content-muted">No self-learning items yet.</p>
     ) : (
       <ul className="space-y-2">
         {items.map((item, index) => (
@@ -27,7 +27,7 @@ const SelfChecklistEditor = ({ items, onChange, onMove, onDelete, onAdd, onAddSu
     <button
       type="button"
       onClick={() => onAdd(null)}
-      className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#4a4a4a] text-sm font-medium text-[#ababab] transition-colors hover:border-brand hover:text-brand"
+      className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#4a4a4a] text-sm font-medium text-content-muted transition-colors hover:border-brand hover:text-brand"
     >
       <MdAdd size={18} />
       Add item

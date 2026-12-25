@@ -10,7 +10,7 @@ const BackButton = ({ onClick }) => {
       type="button"
       onClick={onClick || (() => navigate(-1))}
       aria-label="Go back"
-      className="flex shrink-0 items-center justify-center rounded-md p-0.5 text-[#f5f5f5] transition-colors hover:bg-[#262626] hover:text-white"
+      className="flex shrink-0 items-center justify-center rounded-md p-0.5 text-content transition-colors hover:bg-surface-input hover:text-white"
     >
       <IoArrowBackOutline size={18} />
     </button>

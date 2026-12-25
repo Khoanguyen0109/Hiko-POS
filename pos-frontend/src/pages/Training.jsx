@@ -64,7 +64,7 @@ const Training = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#1f1f1f] pb-20">
+    <div className="min-h-screen bg-surface-raised pb-20">
       <div className="sticky top-[var(--app-header-height,0px)] z-30">
         <FeaturePageHeader
           title="Training"

@@ -278,17 +278,17 @@ const StorageItemModal = ({
       <form onSubmit={handleSubmit} className="space-y-6">
           {/* Basic Information */}
           <div className="space-y-4">
-            <h3 className="text-lg font-medium text-[#f5f5f5] border-b border-[#343434] pb-2 flex items-center gap-2">
+            <h3 className="text-lg font-medium text-content border-b border-line pb-2 flex items-center gap-2">
               <MdInventory /> Basic Information
             </h3>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">
+                <label className="block text-content-muted text-sm mb-2">
                   Item Name <span className="text-red-500">*</span>
                 </label>
-                <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
-                  <MdInventory className="text-[#ababab] mr-2" size={18} />
+                <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
+                  <MdInventory className="text-content-muted mr-2" size={18} />
                   <input
                     type="text"
                     name="name"
@@ -303,10 +303,10 @@ const StorageItemModal = ({
               </div>
 
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">
+                <label className="block text-content-muted text-sm mb-2">
                   Item Code <span className="text-red-500">*</span>
                 </label>
-                <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+                <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
                   <input
                     type="text"
                     name="code"
@@ -323,11 +323,11 @@ const StorageItemModal = ({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">
+                <label className="block text-content-muted text-sm mb-2">
                   <MdCategory className="inline mr-1" size={16} />
                   Category
                 </label>
-                <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+                <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
                   <input
                     type="text"
                     name="category"
@@ -341,11 +341,11 @@ const StorageItemModal = ({
               </div>
 
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">
+                <label className="block text-content-muted text-sm mb-2">
                   <MdScale className="inline mr-1" size={16} />
                   Unit <span className="text-red-500">*</span>
                 </label>
-                <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+                <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
                   <select
                     name="unit"
                     value={formData.unit}
@@ -355,7 +355,7 @@ const StorageItemModal = ({
                     className="bg-transparent flex-1 text-white focus:outline-none disabled:opacity-50"
                   >
                     {UNIT_OPTIONS.map(({ value, label }) => (
-                      <option key={value} value={value} className="bg-[#1f1f1f]">
+                      <option key={value} value={value} className="bg-surface-raised">
                         {label}
                       </option>
                     ))}
@@ -365,10 +365,10 @@ const StorageItemModal = ({
             </div>
 
             <div>
-              <label className="block text-[#ababab] text-sm mb-2">
+              <label className="block text-content-muted text-sm mb-2">
                 Description
               </label>
-              <div className="rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+              <div className="rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
                 <textarea
                   name="description"
                   value={formData.description}
@@ -382,26 +382,26 @@ const StorageItemModal = ({
             </div>
           </div>
 
-          <div className="space-y-3 rounded-lg border border-[#343434] p-4">
-            <p className="text-sm font-medium text-[#f5f5f5]">
+          <div className="space-y-3 rounded-lg border border-line p-4">
+            <p className="text-sm font-medium text-content">
               {isAdmin ? "Active by store" : "Active at your stores"}
             </p>
-            <p className="text-xs text-[#ababab]">
+            <p className="text-xs text-content-muted">
               Uncheck a store to hide this item there. Checking a store that does not have it yet adds a copy with stock 0.
             </p>
             {storesLoading ? (
-              <p className="text-xs text-[#ababab]">Loading stores...</p>
+              <p className="text-xs text-content-muted">Loading stores...</p>
             ) : storeRows.length === 0 ? (
-              <p className="text-xs text-[#ababab]">No active stores.</p>
+              <p className="text-xs text-content-muted">No active stores.</p>
             ) : (
               <div className="max-h-52 space-y-2 overflow-y-auto pr-1">
                 {storeRows.map((row) => (
-                  <div key={row.storeId} className="flex items-center justify-between gap-3 rounded-lg bg-[#1f1f1f] p-3">
+                  <div key={row.storeId} className="flex items-center justify-between gap-3 rounded-lg bg-surface-raised p-3">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-[#f5f5f5]">{row.name}</p>
-                      {row.code ? <p className="text-xs text-[#ababab]">{row.code}</p> : null}
+                      <p className="truncate text-sm font-medium text-content">{row.name}</p>
+                      {row.code ? <p className="text-xs text-content-muted">{row.code}</p> : null}
                     </div>
-                    <label className="flex shrink-0 items-center gap-2 text-xs text-[#ababab]">
+                    <label className="flex shrink-0 items-center gap-2 text-xs text-content-muted">
                       <input
                         type="checkbox"
                         checked={row.enabled}
@@ -412,7 +412,7 @@ const StorageItemModal = ({
                             entry.storeId === row.storeId ? { ...entry, enabled } : entry
                           )));
                         }}
-                        className="h-4 w-4 rounded border-[#343434] bg-[#262626] text-brand focus:ring-brand"
+                        className="h-4 w-4 rounded border-line bg-surface-input text-brand focus:ring-brand"
                       />
                       Active here
                     </label>
@@ -424,19 +424,19 @@ const StorageItemModal = ({
 
           {isPackagingUnit && (
             <div className="space-y-4">
-              <h3 className="text-lg font-medium text-[#f5f5f5] border-b border-[#343434] pb-2">
+              <h3 className="text-lg font-medium text-content border-b border-line pb-2">
                 Package content
               </h3>
-              <p className="text-[#ababab] text-sm">
+              <p className="text-content-muted text-sm">
                 Stock is counted in {formData.unit}, but recipes use smaller units.
                 Example: import oat milk by box, 1 box = 1000 ml, recipe uses 100 ml.
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[#ababab] text-sm mb-2">
+                  <label className="block text-content-muted text-sm mb-2">
                     Content per {formData.unit} <span className="text-red-500">*</span>
                   </label>
-                  <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+                  <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
                     <input
                       type="number"
                       name="contentQuantity"
@@ -452,10 +452,10 @@ const StorageItemModal = ({
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[#ababab] text-sm mb-2">
+                  <label className="block text-content-muted text-sm mb-2">
                     Content unit <span className="text-red-500">*</span>
                   </label>
-                  <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+                  <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
                     <select
                       name="contentUnit"
                       value={formData.contentUnit}
@@ -465,7 +465,7 @@ const StorageItemModal = ({
                       className="bg-transparent flex-1 text-white focus:outline-none disabled:opacity-50"
                     >
                       {CONTENT_UNIT_OPTIONS.map(({ value, label }) => (
-                        <option key={value} value={value} className="bg-[#1f1f1f]">
+                        <option key={value} value={value} className="bg-surface-raised">
                           {label}
                         </option>
                       ))}
@@ -483,16 +483,16 @@ const StorageItemModal = ({
 
           {/* Stock Levels */}
           <div className="space-y-4">
-            <h3 className="text-lg font-medium text-[#f5f5f5] border-b border-[#343434] pb-2 flex items-center gap-2">
+            <h3 className="text-lg font-medium text-content border-b border-line pb-2 flex items-center gap-2">
               <MdTrendingUp /> Stock Levels
             </h3>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">
+                <label className="block text-content-muted text-sm mb-2">
                   Min Stock
                 </label>
-                <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+                <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
                   <input
                     type="number"
                     name="minStock"
@@ -508,10 +508,10 @@ const StorageItemModal = ({
               </div>
 
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">
+                <label className="block text-content-muted text-sm mb-2">
                   Max Stock
                 </label>
-                <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+                <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
                   <input
                     type="number"
                     name="maxStock"
@@ -527,10 +527,10 @@ const StorageItemModal = ({
               </div>
 
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">
+                <label className="block text-content-muted text-sm mb-2">
                   Current Stock
                 </label>
-                <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] opacity-50">
+                <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line opacity-50">
                   <input
                     type="number"
                     value={item?.currentStock || 0}
@@ -539,23 +539,23 @@ const StorageItemModal = ({
                     placeholder="0"
                   />
                 </div>
-                <p className="text-[#ababab] text-xs mt-1">Auto-updated on import/export</p>
+                <p className="text-content-muted text-xs mt-1">Auto-updated on import/export</p>
               </div>
             </div>
           </div>
 
           {/* Cost Information */}
           <div className="space-y-4">
-            <h3 className="text-lg font-medium text-[#f5f5f5] border-b border-[#343434] pb-2 flex items-center gap-2">
+            <h3 className="text-lg font-medium text-content border-b border-line pb-2 flex items-center gap-2">
               <MdTrendingUp /> Cost Information
             </h3>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">
+                <label className="block text-content-muted text-sm mb-2">
                   Average Cost
                 </label>
-                <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+                <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
                   <input
                     type="number"
                     name="averageCost"
@@ -568,14 +568,14 @@ const StorageItemModal = ({
                     placeholder="0"
                   />
                 </div>
-                <p className="text-[#ababab] text-xs mt-1">Auto-calculated on import</p>
+                <p className="text-content-muted text-xs mt-1">Auto-calculated on import</p>
               </div>
 
               <div>
-                <label className="block text-[#ababab] text-sm mb-2">
+                <label className="block text-content-muted text-sm mb-2">
                   Last Purchase Cost
                 </label>
-                <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+                <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
                   <input
                     type="number"
                     name="lastPurchaseCost"
@@ -588,18 +588,18 @@ const StorageItemModal = ({
                     placeholder="0"
                   />
                 </div>
-                <p className="text-[#ababab] text-xs mt-1">Updated on import</p>
+                <p className="text-content-muted text-xs mt-1">Updated on import</p>
               </div>
             </div>
           </div>
 
           {/* Actions */}
           {!isViewMode && (
-            <div className="flex items-center justify-end gap-4 pt-6 border-t border-[#343434]">
+            <div className="flex items-center justify-end gap-4 pt-6 border-t border-line">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-6 py-2 bg-[#1a1a1a] text-[#f5f5f5] rounded-lg hover:bg-[#343434] transition-colors flex items-center gap-2"
+                className="px-6 py-2 bg-surface text-content rounded-lg hover:bg-line transition-colors flex items-center gap-2"
               >
                 <MdCancel /> Cancel
               </button>
@@ -611,7 +611,7 @@ const StorageItemModal = ({
                   || !formData.code.trim()
                   || (storeRows.length > 0 && storeRows.every((row) => !row.enabled))
                 }
-                className="px-6 py-2 bg-brand text-[#f5f5f5] rounded-lg hover:bg-brand-hover transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
+                className="px-6 py-2 bg-brand text-content rounded-lg hover:bg-brand-hover transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
               >
                 <MdSave />
                 {loading ? "Saving..." : mode === "create" ? "Create Item" : "Update Item"}

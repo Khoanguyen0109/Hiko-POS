@@ -57,7 +57,7 @@ const BottomSheet = ({
       <motion.div
         role="dialog"
         aria-modal="true"
-        className={`absolute inset-x-0 bottom-0 mx-auto flex w-full ${maxWidthClass} flex-col overflow-hidden rounded-t-2xl border border-[#343434] bg-[#1a1a1a] shadow-2xl ${className}`}
+        className={`absolute inset-x-0 bottom-0 mx-auto flex w-full ${maxWidthClass} flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-2xl ${className}`}
         style={{
           maxHeight,
           paddingBottom: "env(safe-area-inset-bottom, 0px)",
@@ -77,7 +77,7 @@ const BottomSheet = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="absolute right-2 top-1.5 shrink-0 rounded-lg p-2 text-[#ababab] transition-colors hover:bg-[#262626] hover:text-[#f5f5f5]"
+                className="absolute right-2 top-1.5 shrink-0 rounded-lg p-2 text-content-muted transition-colors hover:bg-surface-input hover:text-content"
                 aria-label="Close"
               >
                 <MdClose size={20} />
@@ -88,11 +88,11 @@ const BottomSheet = ({
 
         {title ? (
           <div
-            className={`flex shrink-0 items-center border-b border-[#343434] px-4 py-3 ${headerClassName}`}
+            className={`flex shrink-0 items-center border-b border-line px-4 py-3 ${headerClassName}`}
           >
             <div className="min-w-0 flex-1 pr-2">
               {typeof title === "string" ? (
-                <h2 className="truncate text-lg font-semibold text-[#f5f5f5]">{title}</h2>
+                <h2 className="truncate text-lg font-semibold text-content">{title}</h2>
               ) : (
                 title
               )}
@@ -105,7 +105,7 @@ const BottomSheet = ({
         </div>
 
         {footer ? (
-          <div className="shrink-0 border-t border-[#343434] bg-[#1a1a1a] px-4 py-3">
+          <div className="shrink-0 border-t border-line bg-surface px-4 py-3">
             {footer}
           </div>
         ) : null}

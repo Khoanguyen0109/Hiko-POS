@@ -114,10 +114,10 @@ const ShiftTemplates = () => {
     return (
       <div className="min-h-screen bg-[#0f0f0f] flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-[#f5f5f5] text-xl font-semibold mb-4">
+          <h2 className="text-content text-xl font-semibold mb-4">
             Access Denied
           </h2>
-          <p className="text-[#ababab]">
+          <p className="text-content-muted">
             You don&apos;t have permission to access this page.
           </p>
         </div>
@@ -129,10 +129,10 @@ const ShiftTemplates = () => {
     return (
       <div className="min-h-screen bg-[#0f0f0f] flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-[#f5f5f5] text-xl font-semibold mb-4">
+          <h2 className="text-content text-xl font-semibold mb-4">
             Select a Store
           </h2>
-          <p className="text-[#ababab]">
+          <p className="text-content-muted">
             Choose a store from the header to manage its shift templates.
           </p>
         </div>
@@ -143,14 +143,14 @@ const ShiftTemplates = () => {
   return (
     <div className="min-h-screen bg-[#0f0f0f] pb-20 overflow-x-hidden">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between px-4 sm:px-10 py-4 border-b border-[#343434] gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between px-4 sm:px-10 py-4 border-b border-line gap-4">
         <div className="flex items-center gap-4 min-w-0">
           <BackButton />
           <div className="min-w-0">
-            <h1 className="text-[#f5f5f5] text-xl sm:text-2xl font-bold tracking-wider">
+            <h1 className="text-content text-xl sm:text-2xl font-bold tracking-wider">
               Shift Templates
             </h1>
-            <p className="text-[#ababab] text-xs sm:text-sm mt-1">
+            <p className="text-content-muted text-xs sm:text-sm mt-1">
               {activeStore?.name
                 ? `${shiftTemplates.length} templates for ${activeStore.name}`
                 : `${shiftTemplates.length} templates`}
@@ -160,14 +160,14 @@ const ShiftTemplates = () => {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full sm:w-auto shrink-0">
           <button
             onClick={handleCreateClick}
-            className="px-3 sm:px-4 py-2 bg-brand text-[#f5f5f5] rounded-lg font-medium hover:bg-brand-hover transition-colors flex items-center justify-center gap-2 text-sm whitespace-nowrap"
+            className="px-3 sm:px-4 py-2 bg-brand text-content rounded-lg font-medium hover:bg-brand-hover transition-colors flex items-center justify-center gap-2 text-sm whitespace-nowrap"
           >
             <MdAdd size={16} /> Add Template
           </button>
           <button
             onClick={handleRefresh}
             disabled={isFetching}
-            className="px-3 sm:px-4 py-2 bg-[#262626] text-[#f5f5f5] rounded-lg font-medium hover:bg-[#343434] transition-colors flex items-center justify-center gap-2 text-sm whitespace-nowrap"
+            className="px-3 sm:px-4 py-2 bg-surface-input text-content rounded-lg font-medium hover:bg-line transition-colors flex items-center justify-center gap-2 text-sm whitespace-nowrap"
           >
             <MdRefresh size={16} className={isFetching ? "animate-spin" : ""} />{" "}
             Refresh
@@ -193,13 +193,13 @@ const ShiftTemplates = () => {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="w-20 h-20 bg-[#262626] rounded-full flex items-center justify-center mb-6">
-              <MdAccessTime size={40} className="text-[#ababab]" />
+            <div className="w-20 h-20 bg-surface-input rounded-full flex items-center justify-center mb-6">
+              <MdAccessTime size={40} className="text-content-muted" />
             </div>
-            <h3 className="text-[#f5f5f5] text-xl font-semibold mb-2">
+            <h3 className="text-content text-xl font-semibold mb-2">
               No Shift Templates
             </h3>
-            <p className="text-[#ababab] text-sm max-w-md mb-6">
+            <p className="text-content-muted text-sm max-w-md mb-6">
               {activeStore?.name
                 ? `Create shift templates for ${activeStore.name} to start managing schedules.`
                 : "Select a store and create your first shift template to start managing schedules."}
@@ -207,7 +207,7 @@ const ShiftTemplates = () => {
             </p>
             <button
               onClick={handleCreateClick}
-              className="px-6 py-3 bg-brand text-[#f5f5f5] rounded-lg font-medium hover:bg-brand-hover transition-colors"
+              className="px-6 py-3 bg-brand text-content rounded-lg font-medium hover:bg-brand-hover transition-colors"
             >
               Create First Template
             </button>
@@ -254,9 +254,9 @@ const ShiftTemplateCard = ({ template, onEdit, onDelete, onToggleStatus }) => {
 
   return (
     <div
-      className={`bg-[#1f1f1f] rounded-lg p-6 border transition-all ${
+      className={`bg-surface-raised rounded-lg p-6 border transition-all ${
         isActive
-          ? "border-[#343434] hover:border-brand-30"
+          ? "border-line hover:border-brand-30"
           : "border-red-900/50 opacity-75"
       }`}
     >
@@ -269,10 +269,10 @@ const ShiftTemplateCard = ({ template, onEdit, onDelete, onToggleStatus }) => {
         <div className="flex items-center gap-2">
           <button
             onClick={() => onToggleStatus(template)}
-            className={`p-2 rounded-lg hover:bg-[#343434] transition-colors ${
+            className={`p-2 rounded-lg hover:bg-line transition-colors ${
               isActive
-                ? "bg-[#262626] text-green-400"
-                : "bg-[#262626] text-gray-500"
+                ? "bg-surface-input text-green-400"
+                : "bg-surface-input text-gray-500"
             }`}
             title={isActive ? "Deactivate" : "Activate"}
           >
@@ -284,14 +284,14 @@ const ShiftTemplateCard = ({ template, onEdit, onDelete, onToggleStatus }) => {
           </button>
           <button
             onClick={() => onEdit(template)}
-            className="p-2 bg-[#262626] text-brand rounded-lg hover:bg-[#343434] transition-colors"
+            className="p-2 bg-surface-input text-brand rounded-lg hover:bg-line transition-colors"
             title="Edit"
           >
             <MdEdit size={16} />
           </button>
           <button
             onClick={() => onDelete(template)}
-            className="p-2 bg-[#262626] text-red-400 rounded-lg hover:bg-[#343434] transition-colors"
+            className="p-2 bg-surface-input text-red-400 rounded-lg hover:bg-line transition-colors"
             title="Delete"
           >
             <MdDelete size={16} />
@@ -302,10 +302,10 @@ const ShiftTemplateCard = ({ template, onEdit, onDelete, onToggleStatus }) => {
       {/* Content */}
       <div className="space-y-3">
         <div>
-          <h3 className="text-[#f5f5f5] text-lg font-semibold mb-1">
+          <h3 className="text-content text-lg font-semibold mb-1">
             {template.name}
           </h3>
-          <p className="text-[#ababab] text-sm">{template.shortName}</p>
+          <p className="text-content-muted text-sm">{template.shortName}</p>
         </div>
 
         <div className="flex items-center gap-2 text-brand">
@@ -315,13 +315,13 @@ const ShiftTemplateCard = ({ template, onEdit, onDelete, onToggleStatus }) => {
           </span>
         </div>
 
-        <div className="text-[#ababab] text-sm">
+        <div className="text-content-muted text-sm">
           Duration: {template.durationHours?.toFixed(1)} hours
         </div>
 
         {template.description && (
-          <div className="pt-2 border-t border-[#343434]">
-            <p className="text-[#ababab] text-sm">{template.description}</p>
+          <div className="pt-2 border-t border-line">
+            <p className="text-content-muted text-sm">{template.description}</p>
           </div>
         )}
 

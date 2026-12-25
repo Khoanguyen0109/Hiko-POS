@@ -16,8 +16,8 @@ import ErrorBanner from "../components/shared/ErrorBanner";
 import EmptyState from "../components/shared/EmptyState";
 import HeaderActionButton from "../components/shared/HeaderActionButton";
 
-const thClass = "px-4 py-3 text-left text-xs font-medium text-[#ababab] uppercase tracking-wider";
-const tdClass = "px-4 py-3 text-sm text-[#f5f5f5] whitespace-nowrap";
+const thClass = "px-4 py-3 text-left text-xs font-medium text-content-muted uppercase tracking-wider";
+const tdClass = "px-4 py-3 text-sm text-content whitespace-nowrap";
 
 const FilterGroup = memo(({ options, value, onChange }) => (
   <div className="flex gap-1.5">
@@ -27,8 +27,8 @@ const FilterGroup = memo(({ options, value, onChange }) => (
         onClick={() => onChange(opt.value)}
         className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
           value === opt.value
-            ? "bg-brand text-[#f5f5f5]"
-            : "bg-[#1f1f1f] text-[#ababab] border border-[#343434] hover:bg-[#262626]"
+            ? "bg-brand text-content"
+            : "bg-surface-raised text-content-muted border border-line hover:bg-surface-input"
         }`}
       >
         {opt.label}
@@ -116,7 +116,7 @@ const StorageItems = () => {
   if (loading && storageItems.length === 0) return <FullScreenLoader />;
 
   return (
-    <div className="min-h-screen bg-[#1a1a1a] pb-20 overflow-x-hidden">
+    <div className="min-h-screen bg-surface pb-20 overflow-x-hidden">
       <FeaturePageHeader
         title="Storage Items"
         subtitle="Manage your storage inventory items"
@@ -139,7 +139,7 @@ const StorageItems = () => {
             placeholder="Search by name or code..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="flex-1 px-4 py-2 bg-[#1f1f1f] border border-[#343434] rounded-lg text-[#f5f5f5] text-sm focus:outline-none focus:border-brand"
+            className="flex-1 px-4 py-2 bg-surface-raised border border-line rounded-lg text-content text-sm focus:outline-none focus:border-brand"
           />
           <FilterGroup options={STATUS_OPTIONS} value={filterStatus} onChange={setFilterStatus} />
           <FilterGroup options={STOCK_OPTIONS} value={filterStock} onChange={setFilterStock} />
@@ -167,33 +167,33 @@ const StorageItems = () => {
             }
           />
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-[#343434]">
+          <div className="overflow-x-auto rounded-lg border border-line">
             <table className="w-full min-w-[520px]">
-              <thead className="bg-[#262626]">
+              <thead className="bg-surface-input">
                 <tr>
-                  <th className={`${thClass} sticky left-0 bg-[#262626] z-[1]`}>Item</th>
+                  <th className={`${thClass} sticky left-0 bg-surface-input z-[1]`}>Item</th>
                   <th className={thClass}>Avg Cost</th>
                   <th className={`${thClass} text-right`}>Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#343434]">
+              <tbody className="divide-y divide-line">
                 {filteredItems.map((item) => {
                   const isLow = item.isActive && item.currentStock <= item.minStock;
                   const isOut = item.isActive && item.currentStock === 0;
                   const rowBg = !item.isActive
-                    ? "bg-[#262626] hover:bg-[#2e2e2e] border-l-4 border-l-[#555555] opacity-70"
+                    ? "bg-surface-input hover:bg-[#2e2e2e] border-l-4 border-l-[#555555] opacity-70"
                     : isOut
                     ? "bg-[#3b2222] hover:bg-[#4a2a2a] border-l-4 border-l-red-500"
                     : isLow
                     ? "bg-[#3b3520] hover:bg-[#4a4228] border-l-4 border-l-yellow-400"
-                    : "bg-[#1f1f1f] hover:bg-[#262626]";
+                    : "bg-surface-raised hover:bg-surface-input";
                   const stickyBg = !item.isActive
-                    ? "bg-[#262626]"
+                    ? "bg-surface-input"
                     : isOut
                     ? "bg-[#3b2222]"
                     : isLow
                     ? "bg-[#3b3520]"
-                    : "bg-[#1f1f1f]";
+                    : "bg-surface-raised";
                   return (
                     <tr key={item._id} className={`${rowBg} transition-colors`}>
                       <td className={`${tdClass} sticky left-0 ${stickyBg} z-[1] shadow-[2px_0_4px_-1px_rgba(0,0,0,0.3)]`}>
@@ -210,13 +210,13 @@ const StorageItems = () => {
                                 </span>
                               ) : null}
                             </div>
-                            <p className="text-xs text-[#ababab]">{item.code}</p>
+                            <p className="text-xs text-content-muted">{item.code}</p>
                           </div>
                         </div>
                       </td>
                       <td className={tdClass}>
                         {(item.averageCost ?? 0).toLocaleString("vi-VN")}
-                        <span className="ml-1 text-[#ababab] text-xs">
+                        <span className="ml-1 text-content-muted text-xs">
                           VND{item.unit ? `/${item.unit}` : ""}
                         </span>
                       </td>

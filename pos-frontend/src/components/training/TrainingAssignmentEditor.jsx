@@ -60,9 +60,9 @@ const TrainingAssignmentEditor = ({ detail }) => {
   };
 
   return (
-    <div className="space-y-4 rounded-xl border border-[#343434] bg-[#262626] p-4">
+    <div className="space-y-4 rounded-xl border border-line bg-surface-input p-4">
       <div className="space-y-2">
-        <label htmlFor="training-start-date" className="block text-sm font-medium text-[#ababab]">
+        <label htmlFor="training-start-date" className="block text-sm font-medium text-content-muted">
           Start date
         </label>
         <div className="flex items-center gap-2">
@@ -71,13 +71,13 @@ const TrainingAssignmentEditor = ({ detail }) => {
             type="date"
             value={startDate}
             onChange={(event) => setStartDate(event.target.value)}
-            className="min-h-[44px] flex-1 rounded-lg border border-[#343434] bg-[#1f1f1f] px-3 text-[#f5f5f5] [color-scheme:dark] focus:border-brand focus:outline-none"
+            className="min-h-[44px] flex-1 rounded-lg border border-line bg-surface-raised px-3 text-content [color-scheme:dark] focus:border-brand focus:outline-none"
           />
           {startDate ? (
             <button
               type="button"
               onClick={() => setStartDate("")}
-              className="min-h-[44px] rounded-lg px-3 text-sm text-[#ababab] transition-colors hover:bg-[#343434] hover:text-[#f5f5f5]"
+              className="min-h-[44px] rounded-lg px-3 text-sm text-content-muted transition-colors hover:bg-line hover:text-content"
             >
               Clear
             </button>
@@ -86,7 +86,7 @@ const TrainingAssignmentEditor = ({ detail }) => {
       </div>
 
       <div className="space-y-2">
-        <p className="text-sm font-medium text-[#ababab]">Buddies</p>
+        <p className="text-sm font-medium text-content-muted">Buddies</p>
         <PersonChips
           people={buddies}
           emptyText="No buddy yet"
@@ -105,7 +105,7 @@ const TrainingAssignmentEditor = ({ detail }) => {
             <span className="flex items-center justify-between gap-2">
               <span className="truncate">{option.label}</span>
               {option.storeRole ? (
-                <span className="text-xs text-[#ababab]">{option.storeRole}</span>
+                <span className="text-xs text-content-muted">{option.storeRole}</span>
               ) : null}
             </span>
           )}

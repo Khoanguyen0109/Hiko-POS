@@ -11,7 +11,7 @@ const DayChecklistEditor = ({ items, onChange, onMove, onDelete, onAdd, onAddSub
   return (
     <div className="space-y-3">
       {dayGroups.length === 0 ? (
-        <p className="rounded-xl border border-[#343434] bg-[#262626] px-4 py-6 text-center text-sm text-[#ababab]">
+        <p className="rounded-xl border border-line bg-surface-input px-4 py-6 text-center text-sm text-content-muted">
           No days yet. Add Day 1 to start the plan.
         </p>
       ) : null}
@@ -19,11 +19,11 @@ const DayChecklistEditor = ({ items, onChange, onMove, onDelete, onAdd, onAddSub
       {dayGroups.map((group) => (
         <section
           key={group.dayNumber}
-          className="space-y-3 rounded-xl border border-[#343434] bg-[#262626] p-3"
+          className="space-y-3 rounded-xl border border-line bg-surface-input p-3"
         >
-          <h3 className="px-1 text-sm font-semibold text-[#f5f5f5]">
+          <h3 className="px-1 text-sm font-semibold text-content">
             Day {group.dayNumber}
-            <span className="ml-2 text-xs font-normal text-[#6a6a6a]">
+            <span className="ml-2 text-xs font-normal text-content-subtle">
               {group.items.length} {group.items.length === 1 ? "item" : "items"}
             </span>
           </h3>
@@ -46,7 +46,7 @@ const DayChecklistEditor = ({ items, onChange, onMove, onDelete, onAdd, onAddSub
           <button
             type="button"
             onClick={() => onAdd(group.dayNumber)}
-            className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#4a4a4a] text-sm font-medium text-[#ababab] transition-colors hover:border-brand hover:text-brand"
+            className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#4a4a4a] text-sm font-medium text-content-muted transition-colors hover:border-brand hover:text-brand"
           >
             <MdAdd size={18} />
             Add item to Day {group.dayNumber}

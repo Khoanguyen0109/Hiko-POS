@@ -168,18 +168,18 @@ const CustomerTrafficChart = ({ orders }) => {
   }, [chartData]);
 
   return (
-    <div className="bg-[#1a1a1a] rounded-lg p-6 border border-[#343434]">
+    <div className="bg-surface rounded-lg p-6 border border-line">
       <div className="h-80">
         <Line data={chartData} options={options} />
       </div>
       {/* Peak hour info */}
       {peakHour.traffic > 0 && (
         <div className="mt-4 text-center">
-          <div className="inline-flex items-center gap-2 bg-[#262626] px-4 py-2 rounded-lg">
+          <div className="inline-flex items-center gap-2 bg-surface-input px-4 py-2 rounded-lg">
             <div className="w-3 h-3 bg-[#02ca3a] rounded-full"></div>
-            <span className="text-[#f5f5f5] text-sm">
+            <span className="text-content text-sm">
               Peak Hour: <span className="font-semibold">{peakHour.hour}</span> 
-              <span className="text-[#ababab]"> ({peakHour.traffic} customers)</span>
+              <span className="text-content-muted"> ({peakHour.traffic} customers)</span>
             </span>
           </div>
         </div>

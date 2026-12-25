@@ -222,14 +222,14 @@ const SpendingManager = () => {
 
   if (loading && !spending.length && !categories.length) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#1f1f1f]">
+      <div className="flex min-h-screen items-center justify-center bg-surface-raised">
         <LoadingState message="Loading spending management..." />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#1f1f1f] pb-20">
+    <div className="min-h-screen bg-surface-raised pb-20">
       <FeaturePageHeader
         title="Spending Management"
         subtitle="Track expenses, manage vendors, and analyze spending patterns"
@@ -377,25 +377,25 @@ const SpendingRecords = ({
     <div className="space-y-6">
       {/* Filters - Admin Only */}
       {isAdmin && (
-        <div className="bg-[#262626] rounded-lg p-4 border border-[#343434]">
+        <div className="bg-surface-input rounded-lg p-4 border border-line">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <label className="block text-[#ababab] text-sm mb-2">Search</label>
+            <label className="block text-content-muted text-sm mb-2">Search</label>
             <div className="relative">
-              <MdSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#ababab]" />
+              <MdSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-content-muted" />
               <input
                 type="text"
                 placeholder="Search expenses..."
                 value={filters.search}
                 onChange={(e) => onFilterChange("search", e.target.value)}
-                className="w-full bg-[#1a1a1a] text-[#f5f5f5] border border-[#343434] rounded-lg pl-10 pr-4 py-2 focus:outline-none focus:border-brand"
+                className="w-full bg-surface text-content border border-line rounded-lg pl-10 pr-4 py-2 focus:outline-none focus:border-brand"
               />
             </div>
           </div>
 
           <div className="md:col-span-2 lg:col-span-4">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <label className="block text-[#ababab] text-sm">Categories</label>
+              <label className="block text-content-muted text-sm">Categories</label>
               {filters.categories.length > 0 ? (
                 <button
                   type="button"
@@ -406,9 +406,9 @@ const SpendingRecords = ({
                 </button>
               ) : null}
             </div>
-            <div className="flex flex-wrap gap-2 max-h-28 overflow-y-auto rounded-lg border border-[#343434] bg-[#1a1a1a] p-3">
+            <div className="flex flex-wrap gap-2 max-h-28 overflow-y-auto rounded-lg border border-line bg-surface p-3">
               {categories.length === 0 ? (
-                <span className="text-sm text-[#6a6a6a]">No categories available</span>
+                <span className="text-sm text-content-subtle">No categories available</span>
               ) : (
                 categories.map((cat) => {
                   const isSelected = filters.categories.includes(cat._id);
@@ -420,7 +420,7 @@ const SpendingRecords = ({
                       className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                         isSelected
                           ? "border-brand bg-brand/20 text-brand"
-                          : "border-[#343434] text-[#ababab] hover:border-[#555555] hover:text-[#f5f5f5]"
+                          : "border-line text-content-muted hover:border-[#555555] hover:text-content"
                       }`}
                     >
                       <span
@@ -434,20 +434,20 @@ const SpendingRecords = ({
               )}
             </div>
             {filters.categories.length > 0 ? (
-              <p className="mt-1 text-xs text-[#6a6a6a]">
+              <p className="mt-1 text-xs text-content-subtle">
                 {filters.categories.length} categor{filters.categories.length === 1 ? "y" : "ies"} selected
               </p>
             ) : (
-              <p className="mt-1 text-xs text-[#6a6a6a]">All categories</p>
+              <p className="mt-1 text-xs text-content-subtle">All categories</p>
             )}
           </div>
 
           <div>
-            <label className="block text-[#ababab] text-sm mb-2">Vendor</label>
+            <label className="block text-content-muted text-sm mb-2">Vendor</label>
             <select
               value={filters.vendor}
               onChange={(e) => onFilterChange("vendor", e.target.value)}
-              className="w-full bg-[#1a1a1a] text-[#f5f5f5] border border-[#343434] rounded-lg px-4 py-2 focus:outline-none focus:border-brand"
+              className="w-full bg-surface text-content border border-line rounded-lg px-4 py-2 focus:outline-none focus:border-brand"
             >
               <option value="all">All Vendors</option>
               {vendors.map((vendor) => (
@@ -457,11 +457,11 @@ const SpendingRecords = ({
           </div>
 
           <div>
-            <label className="block text-[#ababab] text-sm mb-2">Payment Status</label>
+            <label className="block text-content-muted text-sm mb-2">Payment Status</label>
             <select
               value={filters.paymentStatus}
               onChange={(e) => onFilterChange("paymentStatus", e.target.value)}
-              className="w-full bg-[#1a1a1a] text-[#f5f5f5] border border-[#343434] rounded-lg px-4 py-2 focus:outline-none focus:border-brand"
+              className="w-full bg-surface text-content border border-line rounded-lg px-4 py-2 focus:outline-none focus:border-brand"
             >
               <option value="all">All Status</option>
               {toOptions(SPENDING_PAYMENT_STATUS_LABEL).map(({ value, label }) => (
@@ -473,21 +473,21 @@ const SpendingRecords = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
           <div>
-            <label className="block text-[#ababab] text-sm mb-2">Start Date</label>
+            <label className="block text-content-muted text-sm mb-2">Start Date</label>
             <input
               type="date"
               value={filters.startDate}
               onChange={(e) => onFilterChange("startDate", e.target.value)}
-              className="w-full bg-[#1a1a1a] text-[#f5f5f5] border border-[#343434] rounded-lg px-4 py-2 focus:outline-none focus:border-brand"
+              className="w-full bg-surface text-content border border-line rounded-lg px-4 py-2 focus:outline-none focus:border-brand"
             />
           </div>
           <div>
-            <label className="block text-[#ababab] text-sm mb-2">End Date</label>
+            <label className="block text-content-muted text-sm mb-2">End Date</label>
             <input
               type="date"
               value={filters.endDate}
               onChange={(e) => onFilterChange("endDate", e.target.value)}
-              className="w-full bg-[#1a1a1a] text-[#f5f5f5] border border-[#343434] rounded-lg px-4 py-2 focus:outline-none focus:border-brand"
+              className="w-full bg-surface text-content border border-line rounded-lg px-4 py-2 focus:outline-none focus:border-brand"
             />
           </div>
         </div>
@@ -495,7 +495,7 @@ const SpendingRecords = ({
         <div className="mt-4 flex justify-end">
           <button
             onClick={onApplyFilters}
-            className="bg-brand hover:bg-brand-hover text-[#f5f5f5] px-6 py-2 rounded-lg font-semibold transition-colors"
+            className="bg-brand hover:bg-brand-hover text-content px-6 py-2 rounded-lg font-semibold transition-colors"
           >
             Apply Filters
           </button>
@@ -504,20 +504,20 @@ const SpendingRecords = ({
       )}
 
       {!loading && filterSummary.totalCount > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#343434] bg-[#262626] px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-surface-input px-4 py-3">
           <div>
-            <p className="text-xs text-[#ababab]">Filtered total</p>
+            <p className="text-xs text-content-muted">Filtered total</p>
             <p className="text-xl font-bold text-brand">{formatVND(filterSummary.totalAmount)}</p>
           </div>
           <div className="text-right">
-            <p className="text-xs text-[#ababab]">Records</p>
-            <p className="text-lg font-semibold text-[#f5f5f5]">{filterSummary.totalCount}</p>
+            <p className="text-xs text-content-muted">Records</p>
+            <p className="text-lg font-semibold text-content">{filterSummary.totalCount}</p>
           </div>
         </div>
       ) : null}
 
       {/* Spending List */}
-      <div className="bg-[#262626] rounded-lg border border-[#343434] overflow-hidden">
+      <div className="bg-surface-input rounded-lg border border-line overflow-hidden">
         {loading ? (
           <LoadingState message="Loading spending records..." size="sm" />
         ) : spending.length === 0 ? (
@@ -532,28 +532,28 @@ const SpendingRecords = ({
             {/* Desktop Table */}
             <div className="hidden lg:block overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-[#1a1a1a]">
+                <thead className="bg-surface">
                   <tr>
-                    <th className="text-left p-4 text-[#f5f5f5] font-semibold">Title</th>
-                    <th className="text-left p-4 text-[#f5f5f5] font-semibold">Amount</th>
-                    <th className="text-left p-4 text-[#f5f5f5] font-semibold">Category</th>
-                    <th className="text-left p-4 text-[#f5f5f5] font-semibold">Vendor</th>
-                    <th className="text-left p-4 text-[#f5f5f5] font-semibold">Payment Date</th>
-                    <th className="text-left p-4 text-[#f5f5f5] font-semibold">Status</th>
-                    <th className="text-left p-4 text-[#f5f5f5] font-semibold">Created By</th>
-                    <th className="text-left p-4 text-[#f5f5f5] font-semibold">Actions</th>
+                    <th className="text-left p-4 text-content font-semibold">Title</th>
+                    <th className="text-left p-4 text-content font-semibold">Amount</th>
+                    <th className="text-left p-4 text-content font-semibold">Category</th>
+                    <th className="text-left p-4 text-content font-semibold">Vendor</th>
+                    <th className="text-left p-4 text-content font-semibold">Payment Date</th>
+                    <th className="text-left p-4 text-content font-semibold">Status</th>
+                    <th className="text-left p-4 text-content font-semibold">Created By</th>
+                    <th className="text-left p-4 text-content font-semibold">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {spending.map((item) => (
-                    <tr key={item._id} className="border-t border-[#343434] hover:bg-[#2a2a2a]">
+                    <tr key={item._id} className="border-t border-line hover:bg-surface-hover">
                       <td className="p-4">
                         <div>
-                          <p className="text-[#f5f5f5] font-medium">{item.title}</p>
+                          <p className="text-content font-medium">{item.title}</p>
                         </div>
                       </td>
                       <td className="p-4">
-                        <p className="text-[#f5f5f5] font-semibold">{formatVND(item.amount)}</p>
+                        <p className="text-content font-semibold">{formatVND(item.amount)}</p>
                       </td>
                       <td className="p-4">
                         {item.category && (
@@ -566,10 +566,10 @@ const SpendingRecords = ({
                         )}
                       </td>
                       <td className="p-4">
-                        <p className="text-[#f5f5f5]">{item.vendor?.name || item.vendorName || '-'}</p>
+                        <p className="text-content">{item.vendor?.name || item.vendorName || '-'}</p>
                       </td>
                       <td className="p-4">
-                        <p className="text-[#f5f5f5]">
+                        <p className="text-content">
                           {item.paymentDate ? new Date(item.paymentDate).toLocaleDateString() : 'Not set'}
                         </p>
                       </td>
@@ -580,9 +580,9 @@ const SpendingRecords = ({
                       </td>
                       <td className="p-4">
                         <div>
-                          <p className="text-[#f5f5f5]">{item.createdBy?.name || 'N/A'}</p>
+                          <p className="text-content">{item.createdBy?.name || 'N/A'}</p>
                           {item.createdBy?.role && (
-                            <p className="text-[#ababab] text-xs">{item.createdBy.role}</p>
+                            <p className="text-content-muted text-xs">{item.createdBy.role}</p>
                           )}
                         </div>
                       </td>
@@ -593,7 +593,7 @@ const SpendingRecords = ({
                             className={`transition-colors ${
                               item.paymentStatus === SPENDING_PAYMENT_STATUS.PAID 
                                 ? "text-green-500 hover:text-green-600" 
-                                : "text-[#ababab] hover:text-green-500"
+                                : "text-content-muted hover:text-green-500"
                             }`}
                             title={item.paymentStatus === SPENDING_PAYMENT_STATUS.PAID ? "Mark as Unpaid" : "Mark as Paid"}
                           >
@@ -601,21 +601,21 @@ const SpendingRecords = ({
                           </button>
                           <button
                             onClick={() => onView(item)}
-                            className="text-[#ababab] hover:text-brand transition-colors"
+                            className="text-content-muted hover:text-brand transition-colors"
                             title="View"
                           >
                             <MdVisibility />
                           </button>
                           <button
                             onClick={() => onEdit(item)}
-                            className="text-[#ababab] hover:text-brand transition-colors"
+                            className="text-content-muted hover:text-brand transition-colors"
                             title="Edit"
                           >
                             <MdEdit />
                           </button>
                           <button
                             onClick={() => onDelete(item._id)}
-                            className="text-[#ababab] hover:text-red-500 transition-colors"
+                            className="text-content-muted hover:text-red-500 transition-colors"
                             title="Delete"
                           >
                             <MdDelete />
@@ -631,10 +631,10 @@ const SpendingRecords = ({
             {/* Mobile Cards */}
             <div className="lg:hidden space-y-4 p-4">
               {spending.map((item) => (
-                <div key={item._id} className="bg-[#1a1a1a] rounded-lg p-4 border border-[#343434]">
+                <div key={item._id} className="bg-surface rounded-lg p-4 border border-line">
                   <div className="flex justify-between items-start mb-3">
                     <div className="flex-1">
-                      <h3 className="text-[#f5f5f5] font-semibold">{item.title}</h3>
+                      <h3 className="text-content font-semibold">{item.title}</h3>
                     </div>
                     <span className={`px-2 py-1 rounded text-xs font-medium text-white ${getStatusColor(item.paymentStatus)}`}>
                       {item.paymentStatus.charAt(0).toUpperCase() + item.paymentStatus.slice(1)}
@@ -643,20 +643,20 @@ const SpendingRecords = ({
                   
                   <div className="grid grid-cols-2 gap-4 mb-3">
                     <div>
-                      <p className="text-[#ababab] text-xs">Amount</p>
-                      <p className="text-[#f5f5f5] font-semibold">{formatVND(item.amount)}</p>
+                      <p className="text-content-muted text-xs">Amount</p>
+                      <p className="text-content font-semibold">{formatVND(item.amount)}</p>
                     </div>
                     <div>
-                      <p className="text-[#ababab] text-xs">Payment Date</p>
-                      <p className="text-[#f5f5f5]">
+                      <p className="text-content-muted text-xs">Payment Date</p>
+                      <p className="text-content">
                         {item.paymentDate ? new Date(item.paymentDate).toLocaleDateString() : 'Not set'}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[#ababab] text-xs">Created By</p>
-                      <p className="text-[#f5f5f5]">{item.createdBy?.name || 'N/A'}</p>
+                      <p className="text-content-muted text-xs">Created By</p>
+                      <p className="text-content">{item.createdBy?.name || 'N/A'}</p>
                       {item.createdBy?.role && (
-                        <p className="text-[#ababab] text-xs">{item.createdBy.role}</p>
+                        <p className="text-content-muted text-xs">{item.createdBy.role}</p>
                       )}
                     </div>
                   </div>
@@ -672,7 +672,7 @@ const SpendingRecords = ({
                         </span>
                       )}
                       {item.vendor?.name && (
-                        <span className="text-[#ababab] text-xs">{item.vendor.name}</span>
+                        <span className="text-content-muted text-xs">{item.vendor.name}</span>
                       )}
                     </div>
                     
@@ -682,7 +682,7 @@ const SpendingRecords = ({
                         className={`transition-colors p-1 ${
                           item.paymentStatus === SPENDING_PAYMENT_STATUS.PAID 
                             ? "text-green-500 hover:text-green-600" 
-                            : "text-[#ababab] hover:text-green-500"
+                            : "text-content-muted hover:text-green-500"
                         }`}
                         title={item.paymentStatus === SPENDING_PAYMENT_STATUS.PAID ? "Mark as Unpaid" : "Mark as Paid"}
                       >
@@ -690,19 +690,19 @@ const SpendingRecords = ({
                       </button>
                       <button
                         onClick={() => onView(item)}
-                        className="text-[#ababab] hover:text-brand transition-colors p-1"
+                        className="text-content-muted hover:text-brand transition-colors p-1"
                       >
                         <MdVisibility />
                       </button>
                       <button
                         onClick={() => onEdit(item)}
-                        className="text-[#ababab] hover:text-brand transition-colors p-1"
+                        className="text-content-muted hover:text-brand transition-colors p-1"
                       >
                         <MdEdit />
                       </button>
                       <button
                         onClick={() => onDelete(item._id)}
-                        className="text-[#ababab] hover:text-red-500 transition-colors p-1"
+                        className="text-content-muted hover:text-red-500 transition-colors p-1"
                       >
                         <MdDelete />
                       </button>
@@ -714,25 +714,25 @@ const SpendingRecords = ({
 
             {/* Pagination */}
             {pagination.totalPages > 1 && (
-              <div className="p-4 border-t border-[#343434] flex justify-between items-center">
-                <p className="text-[#ababab] text-sm">
+              <div className="p-4 border-t border-line flex justify-between items-center">
+                <p className="text-content-muted text-sm">
                   Showing {((pagination.currentPage - 1) * pagination.limit) + 1} to {Math.min(pagination.currentPage * pagination.limit, pagination.totalCount)} of {pagination.totalCount} records
                 </p>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => onPageChange(pagination.currentPage - 1)}
                     disabled={pagination.currentPage === 1}
-                    className="px-3 py-1 bg-[#1a1a1a] text-[#f5f5f5] rounded disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#343434]"
+                    className="px-3 py-1 bg-surface text-content rounded disabled:opacity-50 disabled:cursor-not-allowed hover:bg-line"
                   >
                     Previous
                   </button>
-                  <span className="text-[#ababab] text-sm">
+                  <span className="text-content-muted text-sm">
                     Page {pagination.currentPage} of {pagination.totalPages}
                   </span>
                   <button
                     onClick={() => onPageChange(pagination.currentPage + 1)}
                     disabled={pagination.currentPage === pagination.totalPages}
-                    className="px-3 py-1 bg-[#1a1a1a] text-[#f5f5f5] rounded disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#343434]"
+                    className="px-3 py-1 bg-surface text-content rounded disabled:opacity-50 disabled:cursor-not-allowed hover:bg-line"
                   >
                     Next
                   </button>
@@ -774,7 +774,7 @@ const CategoriesTab = ({ categories, onEdit, onDelete }) => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {categories.map((category) => (
-        <div key={category._id} className="bg-[#262626] rounded-lg p-6 border border-[#343434]">
+        <div key={category._id} className="bg-surface-input rounded-lg p-6 border border-line">
           <div className="flex items-center justify-between mb-4">
             <div
               className="w-4 h-4 rounded-full"
@@ -783,21 +783,21 @@ const CategoriesTab = ({ categories, onEdit, onDelete }) => {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => onEdit(category)}
-                className="text-[#ababab] hover:text-brand transition-colors"
+                className="text-content-muted hover:text-brand transition-colors"
               >
                 <MdEdit />
               </button>
               <button
                 onClick={() => onDelete(category._id)}
-                className="text-[#ababab] hover:text-red-500 transition-colors"
+                className="text-content-muted hover:text-red-500 transition-colors"
               >
                 <MdDelete />
               </button>
             </div>
           </div>
-          <h3 className="text-[#f5f5f5] font-semibold text-lg mb-2">{category.name}</h3>
+          <h3 className="text-content font-semibold text-lg mb-2">{category.name}</h3>
           {category.description && (
-            <p className="text-[#ababab] text-sm">{category.description}</p>
+            <p className="text-content-muted text-sm">{category.description}</p>
           )}
           <div className="mt-4 flex items-center justify-between">
             <span className={`px-2 py-1 rounded text-xs font-medium ${
@@ -805,7 +805,7 @@ const CategoriesTab = ({ categories, onEdit, onDelete }) => {
             }`}>
               {category.isActive ? 'Active' : 'Inactive'}
             </span>
-            <span className="text-[#ababab] text-xs">
+            <span className="text-content-muted text-xs">
               Created {new Date(category.createdAt).toLocaleDateString()}
             </span>
           </div>
@@ -826,25 +826,25 @@ const VendorsTab = ({ vendors, onEdit, onView, onDelete }) => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {vendors.map((vendor) => (
-        <div key={vendor._id} className="bg-[#262626] rounded-lg p-6 border border-[#343434]">
+        <div key={vendor._id} className="bg-surface-input rounded-lg p-6 border border-line">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-[#f5f5f5] font-semibold text-lg">{vendor.name}</h3>
+            <h3 className="text-content font-semibold text-lg">{vendor.name}</h3>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => onView(vendor)}
-                className="text-[#ababab] hover:text-brand transition-colors"
+                className="text-content-muted hover:text-brand transition-colors"
               >
                 <MdVisibility />
               </button>
               <button
                 onClick={() => onEdit(vendor)}
-                className="text-[#ababab] hover:text-brand transition-colors"
+                className="text-content-muted hover:text-brand transition-colors"
               >
                 <MdEdit />
               </button>
               <button
                 onClick={() => onDelete(vendor._id)}
-                className="text-[#ababab] hover:text-red-500 transition-colors"
+                className="text-content-muted hover:text-red-500 transition-colors"
               >
                 <MdDelete />
               </button>
@@ -852,7 +852,7 @@ const VendorsTab = ({ vendors, onEdit, onView, onDelete }) => {
           </div>
           
           {vendor.phone && (
-            <p className="text-[#ababab] text-sm mb-2">
+            <p className="text-content-muted text-sm mb-2">
               <strong>Phone:</strong> {vendor.phone}
             </p>
           )}
@@ -886,8 +886,8 @@ const AnalyticsTab = ({ dashboardData, loading }) => {
   if (!dashboardData) {
     return (
       <div className="text-center py-12">
-        <MdAnalytics className="mx-auto text-6xl text-[#ababab] mb-4" />
-        <p className="text-[#ababab] text-lg">No analytics data available</p>
+        <MdAnalytics className="mx-auto text-6xl text-content-muted mb-4" />
+        <p className="text-content-muted text-lg">No analytics data available</p>
       </div>
     );
   }
@@ -898,64 +898,64 @@ const AnalyticsTab = ({ dashboardData, loading }) => {
     <div className="space-y-8">
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-[#262626] rounded-lg p-6 border border-[#343434]">
+        <div className="bg-surface-input rounded-lg p-6 border border-line">
           <div className="flex items-center justify-between mb-4">
             <MdAccountBalanceWallet className="text-2xl text-brand" />
-            <span className="text-[#ababab] text-sm">This Month</span>
+            <span className="text-content-muted text-sm">This Month</span>
           </div>
-          <h3 className="text-2xl font-bold text-[#f5f5f5] mb-1">
+          <h3 className="text-2xl font-bold text-content mb-1">
             {formatVND(summary?.totalAmount || 0)}
           </h3>
-          <p className="text-[#ababab] text-sm">Total Spending</p>
+          <p className="text-content-muted text-sm">Total Spending</p>
         </div>
 
-        <div className="bg-[#262626] rounded-lg p-6 border border-[#343434]">
+        <div className="bg-surface-input rounded-lg p-6 border border-line">
           <div className="flex items-center justify-between mb-4">
             <MdReceipt className="text-2xl text-[#10B981]" />
-            <span className="text-[#ababab] text-sm">Records</span>
+            <span className="text-content-muted text-sm">Records</span>
           </div>
-          <h3 className="text-2xl font-bold text-[#f5f5f5] mb-1">
+          <h3 className="text-2xl font-bold text-content mb-1">
             {summary?.count || 0}
           </h3>
-          <p className="text-[#ababab] text-sm">Total Records</p>
+          <p className="text-content-muted text-sm">Total Records</p>
         </div>
 
-        <div className="bg-[#262626] rounded-lg p-6 border border-[#343434]">
+        <div className="bg-surface-input rounded-lg p-6 border border-line">
           <div className="flex items-center justify-between mb-4">
             <MdPayment className="text-2xl text-[#EF4444]" />
-            <span className="text-[#ababab] text-sm">Pending</span>
+            <span className="text-content-muted text-sm">Pending</span>
           </div>
-          <h3 className="text-2xl font-bold text-[#f5f5f5] mb-1">
+          <h3 className="text-2xl font-bold text-content mb-1">
             {formatVND(paymentStatusBreakdown?.find(item => item._id === SPENDING_PAYMENT_STATUS.PENDING)?.totalAmount || 0)}
           </h3>
-          <p className="text-[#ababab] text-sm">Pending Payments</p>
+          <p className="text-content-muted text-sm">Pending Payments</p>
         </div>
 
-        <div className="bg-[#262626] rounded-lg p-6 border border-[#343434]">
+        <div className="bg-surface-input rounded-lg p-6 border border-line">
           <div className="flex items-center justify-between mb-4">
             <MdDateRange className="text-2xl text-[#8B5CF6]" />
-            <span className="text-[#ababab] text-sm">Average</span>
+            <span className="text-content-muted text-sm">Average</span>
           </div>
-          <h3 className="text-2xl font-bold text-[#f5f5f5] mb-1">
+          <h3 className="text-2xl font-bold text-content mb-1">
             {formatVND(summary?.avgAmount || 0)}
           </h3>
-          <p className="text-[#ababab] text-sm">Avg per Record</p>
+          <p className="text-content-muted text-sm">Avg per Record</p>
         </div>
       </div>
 
       {/* Payment Status & Category Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-[#262626] rounded-lg p-6 border border-[#343434]">
-          <h3 className="text-[#f5f5f5] font-semibold text-lg mb-4">Payment Status</h3>
+        <div className="bg-surface-input rounded-lg p-6 border border-line">
+          <h3 className="text-content font-semibold text-lg mb-4">Payment Status</h3>
           <div className="space-y-3">
             {paymentStatusBreakdown?.map((item) => (
-              <div key={item._id} className="flex items-center justify-between py-2 border-b border-[#343434] last:border-b-0">
+              <div key={item._id} className="flex items-center justify-between py-2 border-b border-line last:border-b-0">
                 <div>
-                  <p className="text-[#f5f5f5] font-medium capitalize">{item._id}</p>
-                  <p className="text-[#ababab] text-sm">{item.count} records</p>
+                  <p className="text-content font-medium capitalize">{item._id}</p>
+                  <p className="text-content-muted text-sm">{item.count} records</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[#f5f5f5] font-semibold">{formatVND(item.totalAmount)}</p>
+                  <p className="text-content font-semibold">{formatVND(item.totalAmount)}</p>
                   <div className={`w-3 h-3 rounded-full inline-block ml-2 ${
                     item._id === SPENDING_PAYMENT_STATUS.PAID ? 'bg-green-500' : 
                     item._id === SPENDING_PAYMENT_STATUS.PENDING ? 'bg-yellow-500' : 'bg-red-500'
@@ -966,19 +966,19 @@ const AnalyticsTab = ({ dashboardData, loading }) => {
           </div>
         </div>
 
-        <div className="bg-[#262626] rounded-lg p-6 border border-[#343434]">
-          <h3 className="text-[#f5f5f5] font-semibold text-lg mb-4">Monthly Trend</h3>
+        <div className="bg-surface-input rounded-lg p-6 border border-line">
+          <h3 className="text-content font-semibold text-lg mb-4">Monthly Trend</h3>
           <div className="space-y-3">
             {monthlyTrend?.map((item) => (
-              <div key={`${item._id.year}-${item._id.month}`} className="flex items-center justify-between py-2 border-b border-[#343434] last:border-b-0">
+              <div key={`${item._id.year}-${item._id.month}`} className="flex items-center justify-between py-2 border-b border-line last:border-b-0">
                 <div>
-                  <p className="text-[#f5f5f5] font-medium">
+                  <p className="text-content font-medium">
                     {formatCalendarMonth(item._id.year, item._id.month, "long")}
                   </p>
-                  <p className="text-[#ababab] text-sm">{item.count} records</p>
+                  <p className="text-content-muted text-sm">{item.count} records</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[#f5f5f5] font-semibold">{formatVND(item.totalAmount)}</p>
+                  <p className="text-content font-semibold">{formatVND(item.totalAmount)}</p>
                 </div>
               </div>
             ))}
@@ -988,40 +988,40 @@ const AnalyticsTab = ({ dashboardData, loading }) => {
 
       {/* Top Categories & Vendors */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="bg-[#262626] rounded-lg p-6 border border-[#343434]">
-          <h3 className="text-[#f5f5f5] font-semibold text-lg mb-4">Top Categories</h3>
+        <div className="bg-surface-input rounded-lg p-6 border border-line">
+          <h3 className="text-content font-semibold text-lg mb-4">Top Categories</h3>
           <div className="space-y-3">
             {spendingByCategory?.slice(0, 5).map((item) => (
-              <div key={item._id} className="flex items-center justify-between py-2 border-b border-[#343434] last:border-b-0">
+              <div key={item._id} className="flex items-center justify-between py-2 border-b border-line last:border-b-0">
                 <div>
-                  <p className="text-[#f5f5f5] font-medium">{item.categoryName}</p>
-                  <p className="text-[#ababab] text-sm">{item.count} records</p>
+                  <p className="text-content font-medium">{item.categoryName}</p>
+                  <p className="text-content-muted text-sm">{item.count} records</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[#f5f5f5] font-semibold">{formatVND(item.totalAmount)}</p>
-                  <p className="text-[#ababab] text-xs">Avg: {formatVND(item.avgAmount)}</p>
+                  <p className="text-content font-semibold">{formatVND(item.totalAmount)}</p>
+                  <p className="text-content-muted text-xs">Avg: {formatVND(item.avgAmount)}</p>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="bg-[#262626] rounded-lg p-6 border border-[#343434]">
-          <h3 className="text-[#f5f5f5] font-semibold text-lg mb-4">Top Vendors</h3>
+        <div className="bg-surface-input rounded-lg p-6 border border-line">
+          <h3 className="text-content font-semibold text-lg mb-4">Top Vendors</h3>
           <div className="space-y-3">
             {spendingByVendor?.length > 0 ? spendingByVendor.map((item) => (
-              <div key={item._id} className="flex items-center justify-between py-2 border-b border-[#343434] last:border-b-0">
+              <div key={item._id} className="flex items-center justify-between py-2 border-b border-line last:border-b-0">
                 <div>
-                  <p className="text-[#f5f5f5] font-medium">{item.vendorName}</p>
-                  <p className="text-[#ababab] text-sm">{item.count} records</p>
+                  <p className="text-content font-medium">{item.vendorName}</p>
+                  <p className="text-content-muted text-sm">{item.count} records</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[#f5f5f5] font-semibold">{formatVND(item.totalAmount)}</p>
-                  <p className="text-[#ababab] text-xs">Avg: {formatVND(item.avgAmount)}</p>
+                  <p className="text-content font-semibold">{formatVND(item.totalAmount)}</p>
+                  <p className="text-content-muted text-xs">Avg: {formatVND(item.avgAmount)}</p>
                 </div>
               </div>
             )) : (
-              <p className="text-[#ababab] text-center py-4">No vendor data available</p>
+              <p className="text-content-muted text-center py-4">No vendor data available</p>
             )}
           </div>
         </div>

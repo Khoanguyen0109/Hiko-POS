@@ -213,7 +213,7 @@ const Orders = () => {
   }
 
   return (
-    <section className="min-h-screen bg-[#1f1f1f] pb-20">
+    <section className="min-h-screen bg-surface-raised pb-20">
       <FeaturePageHeader
         title="Orders"
         subtitle={
@@ -279,7 +279,7 @@ const Orders = () => {
 
       {/* Date Filter Section - Admin Only */}
       {isAdmin && showDateFilter && (
-        <div className="px-4 sm:px-10 py-4 border-b border-[#343434] bg-[#1a1a1a]">
+        <div className="px-4 sm:px-10 py-4 border-b border-line bg-surface">
           <DateFilter
             onDateChange={handleDateChange}
             initialStartDate={startDate}
@@ -290,10 +290,10 @@ const Orders = () => {
 
       {/* Created By Filter Section - Admin Only */}
       {isAdmin && showCreatedByFilter && (
-        <div className="px-4 sm:px-10 py-4 border-b border-[#343434] bg-[#1a1a1a]">
-          <div className="bg-[#1f1f1f] rounded-lg p-4 border border-[#343434]">
+        <div className="px-4 sm:px-10 py-4 border-b border-line bg-surface">
+          <div className="bg-surface-raised rounded-lg p-4 border border-line">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-[#f5f5f5] text-sm font-semibold flex items-center gap-2">
+              <h3 className="text-content text-sm font-semibold flex items-center gap-2">
                 <MdPerson size={16} />
                 Filter by Created By
               </h3>
@@ -301,13 +301,13 @@ const Orders = () => {
             
             <div className="space-y-3">
               <div>
-                <label className="block text-[#ababab] text-xs font-medium mb-2">
+                <label className="block text-content-muted text-xs font-medium mb-2">
                   Select Staff Member
                 </label>
                 <select
                   value={createdBy}
                   onChange={(e) => setCreatedBy(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-lg text-[#f5f5f5] text-sm focus:outline-none focus:border-brand transition-colors"
+                  className="w-full px-3 py-2 bg-surface-input border border-line rounded-lg text-content text-sm focus:outline-none focus:border-brand transition-colors"
                 >
                   <option value="all">All Staff Members</option>
                   {activeMembers.map((member) => (
@@ -320,10 +320,10 @@ const Orders = () => {
             </div>
 
             {/* Current selection display */}
-            <div className="mt-3 pt-3 border-t border-[#343434]">
+            <div className="mt-3 pt-3 border-t border-line">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#ababab]">Selected:</span>
-                <span className="text-[#f5f5f5] font-medium">
+                <span className="text-content-muted">Selected:</span>
+                <span className="text-content font-medium">
                   {createdBy === "all" 
                     ? "All Staff Members"
                     : members.find(m => m._id === createdBy)?.name || "Unknown"
@@ -337,10 +337,10 @@ const Orders = () => {
 
       {/* Payment Method Filter Section - Admin Only */}
       {isAdmin && showPaymentFilter && (
-        <div className="px-4 sm:px-10 py-4 border-b border-[#343434] bg-[#1a1a1a]">
-          <div className="bg-[#1f1f1f] rounded-lg p-4 border border-[#343434]">
+        <div className="px-4 sm:px-10 py-4 border-b border-line bg-surface">
+          <div className="bg-surface-raised rounded-lg p-4 border border-line">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-[#f5f5f5] text-sm font-semibold flex items-center gap-2">
+              <h3 className="text-content text-sm font-semibold flex items-center gap-2">
                 <MdPayment size={16} />
                 Filter by Payment Method
               </h3>
@@ -348,13 +348,13 @@ const Orders = () => {
             
             <div className="space-y-3">
               <div>
-                <label className="block text-[#ababab] text-xs font-medium mb-2">
+                <label className="block text-content-muted text-xs font-medium mb-2">
                   Select Payment Method
                 </label>
                 <select
                   value={paymentMethod}
                   onChange={(e) => setPaymentMethod(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-lg text-[#f5f5f5] text-sm focus:outline-none focus:border-brand transition-colors"
+                  className="w-full px-3 py-2 bg-surface-input border border-line rounded-lg text-content text-sm focus:outline-none focus:border-brand transition-colors"
                 >
                   <option value="all">All Payment Methods</option>
                   {toOptions(PAYMENT_METHOD_LABEL).map(({ value, label }) => (
@@ -365,10 +365,10 @@ const Orders = () => {
             </div>
 
             {/* Current selection display */}
-            <div className="mt-3 pt-3 border-t border-[#343434]">
+            <div className="mt-3 pt-3 border-t border-line">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#ababab]">Selected:</span>
-                <span className="text-[#f5f5f5] font-medium">
+                <span className="text-content-muted">Selected:</span>
+                <span className="text-content font-medium">
                   {paymentMethod === "all" ? "All Payment Methods" : paymentMethod}
                 </span>
               </div>
@@ -379,10 +379,10 @@ const Orders = () => {
 
       {/* Third Party Vendor Filter Section - Admin Only */}
       {isAdmin && showVendorFilter && (
-        <div className="px-4 sm:px-10 py-4 border-b border-[#343434] bg-[#1a1a1a]">
-          <div className="bg-[#1f1f1f] rounded-lg p-4 border border-[#343434]">
+        <div className="px-4 sm:px-10 py-4 border-b border-line bg-surface">
+          <div className="bg-surface-raised rounded-lg p-4 border border-line">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-[#f5f5f5] text-sm font-semibold flex items-center gap-2">
+              <h3 className="text-content text-sm font-semibold flex items-center gap-2">
                 <MdStore size={16} />
                 Filter by Third Party Vendor
               </h3>
@@ -390,13 +390,13 @@ const Orders = () => {
             
             <div className="space-y-3">
               <div>
-                <label className="block text-[#ababab] text-xs font-medium mb-2">
+                <label className="block text-content-muted text-xs font-medium mb-2">
                   Select Vendor
                 </label>
                 <select
                   value={thirdPartyVendor}
                   onChange={(e) => setThirdPartyVendor(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-lg text-[#f5f5f5] text-sm focus:outline-none focus:border-brand transition-colors"
+                  className="w-full px-3 py-2 bg-surface-input border border-line rounded-lg text-content text-sm focus:outline-none focus:border-brand transition-colors"
                 >
                   <option value="all">All Vendors</option>
                   <option value={VENDOR.NONE}>Direct Orders (No Vendor)</option>
@@ -407,10 +407,10 @@ const Orders = () => {
             </div>
 
             {/* Current selection display */}
-            <div className="mt-3 pt-3 border-t border-[#343434]">
+            <div className="mt-3 pt-3 border-t border-line">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#ababab]">Selected:</span>
-                <span className="text-[#f5f5f5] font-medium">
+                <span className="text-content-muted">Selected:</span>
+                <span className="text-content font-medium">
                   {thirdPartyVendor === "all" 
                     ? "All Vendors" 
                     : VENDOR_LABEL[thirdPartyVendor]
@@ -423,7 +423,7 @@ const Orders = () => {
       )}
 
       {/* Status Filter Section */}
-      <div className="px-4 sm:px-10 py-4 border-b border-[#343434]">
+      <div className="px-4 sm:px-10 py-4 border-b border-line">
      
         <div className="flex items-center gap-2">
           {statusButtons.map(({ key, label, shortLabel, count }) => (
@@ -438,10 +438,10 @@ const Orders = () => {
                 status === key
                   ? key === ORDER_STATUS.CANCELLED
                     ? "bg-red-600 text-white"
-                    : "bg-brand text-[#f5f5f5]"
+                    : "bg-brand text-content"
                   : key === ORDER_STATUS.CANCELLED
-                  ? "bg-[#262626] text-red-400 hover:bg-red-900/30 hover:text-red-300 border border-red-800/50"
-                  : "bg-[#262626] text-[#ababab] hover:bg-[#343434] hover:text-[#f5f5f5] border border-[#343434]"
+                  ? "bg-surface-input text-red-400 hover:bg-red-900/30 hover:text-red-300 border border-red-800/50"
+                  : "bg-surface-input text-content-muted hover:bg-line hover:text-content border border-line"
               }`}
             >
               <span className="sm:hidden">{shortLabel}</span>
@@ -451,10 +451,10 @@ const Orders = () => {
                   status === key
                     ? key === ORDER_STATUS.CANCELLED
                       ? "bg-white/20 text-white"
-                      : "bg-[#1f1f1f]/20 text-[#f5f5f5]"
+                      : "bg-surface-raised/20 text-content"
                     : key === ORDER_STATUS.CANCELLED
                     ? "bg-red-800/50 text-red-300"
-                    : "bg-[#343434] text-[#ababab]"
+                    : "bg-line text-content-muted"
                 }`}
               >
                 {count}
@@ -508,15 +508,15 @@ const Orders = () => {
 
       {/* Pagination Controls */}
       {pagination && pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between px-4 sm:px-10 py-3 border-t border-[#343434] bg-[#1a1a1a]">
-          <span className="text-xs text-[#ababab]">
+        <div className="flex items-center justify-between px-4 sm:px-10 py-3 border-t border-line bg-surface">
+          <span className="text-xs text-content-muted">
             Page {pagination.page} of {pagination.totalPages} &nbsp;·&nbsp; {pagination.total} total
           </span>
           <div className="flex items-center gap-2">
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={!pagination.hasPrev || isFetching}
-              className="p-1.5 rounded-lg bg-[#262626] border border-[#343434] text-[#ababab] hover:text-[#f5f5f5] hover:bg-[#343434] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="p-1.5 rounded-lg bg-surface-input border border-line text-content-muted hover:text-content hover:bg-line disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               <MdChevronLeft size={18} />
             </button>
@@ -530,7 +530,7 @@ const Orders = () => {
               }, [])
               .map((item, idx) =>
                 item === '…' ? (
-                  <span key={`ellipsis-${idx}`} className="text-[#ababab] text-sm px-1">…</span>
+                  <span key={`ellipsis-${idx}`} className="text-content-muted text-sm px-1">…</span>
                 ) : (
                   <button
                     key={item}
@@ -538,8 +538,8 @@ const Orders = () => {
                     disabled={isFetching}
                     className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
                       item === pagination.page
-                        ? 'bg-brand text-[#f5f5f5]'
-                        : 'bg-[#262626] text-[#ababab] hover:bg-[#343434] hover:text-[#f5f5f5] border border-[#343434]'
+                        ? 'bg-brand text-content'
+                        : 'bg-surface-input text-content-muted hover:bg-line hover:text-content border border-line'
                     }`}
                   >
                     {item}
@@ -550,7 +550,7 @@ const Orders = () => {
             <button
               onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
               disabled={!pagination.hasNext || isFetching}
-              className="p-1.5 rounded-lg bg-[#262626] border border-[#343434] text-[#ababab] hover:text-[#f5f5f5] hover:bg-[#343434] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="p-1.5 rounded-lg bg-surface-input border border-line text-content-muted hover:text-content hover:bg-line disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               <MdChevronRight size={18} />
             </button>

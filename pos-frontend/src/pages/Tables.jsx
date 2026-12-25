@@ -21,18 +21,18 @@ const Tables = () => {
   }, [error]);
 
   return (
-    <section className="bg-[#1f1f1f] pb-20">
+    <section className="bg-surface-raised pb-20">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between px-4 sm:px-10 py-4 gap-4">
         <div className="flex items-center gap-4">
           <BackButton />
-          <h1 className="text-[#f5f5f5] text-xl sm:text-2xl font-bold tracking-wider">
+          <h1 className="text-content text-xl sm:text-2xl font-bold tracking-wider">
             Tables
           </h1>
         </div>
         <div className="flex items-center gap-2 sm:gap-4">
           <button
             onClick={() => setStatus("all")}
-            className={`text-[#ababab] text-sm sm:text-lg ${
+            className={`text-content-muted text-sm sm:text-lg ${
               status === "all" && "bg-[#383838] rounded-lg px-3 sm:px-5 py-2"
             } rounded-lg px-3 sm:px-5 py-2 font-semibold`}
           >
@@ -40,7 +40,7 @@ const Tables = () => {
           </button>
           <button
             onClick={() => setStatus("booked")}
-            className={`text-[#ababab] text-sm sm:text-lg ${
+            className={`text-content-muted text-sm sm:text-lg ${
               status === "booked" && "bg-[#383838] rounded-lg px-3 sm:px-5 py-2"
             } rounded-lg px-3 sm:px-5 py-2 font-semibold`}
           >
@@ -52,7 +52,7 @@ const Tables = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 px-4 sm:px-16 py-4 h-[calc(100vh-200px)] sm:h-[650px] overflow-y-scroll scrollbar-hide">
         {loading ? (
           <div className="col-span-full flex justify-center items-center">
-            <div className="text-[#ababab]">Loading tables...</div>
+            <div className="text-content-muted">Loading tables...</div>
           </div>
         ) : (
           tables?.map((table) => {

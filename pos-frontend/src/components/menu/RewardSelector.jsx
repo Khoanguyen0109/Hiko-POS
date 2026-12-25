@@ -20,7 +20,7 @@ const RewardSelector = () => {
 
   return (
     <div className="px-3 py-2">
-      <p className="text-[#ababab] text-[11px] uppercase tracking-wider font-semibold mb-2">
+      <p className="text-content-muted text-[11px] uppercase tracking-wider font-semibold mb-2">
         Rewards
       </p>
 
@@ -29,7 +29,7 @@ const RewardSelector = () => {
       )}
 
       {rewardsLoading && (
-        <p className="text-[#ababab] text-xs text-center py-2">Loading…</p>
+        <p className="text-content-muted text-xs text-center py-2">Loading…</p>
       )}
 
       <div className="space-y-2">
@@ -43,20 +43,20 @@ const RewardSelector = () => {
               className={`flex items-center gap-3 rounded-lg p-2.5 transition-colors ${
                 active
                   ? "bg-green-500/15 border border-green-500/30"
-                  : "bg-[#2a2a2a] border border-transparent"
+                  : "bg-surface-hover border border-transparent"
               }`}
             >
               <span className="text-lg shrink-0">{icon}</span>
               <div className="flex-1 min-w-0">
                 <p
                   className={`text-sm font-medium truncate ${
-                    active ? "text-green-400" : "text-[#f5f5f5]"
+                    active ? "text-green-400" : "text-content"
                   }`}
                 >
                   {reward.name}
                 </p>
                 {reward.description && (
-                  <p className="text-[#ababab] text-xs truncate">
+                  <p className="text-content-muted text-xs truncate">
                     {reward.description}
                   </p>
                 )}

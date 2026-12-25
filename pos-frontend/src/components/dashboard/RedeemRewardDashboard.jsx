@@ -37,15 +37,15 @@ const REWARD_STATUS = {
   },
   expired: {
     label: "Expired",
-    className: "bg-[#343434] text-[#ababab] border-[#4a4a4a]",
+    className: "bg-line text-content-muted border-[#4a4a4a]",
   },
   no_prize: {
     label: "No prize",
-    className: "bg-[#2a2a2a] text-[#6a6a6a] border-[#343434]",
+    className: "bg-surface-hover text-content-subtle border-line",
   },
   unknown: {
     label: "No active voucher",
-    className: "bg-[#2a2a2a] text-[#6a6a6a] border-[#343434]",
+    className: "bg-surface-hover text-content-subtle border-line",
   },
 };
 
@@ -79,10 +79,10 @@ const RewardStatusCell = ({ participant }) => {
         {status.label}
       </span>
       {participant.rewardLabel ? (
-        <p className="text-[#f5f5f5] text-xs">{participant.rewardLabel}</p>
+        <p className="text-content text-xs">{participant.rewardLabel}</p>
       ) : null}
       {statusKey === "redeemed" && participant.redeemedAt ? (
-        <p className="text-[#6a6a6a] text-[11px]">
+        <p className="text-content-subtle text-[11px]">
           {formatTimestamp(participant.redeemedAt)}
         </p>
       ) : null}
@@ -258,11 +258,11 @@ const RedeemRewardDashboard = ({ dateFilter, customDateRange }) => {
   return (
     <div className="space-y-4 sm:space-y-6 lg:space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <p className="text-sm text-[#ababab]">Brand-wide · spin campaign analytics</p>
+        <p className="text-sm text-content-muted">Brand-wide · spin campaign analytics</p>
         <select
           value={selectedCampaignId}
           onChange={(e) => setSelectedCampaignId(e.target.value)}
-          className="bg-[#262626] border border-[#343434] text-[#f5f5f5] text-sm rounded-lg px-3 py-2 min-w-[200px]"
+          className="bg-surface-input border border-line text-content text-sm rounded-lg px-3 py-2 min-w-[200px]"
         >
           <option value="">All campaigns</option>
           {campaigns.map((campaign) => (
@@ -274,97 +274,97 @@ const RedeemRewardDashboard = ({ dateFilter, customDateRange }) => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3 sm:gap-4">
-        <div className="bg-[#262626] rounded-lg p-4 sm:p-5 border border-[#343434]">
+        <div className="bg-surface-input rounded-lg p-4 sm:p-5 border border-line">
           <div className="flex items-center justify-between mb-3">
             <MdCasino className="text-xl text-brand" />
-            <span className="text-[#ababab] text-xs">Period</span>
+            <span className="text-content-muted text-xs">Period</span>
           </div>
-          <h3 className="text-xl font-bold text-[#f5f5f5] mb-1">{summary.totalPlays ?? 0}</h3>
-          <p className="text-[#ababab] text-xs sm:text-sm">Total Plays</p>
+          <h3 className="text-xl font-bold text-content mb-1">{summary.totalPlays ?? 0}</h3>
+          <p className="text-content-muted text-xs sm:text-sm">Total Plays</p>
         </div>
 
-        <div className="bg-[#262626] rounded-lg p-4 sm:p-5 border border-[#343434]">
+        <div className="bg-surface-input rounded-lg p-4 sm:p-5 border border-line">
           <div className="flex items-center justify-between mb-3">
             <MdEmojiEvents className="text-xl text-[#10B981]" />
-            <span className="text-[#ababab] text-xs">Period</span>
+            <span className="text-content-muted text-xs">Period</span>
           </div>
-          <h3 className="text-xl font-bold text-[#f5f5f5] mb-1">{summary.totalWins ?? 0}</h3>
-          <p className="text-[#ababab] text-xs sm:text-sm">Total Wins</p>
+          <h3 className="text-xl font-bold text-content mb-1">{summary.totalWins ?? 0}</h3>
+          <p className="text-content-muted text-xs sm:text-sm">Total Wins</p>
         </div>
 
-        <div className="bg-[#262626] rounded-lg p-4 sm:p-5 border border-[#343434]">
+        <div className="bg-surface-input rounded-lg p-4 sm:p-5 border border-line">
           <div className="flex items-center justify-between mb-3">
             <MdTrendingDown className="text-xl text-[#EF4444]" />
-            <span className="text-[#ababab] text-xs">Period</span>
+            <span className="text-content-muted text-xs">Period</span>
           </div>
-          <h3 className="text-xl font-bold text-[#f5f5f5] mb-1">{summary.totalLosses ?? 0}</h3>
-          <p className="text-[#ababab] text-xs sm:text-sm">Try Again</p>
+          <h3 className="text-xl font-bold text-content mb-1">{summary.totalLosses ?? 0}</h3>
+          <p className="text-content-muted text-xs sm:text-sm">Try Again</p>
         </div>
 
-        <div className="bg-[#262626] rounded-lg p-4 sm:p-5 border border-[#343434]">
+        <div className="bg-surface-input rounded-lg p-4 sm:p-5 border border-line">
           <div className="flex items-center justify-between mb-3">
             <MdBarChart className="text-xl text-[#8B5CF6]" />
-            <span className="text-[#ababab] text-xs">Rate</span>
+            <span className="text-content-muted text-xs">Rate</span>
           </div>
-          <h3 className="text-xl font-bold text-[#f5f5f5] mb-1">{summary.winRate ?? 0}%</h3>
-          <p className="text-[#ababab] text-xs sm:text-sm">Win Rate</p>
+          <h3 className="text-xl font-bold text-content mb-1">{summary.winRate ?? 0}%</h3>
+          <p className="text-content-muted text-xs sm:text-sm">Win Rate</p>
         </div>
 
-        <div className="bg-[#262626] rounded-lg p-4 sm:p-5 border border-[#343434]">
+        <div className="bg-surface-input rounded-lg p-4 sm:p-5 border border-line">
           <div className="flex items-center justify-between mb-3">
             <MdCheckCircle className="text-xl text-brand" />
-            <span className="text-[#ababab] text-xs">Period</span>
+            <span className="text-content-muted text-xs">Period</span>
           </div>
-          <h3 className="text-xl font-bold text-[#f5f5f5] mb-1">{summary.vouchersRedeemed ?? 0}</h3>
-          <p className="text-[#ababab] text-xs sm:text-sm">Redeemed</p>
+          <h3 className="text-xl font-bold text-content mb-1">{summary.vouchersRedeemed ?? 0}</h3>
+          <p className="text-content-muted text-xs sm:text-sm">Redeemed</p>
         </div>
 
-        <div className="bg-[#262626] rounded-lg p-4 sm:p-5 border border-[#343434]">
+        <div className="bg-surface-input rounded-lg p-4 sm:p-5 border border-line">
           <div className="flex items-center justify-between mb-3">
             <MdCardGiftcard className="text-xl text-[#F59E0B]" />
-            <span className="text-[#ababab] text-xs">Rate</span>
+            <span className="text-content-muted text-xs">Rate</span>
           </div>
-          <h3 className="text-xl font-bold text-[#f5f5f5] mb-1">{summary.redemptionRate ?? 0}%</h3>
-          <p className="text-[#ababab] text-xs sm:text-sm">Redemption Rate</p>
+          <h3 className="text-xl font-bold text-content mb-1">{summary.redemptionRate ?? 0}%</h3>
+          <p className="text-content-muted text-xs sm:text-sm">Redemption Rate</p>
         </div>
 
-        <div className="bg-[#262626] rounded-lg p-4 sm:p-5 border border-[#343434]">
+        <div className="bg-surface-input rounded-lg p-4 sm:p-5 border border-line">
           <div className="flex items-center justify-between mb-3">
             <MdConfirmationNumber className="text-xl text-[#3B82F6]" />
-            <span className="text-[#ababab] text-xs">Live</span>
+            <span className="text-content-muted text-xs">Live</span>
           </div>
-          <h3 className="text-xl font-bold text-[#f5f5f5] mb-1">{summary.activeVouchers ?? 0}</h3>
-          <p className="text-[#ababab] text-xs sm:text-sm">Active Vouchers</p>
+          <h3 className="text-xl font-bold text-content mb-1">{summary.activeVouchers ?? 0}</h3>
+          <p className="text-content-muted text-xs sm:text-sm">Active Vouchers</p>
         </div>
       </div>
 
-      <div className="bg-[#262626] rounded-lg p-4 sm:p-5 lg:p-6 border border-[#343434]">
+      <div className="bg-surface-input rounded-lg p-4 sm:p-5 lg:p-6 border border-line">
         <div className="flex items-center gap-2 mb-4">
           <MdPeople className="text-brand" />
-          <span className="text-[#f5f5f5] font-semibold">
+          <span className="text-content font-semibold">
             {summary.uniqueParticipants ?? 0} unique participants in period
           </span>
         </div>
       </div>
 
-      <div className="bg-[#262626] rounded-lg p-4 sm:p-5 lg:p-6 border border-[#343434]">
-        <h3 className="text-[#f5f5f5] font-semibold text-base sm:text-lg mb-4">
+      <div className="bg-surface-input rounded-lg p-4 sm:p-5 lg:p-6 border border-line">
+        <h3 className="text-content font-semibold text-base sm:text-lg mb-4">
           Campaign Performance
         </h3>
         {campaignPerformance.length === 0 ? (
-          <p className="text-[#ababab] text-center py-4 text-sm">No campaign data in this period</p>
+          <p className="text-content-muted text-center py-4 text-sm">No campaign data in this period</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-[#343434]">
-                  <th className="text-left py-2 px-2 text-[#ababab] text-xs font-medium">Campaign</th>
-                  <th className="text-right py-2 px-2 text-[#ababab] text-xs font-medium">Plays</th>
-                  <th className="text-right py-2 px-2 text-[#ababab] text-xs font-medium">Wins</th>
-                  <th className="text-right py-2 px-2 text-[#ababab] text-xs font-medium">Win %</th>
-                  <th className="text-right py-2 px-2 text-[#ababab] text-xs font-medium">Redeemed</th>
-                  <th className="text-right py-2 px-2 text-[#ababab] text-xs font-medium">Redeem %</th>
-                  <th className="text-right py-2 px-2 text-[#ababab] text-xs font-medium">Active</th>
+                <tr className="border-b border-line">
+                  <th className="text-left py-2 px-2 text-content-muted text-xs font-medium">Campaign</th>
+                  <th className="text-right py-2 px-2 text-content-muted text-xs font-medium">Plays</th>
+                  <th className="text-right py-2 px-2 text-content-muted text-xs font-medium">Wins</th>
+                  <th className="text-right py-2 px-2 text-content-muted text-xs font-medium">Win %</th>
+                  <th className="text-right py-2 px-2 text-content-muted text-xs font-medium">Redeemed</th>
+                  <th className="text-right py-2 px-2 text-content-muted text-xs font-medium">Redeem %</th>
+                  <th className="text-right py-2 px-2 text-content-muted text-xs font-medium">Active</th>
                 </tr>
               </thead>
               <tbody>
@@ -372,18 +372,18 @@ const RedeemRewardDashboard = ({ dateFilter, customDateRange }) => {
                   <tr
                     key={row.campaignId}
                     onClick={() => setSelectedCampaignId(row.campaignId)}
-                    className="border-b border-[#343434] hover:bg-[#1f1f1f] cursor-pointer last:border-b-0"
+                    className="border-b border-line hover:bg-surface-raised cursor-pointer last:border-b-0"
                   >
                     <td className="py-3 px-2">
-                      <p className="text-[#f5f5f5] text-sm font-medium">{row.name}</p>
-                      <p className="text-[#6a6a6a] text-xs">{row.slug}</p>
+                      <p className="text-content text-sm font-medium">{row.name}</p>
+                      <p className="text-content-subtle text-xs">{row.slug}</p>
                     </td>
-                    <td className="py-3 px-2 text-right text-sm text-[#f5f5f5]">{row.plays}</td>
-                    <td className="py-3 px-2 text-right text-sm text-[#f5f5f5]">{row.wins}</td>
+                    <td className="py-3 px-2 text-right text-sm text-content">{row.plays}</td>
+                    <td className="py-3 px-2 text-right text-sm text-content">{row.wins}</td>
                     <td className="py-3 px-2 text-right text-sm text-brand">{row.winRate}%</td>
-                    <td className="py-3 px-2 text-right text-sm text-[#f5f5f5]">{row.redeemed}</td>
+                    <td className="py-3 px-2 text-right text-sm text-content">{row.redeemed}</td>
                     <td className="py-3 px-2 text-right text-sm text-brand">{row.redemptionRate}%</td>
-                    <td className="py-3 px-2 text-right text-sm text-[#f5f5f5]">{row.activeVouchers}</td>
+                    <td className="py-3 px-2 text-right text-sm text-content">{row.activeVouchers}</td>
                   </tr>
                 ))}
               </tbody>
@@ -392,9 +392,9 @@ const RedeemRewardDashboard = ({ dateFilter, customDateRange }) => {
         )}
       </div>
 
-      <div className="bg-[#262626] rounded-lg p-4 sm:p-5 lg:p-6 border border-[#343434]">
+      <div className="bg-surface-input rounded-lg p-4 sm:p-5 lg:p-6 border border-line">
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-1">
-          <h3 className="text-[#f5f5f5] font-semibold text-base sm:text-lg">
+          <h3 className="text-content font-semibold text-base sm:text-lg">
             Used Phones
           </h3>
           <button
@@ -406,49 +406,49 @@ const RedeemRewardDashboard = ({ dateFilter, customDateRange }) => {
               handleExportUsedPhones(participants, campaignLabel);
             }}
             disabled={participants.length === 0}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#343434] bg-[#1f1f1f] px-3 py-2 text-xs font-medium text-[#f5f5f5] transition-colors hover:bg-[#2a2a2a] disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-surface-raised px-3 py-2 text-xs font-medium text-content transition-colors hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40"
           >
             <MdFileDownload size={15} />
             Export TSV
           </button>
         </div>
-        <p className="text-[#ababab] text-xs sm:text-sm mb-4">
+        <p className="text-content-muted text-xs sm:text-sm mb-4">
           Admin only — clear a phone to let the customer spin again for that campaign.
         </p>
         {participants.length === 0 ? (
-          <p className="text-[#ababab] text-center py-4 text-sm">
+          <p className="text-content-muted text-center py-4 text-sm">
             No participants in this period
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-[#343434]">
-                  <th className="text-left py-2 px-2 text-[#ababab] text-xs font-medium">Phone</th>
-                  <th className="text-left py-2 px-2 text-[#ababab] text-xs font-medium">Campaign</th>
-                  <th className="text-left py-2 px-2 text-[#ababab] text-xs font-medium">Reward</th>
-                  <th className="text-right py-2 px-2 text-[#ababab] text-xs font-medium">Plays</th>
-                  <th className="text-left py-2 px-2 text-[#ababab] text-xs font-medium">Last played</th>
-                  <th className="text-right py-2 px-2 text-[#ababab] text-xs font-medium">Action</th>
+                <tr className="border-b border-line">
+                  <th className="text-left py-2 px-2 text-content-muted text-xs font-medium">Phone</th>
+                  <th className="text-left py-2 px-2 text-content-muted text-xs font-medium">Campaign</th>
+                  <th className="text-left py-2 px-2 text-content-muted text-xs font-medium">Reward</th>
+                  <th className="text-right py-2 px-2 text-content-muted text-xs font-medium">Plays</th>
+                  <th className="text-left py-2 px-2 text-content-muted text-xs font-medium">Last played</th>
+                  <th className="text-right py-2 px-2 text-content-muted text-xs font-medium">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {participants.map((participant) => (
                   <tr
                     key={participant.participationId}
-                    className="border-b border-[#343434] last:border-b-0"
+                    className="border-b border-line last:border-b-0"
                   >
-                    <td className="py-3 px-2 text-sm text-[#f5f5f5]">{participant.phone}</td>
-                    <td className="py-3 px-2 text-sm text-[#f5f5f5]">
+                    <td className="py-3 px-2 text-sm text-content">{participant.phone}</td>
+                    <td className="py-3 px-2 text-sm text-content">
                       {participant.campaignName}
                     </td>
                     <td className="py-3 px-2">
                       <RewardStatusCell participant={participant} />
                     </td>
-                    <td className="py-3 px-2 text-right text-sm text-[#f5f5f5]">
+                    <td className="py-3 px-2 text-right text-sm text-content">
                       {participant.playCount}/{participant.maxPlaysPerPhone}
                     </td>
-                    <td className="py-3 px-2 text-sm text-[#ababab]">
+                    <td className="py-3 px-2 text-sm text-content-muted">
                       {formatTimestamp(participant.lastPlayedAt)}
                     </td>
                     <td className="py-3 px-2 text-right">
@@ -471,24 +471,24 @@ const RedeemRewardDashboard = ({ dateFilter, customDateRange }) => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
-        <div className="bg-[#262626] rounded-lg p-4 sm:p-5 lg:p-6 border border-[#343434]">
-          <h3 className="text-[#f5f5f5] font-semibold text-base sm:text-lg mb-4">
+        <div className="bg-surface-input rounded-lg p-4 sm:p-5 lg:p-6 border border-line">
+          <h3 className="text-content font-semibold text-base sm:text-lg mb-4">
             Prize Distribution
           </h3>
           {prizeDistribution.length === 0 ? (
-            <p className="text-[#ababab] text-center py-4 text-sm">No prizes issued in this period</p>
+            <p className="text-content-muted text-center py-4 text-sm">No prizes issued in this period</p>
           ) : (
             <div className="space-y-3">
               {prizeDistribution.map((prize) => (
                 <div
                   key={`${prize.rewardLabel}-${prize.rewardType}`}
-                  className="py-2 border-b border-[#343434] last:border-b-0"
+                  className="py-2 border-b border-line last:border-b-0"
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <p className="text-[#f5f5f5] font-medium text-sm truncate">{prize.rewardLabel}</p>
+                    <p className="text-content font-medium text-sm truncate">{prize.rewardLabel}</p>
                     <span className="text-brand font-bold text-sm ml-2">{prize.count}</span>
                   </div>
-                  <div className="flex gap-4 text-xs text-[#ababab]">
+                  <div className="flex gap-4 text-xs text-content-muted">
                     <span>Type: {prize.rewardType.replace("_", " ")}</span>
                     <span>Redeemed: {prize.redeemed}</span>
                   </div>
@@ -498,22 +498,22 @@ const RedeemRewardDashboard = ({ dateFilter, customDateRange }) => {
           )}
         </div>
 
-        <div className="bg-[#262626] rounded-lg p-4 sm:p-5 lg:p-6 border border-[#343434]">
-          <h3 className="text-[#f5f5f5] font-semibold text-base sm:text-lg mb-4">Daily Trend</h3>
+        <div className="bg-surface-input rounded-lg p-4 sm:p-5 lg:p-6 border border-line">
+          <h3 className="text-content font-semibold text-base sm:text-lg mb-4">Daily Trend</h3>
           {dailyTrend.length === 0 ? (
-            <p className="text-[#ababab] text-center py-4 text-sm">No daily activity in this period</p>
+            <p className="text-content-muted text-center py-4 text-sm">No daily activity in this period</p>
           ) : (
             <div className="space-y-2">
               {dailyTrend.map((day) => (
                 <div
                   key={day.date}
-                  className="flex items-center justify-between py-2 border-b border-[#343434] last:border-b-0"
+                  className="flex items-center justify-between py-2 border-b border-line last:border-b-0"
                 >
-                  <p className="text-[#f5f5f5] text-sm font-medium">{day.date}</p>
-                  <div className="flex gap-3 text-xs text-[#ababab]">
-                    <span>Plays: <span className="text-[#f5f5f5]">{day.plays}</span></span>
-                    <span>Wins: <span className="text-[#f5f5f5]">{day.wins}</span></span>
-                    <span>Redeemed: <span className="text-[#f5f5f5]">{day.redemptions}</span></span>
+                  <p className="text-content text-sm font-medium">{day.date}</p>
+                  <div className="flex gap-3 text-xs text-content-muted">
+                    <span>Plays: <span className="text-content">{day.plays}</span></span>
+                    <span>Wins: <span className="text-content">{day.wins}</span></span>
+                    <span>Redeemed: <span className="text-content">{day.redemptions}</span></span>
                   </div>
                 </div>
               ))}
@@ -530,28 +530,28 @@ const RedeemRewardDashboard = ({ dateFilter, customDateRange }) => {
         />
       )}
 
-      <div className="bg-[#262626] rounded-lg p-4 sm:p-5 lg:p-6 border border-[#343434]">
-        <h3 className="text-[#f5f5f5] font-semibold text-base sm:text-lg mb-4">Recent Activity</h3>
+      <div className="bg-surface-input rounded-lg p-4 sm:p-5 lg:p-6 border border-line">
+        <h3 className="text-content font-semibold text-base sm:text-lg mb-4">Recent Activity</h3>
         {recentActivity.length === 0 ? (
-          <p className="text-[#ababab] text-center py-4 text-sm">No recent activity</p>
+          <p className="text-content-muted text-center py-4 text-sm">No recent activity</p>
         ) : (
           <div className="space-y-2">
             {recentActivity.map((item, idx) => (
               <div
                 key={`${item.type}-${item.timestamp}-${idx}`}
-                className="flex items-start justify-between gap-3 py-2 border-b border-[#343434] last:border-b-0"
+                className="flex items-start justify-between gap-3 py-2 border-b border-line last:border-b-0"
               >
                 <div className="min-w-0">
-                  <p className="text-[#f5f5f5] text-sm font-medium">
+                  <p className="text-content text-sm font-medium">
                     {activityLabel(item.type)}
                     {item.rewardLabel ? ` · ${item.rewardLabel}` : ""}
                   </p>
-                  <p className="text-[#ababab] text-xs truncate">
+                  <p className="text-content-muted text-xs truncate">
                     {item.phone} · {item.campaignName}
                     {item.storeName ? ` · ${item.storeName}` : ""}
                   </p>
                 </div>
-                <span className="text-[#6a6a6a] text-xs whitespace-nowrap">
+                <span className="text-content-subtle text-xs whitespace-nowrap">
                   {formatTimestamp(item.timestamp)}
                 </span>
               </div>

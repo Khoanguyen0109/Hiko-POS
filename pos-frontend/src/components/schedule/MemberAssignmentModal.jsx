@@ -33,15 +33,15 @@ const MemberCard = memo(function MemberCard({
           ? "cursor-not-allowed border-red-900/30 bg-red-900/10 opacity-60"
           : shiftEnded
           ? isSelected
-            ? "cursor-not-allowed border-[#4ECDC4] bg-[#4ECDC4]/20 opacity-80"
-            : "cursor-not-allowed border-[#3a3a3a] bg-[#1e1e1e] opacity-80"
+            ? "cursor-not-allowed border-accent bg-accent/20 opacity-80"
+            : "cursor-not-allowed border-line-strong bg-[#1e1e1e] opacity-80"
           : isSelected
-          ? "cursor-pointer border-[#4ECDC4] bg-[#4ECDC4]/15"
-          : "cursor-pointer border-[#3a3a3a] bg-[#1e1e1e] hover:border-[#4a4a4a] hover:bg-[#252525]"
+          ? "cursor-pointer border-accent bg-accent/15"
+          : "cursor-pointer border-line-strong bg-[#1e1e1e] hover:border-[#4a4a4a] hover:bg-[#252525]"
       }`}
     >
       {isSelected && !hasConflict ? (
-        <div className="absolute top-2.5 right-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#4ECDC4]">
+        <div className="absolute top-2.5 right-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent">
           <MdCheck size={14} className="text-[#1e1e1e]" />
         </div>
       ) : null}
@@ -54,18 +54,18 @@ const MemberCard = memo(function MemberCard({
       <div
         className={`flex h-9 w-9 items-center justify-center rounded-full ${
           hasConflict ? "bg-red-900/30"
-          : isSelected ? "bg-[#4ECDC4]"
-          : "bg-[#3a3a3a]"
+          : isSelected ? "bg-accent"
+          : "bg-line-strong"
         }`}
       >
         {hasConflict
           ? <MdBlock size={18} className="text-red-400" />
-          : <MdPerson size={18} className="text-[#f5f5f5]" />
+          : <MdPerson size={18} className="text-content" />
         }
       </div>
 
       <div className="min-w-0 w-full pr-6">
-        <p className="truncate text-sm font-semibold text-[#f5f5f5]">
+        <p className="truncate text-sm font-semibold text-content">
           {member.name}
         </p>
         {hasConflict ? (
@@ -76,12 +76,12 @@ const MemberCard = memo(function MemberCard({
             </span>
           </p>
         ) : (
-          <p className="mt-0.5 truncate text-xs text-[#ababab]">
+          <p className="mt-0.5 truncate text-xs text-content-muted">
             {member.email || member.phone}
           </p>
         )}
         {member.role && !hasConflict ? (
-          <span className="mt-1 inline-block truncate text-[11px] text-[#6a6a6a]">{member.role}</span>
+          <span className="mt-1 inline-block truncate text-[11px] text-content-subtle">{member.role}</span>
         ) : null}
       </div>
     </button>
@@ -279,7 +279,7 @@ const MemberAssignmentModal = ({ isOpen, onClose, schedule, shiftTemplate, store
   const title = (
     <div>
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-xl font-bold text-[#f5f5f5]">
+        <h2 className="text-xl font-bold text-content">
           Assign Members to Shift
         </h2>
         {targetStore && (
@@ -289,7 +289,7 @@ const MemberAssignmentModal = ({ isOpen, onClose, schedule, shiftTemplate, store
         )}
       </div>
       {schedule && shiftTemplate && (
-        <p className="mt-1 text-sm text-[#ababab]">
+        <p className="mt-1 text-sm text-content-muted">
           {shiftTemplate.name} &bull; {formatInstant(schedule.date, "weekdayMonthDayYear")} &bull; {shiftTemplate.startTime} - {shiftTemplate.endTime}
         </p>
       )}
@@ -299,7 +299,7 @@ const MemberAssignmentModal = ({ isOpen, onClose, schedule, shiftTemplate, store
   const footer = (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2 text-sm">
-        <span className="text-[#ababab]">
+        <span className="text-content-muted">
           {selectedMembers.length} member{selectedMembers.length === 1 ? "" : "s"} selected
         </span>
         {hasChanges() ? (
@@ -328,7 +328,7 @@ const MemberAssignmentModal = ({ isOpen, onClose, schedule, shiftTemplate, store
         <button
           type="button"
           onClick={handleClose}
-          className="min-h-[44px] rounded-lg border border-[#343434] bg-[#262626] px-4 py-2.5 text-sm font-medium text-[#f5f5f5] transition-colors hover:bg-[#343434] sm:order-1 sm:min-w-[7rem]"
+          className="min-h-[44px] rounded-lg border border-line bg-surface-input px-4 py-2.5 text-sm font-medium text-content transition-colors hover:bg-line sm:order-1 sm:min-w-[7rem]"
         >
           Cancel
         </button>
@@ -336,7 +336,7 @@ const MemberAssignmentModal = ({ isOpen, onClose, schedule, shiftTemplate, store
           type="button"
           onClick={handleSave}
           disabled={isSaving || shiftEnded}
-          className="min-h-[44px] rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-[#f5f5f5] transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50 sm:order-2 sm:min-w-[7rem]"
+          className="min-h-[44px] rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-content transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50 sm:order-2 sm:min-w-[7rem]"
         >
           {isSaving ? "Saving..." : "Save"}
         </button>
@@ -354,39 +354,39 @@ const MemberAssignmentModal = ({ isOpen, onClose, schedule, shiftTemplate, store
       bodyClassName="flex min-h-0 flex-1 flex-col p-0"
     >
       {shiftEnded && (
-        <div className="mx-6 mt-4 flex items-center gap-2 rounded-lg border border-[#4a4a4a] bg-[#3a3a3a]/50 px-4 py-3 text-sm text-[#ababab]">
+        <div className="mx-6 mt-4 flex items-center gap-2 rounded-lg border border-[#4a4a4a] bg-line-strong/50 px-4 py-3 text-sm text-content-muted">
           <MdBlock size={16} className="shrink-0 text-brand" />
           This shift has ended. Assignments can no longer be changed.
         </div>
       )}
 
-      <div className="border-b border-[#3a3a3a] p-6">
+      <div className="border-b border-line-strong p-6">
         <input
           type="text"
           placeholder="Search members by name or email..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           disabled={shiftEnded}
-          className="w-full rounded-lg border border-[#3a3a3a] bg-[#1e1e1e] px-4 py-2 text-[#f5f5f5] placeholder-[#6a6a6a] focus:border-[#4ECDC4] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+          className="w-full rounded-lg border border-line-strong bg-[#1e1e1e] px-4 py-2 text-content placeholder-content-subtle focus:border-accent focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
         />
       </div>
 
       <div className="flex-1 overflow-y-auto p-6">
         {membersLoading && members.length === 0 ? (
           <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#4ECDC4]"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
           </div>
         ) : filteredMembers.length === 0 ? (
           <div className="text-center py-12">
-            <MdPerson size={48} className="mx-auto text-[#6a6a6a] mb-4" />
-            <p className="text-[#ababab]">
+            <MdPerson size={48} className="mx-auto text-content-subtle mb-4" />
+            <p className="text-content-muted">
               {searchQuery ? "No members found matching your search" : "No active members available for this store"}
             </p>
           </div>
         ) : (
           <div>
             {conflictsLoading ? (
-              <p className="text-xs text-[#6a6a6a] pb-3">Checking conflicts…</p>
+              <p className="text-xs text-content-subtle pb-3">Checking conflicts…</p>
             ) : null}
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {filteredMembers.map((member) => (

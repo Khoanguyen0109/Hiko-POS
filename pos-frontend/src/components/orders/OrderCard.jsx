@@ -212,7 +212,7 @@ const OrderCard = ({ order }) => {
           </div>
         </div>
       </div>
-      <div className="flex justify-between items-start mt-4 text-[#ababab] text-xs sm:text-sm">
+      <div className="flex justify-between items-start mt-4 text-content-muted text-xs sm:text-sm">
         <div className="flex flex-col gap-0.5 flex-1 mr-2">
           <p className="truncate">
             {formatInstantDateTime(order.createdAt || order.orderDate, "long")}
@@ -257,14 +257,14 @@ const OrderCard = ({ order }) => {
                       {categoryTheme.label}
                     </span>
                   ) : null}
-                  <p className="truncate text-[#ababab]">
+                  <p className="truncate text-content-muted">
                     {item.quantity}× {itemName}
                   </p>
                 </div>
               );
             })}
             {order.items?.length > 3 && (
-              <p className="text-[#ababab] text-xs font-medium">
+              <p className="text-content-muted text-xs font-medium">
                 +{order.items.length - 3} more...
               </p>
             )}
@@ -273,10 +273,10 @@ const OrderCard = ({ order }) => {
       </div>
       <hr className="w-full mt-4 border-t-1 border-gray-500" />
       <div className="flex items-center justify-between mt-4">
-        <h1 className="text-[#f5f5f5] text-base sm:text-lg font-semibold">
+        <h1 className="text-content text-base sm:text-lg font-semibold">
           Total
         </h1>
-        <p className="text-[#f5f5f5] text-base sm:text-lg font-semibold">
+        <p className="text-content text-base sm:text-lg font-semibold">
           {formatVND(order.bills?.totalWithTax || 0)}
         </p>
       </div>

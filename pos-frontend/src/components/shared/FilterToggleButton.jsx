@@ -13,8 +13,8 @@ const FilterToggleButton = ({
     onClick={onClick}
     className={`flex min-h-[40px] items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-all sm:text-sm ${
       active
-        ? "bg-brand text-[#f5f5f5]"
-        : "border border-[#343434] bg-[#262626] text-[#ababab] hover:bg-[#343434] hover:text-[#f5f5f5]"
+        ? "bg-brand text-content"
+        : "border border-line bg-surface-input text-content-muted hover:bg-line hover:text-content"
     } ${className}`}
   >
     {icon}

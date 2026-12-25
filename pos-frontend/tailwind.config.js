@@ -20,6 +20,23 @@ export default {
           30: 'var(--color-primary-alpha-30)',
           50: 'var(--color-primary-alpha-50)',
         },
+        // Literal hex values, so that opacity modifiers such as /50 work.
+        surface: {
+          DEFAULT: '#1a1a1a',
+          raised: '#1f1f1f',
+          input: '#262626',
+          hover: '#2a2a2a',
+        },
+        line: {
+          DEFAULT: '#343434',
+          strong: '#3a3a3a',
+        },
+        content: {
+          DEFAULT: '#f5f5f5',
+          muted: '#ababab',
+          subtle: '#6a6a6a',
+        },
+        accent: '#4ecdc4',
       },
       screens: {
         'xs': '475px',

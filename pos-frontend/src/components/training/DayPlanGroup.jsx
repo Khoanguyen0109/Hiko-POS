@@ -9,21 +9,21 @@ const DayPlanGroup = ({ day, canToggle, onToggle }) => {
 
   return (
     <section
-      className={`rounded-xl border bg-[#262626] ${isToday ? "border-brand/60" : "border-[#343434]"}`}
+      className={`rounded-xl border bg-surface-input ${isToday ? "border-brand/60" : "border-line"}`}
     >
-      <header className="flex items-start justify-between gap-3 border-b border-[#343434] px-4 py-3">
+      <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
         <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-[#f5f5f5]">Day {day.dayNumber}</h3>
-          {formattedDate ? <p className="text-xs text-[#ababab]">{formattedDate}</p> : null}
+          <h3 className="text-sm font-semibold text-content">Day {day.dayNumber}</h3>
+          {formattedDate ? <p className="text-xs text-content-muted">{formattedDate}</p> : null}
         </div>
         <DayStatusChip status={day.status} />
       </header>
 
       {!canToggle ? (
-        <p className="px-4 pt-3 text-xs text-[#6a6a6a]">A buddy or manager marks these.</p>
+        <p className="px-4 pt-3 text-xs text-content-subtle">A buddy or manager marks these.</p>
       ) : null}
 
-      <ul className="divide-y divide-[#343434] p-2">
+      <ul className="divide-y divide-line p-2">
         {day.items.map((item) => (
           <TrainingCheckRow
             key={item._id}

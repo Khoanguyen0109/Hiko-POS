@@ -95,7 +95,7 @@ const ToppingCategoryModal = ({ isOpen, onClose }) => {
   return (
     <>
       <Modal isOpen={isOpen} onClose={onClose} title="Topping categories">
-        <p className="mb-3 text-xs text-[#ababab]">
+        <p className="mb-3 text-xs text-content-muted">
           Arrow order is the order shown when choosing toppings on a dish.
         </p>
         <form onSubmit={handleCreate} className="mb-4 flex gap-2">
@@ -105,12 +105,12 @@ const ToppingCategoryModal = ({ isOpen, onClose }) => {
             maxLength={50}
             onChange={(event) => setName(event.target.value)}
             placeholder="New category name"
-            className="min-w-0 flex-1 px-3 py-2 bg-[#262626] border border-[#343434] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-brand"
+            className="min-w-0 flex-1 px-3 py-2 bg-surface-input border border-line rounded-lg text-content focus:outline-none focus:border-brand"
           />
           <button
             type="submit"
             disabled={isCreating || name.trim().length === 0}
-            className="flex items-center gap-1 px-3 py-2 bg-brand text-[#f5f5f5] rounded-lg font-semibold hover:bg-brand-hover transition-colors disabled:opacity-50"
+            className="flex items-center gap-1 px-3 py-2 bg-brand text-content rounded-lg font-semibold hover:bg-brand-hover transition-colors disabled:opacity-50"
           >
             <MdAdd size={18} />
             Add
@@ -118,15 +118,15 @@ const ToppingCategoryModal = ({ isOpen, onClose }) => {
         </form>
 
         {isLoading ? (
-          <p className="text-sm text-[#ababab]">Loading categories...</p>
+          <p className="text-sm text-content-muted">Loading categories...</p>
         ) : categories.length === 0 ? (
-          <p className="text-sm text-[#ababab]">No categories yet.</p>
+          <p className="text-sm text-content-muted">No categories yet.</p>
         ) : (
           <ul className="space-y-2">
             {categories.map((category, index) => (
               <li
                 key={category._id}
-                className="flex items-center gap-2 rounded-lg border border-[#343434] bg-[#262626] px-3 py-2"
+                className="flex items-center gap-2 rounded-lg border border-line bg-surface-input px-3 py-2"
               >
                 {editingId === category._id ? (
                   <input
@@ -141,10 +141,10 @@ const ToppingCategoryModal = ({ isOpen, onClose }) => {
                         handleRename(category._id);
                       }
                     }}
-                    className="min-w-0 flex-1 px-2 py-1 bg-[#1f1f1f] border border-[#343434] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-brand"
+                    className="min-w-0 flex-1 px-2 py-1 bg-surface-raised border border-line rounded-lg text-content focus:outline-none focus:border-brand"
                   />
                 ) : (
-                  <span className="min-w-0 flex-1 truncate text-[#f5f5f5]">{category.name}</span>
+                  <span className="min-w-0 flex-1 truncate text-content">{category.name}</span>
                 )}
                 {editingId === category._id ? (
                   <>
@@ -163,7 +163,7 @@ const ToppingCategoryModal = ({ isOpen, onClose }) => {
                         setEditingId(null);
                         setEditingName("");
                       }}
-                      className="text-[#ababab] hover:text-[#f5f5f5]"
+                      className="text-content-muted hover:text-content"
                       title="Cancel"
                     >
                       <MdClose size={18} />
@@ -175,7 +175,7 @@ const ToppingCategoryModal = ({ isOpen, onClose }) => {
                       type="button"
                       onClick={() => handleMove(index, -1)}
                       disabled={isReordering || index === 0}
-                      className="text-[#ababab] hover:text-[#f5f5f5] disabled:opacity-30"
+                      className="text-content-muted hover:text-content disabled:opacity-30"
                       title="Move up"
                     >
                       <MdKeyboardArrowUp size={20} />
@@ -184,7 +184,7 @@ const ToppingCategoryModal = ({ isOpen, onClose }) => {
                       type="button"
                       onClick={() => handleMove(index, 1)}
                       disabled={isReordering || index === categories.length - 1}
-                      className="text-[#ababab] hover:text-[#f5f5f5] disabled:opacity-30"
+                      className="text-content-muted hover:text-content disabled:opacity-30"
                       title="Move down"
                     >
                       <MdKeyboardArrowDown size={20} />

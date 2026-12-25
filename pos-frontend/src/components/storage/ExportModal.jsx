@@ -237,11 +237,11 @@ const ExportModal = ({
       <form onSubmit={handleSubmit} className="space-y-6">
           {canPickStore && mode === "create" ? (
             <div>
-              <label className="block text-[#ababab] text-sm mb-2">
+              <label className="block text-content-muted text-sm mb-2">
                 <MdStore className="inline mr-1" size={16} />
                 Store <span className="text-red-500">*</span>
               </label>
-              <div className="rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+              <div className="rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
                 <select
                   value={pickedStoreId}
                   onChange={handleStorePick}
@@ -249,7 +249,7 @@ const ExportModal = ({
                   className="bg-transparent w-full text-white focus:outline-none"
                 >
                   {storeOptions.map((entry) => (
-                    <option key={entry._id} value={entry._id} className="bg-[#1f1f1f]">
+                    <option key={entry._id} value={entry._id} className="bg-surface-raised">
                       {entry.name}{entry.code ? ` (${entry.code})` : ""}
                     </option>
                   ))}
@@ -259,7 +259,7 @@ const ExportModal = ({
           ) : null}
           {/* Storage Item Selection */}
           <div>
-            <label className="block text-[#ababab] text-sm mb-2">
+            <label className="block text-content-muted text-sm mb-2">
               <MdInventory className="inline mr-1" size={16} />
               Storage Item <span className="text-red-500">*</span>
             </label>
@@ -275,11 +275,11 @@ const ExportModal = ({
               noOptionsText="No storage items found"
             />
             {selectedItem && (
-              <div className="mt-2 p-3 bg-[#1a1a1a] rounded-lg border border-[#343434]">
+              <div className="mt-2 p-3 bg-surface rounded-lg border border-line">
                 <div className="flex items-center gap-2 text-sm">
                   <MdInfo className="text-brand" size={16} />
-                  <span className="text-[#ababab]">
-                    Current stock: <span className="text-[#f5f5f5] font-semibold">
+                  <span className="text-content-muted">
+                    Current stock: <span className="text-content font-semibold">
                       {selectedItem.currentStock} {selectedItem.unit}
                     </span>
                   </span>
@@ -295,10 +295,10 @@ const ExportModal = ({
 
           {/* Quantity */}
           <div>
-            <label className="block text-[#ababab] text-sm mb-2">
+            <label className="block text-content-muted text-sm mb-2">
               Quantity <span className="text-red-500">*</span>
             </label>
-            <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+            <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
               <input
                 type="number"
                 name="quantity"
@@ -312,11 +312,11 @@ const ExportModal = ({
                 placeholder="0"
               />
               {selectedItem && (
-                <span className="text-[#ababab] ml-2">{selectedItem.unit}</span>
+                <span className="text-content-muted ml-2">{selectedItem.unit}</span>
               )}
             </div>
             {selectedItem && formData.quantity > 0 && (
-              <p className="text-[#ababab] text-xs mt-1">
+              <p className="text-content-muted text-xs mt-1">
                 Remaining stock after export: {Math.max(0, (availableStock ?? 0) - formData.quantity)} {selectedItem.unit}
               </p>
             )}
@@ -324,10 +324,10 @@ const ExportModal = ({
 
           {mode !== "create" && (
             <div>
-              <label className="block text-[#ababab] text-sm mb-2">
+              <label className="block text-content-muted text-sm mb-2">
                 Export date <span className="text-red-500">*</span>
               </label>
-              <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+              <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
                 <input
                   type="date"
                   name="exportDate"
@@ -342,7 +342,7 @@ const ExportModal = ({
 
           {/* Reason */}
           <div>
-            <label className="block text-[#ababab] text-sm mb-2">
+            <label className="block text-content-muted text-sm mb-2">
               Reason <span className="text-red-500">*</span>
             </label>
             <div className="space-y-2" role="radiogroup" aria-label="Reason">
@@ -352,7 +352,7 @@ const ExportModal = ({
                   <label
                     key={value}
                     className={`flex items-center gap-3 rounded-lg px-4 py-3 border cursor-pointer ${
-                      selected ? "border-brand bg-[#262626]" : "border-[#343434] bg-[#1f1f1f]"
+                      selected ? "border-brand bg-surface-input" : "border-line bg-surface-raised"
                     }`}
                   >
                     <input
@@ -383,18 +383,18 @@ const ExportModal = ({
           )}
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-4 pt-6 border-t border-[#343434]">
+          <div className="flex items-center justify-end gap-4 pt-6 border-t border-line">
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-2 bg-[#1a1a1a] text-[#f5f5f5] rounded-lg hover:bg-[#343434] transition-colors flex items-center gap-2"
+              className="px-6 py-2 bg-surface text-content rounded-lg hover:bg-line transition-colors flex items-center gap-2"
             >
               <MdCancel /> Cancel
             </button>
             <button
               type="submit"
               disabled={loading || !formData.storageItemId || !formData.quantity || (isToStore && !formData.destinationStore) || (mode !== "create" && !formData.exportDate) || (availableStock !== null && formData.quantity > availableStock)}
-              className="px-6 py-2 bg-brand text-[#f5f5f5] rounded-lg hover:bg-brand-hover transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
+              className="px-6 py-2 bg-brand text-content rounded-lg hover:bg-brand-hover transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
             >
               <MdSave />
               {loading ? "Saving..." : mode === "create" ? "Create Export" : "Update Export"}

@@ -2,9 +2,9 @@ import PropTypes from "prop-types";
 
 const VARIANT_CLASSES = {
   primary:
-    "bg-brand text-[#f5f5f5] hover:bg-brand-hover font-semibold sm:px-4",
+    "bg-brand text-content hover:bg-brand-hover font-semibold sm:px-4",
   secondary:
-    "border border-[#343434] bg-[#1f1f1f] text-[#f5f5f5] hover:bg-[#262626] font-medium",
+    "border border-line bg-surface-raised text-content hover:bg-surface-input font-medium",
 };
 
 const HeaderActionButton = ({
