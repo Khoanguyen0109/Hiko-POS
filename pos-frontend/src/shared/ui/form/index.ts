@@ -51,7 +51,8 @@
  *   must not be checked then. Use `checkField` in a `superRefine`, and convert it in `toPayload`.
  * - `isFooterPinned` keeps the buttons below the scrolling body. For other buttons, pass
  *   `footer={({ submitProps, isBusy }) => ...}` and spread `submitProps` on the submit button.
- * - Until a save from an earlier opening ends, the sheet shows "Saving..." and cannot submit.
+ * - Until a save from an earlier opening ends and its result is loaded, the sheet shows "Saving..."
+ *   and cannot submit. So the page must pass on the refetched record: see `useEditedRecord`.
  * - Render a second sheet next to the first `FormSheet`, not inside it: HTML has no nested forms.
  * - Outside a sheet, wrap the fields in `FormProvider` and a `<form noValidate>`, and provide
  *   styles with `FieldStylesContext`. `useSubmitOnce` keeps a double tap from saving twice.

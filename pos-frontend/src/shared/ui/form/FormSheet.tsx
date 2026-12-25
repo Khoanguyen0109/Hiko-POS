@@ -33,7 +33,8 @@ interface FormSheetProps<Input extends FieldValues, Output> {
   /**
    * The id of the edited record, or null for a new one. If the user closes the sheet during a save
    * and opens the same record again, it still has the old values. So it is locked until the save
-   * ends, and a success closes it. Add a prefix if another form edits the same record.
+   * ends, and a success closes it. A sheet that is opened after the save stays locked until the
+   * saved values are loaded. Add a prefix if another form edits the same record.
    */
   recordKey: string | null;
   /** Gets the parsed values. Return the promise of the request, and handle its errors. */
@@ -95,7 +96,7 @@ export const FormSheet = <Input extends FieldValues, Output>({
   const closeCountRef = useRef(0);
   // Not the state of React Hook Form, which a reset clears while the request is still running.
   const [isSaving, setIsSaving] = useState(false);
-  // True while a save of this record from an earlier opening runs.
+  // True while a save of this record from an earlier opening runs, or its result is loaded.
   const [isLocked, setIsLocked] = useState(false);
   const isBusy = isSubmitting || isSaving || isLocked;
   const onCloseRef = useRef(onClose);

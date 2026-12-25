@@ -2,6 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { setupListeners } from "@reduxjs/toolkit/query";
 import { baseApi } from "./api/baseApi";
 import { cacheResetListener } from "./api/cacheResetListener";
+import { createRefetch } from "./api/refetches";
 import customerSlice from "./slices/customerSlice";
 import cartSlice from "./slices/cartSlice";
 import userSlice from "./slices/userSlice";
@@ -9,6 +10,7 @@ import toppingReducer from "./slices/toppingSlice";
 import storeReducer from "./slices/storeSlice";
 import rewardReducer from "./slices/rewardSlice";
 import "./api/endpoints";
+import { setRefetchAfterSave } from "@/shared/ui/form/openSheets";
 
 const store = configureStore({
   reducer: {
@@ -28,6 +30,7 @@ const store = configureStore({
 });
 
 setupListeners(store.dispatch);
+setRefetchAfterSave(createRefetch(store.dispatch));
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
