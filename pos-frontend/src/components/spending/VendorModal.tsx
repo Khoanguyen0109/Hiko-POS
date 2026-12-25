@@ -84,6 +84,7 @@ const VendorModal = ({
   return (
     <FormSheet
       form={form}
+      recordKey={editedVendor?._id ?? null}
       onSubmit={handleSubmit}
       isOpen={isOpen}
       onClose={onClose}

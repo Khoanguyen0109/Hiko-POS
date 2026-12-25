@@ -149,6 +149,7 @@ const CategoryModal = ({ isOpen, onClose, mode = "create", category = null }: Ca
   return (
     <FormSheet
       form={form}
+      recordKey={editedCategory?._id ?? null}
       onSubmit={handleSubmit}
       isOpen={isOpen}
       onClose={onClose}

@@ -100,6 +100,7 @@ const CampaignForm = ({ campaign, onClose }: CampaignFormProps): ReactElement =>
   return (
     <FormSheet
       form={form}
+      recordKey={campaign?._id ?? null}
       onSubmit={handleSubmit}
       isOpen
       onClose={onClose}

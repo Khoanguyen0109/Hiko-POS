@@ -17,7 +17,7 @@ const ListSheet = (): ReactElement => {
   const form = useZodForm(schema, { defaultValues: { items: [], days: [] } });
   const { fields, append } = useFieldArray({ control: form.control, name: "items" });
   return (
-    <FormSheet form={form} onSubmit={() => undefined} isOpen onClose={() => undefined} title="List">
+    <FormSheet form={form} recordKey={null} onSubmit={() => undefined} isOpen onClose={() => undefined} title="List">
       {fields.map((field, index) => (
         <TextField<FormInput> key={field.id} name={`items.${index}.name`} label="Name" />
       ))}

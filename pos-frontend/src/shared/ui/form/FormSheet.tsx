@@ -7,6 +7,7 @@ import { cn } from "@/shared/lib/cn";
 import { BottomSheet } from "../BottomSheet";
 import { FieldStylesContext } from "./fieldStyles";
 import type { FieldStyles } from "./fieldStyles";
+import { getOpenSheet, registerSheet, runSave } from "./openSheets";
 
 /** What a custom footer needs to submit the form. */
 interface FormFooterState {
@@ -17,8 +18,9 @@ interface FormFooterState {
 }
 
 /**
- * The sheet as it was when the form was submitted. Once the user has closed it, both functions do
- * nothing, so a slow save cannot touch the record that is opened next.
+ * The sheet that shows the submitted record. When the user has closed it, that is the sheet in
+ * which the same record was opened again. Without one, both functions do nothing, so a slow save
+ * cannot touch another record.
  */
 export interface SubmittedSheet {
   close: () => void;
@@ -28,6 +30,12 @@ export interface SubmittedSheet {
 
 interface FormSheetProps<Input extends FieldValues, Output> {
   form: UseFormReturn<Input, unknown, Output>;
+  /**
+   * The id of the edited record, or null for a new one. If the user closes the sheet during a save
+   * and opens the same record again, it still has the old values. So it is locked until the save
+   * ends, and a success closes it. Add a prefix if another form edits the same record.
+   */
+  recordKey: string | null;
   /** Gets the parsed values. Return the promise of the request, and handle its errors. */
   onSubmit: (values: Output, sheet: SubmittedSheet) => Promise<void> | void;
   isOpen: boolean;
@@ -60,6 +68,7 @@ const NO_STYLES: FieldStyles = {};
 /** A form in a `BottomSheet`. Opening it resets the form to its `values` or `defaultValues`. */
 export const FormSheet = <Input extends FieldValues, Output>({
   form,
+  recordKey,
   onSubmit,
   isOpen,
   onClose,
@@ -86,7 +95,14 @@ export const FormSheet = <Input extends FieldValues, Output>({
   const closeCountRef = useRef(0);
   // Not the state of React Hook Form, which a reset clears while the request is still running.
   const [isSaving, setIsSaving] = useState(false);
-  const isBusy = isSubmitting || isSaving;
+  // True while a save of this record from an earlier opening runs.
+  const [isLocked, setIsLocked] = useState(false);
+  const isBusy = isSubmitting || isSaving || isLocked;
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     // `resetOptions` of the form are for new `values` while it is open, so they must not apply here.
@@ -95,6 +111,16 @@ export const FormSheet = <Input extends FieldValues, Output>({
       closeCountRef.current += 1;
     };
   }, [isOpen, reset]);
+
+  // After the reset, which would remove an error.
+  useEffect(() => {
+    if (!isOpen || readOnly || recordKey === null) return undefined;
+    return registerSheet(recordKey, {
+      close: () => onCloseRef.current(),
+      showError: (message) => setError("root", { message }),
+      setIsLocked,
+    });
+  }, [isOpen, readOnly, recordKey, setError]);
 
   const submit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
@@ -105,15 +131,14 @@ export const FormSheet = <Input extends FieldValues, Output>({
     isSavingRef.current = true;
     setIsSaving(true);
     const closeCount = closeCountRef.current;
-    const ifStillOpen = (action: () => void): void => {
-      if (closeCountRef.current === closeCount) action();
-    };
+    const isStillOpen = (): boolean => closeCountRef.current === closeCount;
     const sheet: SubmittedSheet = {
-      close: () => ifStillOpen(onClose),
-      showError: (message) => ifStillOpen(() => setError("root", { message })),
+      close: () => (isStillOpen() ? onClose() : getOpenSheet(recordKey)?.close()),
+      showError: (message) =>
+        isStillOpen() ? setError("root", { message }) : getOpenSheet(recordKey)?.showError(message),
     };
     try {
-      await handleSubmit((values) => onSubmit(values, sheet))(event);
+      await handleSubmit((values) => runSave(recordKey, () => onSubmit(values, sheet)))(event);
     } finally {
       isSavingRef.current = false;
       setIsSaving(false);
@@ -174,7 +199,11 @@ export const FormSheet = <Input extends FieldValues, Output>({
 
           {/* The schema validates, so the browser must not. The fieldset does the layout. */}
           <form id={formId} onSubmit={submit} noValidate className="contents">
-            <fieldset disabled={readOnly} className={cn("min-w-0 space-y-6", className)}>
+            <fieldset
+              disabled={readOnly || isLocked}
+              // Rows that react to a click are not disabled by a fieldset.
+              className={cn("min-w-0 space-y-6", className, isLocked && "pointer-events-none")}
+            >
               {children}
               {isFooterPinned ? null : footerNode}
             </fieldset>

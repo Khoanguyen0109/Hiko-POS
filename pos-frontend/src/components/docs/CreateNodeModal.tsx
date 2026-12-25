@@ -39,6 +39,7 @@ const CreateNodeModal = ({ isOpen, onClose, onSubmit, type, parentTitle }: Creat
   return (
     <FormSheet
       form={form}
+      recordKey={null}
       onSubmit={handleSubmit}
       isOpen={isOpen}
       onClose={onClose}

@@ -76,6 +76,7 @@ const SpendingModal = ({
   return (
     <FormSheet
       form={form}
+      recordKey={editedSpending?._id ?? null}
       onSubmit={handleSubmit}
       isOpen={isOpen}
       onClose={onClose}

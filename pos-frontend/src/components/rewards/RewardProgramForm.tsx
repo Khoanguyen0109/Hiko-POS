@@ -153,6 +153,7 @@ const RewardProgramForm = ({ program, categories, onClose }: RewardProgramFormPr
   return (
     <FormSheet
       form={form}
+      recordKey={program?._id ?? null}
       onSubmit={handleSubmit}
       isOpen
       onClose={onClose}

@@ -184,6 +184,7 @@ const CategoryModal = ({ setIsCategoryModalOpen, editingCategory = null }: Categ
   return (
     <FormSheet
       form={form}
+      recordKey={editingCategory?._id ?? null}
       onSubmit={handleSubmit}
       isOpen
       onClose={() => setIsCategoryModalOpen(false)}

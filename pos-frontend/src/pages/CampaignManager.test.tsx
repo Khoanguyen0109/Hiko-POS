@@ -340,3 +340,19 @@ test("shows why saving failed above the fields", async () => {
   await save();
   expect(screen.getByRole("alert").textContent).toBe("Campaign slug already exists");
 });
+
+test("closes a campaign that was opened again during its save, because it shows the old values", async () => {
+  let finish = (): void => undefined;
+  updateCampaign.mockReturnValue({ unwrap: () => new Promise<void>((resolve) => (finish = resolve)) });
+  openEdit();
+  type("Name", "Spring Spin");
+  await save();
+  fireEvent.click(screen.getAllByRole("button", { name: "Close" })[0]);
+  expect(screen.queryByRole("dialog")).toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: /Edit/ }));
+  expect(controls("Name")[0].value).toBe("Winter Spin");
+  expect(controls("Name")[0].matches(":disabled")).toBe(true);
+  await act(async () => finish());
+  expect(screen.queryByRole("dialog")).toBeNull();
+});

@@ -67,6 +67,7 @@ const TicketModal = ({ isOpen, onClose, ticket, members }: TicketModalProps): Re
   return (
     <FormSheet
       form={form}
+      recordKey={ticket?._id ?? null}
       onSubmit={handleSubmit}
       isOpen={isOpen}
       onClose={onClose}

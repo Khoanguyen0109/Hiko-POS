@@ -103,6 +103,7 @@ const MemberModal = ({ isOpen, onClose, mode, member = null }: MemberModalProps)
   return (
     <FormSheet
       form={form}
+      recordKey={editedMember?._id ?? null}
       onSubmit={handleSubmit}
       isOpen={isOpen}
       onClose={onClose}

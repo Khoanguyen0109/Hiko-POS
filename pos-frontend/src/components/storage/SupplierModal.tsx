@@ -100,6 +100,7 @@ const SupplierModal = ({
   return (
     <FormSheet
       form={form}
+      recordKey={editedSupplier?._id ?? null}
       onSubmit={handleSubmit}
       isOpen={isOpen}
       onClose={onClose}

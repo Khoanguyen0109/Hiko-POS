@@ -11,14 +11,15 @@
  *    - `toPayload(values, mode)`: the request body. Create omits empty fields (`omitEmpty`);
  *      update sends them in the form with which the endpoint clears a field.
  * 2. The component calls `useZodForm(schema, { values: toFormValues(record) })` and renders a
- *    `FormSheet` with fields. A change in `values` replaces what the user typed, so for a record
+ *    `FormSheet` with fields and the id of the record as `recordKey`. A change in `values` replaces what the user typed, so for a record
  *    that can refetch while the form is open, add `resetOptions: { keepDirtyValues: true }`.
  *    Opening the sheet always starts from the saved values. Close it between two records, or
  *    give the form component the record's id as `key`; otherwise the typed text moves along.
  * 3. `onSubmit={async (values, sheet) => ...}` sends `toPayload(values, mode)`. It ends with
  *    `sheet.close()`, or reports a failure with `useNotify` and `sheet.showError(message)`. Do not
  *    call `onClose` or `form.setError("root")` there: the user can close the sheet during a save
- *    and open another record, and only the functions of `sheet` leave that one alone.
+ *    and open another record, and only the functions of `sheet` leave that one alone. If the same
+ *    record is opened again, it is locked until the save ends; then it closes or shows the error.
  *
  * Good to know:
  * - Name the form type to have field names checked: `<TextField<FormInput> name="phone" />`.

@@ -42,6 +42,7 @@ const RenameNodeModal = ({ isOpen, onClose, onSubmit, node }: RenameNodeModalPro
   return (
     <FormSheet
       form={form}
+      recordKey={node._id}
       onSubmit={handleSubmit}
       isOpen={isOpen}
       onClose={onClose}

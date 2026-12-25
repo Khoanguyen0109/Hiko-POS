@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps, ReactElement } from "react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { z } from "zod";
 import {
   CheckboxField,
@@ -49,7 +49,8 @@ const onSubmit = vi.fn<(values: z.output<typeof schema>, sheet: SubmittedSheet) 
 const onClose = vi.fn();
 
 interface ItemSheetProps
-  extends Pick<ComponentProps<typeof FormSheet>, "className" | "footer" | "isFooterPinned" | "children"> {
+  extends Partial<Pick<ComponentProps<typeof FormSheet>, "recordKey">>,
+    Pick<ComponentProps<typeof FormSheet>, "className" | "footer" | "isFooterPinned" | "children"> {
   values?: FormInput;
   isOpen?: boolean;
   readOnly?: boolean;
@@ -63,6 +64,7 @@ const ItemSheet = ({
   readOnly = false,
   options = units,
   keepDirtyValues,
+  recordKey = null,
   children,
   ...sheetProps
 }: ItemSheetProps): ReactElement => {
@@ -70,6 +72,7 @@ const ItemSheet = ({
   return (
     <FormSheet
       form={form}
+      recordKey={recordKey}
       onSubmit={onSubmit}
       isOpen={isOpen}
       onClose={onClose}
@@ -223,7 +226,7 @@ test("the placeholder of a select can only be chosen when the field is optional"
   const UnitSheet = ({ value, required }: { value: string; required: boolean }): ReactElement => {
     const form = useZodForm(z.object({ unit: z.string() }), { values: { unit: value } });
     return (
-      <FormSheet form={form} onSubmit={() => undefined} isOpen onClose={onClose} title="Choose">
+      <FormSheet form={form} recordKey={null} onSubmit={() => undefined} isOpen onClose={onClose} title="Choose">
         <SelectField name="unit" label="Unit" options={units} placeholder="Select a unit" required={required} />
       </FormSheet>
     );
@@ -411,7 +414,7 @@ test("a sheet inside another submits only itself", async () => {
   const InnerSheet = (): ReactElement => {
     const form = useZodForm(z.object({ code: z.string() }), { defaultValues: { code: "A1" } });
     return (
-      <FormSheet form={form} onSubmit={onInnerSubmit} isOpen onClose={() => undefined} title="Inner" submitText="Add">
+      <FormSheet form={form} recordKey={null} onSubmit={onInnerSubmit} isOpen onClose={() => undefined} title="Inner" submitText="Add">
         <TextField name="code" label="Code" />
       </FormSheet>
     );
@@ -427,4 +430,93 @@ test("a sheet inside another submits only itself", async () => {
   expect(onInnerSubmit).toHaveBeenCalledOnce();
   expect(onSubmit).not.toHaveBeenCalled();
   consoleError.mockRestore();
+});
+
+describe.each([
+  ["stays mounted", <ItemSheet key="sheet" isOpen={false} />],
+  ["is removed", null],
+])("a save that ends after closing, in a page where the closed form %s", (_page, closed) => {
+  const sencha = { ...item, name: "Sencha" };
+
+  /** Saves a sheet, closes it and opens the next one. Returns how to end the save. */
+  const saveAndReopen = async (
+    first: ReactElement,
+    next: ReactElement
+  ): Promise<{ succeed: () => Promise<void>; fail: () => Promise<void> }> => {
+    let resolve = (): void => undefined;
+    let reject = (): void => undefined;
+    onSubmit.mockImplementationOnce(async (_values, sheet) => {
+      try {
+        await new Promise<void>((onSuccess, onFailure) => {
+          resolve = onSuccess;
+          reject = onFailure;
+        });
+        sheet.close();
+      } catch {
+        sheet.showError("Server is down");
+      }
+    });
+    const { rerender } = render(<div>{first}</div>);
+    await save();
+    rerender(<div>{closed}</div>);
+    rerender(<div>{next}</div>);
+    return { succeed: () => act(async () => resolve()), fail: () => act(async () => reject()) };
+  };
+
+  test("closes the same record, which could not be edited meanwhile", async () => {
+    const sheet = <ItemSheet key="sheet" recordKey="item-1" />;
+    const { succeed } = await saveAndReopen(sheet, sheet);
+    expect(field("Name").matches(":disabled")).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Saving..." }).disabled).toBe(true);
+    expect(onClose).not.toHaveBeenCalled();
+    await succeed();
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  test("shows a failure on the same record, which can then be edited", async () => {
+    const sheet = <ItemSheet key="sheet" recordKey="item-1" />;
+    const { fail } = await saveAndReopen(sheet, sheet);
+    await fail();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toBe("Server is down");
+    expect(field("Name").matches(":disabled")).toBe(false);
+    await save();
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+  });
+
+  test.each([
+    ["another record", "item-1", "item-2"],
+    ["a new record after an edit", "item-1", null],
+    ["a new record after a create", null, null],
+  ])("leaves %s alone", async (_name, firstKey, nextKey) => {
+    for (const result of ["succeed", "fail"] as const) {
+      const reopened = await saveAndReopen(
+        <ItemSheet key="sheet" recordKey={firstKey} />,
+        <ItemSheet key="sheet" recordKey={nextKey} values={sencha} />
+      );
+      expect(field("Name").matches(":disabled")).toBe(false);
+      type("Name", "Typed");
+      await reopened[result]();
+      expect(onClose).not.toHaveBeenCalled();
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(field("Name").value).toBe("Typed");
+      cleanup();
+    }
+  });
+
+  test("does not lock a record that is only viewed", async () => {
+    const { succeed } = await saveAndReopen(
+      <ItemSheet key="sheet" recordKey="item-1" />,
+      <ItemSheet key="sheet" recordKey="item-1" readOnly />
+    );
+    await succeed();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
+test("fields stay enabled while the sheet that saves is open", async () => {
+  onSubmit.mockReturnValueOnce(new Promise(() => undefined));
+  render(<ItemSheet recordKey="item-9" />);
+  await save();
+  expect(field("Name").matches(":disabled")).toBe(false);
 });

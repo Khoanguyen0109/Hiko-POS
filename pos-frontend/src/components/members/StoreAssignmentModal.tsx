@@ -161,6 +161,7 @@ const StoreAssignmentModal = ({ isOpen, onClose, member }: StoreAssignmentModalP
   return (
     <FormSheet
       form={form}
+      recordKey={`stores:${member._id}`}
       onSubmit={handleSubmit}
       isOpen={isOpen}
       onClose={onClose}

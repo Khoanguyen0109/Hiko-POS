@@ -98,6 +98,7 @@ const ShiftTemplateModal = ({ isOpen, onClose, mode, template = null }: ShiftTem
   return (
     <FormSheet
       form={form}
+      recordKey={editedTemplate?._id ?? null}
       onSubmit={handleSubmit}
       isOpen={isOpen}
       onClose={onClose}

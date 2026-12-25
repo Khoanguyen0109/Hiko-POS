@@ -148,13 +148,13 @@ test("a save that fails after closing does not touch the next supplier", async (
         fail = () => reject({ status: 400, data: { message: "Supplier with this code already exists" } });
       }),
   });
-  const sheet = (isOpen: boolean, name: string): ReactElement => (
-    <SupplierModal isOpen={isOpen} mode="edit" supplier={{ ...supplier, name }} onClose={onClose} />
+  const sheet = (isOpen: boolean, _id: string): ReactElement => (
+    <SupplierModal isOpen={isOpen} mode="edit" supplier={{ ...supplier, _id }} onClose={onClose} />
   );
-  const { rerender } = render(sheet(true, "Matcha supplier"));
+  const { rerender } = render(sheet(true, "supplier-1"));
   await save("Update Supplier");
-  rerender(sheet(false, "Matcha supplier"));
-  rerender(sheet(true, "Tea supplier"));
+  rerender(sheet(false, "supplier-1"));
+  rerender(sheet(true, "supplier-2"));
   await act(async () => fail());
 
   expect(enqueueSnackbar).toHaveBeenCalledExactlyOnceWith("Supplier with this code already exists", { variant: "error" });
