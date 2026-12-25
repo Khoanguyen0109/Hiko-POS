@@ -4,8 +4,6 @@ import PromotionForm from '../components/promotion/PromotionForm';
 import PromotionAnalytics from '../components/promotion/PromotionAnalytics';
 import {
   useGetPromotionsQuery,
-  useAddPromotionMutation,
-  useUpdatePromotionMutation,
   useDeletePromotionMutation,
   useTogglePromotionStatusMutation,
 } from '../redux/api/endpoints';
@@ -41,29 +39,8 @@ const PromotionManager = () => {
   const { data: promotionsResult, isLoading: loading } = useGetPromotionsQuery(filters);
   const promotions = unwrapList(promotionsResult);
   const pagination = promotionsResult?.pagination ?? {};
-  const [addPromotion] = useAddPromotionMutation();
-  const [updatePromotion] = useUpdatePromotionMutation();
   const [deletePromotion] = useDeletePromotionMutation();
   const [togglePromotionStatus] = useTogglePromotionStatusMutation();
-
-  const handlePromotionSubmit = async (promotionData) => {
-    try {
-      if (editingPromotion) {
-        await updatePromotion({ 
-          promotionId: editingPromotion._id, 
-          ...promotionData 
-        }).unwrap();
-        notify.success('Promotion updated successfully!');
-      } else {
-        await addPromotion(promotionData).unwrap();
-        notify.success('Promotion created successfully!');
-      }
-      setShowForm(false);
-      setEditingPromotion(null);
-    } catch (err) {
-      notify.error(err, 'Failed to save promotion');
-    }
-  };
 
   const handleDeletePromotion = async (promotionId) => {
     const confirmed = await confirm({
@@ -296,7 +273,6 @@ const PromotionManager = () => {
         {showForm && (
           <PromotionForm
             promotion={editingPromotion}
-            onSubmit={handlePromotionSubmit}
             onClose={() => {
               setShowForm(false);
               setEditingPromotion(null);

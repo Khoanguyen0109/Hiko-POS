@@ -5,11 +5,11 @@ export type { DiscountType, PromotionScope, PromotionType, Weekday };
 
 export interface PromotionConditions {
   minOrderAmount: number;
-  maxOrderAmount?: number;
+  maxOrderAmount?: number | null;
   timeSlots: { start?: string; end?: string }[];
   daysOfWeek: Weekday[];
-  usageLimit?: number;
-  perCustomerLimit?: number;
+  usageLimit?: number | null;
+  perCustomerLimit?: number | null;
 }
 
 /** Promotion as returned by the list endpoint, with dishes, categories and toppings populated. */
@@ -20,7 +20,8 @@ export interface Promotion {
   description?: string;
   code?: string;
   type: PromotionType;
-  discount: { percentage?: number; fixedAmount?: number; uniformPrice?: number };
+  /** An update stores null for an amount that was cleared. Amounts of other types can be left from earlier. */
+  discount?: { percentage?: number | null; fixedAmount?: number | null; uniformPrice?: number | null };
   /** Required for happy hour. */
   discountType?: DiscountType;
   applicableItems: PromotionScope;
