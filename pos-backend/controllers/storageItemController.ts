@@ -22,7 +22,10 @@ function validatePackageContent(
     contentQuantity?: number,
     contentUnit?: string
 ): string | null {
-    const hasContentQuantity = contentQuantity !== undefined && contentQuantity !== null;
+    const isPackaging = PACKAGING_UNITS.includes(unit as typeof PACKAGING_UNITS[number]);
+    // An item that is not counted in packages is stored with a content of 0.
+    const hasContentQuantity = contentQuantity !== undefined && contentQuantity !== null
+        && (isPackaging || contentQuantity !== 0);
     const hasContentUnit = contentUnit !== undefined && contentUnit !== null && contentUnit !== "";
 
     if (hasContentQuantity || hasContentUnit) {
@@ -35,7 +38,7 @@ function validatePackageContent(
         }
     }
 
-    if (PACKAGING_UNITS.includes(unit as typeof PACKAGING_UNITS[number]) && !hasContentQuantity) {
+    if (isPackaging && !hasContentQuantity) {
         return "Packaging units (box, pack, bag) require content quantity and content unit (e.g. 1 box = 1000 ml)";
     }
 
