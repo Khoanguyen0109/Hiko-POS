@@ -58,7 +58,7 @@ const Members = () => {
 
     let filtered = members.filter(member =>
       member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      member.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      member.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       member.phone.includes(searchTerm) ||
       member.role.toLowerCase().includes(searchTerm.toLowerCase())
     );
