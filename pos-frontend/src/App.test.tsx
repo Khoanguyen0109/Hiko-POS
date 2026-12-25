@@ -1,0 +1,308 @@
+// @vitest-environment jsdom
+import { configureStore } from "@reduxjs/toolkit";
+import type { EnhancedStore } from "@reduxjs/toolkit";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { Provider } from "react-redux";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { USER_ROLE } from "@/constants/roles";
+import type { UserRole } from "@/constants/roles";
+import { V2UiProvider } from "@/context/V2UiProvider";
+import { getUserData } from "@/https";
+import cartReducer from "@/redux/slices/cartSlice";
+import storeReducer, { setActiveStore } from "@/redux/slices/storeSlice";
+import userReducer, { setUser } from "@/redux/slices/userSlice";
+import { V2_UI_STORAGE_KEY } from "@/utils/featureFlags";
+import App from "./App";
+
+const { page } = vi.hoisted(() => ({
+  page: (name: string) => ({ default: (): ReactElement => <main data-testid="page">{name}</main> }),
+}));
+
+vi.mock("@/https", () => ({ login: vi.fn(), register: vi.fn(), logout: vi.fn(), getUserData: vi.fn() }));
+vi.mock("@/components/shared/Header", () => ({ default: () => <header data-testid="header" /> }));
+vi.mock("@/components/shared/Sidebar", () => ({ default: () => <aside data-testid="sidebar" /> }));
+vi.mock("@/components/v2/BottomNav", () => ({ default: () => <nav data-testid="bottom-nav" /> }));
+vi.mock("@/components/copilot/Copilot", () => ({ default: () => <div data-testid="copilot" /> }));
+
+vi.mock("@/pages/AccountSettings", () => page("AccountSettings"));
+vi.mock("@/pages/Auth", () => page("Auth"));
+vi.mock("@/pages/CampaignManager", () => page("CampaignManager"));
+vi.mock("@/pages/Categories", () => page("Categories"));
+vi.mock("@/pages/Customers", () => page("Customers"));
+vi.mock("@/pages/Dashboard", () => page("Dashboard"));
+vi.mock("@/pages/dishes", () => page("Dishes"));
+vi.mock("@/pages/Docs", () => page("Docs"));
+vi.mock("@/pages/FeatureToggles", () => page("FeatureToggles"));
+vi.mock("@/pages/Home", () => page("Home"));
+vi.mock("@/pages/Members", () => page("Members"));
+vi.mock("@/pages/Menu", () => page("Menu"));
+vi.mock("@/pages/MenuOrder", () => page("MenuOrder"));
+vi.mock("@/pages/NotFound", () => page("NotFound"));
+vi.mock("@/pages/OrderDetail", () => page("OrderDetail"));
+vi.mock("@/pages/Orders", () => page("Orders"));
+vi.mock("@/pages/PromotionManager", () => page("PromotionManager"));
+vi.mock("@/pages/Recipes", () => page("Recipes"));
+vi.mock("@/pages/RedeemReward", () => page("RedeemReward"));
+vi.mock("@/pages/RewardPrograms", () => page("RewardPrograms"));
+vi.mock("@/pages/SelectStore", () => page("SelectStore"));
+vi.mock("@/pages/ShiftCheckout", () => page("ShiftCheckout"));
+vi.mock("@/pages/ShiftTemplates", () => page("ShiftTemplates"));
+vi.mock("@/pages/SpendingManager", () => page("SpendingManager"));
+vi.mock("@/pages/Storage", () => page("Storage"));
+vi.mock("@/pages/StorageItems", () => page("StorageItems"));
+vi.mock("@/pages/StorageOverview", () => page("StorageOverview"));
+vi.mock("@/pages/Stores", () => page("Stores"));
+vi.mock("@/pages/Suppliers", () => page("Suppliers"));
+vi.mock("@/pages/Tables", () => page("Tables"));
+vi.mock("@/pages/Tickets", () => page("Tickets"));
+vi.mock("@/pages/Toppings", () => page("Toppings"));
+vi.mock("@/pages/Training", () => page("Training"));
+vi.mock("@/pages/WeeklySchedule", () => page("WeeklySchedule"));
+
+const STAFF_PAGES = [
+  ["/", "Home"],
+  ["/orders", "Orders"],
+  ["/orders/o1", "OrderDetail"],
+  ["/tables", "Tables"],
+  ["/menu", "Menu"],
+  ["/menu-order", "MenuOrder"],
+  ["/account-settings", "AccountSettings"],
+  ["/spending", "SpendingManager"],
+  ["/shift-checkout", "ShiftCheckout"],
+  ["/redeem-reward", "RedeemReward"],
+  ["/schedules", "WeeklySchedule"],
+  ["/storage", "Storage"],
+  ["/tickets", "Tickets"],
+  ["/docs", "Docs"],
+  ["/docs/d1", "Docs"],
+  ["/feature-toggles", "FeatureToggles"],
+  ["/training", "Training"],
+] as const;
+
+const MANAGER_PAGES = [
+  ["/dashboard", "Dashboard"],
+  ["/dishes", "Dishes"],
+  ["/recipes", "Recipes"],
+  ["/categories", "Categories"],
+  ["/toppings", "Toppings"],
+  ["/promotions", "PromotionManager"],
+  ["/campaigns", "CampaignManager"],
+  ["/shift-templates", "ShiftTemplates"],
+  ["/storage/overview", "StorageOverview"],
+  ["/storage/items", "StorageItems"],
+  ["/storage/suppliers", "Suppliers"],
+  ["/reward-programs", "RewardPrograms"],
+  ["/customers", "Customers"],
+] as const;
+
+const ADMIN_PAGES = [
+  ["/members", "Members"],
+  ["/stores", "Stores"],
+] as const;
+
+const STORE_ONE = { _id: "s1", name: "One" };
+const STORE_TWO = { _id: "s2", name: "Two" };
+
+let store: EnhancedStore;
+
+const profile = (role: UserRole): object => ({ _id: "u1", name: "Lan", phone: "0900000001", email: "", role });
+
+/** Saves a session, as an earlier login did, and lets the server confirm it. */
+const signIn = (role: UserRole, stores: object[] = [STORE_ONE]): void => {
+  localStorage.setItem("user", JSON.stringify(profile(role)));
+  vi.mocked(getUserData).mockResolvedValue({
+    data: { success: true, data: { ...profile(role), stores } },
+  } as Awaited<ReturnType<typeof getUserData>>);
+};
+
+const open = async (path: string): Promise<void> => {
+  window.history.replaceState(null, "", path);
+  store = configureStore({ reducer: { user: userReducer, store: storeReducer, cart: cartReducer } });
+  render(
+    <Provider store={store}>
+      <V2UiProvider>
+        <App />
+      </V2UiProvider>
+    </Provider>
+  );
+  await screen.findByTestId("page");
+};
+
+const shown = (): [path: string, page: string | null] => [
+  window.location.pathname,
+  screen.getByTestId("page").textContent,
+];
+
+const expectShown = (path: string, name: string): Promise<void> =>
+  waitFor(() => expect(shown()).toEqual([path, name]));
+
+beforeEach(() => {
+  vi.mocked(getUserData).mockReset();
+});
+
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
+
+describe("signed out", () => {
+  test.each([...STAFF_PAGES, ...MANAGER_PAGES, ...ADMIN_PAGES, ["/select-store", "SelectStore"] as const])(
+    "%s leads to the login page",
+    async (path) => {
+      await open(path);
+      await expectShown("/auth", "Auth");
+      expect(getUserData).not.toHaveBeenCalled();
+    }
+  );
+
+  test("the login page has no header, sidebar, bottom navigation or copilot", async () => {
+    await open("/auth");
+    expect(shown()).toEqual(["/auth", "Auth"]);
+    for (const part of ["header", "sidebar", "bottom-nav", "copilot"]) {
+      expect(screen.queryByTestId(part)).toBeNull();
+    }
+  });
+
+  test("an unknown path shows the not found page with a header", async () => {
+    await open("/nowhere");
+    expect(shown()).toEqual(["/nowhere", "NotFound"]);
+    expect(screen.queryByTestId("header")).not.toBeNull();
+  });
+
+  test("signing in leaves the login page for the home page", async () => {
+    await open("/auth");
+    act(() => {
+      store.dispatch(setUser(profile(USER_ROLE.USER) as Parameters<typeof setUser>[0]));
+    });
+    await expectShown("/", "Home");
+  });
+});
+
+describe("staff", () => {
+  beforeEach(() => signIn(USER_ROLE.USER));
+
+  test.each(STAFF_PAGES)("%s shows %s", async (path, name) => {
+    await open(path);
+    await expectShown(path, name);
+  });
+
+  test.each([...MANAGER_PAGES, ...ADMIN_PAGES])("%s leads to the home page", async (path) => {
+    await open(path);
+    await expectShown("/", "Home");
+  });
+});
+
+describe("store manager", () => {
+  beforeEach(() => signIn(USER_ROLE.STORE_MANAGER));
+
+  test.each([...STAFF_PAGES, ...MANAGER_PAGES])("%s shows %s", async (path, name) => {
+    await open(path);
+    await expectShown(path, name);
+  });
+
+  test.each(ADMIN_PAGES)("%s leads to the home page", async (path) => {
+    await open(path);
+    await expectShown("/", "Home");
+  });
+});
+
+describe("admin", () => {
+  beforeEach(() => signIn(USER_ROLE.ADMIN));
+
+  test.each([...STAFF_PAGES, ...MANAGER_PAGES, ...ADMIN_PAGES])("%s shows %s", async (path, name) => {
+    await open(path);
+    await expectShown(path, name);
+  });
+});
+
+describe("signed in", () => {
+  test("the login page leads to the home page", async () => {
+    signIn(USER_ROLE.USER);
+    await open("/auth");
+    await expectShown("/", "Home");
+  });
+
+  test("an unknown path shows the not found page inside the layout", async () => {
+    signIn(USER_ROLE.USER);
+    await open("/nowhere");
+    expect(shown()).toEqual(["/nowhere", "NotFound"]);
+    for (const part of ["header", "sidebar", "bottom-nav", "copilot"]) {
+      expect(screen.queryByTestId(part)).not.toBeNull();
+    }
+  });
+
+  test("the store selection has no header", async () => {
+    signIn(USER_ROLE.USER);
+    await open("/select-store");
+    expect(shown()).toEqual(["/select-store", "SelectStore"]);
+    expect(screen.queryByTestId("header")).toBeNull();
+    expect(screen.queryByTestId("sidebar")).not.toBeNull();
+  });
+
+  test("the old UI has no bottom navigation", async () => {
+    localStorage.setItem(V2_UI_STORAGE_KEY, "false");
+    signIn(USER_ROLE.USER);
+    await open("/orders");
+    expect(screen.queryByTestId("header")).not.toBeNull();
+    expect(screen.queryByTestId("bottom-nav")).toBeNull();
+  });
+});
+
+describe("the active store", () => {
+  const activeStoreId = (): string | undefined =>
+    (store.getState() as { store: { activeStore: { _id: string } | null } }).store.activeStore?._id;
+
+  test("without one, the user chooses first", async () => {
+    signIn(USER_ROLE.ADMIN, [STORE_ONE, STORE_TWO]);
+    await open("/members");
+    await expectShown("/select-store", "SelectStore");
+  });
+
+  test("a user without any store gets in", async () => {
+    signIn(USER_ROLE.ADMIN, []);
+    await open("/members");
+    await expectShown("/members", "Members");
+  });
+
+  test("the saved one is restored with the data of the server", async () => {
+    localStorage.setItem("activeStore", JSON.stringify({ _id: "s2", name: "Old name" }));
+    signIn(USER_ROLE.USER, [STORE_ONE, STORE_TWO]);
+    await open("/orders");
+    await expectShown("/orders", "Orders");
+    expect(JSON.parse(localStorage.getItem("activeStore") ?? "")).toEqual(STORE_TWO);
+  });
+
+  test("the only store is chosen, also instead of a saved one that the user lost", async () => {
+    signIn(USER_ROLE.USER, [STORE_ONE]);
+    await open("/orders");
+    expect(activeStoreId()).toBe("s1");
+    cleanup();
+
+    localStorage.setItem("activeStore", JSON.stringify(STORE_TWO));
+    await open("/orders");
+    expect(activeStoreId()).toBe("s1");
+  });
+
+  test("leaving the store leads to the selection", async () => {
+    signIn(USER_ROLE.USER, [STORE_ONE, STORE_TWO]);
+    localStorage.setItem("activeStore", JSON.stringify(STORE_ONE));
+    await open("/orders");
+    act(() => {
+      store.dispatch(setActiveStore(null));
+    });
+    await expectShown("/select-store", "SelectStore");
+  });
+});
+
+test("a session that the server refuses is removed", async () => {
+  signIn(USER_ROLE.ADMIN);
+  localStorage.setItem("accessToken", "token-1");
+  vi.mocked(getUserData).mockRejectedValue(new Error("Unauthorized"));
+
+  await open("/orders");
+
+  await expectShown("/auth", "Auth");
+  expect(localStorage.getItem("user")).toBeNull();
+  expect(localStorage.getItem("accessToken")).toBeNull();
+});
