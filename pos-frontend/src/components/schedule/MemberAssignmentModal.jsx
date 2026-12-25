@@ -11,7 +11,7 @@ import {
   useCreateScheduleMutation,
 } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
-import { getLocalDateString, getWeekNumber, isShiftOver } from "../../utils/dateUtils";
+import { getLocalDateString, getWeekInfo, isShiftOver } from "../../utils/dateUtils";
 
 const MemberCard = memo(function MemberCard({
   member,
@@ -246,13 +246,13 @@ const MemberAssignmentModal = ({ isOpen, onClose, schedule, shiftTemplate, store
           storeId: targetStore?._id,
         }).unwrap();
       } else {
-        const scheduleDate = new Date(schedule.date);
+        const weekInfo = getWeekInfo(new Date(schedule.date));
         await createSchedule({
           date: getLocalDateString(schedule.date),
           shiftTemplateId: typeof shiftTemplate === "object" ? shiftTemplate._id : shiftTemplate,
           memberIds: selectedMembers,
-          year: schedule.year || scheduleDate.getFullYear(),
-          weekNumber: schedule.weekNumber || getWeekNumber(scheduleDate),
+          year: schedule.year || weekInfo.year,
+          weekNumber: schedule.weekNumber || weekInfo.week,
           storeId: targetStore?._id,
         }).unwrap();
       }

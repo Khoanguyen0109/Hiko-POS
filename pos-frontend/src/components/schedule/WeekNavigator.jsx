@@ -1,34 +1,18 @@
 import PropTypes from "prop-types";
 import { MdChevronLeft, MdChevronRight, MdToday } from "react-icons/md";
-import { getWeekRangeString, getCurrentWeekInfo } from "../../utils/dateUtils";
+import { getWeekRangeString, getCurrentWeekInfo, navigateWeek } from "../../utils/dateUtils";
 
 const WeekNavigator = ({ year, week, onWeekChange }) => {
   const { year: currentYear, week: currentWeek } = getCurrentWeekInfo();
   const isCurrentWeek = year === currentYear && week === currentWeek;
 
-  const handlePrevious = () => {
-    let newWeek = week - 1;
-    let newYear = year;
-    
-    if (newWeek < 1) {
-      newWeek = 52;
-      newYear = year - 1;
-    }
-    
-    onWeekChange(newYear, newWeek);
+  const handleNavigate = (direction) => {
+    const target = navigateWeek(year, week, direction);
+    onWeekChange(target.year, target.week);
   };
 
-  const handleNext = () => {
-    let newWeek = week + 1;
-    let newYear = year;
-    
-    if (newWeek > 52) {
-      newWeek = 1;
-      newYear = year + 1;
-    }
-    
-    onWeekChange(newYear, newWeek);
-  };
+  const handlePrevious = () => handleNavigate(-1);
+  const handleNext = () => handleNavigate(1);
 
   const handleToday = () => {
     onWeekChange(currentYear, currentWeek);

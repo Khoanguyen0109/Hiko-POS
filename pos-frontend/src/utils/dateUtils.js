@@ -10,6 +10,14 @@ export const getWeekNumber = (date = new Date()) => {
     return weekNumber;
 };
 
+// ISO week number with its ISO week year (Jan 1 can belong to the previous year)
+export const getWeekInfo = (date = new Date()) => {
+    const thursday = new Date(date);
+    thursday.setHours(0, 0, 0, 0);
+    thursday.setDate(thursday.getDate() + 4 - (thursday.getDay() || 7));
+    return { year: thursday.getFullYear(), week: getWeekNumber(date) };
+};
+
 // Get dates in a week (Monday to Sunday) - ISO 8601 week
 // Returns dates in LOCAL timezone (Vietnam) for correct display
 export const getWeekDates = (year, weekNumber) => {
@@ -133,29 +141,14 @@ export const isShiftOver = (date, endTime) => {
     return nowMinutes >= endMinutes;
 };
 
-// Get current year and week
-export const getCurrentWeekInfo = () => {
-    const now = new Date();
-    return {
-        year: now.getFullYear(),
-        week: getWeekNumber(now)
-    };
-};
+// Get current ISO year and week
+export const getCurrentWeekInfo = () => getWeekInfo(new Date());
 
 // Navigate to next/previous week
 export const navigateWeek = (year, week, direction) => {
-    let newYear = year;
-    let newWeek = week + direction;
-    
-    if (newWeek < 1) {
-        newYear--;
-        newWeek = 52; // Approximate, actual last week of year can be 52 or 53
-    } else if (newWeek > 52) {
-        newYear++;
-        newWeek = 1;
-    }
-    
-    return { year: newYear, week: newWeek };
+    const monday = new Date(getWeekDates(year, week)[0]);
+    monday.setDate(monday.getDate() + direction * 7);
+    return getWeekInfo(monday);
 };
 
 // Get day name from date
