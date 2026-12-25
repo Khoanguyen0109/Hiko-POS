@@ -153,10 +153,12 @@ const RecipeEditorSheet = ({ isOpen, onClose, kind, record: givenRecord }: Recip
   const [source, setSource] = useState<FormSource>({ record, recipe });
   const schema = useMemo(() => createRecipeSchema(source.recipe), [source.recipe]);
   const form = useZodForm(schema, { values: toFormValues(source.recipe, source.record) });
+  // Read in every render: React Hook Form keeps it up to date only after it was read once.
+  const { isDirty } = form.formState;
   const isOtherRecord = source.record?._id !== record?._id;
   const isChanged = source.record !== record || source.recipe !== recipe;
   // A recipe that changes on the server does not replace what the user typed.
-  if (isOtherRecord || (isChanged && status === "ready" && !form.formState.isDirty)) setSource({ record, recipe });
+  if (isOtherRecord || (isChanged && status === "ready" && !isDirty)) setSource({ record, recipe });
   const hasSizes = useWatch({ control: form.control, name: "hasSizes" });
 
   // Not the state of the form, which a reset clears.

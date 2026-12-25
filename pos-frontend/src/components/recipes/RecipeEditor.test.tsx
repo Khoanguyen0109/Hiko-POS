@@ -596,6 +596,19 @@ test("takes over a recipe that changes on the server, but not once the user has 
   );
 });
 
+test("keeps what is typed in a new recipe when another one was made elsewhere", async () => {
+  const { rerender } = render(editor("dish", latte));
+  setLine(0, "straw", "4");
+  setValue(fieldOf("Notes"), "Mine");
+  recipes.latte = loaded({ ingredients: [storedLine(matcha, 9, "kg")], notes: "Theirs" });
+  rerender(editor("dish", latte));
+  expect([quantityInput(0).value, fieldOf("Notes").value]).toEqual(["4", "Mine"]);
+  await save();
+  expect(saveDish).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ ingredients: [line("straw", 4, "piece")], notes: "Mine" })
+  );
+});
+
 const refetching = (result: object): object => ({ ...result, isFetching: true, isSuccess: false, isError: false });
 
 test.each([
