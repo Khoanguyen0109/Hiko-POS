@@ -9,8 +9,6 @@ import CampaignList from "../components/campaign/CampaignList";
 import CampaignForm from "../components/campaign/CampaignForm";
 import {
   useGetCampaignsQuery,
-  useAddCampaignMutation,
-  useUpdateCampaignMutation,
   useDeactivateCampaignMutation,
 } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
@@ -24,8 +22,6 @@ const CampaignManager = () => {
 
   const { data: campaignsResult, isLoading: loading } = useGetCampaignsQuery();
   const campaigns = unwrapList(campaignsResult);
-  const [addCampaign] = useAddCampaignMutation();
-  const [updateCampaign] = useUpdateCampaignMutation();
   const [deactivateCampaign] = useDeactivateCampaignMutation();
 
   const [showForm, setShowForm] = useState(false);
@@ -57,25 +53,6 @@ const CampaignManager = () => {
     },
     { active: 0, inactive: 0 }
   );
-
-  const handleSubmit = async (campaignData) => {
-    try {
-      if (editingCampaign) {
-        await updateCampaign({
-          campaignId: editingCampaign._id,
-          ...campaignData,
-        }).unwrap();
-        notify.success("Campaign updated successfully!");
-      } else {
-        await addCampaign(campaignData).unwrap();
-        notify.success("Campaign created successfully!");
-      }
-      setShowForm(false);
-      setEditingCampaign(null);
-    } catch (err) {
-      notify.error(err, "Failed to save campaign");
-    }
-  };
 
   const handleEdit = (campaign) => {
     setEditingCampaign(campaign);
@@ -238,7 +215,6 @@ const CampaignManager = () => {
         {showForm && (
           <CampaignForm
             campaign={editingCampaign}
-            onSubmit={handleSubmit}
             onClose={() => {
               setShowForm(false);
               setEditingCampaign(null);
