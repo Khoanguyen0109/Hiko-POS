@@ -119,7 +119,7 @@ const Header = () => {
               {/* User Info Header */}
               <div className="px-4 py-3 border-b border-line">
                 <p className="text-content font-medium text-sm">Signed in as</p>
-                <p className="text-content-muted text-xs">{userData.email || "user@example.com"}</p>
+                <p className="text-content-muted text-xs">{userData.email || userData.phone}</p>
               </div>
 
               {/* Menu Items */}

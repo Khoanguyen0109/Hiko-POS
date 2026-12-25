@@ -34,3 +34,13 @@ test("searches by email when a member has none", () => {
   expect(screen.getByRole("heading", { name: "Minh" })).toBeTruthy();
   expect(screen.queryByRole("heading", { name: "Lan" })).toBeNull();
 });
+
+test("shows no email row for a member without an email", () => {
+  render(<Members />);
+  // The rows are email, phone and salary.
+  const rowsAround = (phone: string): number | undefined =>
+    screen.getByText(phone).parentElement?.parentElement?.childElementCount;
+  expect(rowsAround("0900000001")).toBe(2);
+  expect(rowsAround("0900000002")).toBe(3);
+  expect(screen.getByText("minh@example.com")).toBeTruthy();
+});

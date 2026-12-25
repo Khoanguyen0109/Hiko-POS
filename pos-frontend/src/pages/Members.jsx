@@ -393,10 +393,12 @@ const MemberCard = ({ member, onEdit, onDelete, onToggleActive, onManageStores, 
         </div>
 
         <div className="space-y-2">
-          <div className="flex items-center gap-3 text-content-muted">
-            <FaEnvelope size={14} />
-            <span className="text-sm">{member.email}</span>
-          </div>
+          {member.email ? (
+            <div className="flex items-center gap-3 text-content-muted">
+              <FaEnvelope size={14} />
+              <span className="text-sm">{member.email}</span>
+            </div>
+          ) : null}
           <div className="flex items-center gap-3 text-content-muted">
             <FaPhone size={14} />
             <span className="text-sm">{member.phone}</span>
