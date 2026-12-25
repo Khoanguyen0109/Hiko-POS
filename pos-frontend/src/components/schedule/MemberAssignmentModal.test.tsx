@@ -109,6 +109,7 @@ test("can remove everyone", async () => {
 });
 
 test("plans a new shift in the store of the grid", async () => {
+  createSchedule.mockReturnValue({ unwrap: () => Promise.resolve({ _id: "p2", assignedMembers: [{ member: "m3" }] }) });
   // Already December 28 in Vietnam.
   await open({
     schedule: { date: "2026-12-27T18:00:00.000Z", assignedMembers: [] } as never,

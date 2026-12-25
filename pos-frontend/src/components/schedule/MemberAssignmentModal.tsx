@@ -22,6 +22,8 @@ import { MemberCard } from "./MemberCard";
 import { hasSameMembers, memberAssignmentSchema, toFormValues, toNewSchedule } from "./memberAssignmentSchema";
 import type { MemberAssignmentFormValues } from "./memberAssignmentSchema";
 
+const EXISTING_SHIFT_MESSAGE = "This shift already existed. Close it and open it again.";
+
 type Conflicts = Partial<Record<string, ShiftConflict>>;
 
 interface MemberAssignmentModalProps {
@@ -149,7 +151,13 @@ const MemberAssignmentModal = ({
         await batchAssignMembers({ scheduleId: schedule._id, ...values, storeId: targetStore?._id }).unwrap();
       } else {
         const newSchedule = toNewSchedule(values, schedule, shiftTemplate._id);
-        await createSchedule({ ...newSchedule, storeId: targetStore?._id }).unwrap();
+        const created = (await createSchedule({ ...newSchedule, storeId: targetStore?._id }).unwrap()) as PlannedShift;
+        // For a shift that exists by now, the backend returns the stored one and ignores the members.
+        if (!hasSameMembers(toFormValues(created).memberIds, values.memberIds)) {
+          sheet.showError(EXISTING_SHIFT_MESSAGE);
+          notify.error(EXISTING_SHIFT_MESSAGE);
+          return;
+        }
       }
       notify.success("Member assignments updated");
       sheet.close();
