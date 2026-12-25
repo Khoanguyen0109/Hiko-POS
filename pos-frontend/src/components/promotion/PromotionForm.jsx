@@ -7,6 +7,14 @@ import BottomSheet from '../shared/BottomSheet';
 import { formatDateForInputVietnam } from '../../utils/dateUtils';
 import { DISH_SIZE_LABEL } from '@/constants/order';
 import { toOptions } from '@/shared/lib/options';
+import {
+  PROMOTION_TYPE,
+  DISCOUNT_TYPE,
+  DISCOUNT_TYPE_LABEL,
+  PROMOTION_SCOPE,
+  PROMOTION_SCOPE_LABEL,
+  WEEKDAY_LABEL,
+} from '@/constants/promotion';
 
 const DISH_SIZE_OPTIONS = toOptions(DISH_SIZE_LABEL);
 
@@ -28,14 +36,14 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
     name: '',
     description: '',
     code: '',
-    type: 'order_percentage',
+    type: PROMOTION_TYPE.ORDER_PERCENTAGE,
     discount: {
       percentage: '',
       fixedAmount: '',
       uniformPrice: ''
     },
-    discountType: 'percentage', // For Happy Hour promotions
-    applicableItems: 'all_order',
+    discountType: DISCOUNT_TYPE.PERCENTAGE, // For Happy Hour promotions
+    applicableItems: PROMOTION_SCOPE.ALL_ORDER,
     specificDishes: [],
     categories: [],
     freeToppings: [],
@@ -64,14 +72,14 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
         name: promotion.name || '',
         description: promotion.description || '',
         code: promotion.code || '',
-        type: promotion.type || 'order_percentage',
+        type: promotion.type || PROMOTION_TYPE.ORDER_PERCENTAGE,
         discount: {
           percentage: promotion.discount?.percentage || '',
           fixedAmount: promotion.discount?.fixedAmount || '',
           uniformPrice: promotion.discount?.uniformPrice || ''
         },
-        discountType: promotion.discountType || 'percentage',
-        applicableItems: promotion.applicableItems || 'all_order',
+        discountType: promotion.discountType || DISCOUNT_TYPE.PERCENTAGE,
+        applicableItems: promotion.applicableItems || PROMOTION_SCOPE.ALL_ORDER,
         specificDishes: (promotion.specificDishes || []).map(toId).filter(Boolean),
         categories: (promotion.categories || []).map(toId).filter(Boolean),
         freeToppings: (promotion.freeToppings || []).map(toId).filter(Boolean),
@@ -212,24 +220,24 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
     }
 
     // Validate discount based on type
-    if (formData.type === 'happy_hour') {
+    if (formData.type === PROMOTION_TYPE.HAPPY_HOUR) {
       // Validate Happy Hour discount types
       if (!formData.discountType) {
         newErrors.discountType = 'Discount type is required for Happy Hour promotions';
-      } else if (formData.discountType === 'percentage') {
+      } else if (formData.discountType === DISCOUNT_TYPE.PERCENTAGE) {
         if (!formData.discount.percentage || formData.discount.percentage <= 0 || formData.discount.percentage > 100) {
           newErrors['discount.percentage'] = 'Valid percentage (1-100) is required';
         }
-      } else if (formData.discountType === 'fixed_amount') {
+      } else if (formData.discountType === DISCOUNT_TYPE.FIXED_AMOUNT) {
         if (!formData.discount.fixedAmount || formData.discount.fixedAmount <= 0) {
           newErrors['discount.fixedAmount'] = 'Valid fixed amount is required';
         }
-      } else if (formData.discountType === 'uniform_price') {
+      } else if (formData.discountType === DISCOUNT_TYPE.UNIFORM_PRICE) {
         if (!formData.discount.uniformPrice || formData.discount.uniformPrice <= 0) {
           newErrors['discount.uniformPrice'] = 'Valid uniform price is required';
         }
       }
-    } else if (formData.type === 'free_topping') {
+    } else if (formData.type === PROMOTION_TYPE.FREE_TOPPING) {
       if (!formData.freeToppings.length) {
         newErrors.freeToppings = 'At least one topping must be selected';
       }
@@ -262,11 +270,11 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
     }
 
     // Validate specific items selection
-    if (formData.applicableItems === 'specific_dishes' && formData.specificDishes.length === 0) {
+    if (formData.applicableItems === PROMOTION_SCOPE.SPECIFIC_DISHES && formData.specificDishes.length === 0) {
       newErrors.specificDishes = 'At least one dish must be selected';
     }
 
-    if (formData.applicableItems === 'categories' && formData.categories.length === 0) {
+    if (formData.applicableItems === PROMOTION_SCOPE.CATEGORIES && formData.categories.length === 0) {
       newErrors.categories = 'At least one category must be selected';
     }
 
@@ -324,13 +332,13 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
     if (submitData.categories.length === 0) {
       delete submitData.categories;
     }
-    if (submitData.type !== 'free_topping') {
+    if (submitData.type !== PROMOTION_TYPE.FREE_TOPPING) {
       delete submitData.freeToppings;
     }
-    if (submitData.type !== 'free_topping' && submitData.type !== 'happy_hour') {
+    if (submitData.type !== PROMOTION_TYPE.FREE_TOPPING && submitData.type !== PROMOTION_TYPE.HAPPY_HOUR) {
       delete submitData.applicableSizes;
     }
-    if (submitData.type === 'free_topping') {
+    if (submitData.type === PROMOTION_TYPE.FREE_TOPPING) {
       delete submitData.discountType;
       if (!submitData.discount || Object.keys(submitData.discount).length === 0) {
         delete submitData.discount;
@@ -347,22 +355,12 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
   };
 
   const promotionTypes = [
-    { value: 'order_percentage', label: '% Off Entire Order' },
-    { value: 'order_fixed', label: 'Fixed Amount Off Order' },
-    { value: 'item_percentage', label: '% Off Specific Items' },
-    { value: 'item_fixed', label: 'Fixed Amount Off Items' },
-    { value: 'happy_hour', label: 'Happy Hour Discount' },
-    { value: 'free_topping', label: 'Free Topping' }
-  ];
-
-  const discountTypes = [
-    { value: 'percentage', label: 'Percentage Discount' },
-    { value: 'fixed_amount', label: 'Fixed Amount Discount' },
-    { value: 'uniform_price', label: 'Same Price for All Variants' }
-  ];
-
-  const daysOfWeek = [
-    'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'
+    { value: PROMOTION_TYPE.ORDER_PERCENTAGE, label: '% Off Entire Order' },
+    { value: PROMOTION_TYPE.ORDER_FIXED, label: 'Fixed Amount Off Order' },
+    { value: PROMOTION_TYPE.ITEM_PERCENTAGE, label: '% Off Specific Items' },
+    { value: PROMOTION_TYPE.ITEM_FIXED, label: 'Fixed Amount Off Items' },
+    { value: PROMOTION_TYPE.HAPPY_HOUR, label: 'Happy Hour Discount' },
+    { value: PROMOTION_TYPE.FREE_TOPPING, label: 'Free Topping' }
   ];
 
   return (
@@ -422,31 +420,31 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
             />
 
             {/* Happy Hour Discount Type Selection */}
-            {formData.type === 'happy_hour' && (
+            {formData.type === PROMOTION_TYPE.HAPPY_HOUR && (
               <FormSelect
                 label="Discount Type"
                 value={formData.discountType}
                 onChange={(e) => handleInputChange('discountType', e.target.value)}
-                options={discountTypes}
+                options={toOptions(DISCOUNT_TYPE_LABEL)}
                 error={errors.discountType}
                 required
                 placeholder="Select discount type"
               />
             )}
 
-            {formData.type !== 'free_topping' && (
+            {formData.type !== PROMOTION_TYPE.FREE_TOPPING && (
             <div>
               <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
-                {formData.type === 'happy_hour' && formData.discountType === 'uniform_price' 
+                {formData.type === PROMOTION_TYPE.HAPPY_HOUR && formData.discountType === DISCOUNT_TYPE.UNIFORM_PRICE 
                   ? 'Uniform Price *' 
                   : 'Discount Value *'
                 }
               </label>
               
               {/* Happy Hour Discount Inputs */}
-              {formData.type === 'happy_hour' ? (
+              {formData.type === PROMOTION_TYPE.HAPPY_HOUR ? (
                 <>
-                  {formData.discountType === 'percentage' && (
+                  {formData.discountType === DISCOUNT_TYPE.PERCENTAGE && (
                     <div className="relative">
                       <input
                         type="number"
@@ -463,7 +461,7 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
                     </div>
                   )}
                   
-                  {formData.discountType === 'fixed_amount' && (
+                  {formData.discountType === DISCOUNT_TYPE.FIXED_AMOUNT && (
                     <div className="relative">
                       <input
                         type="number"
@@ -480,7 +478,7 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
                     </div>
                   )}
                   
-                  {formData.discountType === 'uniform_price' && (
+                  {formData.discountType === DISCOUNT_TYPE.UNIFORM_PRICE && (
                     <div className="relative">
                       <input
                         type="number"
@@ -543,7 +541,7 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
             </div>
             )}
 
-          {formData.type === 'happy_hour' && (
+          {formData.type === PROMOTION_TYPE.HAPPY_HOUR && (
             <div>
               <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
                 Applicable Sizes
@@ -578,14 +576,14 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
               onChange={(e) => handleInputChange('applicableItems', e.target.value)}
               className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-md text-[#f5f5f5] focus:outline-none focus:border-brand"
             >
-              <option value="all_order">Entire Order</option>
-              <option value="specific_dishes">Specific Dishes</option>
-              <option value="categories">Categories</option>
+              {toOptions(PROMOTION_SCOPE_LABEL).map(({ value, label }) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
             </select>
           </div>
 
           {/* Specific Dishes Selection */}
-          {formData.applicableItems === 'specific_dishes' && (
+          {formData.applicableItems === PROMOTION_SCOPE.SPECIFIC_DISHES && (
             <div>
               <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
                 Select Dishes *
@@ -614,7 +612,7 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
           )}
 
           {/* Categories Selection */}
-          {formData.applicableItems === 'categories' && (
+          {formData.applicableItems === PROMOTION_SCOPE.CATEGORIES && (
             <div>
               <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
                 Select Categories *
@@ -642,7 +640,7 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
             </div>
           )}
 
-          {formData.type === 'free_topping' && (
+          {formData.type === PROMOTION_TYPE.FREE_TOPPING && (
             <div>
               <label className="block text-sm font-medium text-[#f5f5f5] mb-2">
                 Free Toppings *
@@ -768,15 +766,15 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
               Active Days (leave empty for all days)
             </label>
             <div className="grid grid-cols-7 gap-2">
-              {daysOfWeek.map(day => (
-                <label key={day} className="flex items-center space-x-2 p-2 bg-[#262626] border border-[#343434] rounded-md hover:bg-[#2a2a2a] cursor-pointer">
+              {toOptions(WEEKDAY_LABEL).map(({ value, label }) => (
+                <label key={value} className="flex items-center space-x-2 p-2 bg-[#262626] border border-[#343434] rounded-md hover:bg-[#2a2a2a] cursor-pointer">
                   <input
                     type="checkbox"
-                    checked={formData.conditions.daysOfWeek.includes(day)}
-                    onChange={(e) => handleArrayChange('conditions.daysOfWeek', day, e.target.checked)}
+                    checked={formData.conditions.daysOfWeek.includes(value)}
+                    onChange={(e) => handleArrayChange('conditions.daysOfWeek', value, e.target.checked)}
                     className="rounded border-[#343434] bg-[#262626] text-brand focus:ring-brand focus:ring-2"
                   />
-                  <span className="text-sm capitalize text-[#f5f5f5]">{day.slice(0, 3)}</span>
+                  <span className="text-sm capitalize text-[#f5f5f5]">{label.slice(0, 3)}</span>
                 </label>
               ))}
             </div>

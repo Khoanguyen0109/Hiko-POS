@@ -7,6 +7,7 @@ import {
   MdSchedule as ClockIcon,
   MdLocalOffer as TagIcon
 } from 'react-icons/md';
+import { PROMOTION_TYPE, PROMOTION_SCOPE } from '@/constants/promotion';
 
 const PromotionList = ({ 
   promotions, 
@@ -71,7 +72,7 @@ const PromotionList = ({
 
   // Get discount display
   const getDiscountDisplay = (promotion) => {
-    if (promotion.type === 'free_topping') {
+    if (promotion.type === PROMOTION_TYPE.FREE_TOPPING) {
       const names = (promotion.freeToppings || [])
         .map((topping) => topping?.name)
         .filter(Boolean);
@@ -79,7 +80,7 @@ const PromotionList = ({
       const toppingLabel = names.length ? `Free: ${names.join(', ')}` : 'Free Topping';
       return sizes.length ? `${toppingLabel} (${sizes.join(', ')})` : toppingLabel;
     }
-    const sizes = promotion.type === 'happy_hour' ? (promotion.applicableSizes || []) : [];
+    const sizes = promotion.type === PROMOTION_TYPE.HAPPY_HOUR ? (promotion.applicableSizes || []) : [];
     const sizeLabel = sizes.length ? ` (${sizes.join(', ')})` : '';
     if (promotion.discount?.percentage) {
       return `${promotion.discount.percentage}% OFF${sizeLabel}`;
@@ -96,11 +97,11 @@ const PromotionList = ({
   // Get applicable items display
   const getApplicableItemsDisplay = (promotion) => {
     switch (promotion.applicableItems) {
-      case 'all_order':
+      case PROMOTION_SCOPE.ALL_ORDER:
         return 'Entire Order';
-      case 'specific_dishes':
+      case PROMOTION_SCOPE.SPECIFIC_DISHES:
         return `${promotion.specificDishes?.length || 0} Dishes`;
-      case 'categories':
+      case PROMOTION_SCOPE.CATEGORIES:
         return `${promotion.categories?.length || 0} Categories`;
       default:
         return 'N/A';

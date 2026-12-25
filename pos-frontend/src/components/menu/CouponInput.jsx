@@ -5,6 +5,7 @@ import { isListedOrderCoupon } from '../../utils/promotionUtils';
 import { useGetPromotionsQuery } from '../../redux/api/endpoints';
 import { unwrapList } from '../../redux/api/queryResult';
 import { MdLocalOffer as TagIcon, MdCheck as CheckIcon, MdClose as XIcon, MdPercent as PercentIcon, MdExpandMore as ExpandMoreIcon, MdExpandLess as ExpandLessIcon, MdAccessTime as ClockIcon } from 'react-icons/md';
+import { PROMOTION_TYPE } from '@/constants/promotion';
 
 const VIETNAM_TIMEZONE = 'Asia/Ho_Chi_Minh';
 
@@ -67,7 +68,7 @@ const CouponSelector = () => {
   // Filter active coupons that are currently valid (including happy hour)
   const activeCoupons = promotions.filter((promotion) => {
     if (!isListedOrderCoupon(promotion, now)) return false;
-    if (promotion.type === 'happy_hour' && !isHappyHourActive(promotion, now)) return false;
+    if (promotion.type === PROMOTION_TYPE.HAPPY_HOUR && !isHappyHourActive(promotion, now)) return false;
     return true;
   });
 
@@ -81,7 +82,7 @@ const CouponSelector = () => {
   };
 
   const formatDiscount = (coupon) => {
-    if (coupon.type === 'free_topping') {
+    if (coupon.type === PROMOTION_TYPE.FREE_TOPPING) {
       const names = (coupon.freeToppings || [])
         .map((topping) => topping?.name)
         .filter(Boolean);
@@ -89,7 +90,7 @@ const CouponSelector = () => {
       const toppingLabel = names.length ? `Free topping: ${names.join(', ')}` : 'Free topping';
       return sizes.length ? `${toppingLabel} (${sizes.join(', ')})` : toppingLabel;
     }
-    if (coupon.type === 'happy_hour') {
+    if (coupon.type === PROMOTION_TYPE.HAPPY_HOUR) {
       const sizes = (coupon.applicableSizes || []).join(', ');
       const sizeLabel = sizes ? ` · ${sizes}` : '';
       if (coupon.discount?.percentage) {
@@ -117,12 +118,12 @@ const CouponSelector = () => {
       {/* Applied Coupon Display */}
       {appliedCoupon ? (
         <div className={`flex items-center justify-between p-3 rounded-lg ${
-          appliedCoupon.type === 'happy_hour' 
+          appliedCoupon.type === PROMOTION_TYPE.HAPPY_HOUR 
             ? 'bg-orange-900/20 border border-orange-500/30' 
             : 'bg-green-900/20 border border-green-500/30'
         }`}>
           <div className="flex items-center space-x-2 flex-1 min-w-0">
-            {appliedCoupon.type === 'happy_hour' ? (
+            {appliedCoupon.type === PROMOTION_TYPE.HAPPY_HOUR ? (
               <ClockIcon size={16} className="text-orange-400 flex-shrink-0" />
             ) : (
               <CheckIcon size={16} className="text-green-400 flex-shrink-0" />
@@ -130,7 +131,7 @@ const CouponSelector = () => {
             <div className="flex-1 min-w-0">
               <div className="text-[#f5f5f5] text-sm font-medium flex items-center space-x-1 flex-wrap">
                 <span className="truncate">{appliedCoupon.name}</span>
-                {appliedCoupon.type === 'happy_hour' && (
+                {appliedCoupon.type === PROMOTION_TYPE.HAPPY_HOUR && (
                   <span className="text-xs bg-orange-500/20 text-orange-400 px-1.5 py-0.5 rounded-full flex-shrink-0">
                     Happy Hour
                   </span>
@@ -188,11 +189,11 @@ const CouponSelector = () => {
                       <div className="flex items-start justify-between">
                         <div className="flex items-start space-x-2 flex-1 min-w-0">
                           <div className={`flex items-center justify-center w-7 h-7 rounded-full flex-shrink-0 ${
-                            coupon.type === 'happy_hour' 
+                            coupon.type === PROMOTION_TYPE.HAPPY_HOUR 
                               ? 'bg-orange-500/20' 
                               : 'bg-brand-20'
                           }`}>
-                            {coupon.type === 'happy_hour' ? (
+                            {coupon.type === PROMOTION_TYPE.HAPPY_HOUR ? (
                               <ClockIcon size={12} className="text-orange-400" />
                             ) : (
                               <PercentIcon size={12} className="text-brand" />
@@ -201,7 +202,7 @@ const CouponSelector = () => {
                           <div className="flex-1 min-w-0">
                             <div className="text-[#f5f5f5] text-sm font-medium flex items-center space-x-1 flex-wrap">
                               <span className="truncate">{coupon.name}</span>
-                              {coupon.type === 'happy_hour' && (
+                              {coupon.type === PROMOTION_TYPE.HAPPY_HOUR && (
                                 <span className="text-xs bg-orange-500/20 text-orange-400 px-1.5 py-0.5 rounded-full flex-shrink-0">
                                   Happy Hour
                                 </span>
@@ -213,7 +214,7 @@ const CouponSelector = () => {
                                 ` • Min: ${coupon.conditions.minOrderAmount.toLocaleString()}₫`
                               }
                             </div>
-                            {coupon.type === 'happy_hour' && coupon.conditions?.timeSlots && (
+                            {coupon.type === PROMOTION_TYPE.HAPPY_HOUR && coupon.conditions?.timeSlots && (
                               <div className="text-xs text-orange-400 mt-0.5">
                                 {coupon.conditions.timeSlots.map(slot => 
                                   `${slot.start}-${slot.end}`

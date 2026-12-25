@@ -27,6 +27,7 @@ import { logger } from "../../utils/logger";
 import { useV2Ui } from "../../hooks/useV2Ui";
 import PropTypes from "prop-types";
 import { ORDER_STATUS } from "@/constants/order";
+import { PROMOTION_TYPE } from "@/constants/promotion";
 
 const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange }, ref) => {
   const dispatch = useDispatch();
@@ -165,16 +166,16 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
           item.quantity,
       // Add Happy Hour tracking if applicable
       isHappyHourItem:
-        appliedCoupon?.type === "happy_hour" &&
+        appliedCoupon?.type === PROMOTION_TYPE.HAPPY_HOUR &&
         isItemEligibleForPromotion(item, appliedCoupon),
       happyHourDiscount:
-        appliedCoupon?.type === "happy_hour" &&
+        appliedCoupon?.type === PROMOTION_TYPE.HAPPY_HOUR &&
         isItemEligibleForPromotion(item, appliedCoupon)
           ? (item.originalPrice || item.price) - item.price
           : 0,
       // Add promotion details if Happy Hour is applied
       promotionsApplied:
-        appliedCoupon?.type === "happy_hour" &&
+        appliedCoupon?.type === PROMOTION_TYPE.HAPPY_HOUR &&
         isItemEligibleForPromotion(item, appliedCoupon)
           ? [
               {
@@ -219,12 +220,12 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
               discountAmount: discount,
               code: appliedCoupon.code,
               appliedToItems:
-                appliedCoupon.type === "free_topping"
+                appliedCoupon.type === PROMOTION_TYPE.FREE_TOPPING
                   ? calculateFreeToppingDiscount(enhancedItems, appliedCoupon)
                       .appliedToItems
                   : enhancedItems
                       .filter((item) =>
-                        appliedCoupon.type === "happy_hour"
+                        appliedCoupon.type === PROMOTION_TYPE.HAPPY_HOUR
                           ? item.isHappyHourItem
                           : itemPromotionDiscountForItem(item, appliedCoupon) > 0
                       )

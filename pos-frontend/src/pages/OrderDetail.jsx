@@ -52,6 +52,7 @@ import BankingQrModal from "../components/v2/BankingQrModal";
 import { resolveStoreBankQrSrc } from "../constants/storeBankQr";
 import PropTypes from "prop-types";
 import { ORDER_STATUS, PAYMENT_METHOD, VENDOR } from "@/constants/order";
+import { PROMOTION_TYPE } from "@/constants/promotion";
 
 const OrderDetail = () => {
   const { orderId } = useParams();
@@ -427,7 +428,7 @@ const OrderDetail = () => {
   const formatDiscount = (coupon) => {
     if (!coupon) return '';
     
-    if (coupon.type === 'free_topping') {
+    if (coupon.type === PROMOTION_TYPE.FREE_TOPPING) {
       const names = (coupon.freeToppings || [])
         .map((topping) => topping?.name)
         .filter(Boolean);
@@ -435,7 +436,7 @@ const OrderDetail = () => {
       const toppingLabel = names.length ? `Free topping: ${names.join(', ')}` : 'Free topping';
       return sizes.length ? `${toppingLabel} (${sizes.join(', ')})` : toppingLabel;
     }
-    if (coupon.type === 'happy_hour') {
+    if (coupon.type === PROMOTION_TYPE.HAPPY_HOUR) {
       if (coupon.discount?.percentage) {
         return `${coupon.discount.percentage}% off (Happy Hour)`;
       }
@@ -465,9 +466,9 @@ const OrderDetail = () => {
     return promotion.isActive && 
            now >= startDate && 
            now <= endDate &&
-           (promotion.type === 'order_percentage' || 
-            promotion.type === 'order_fixed' ||
-            promotion.type === 'free_topping');
+           (promotion.type === PROMOTION_TYPE.ORDER_PERCENTAGE || 
+            promotion.type === PROMOTION_TYPE.ORDER_FIXED ||
+            promotion.type === PROMOTION_TYPE.FREE_TOPPING);
   });
 
   if (isLoading && !currentOrder) return <FullScreenLoader />;
@@ -600,12 +601,12 @@ const OrderDetail = () => {
             {/* Applied Coupon Display */}
             {selectedPromotion ? (
               <div className={`flex items-center justify-between p-3 rounded-lg ${
-                selectedPromotion.type === 'happy_hour' 
+                selectedPromotion.type === PROMOTION_TYPE.HAPPY_HOUR 
                   ? 'bg-orange-900/20 border border-orange-500/30' 
                   : 'bg-green-900/20 border border-green-500/30'
               }`}>
                 <div className="flex items-center space-x-2 flex-1 min-w-0">
-                  {selectedPromotion.type === 'happy_hour' ? (
+                  {selectedPromotion.type === PROMOTION_TYPE.HAPPY_HOUR ? (
                     <MdAccessTime size={18} className="text-orange-400 flex-shrink-0" />
                   ) : (
                     <MdCheck size={18} className="text-green-400 flex-shrink-0" />
@@ -613,7 +614,7 @@ const OrderDetail = () => {
                   <div className="flex-1 min-w-0">
                     <div className="text-[#f5f5f5] text-sm font-medium flex items-center space-x-1 flex-wrap">
                       <span className="truncate">{selectedPromotion.name}</span>
-                      {selectedPromotion.type === 'happy_hour' && (
+                      {selectedPromotion.type === PROMOTION_TYPE.HAPPY_HOUR && (
                         <span className="text-xs bg-orange-500/20 text-orange-400 px-2 py-0.5 rounded-full flex-shrink-0">
                           Happy Hour
                     </span>
@@ -673,11 +674,11 @@ const OrderDetail = () => {
                             <div className="flex items-start justify-between">
                               <div className="flex items-start space-x-2 flex-1 min-w-0">
                                 <div className={`flex items-center justify-center w-8 h-8 rounded-full flex-shrink-0 ${
-                                  coupon.type === 'happy_hour' 
+                                  coupon.type === PROMOTION_TYPE.HAPPY_HOUR 
                                     ? 'bg-orange-500/20' 
                                     : 'bg-brand-20'
                                 }`}>
-                                  {coupon.type === 'happy_hour' ? (
+                                  {coupon.type === PROMOTION_TYPE.HAPPY_HOUR ? (
                                     <MdAccessTime size={14} className="text-orange-400" />
                                   ) : (
                                     <MdPercent size={14} className="text-brand" />

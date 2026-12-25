@@ -7,6 +7,7 @@ import {
   MdPeople as UsersIcon, 
   MdLocalOffer as TagIcon 
 } from 'react-icons/md';
+import { PROMOTION_TYPE, PROMOTION_TYPE_SHORT_LABEL } from '@/constants/promotion';
 
 const PromotionAnalytics = () => {
   const [dateRange, setDateRange] = useState(() => {
@@ -25,25 +26,18 @@ const PromotionAnalytics = () => {
   // Get type color
   const getTypeColor = (type) => {
     const colors = {
-      'order_percentage': 'bg-blue-100 text-blue-800',
-      'order_fixed': 'bg-green-100 text-green-800',
-      'item_percentage': 'bg-purple-100 text-purple-800',
-      'item_fixed': 'bg-yellow-100 text-yellow-800',
-      'happy_hour': 'bg-pink-100 text-pink-800'
+      [PROMOTION_TYPE.ORDER_PERCENTAGE]: 'bg-blue-100 text-blue-800',
+      [PROMOTION_TYPE.ORDER_FIXED]: 'bg-green-100 text-green-800',
+      [PROMOTION_TYPE.ITEM_PERCENTAGE]: 'bg-purple-100 text-purple-800',
+      [PROMOTION_TYPE.ITEM_FIXED]: 'bg-yellow-100 text-yellow-800',
+      [PROMOTION_TYPE.HAPPY_HOUR]: 'bg-pink-100 text-pink-800'
     };
     return colors[type] || 'bg-gray-100 text-gray-800';
   };
 
   // Get type display name
   const getTypeDisplayName = (type) => {
-    const typeMap = {
-      'order_percentage': 'Order %',
-      'order_fixed': 'Order Fixed',
-      'item_percentage': 'Item %',
-      'item_fixed': 'Item Fixed',
-      'happy_hour': 'Happy Hour'
-    };
-    return typeMap[type] || type;
+    return PROMOTION_TYPE_SHORT_LABEL[type] || type;
   };
 
   if (loading) {

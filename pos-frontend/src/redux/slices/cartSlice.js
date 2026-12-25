@@ -1,8 +1,9 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { calculateFreeToppingDiscount, happyHourDiscountForItem, isItemEligibleForPromotion, itemPromotionDiscountForItem } from "../../utils/promotionUtils";
 import { PAYMENT_METHOD, VENDOR } from "@/constants/order";
+import { PROMOTION_TYPE } from "@/constants/promotion";
 
-const PRICE_ADJUSTED_COUPON_TYPES = new Set(["happy_hour", "item_percentage", "item_fixed"]);
+const PRICE_ADJUSTED_COUPON_TYPES = new Set([PROMOTION_TYPE.HAPPY_HOUR, PROMOTION_TYPE.ITEM_PERCENTAGE, PROMOTION_TYPE.ITEM_FIXED]);
 
 const snapshotOriginalPrices = (items) => {
     items.forEach((item) => {
@@ -133,16 +134,16 @@ const cartSlice = createSlice({
             let discount = 0;
             if (state.appliedCoupon) {
                 const coupon = state.appliedCoupon;
-                if (coupon.type === 'order_percentage' && coupon.discount?.percentage) {
+                if (coupon.type === PROMOTION_TYPE.ORDER_PERCENTAGE && coupon.discount?.percentage) {
                     discount = subtotal * (coupon.discount.percentage / 100);
-                } else if (coupon.type === 'order_fixed' && coupon.discount?.fixedAmount) {
+                } else if (coupon.type === PROMOTION_TYPE.ORDER_FIXED && coupon.discount?.fixedAmount) {
                     discount = Math.min(coupon.discount.fixedAmount, subtotal);
-                } else if (coupon.type === 'happy_hour') {
+                } else if (coupon.type === PROMOTION_TYPE.HAPPY_HOUR) {
                     // Apply Happy Hour pricing to individual items and calculate discount
                     discount = cartSlice.caseReducers.applyHappyHourPricing(state, coupon);
-                } else if (coupon.type === 'free_topping') {
+                } else if (coupon.type === PROMOTION_TYPE.FREE_TOPPING) {
                     discount = calculateFreeToppingDiscount(state.items, coupon).discount;
-                } else if (coupon.type === 'item_percentage' || coupon.type === 'item_fixed') {
+                } else if (coupon.type === PROMOTION_TYPE.ITEM_PERCENTAGE || coupon.type === PROMOTION_TYPE.ITEM_FIXED) {
                     discount = cartSlice.caseReducers.applyItemPromotionPricing(state, coupon);
                 }
             }
@@ -152,7 +153,7 @@ const cartSlice = createSlice({
         },
 
         applyItemPromotionPricing: (state, coupon) => {
-            if (!coupon || (coupon.type !== 'item_percentage' && coupon.type !== 'item_fixed')) return 0;
+            if (!coupon || (coupon.type !== PROMOTION_TYPE.ITEM_PERCENTAGE && coupon.type !== PROMOTION_TYPE.ITEM_FIXED)) return 0;
 
             let totalDiscount = 0;
             snapshotOriginalPrices(state.items);
@@ -169,7 +170,7 @@ const cartSlice = createSlice({
         },
 
         applyHappyHourPricing: (state, coupon) => {
-            if (!coupon || coupon.type !== 'happy_hour') return 0;
+            if (!coupon || coupon.type !== PROMOTION_TYPE.HAPPY_HOUR) return 0;
 
             let totalDiscount = 0;
 
@@ -192,7 +193,7 @@ const cartSlice = createSlice({
         },
 
         calculateHappyHourDiscount: (state, coupon) => {
-            if (!coupon || coupon.type !== 'happy_hour') return 0;
+            if (!coupon || coupon.type !== PROMOTION_TYPE.HAPPY_HOUR) return 0;
 
             let totalDiscount = 0;
 
@@ -204,7 +205,7 @@ const cartSlice = createSlice({
         },
 
         isItemEligibleForHappyHour: (state, item, coupon) => {
-            if (!coupon || coupon.type !== 'happy_hour') return false;
+            if (!coupon || coupon.type !== PROMOTION_TYPE.HAPPY_HOUR) return false;
             return isItemEligibleForPromotion(item, coupon);
         },
 

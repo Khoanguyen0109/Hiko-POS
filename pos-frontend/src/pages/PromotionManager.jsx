@@ -19,6 +19,8 @@ import {
   MdCheckCircle as CheckCircleIcon,
   MdCancel as XCircleIcon
 } from 'react-icons/md';
+import { PROMOTION_TYPE_LABEL } from '@/constants/promotion';
+import { toOptions } from '@/shared/lib/options';
 
 const PromotionManager = () => {
   const { enqueueSnackbar } = useSnackbar();
@@ -98,15 +100,7 @@ const PromotionManager = () => {
 
   // Get promotion type display name
   const getTypeDisplayName = (type) => {
-    const typeMap = {
-      'order_percentage': 'Order Percentage',
-      'order_fixed': 'Order Fixed Amount',
-      'item_percentage': 'Item Percentage',
-      'item_fixed': 'Item Fixed Amount',
-      'happy_hour': 'Happy Hour',
-      'free_topping': 'Free Topping'
-    };
-    return typeMap[type] || type;
+    return PROMOTION_TYPE_LABEL[type] || type;
   };
 
   // Get promotion status counts
@@ -251,12 +245,9 @@ const PromotionManager = () => {
                   className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-md text-[#f5f5f5] focus:outline-none focus:border-brand"
                 >
                   <option value="">All Types</option>
-                  <option value="order_percentage">Order Percentage</option>
-                  <option value="order_fixed">Order Fixed Amount</option>
-                  <option value="item_percentage">Item Percentage</option>
-                  <option value="item_fixed">Item Fixed Amount</option>
-                  <option value="happy_hour">Happy Hour</option>
-                  <option value="free_topping">Free Topping</option>
+                  {toOptions(PROMOTION_TYPE_LABEL).map(({ value, label }) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
                 </select>
               </div>
 

@@ -10,6 +10,7 @@ import {
   MdBarChart as ChartBarIcon
 } from 'react-icons/md';
 import { getTodayDateVietnam, getDateRangeByPeriodVietnam } from '../../utils/dateUtils';
+import { PROMOTION_TYPE, PROMOTION_TYPE_SHORT_LABEL } from '@/constants/promotion';
 
 const PromotionMetrics = ({ dateFilter, customDateRange }) => {
   const analyticsParams = useMemo(() => {
@@ -56,25 +57,18 @@ const PromotionMetrics = ({ dateFilter, customDateRange }) => {
   // Get type color
   const getTypeColor = (type) => {
     const colors = {
-      'order_percentage': 'bg-blue-900/20 text-blue-400 border-blue-500/30',
-      'order_fixed': 'bg-green-900/20 text-green-400 border-green-500/30',
-      'item_percentage': 'bg-purple-900/20 text-purple-400 border-purple-500/30',
-      'item_fixed': 'bg-yellow-900/20 text-yellow-400 border-yellow-500/30',
-      'happy_hour': 'bg-pink-900/20 text-pink-400 border-pink-500/30'
+      [PROMOTION_TYPE.ORDER_PERCENTAGE]: 'bg-blue-900/20 text-blue-400 border-blue-500/30',
+      [PROMOTION_TYPE.ORDER_FIXED]: 'bg-green-900/20 text-green-400 border-green-500/30',
+      [PROMOTION_TYPE.ITEM_PERCENTAGE]: 'bg-purple-900/20 text-purple-400 border-purple-500/30',
+      [PROMOTION_TYPE.ITEM_FIXED]: 'bg-yellow-900/20 text-yellow-400 border-yellow-500/30',
+      [PROMOTION_TYPE.HAPPY_HOUR]: 'bg-pink-900/20 text-pink-400 border-pink-500/30'
     };
     return colors[type] || 'bg-gray-900/20 text-gray-400 border-gray-500/30';
   };
 
   // Get type display name
   const getTypeDisplayName = (type) => {
-    const typeMap = {
-      'order_percentage': 'Order %',
-      'order_fixed': 'Order Fixed',
-      'item_percentage': 'Item %',
-      'item_fixed': 'Item Fixed',
-      'happy_hour': 'Happy Hour'
-    };
-    return typeMap[type] || type;
+    return PROMOTION_TYPE_SHORT_LABEL[type] || type;
   };
 
   if (loading) {
