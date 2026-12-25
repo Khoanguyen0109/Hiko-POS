@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import PromotionList from '../components/promotion/PromotionList';
 import PromotionForm from '../components/promotion/PromotionForm';
 import PromotionAnalytics from '../components/promotion/PromotionAnalytics';
@@ -36,9 +36,9 @@ const PromotionManager = () => {
   const [showAnalytics, setShowAnalytics] = useState(false);
   const [editingPromotion, setEditingPromotion] = useState(null);
 
-  const { data: promotionsResult, isLoading: loading } = useGetPromotionsQuery(filters);
+  const { data: promotionsResult, isLoading, isFetching } = useGetPromotionsQuery(filters);
   const promotions = unwrapList(promotionsResult);
-  const pagination = promotionsResult?.pagination ?? {};
+  const pagination = promotionsResult?.pagination ?? null;
   const [deletePromotion] = useDeletePromotionMutation();
   const [togglePromotionStatus] = useTogglePromotionStatusMutation();
 
@@ -80,6 +80,14 @@ const PromotionManager = () => {
       page: key !== 'page' ? 1 : value
     }));
   };
+
+  // The page no longer exists, for example because its last promotion was deleted.
+  const isPageGone = promotions.length === 0 && pagination?.totalCount > 0;
+  const lastPage = pagination?.totalPages;
+
+  useEffect(() => {
+    if (isPageGone && !isFetching) setFilters((prev) => ({ ...prev, page: lastPage }));
+  }, [isPageGone, isFetching, lastPage]);
 
   // Get promotion type display name
   const getTypeDisplayName = (type) => {
@@ -255,12 +263,8 @@ const PromotionManager = () => {
           {/* Promotion List */}
           <PromotionList
             promotions={promotions}
-            loading={loading}
-            pagination={{
-              totalPages: pagination.totalPages || 1,
-              currentPage: pagination.currentPage || filters.page || 1,
-              totalItems: pagination.totalItems || pagination.totalCount || promotions.length
-            }}
+            loading={isLoading || isPageGone}
+            pagination={pagination}
             onEdit={handleEditPromotion}
             onDelete={handleDeletePromotion}
             onToggleStatus={handleToggleStatus}
