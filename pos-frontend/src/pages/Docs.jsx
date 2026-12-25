@@ -263,7 +263,8 @@ const Docs = () => {
       notify.success("Renamed successfully");
 
       // The editor may have unsaved text, and then does not take the new title from the server.
-      if (String(renameNode._id) === String(docId)) {
+      // Another document may have been opened while the rename was running.
+      if (String(renameNode._id) === String(pendingSaveRef.current.docId)) {
         setEditTitle(newTitle);
       }
       if (renameNode._id === selectedFolderId) {

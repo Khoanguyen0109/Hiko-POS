@@ -353,3 +353,15 @@ test("the cursor and the editor stay in place during a save", async () => {
   expect(editor() === before).toBe(true);
   expect(editor().state.selection.from).toBe(4);
 });
+
+test("a rename that is answered after another document was opened leaves that one alone", async () => {
+  await openDoc();
+  const answerRename = holdSave();
+  await rename("Matcha latte");
+  await click(screen.getByText("Latte"));
+  await answerRename();
+  expect(screen.getByDisplayValue("Latte")).toBeDefined();
+  type("Mine");
+  await leave();
+  expect(saves.at(-1)).toEqual({ title: "Latte", content: "<p>Mine</p>" });
+});
