@@ -61,8 +61,8 @@ const MaterialVariance = ({ dateFilter, customDateRange }) => {
 
     const { data: variance, isLoading: loading, error } = useGetStorageVarianceQuery(params);
     const summary = variance?.summary;
-    const items = variance?.items || [];
-    const storeSummaries = variance?.storeSummaries || [];
+    const items = useMemo(() => variance?.items || [], [variance]);
+    const storeSummaries = useMemo(() => variance?.storeSummaries || [], [variance]);
     const stores = variance?.stores;
     const coverage = variance?.coverage;
     const scope = variance?.scope;

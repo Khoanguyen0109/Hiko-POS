@@ -5,8 +5,8 @@ import {
   CheckoutStatusBadge,
   CheckInStatusBadge,
   ShiftMetricsGrid,
-  getTotalBill,
 } from "./ShiftCheckoutUi";
+import { getTotalBill } from "./checkoutTotals";
 
 const ShiftCheckoutCard = ({
   shiftName,

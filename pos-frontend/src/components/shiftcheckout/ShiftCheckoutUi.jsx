@@ -8,6 +8,7 @@ import {
   MdAccountBalance,
 } from "react-icons/md";
 import { formatVND } from "../../utils";
+import { getTotalBill } from "./checkoutTotals";
 
 export const CheckoutStatusBadge = ({ status }) => {
   if (status === "balanced") {
@@ -159,11 +160,6 @@ DiffPill.propTypes = {
   label: PropTypes.string.isRequired,
   value: PropTypes.number.isRequired,
 };
-
-export const getTotalBill = (checkoutOrPreview) =>
-  checkoutOrPreview?.totalBill ??
-  (checkoutOrPreview?.expectedCash ?? 0) +
-    (checkoutOrPreview?.expectedBanking ?? 0);
 
 const detailRowClass =
   "grid grid-cols-2 gap-x-3 gap-y-1 border-b border-[#343434] py-2.5 last:border-0 sm:grid-cols-4";

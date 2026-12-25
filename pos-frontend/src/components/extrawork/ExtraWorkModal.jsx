@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useSelector } from "react-redux";
+import PropTypes from "prop-types";
 import { enqueueSnackbar } from "notistack";
 import { MdAccessTime, MdAttachMoney, MdStore } from "react-icons/md";
 import BottomSheet from "../shared/BottomSheet";
@@ -145,13 +146,17 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
     onClose();
   };
 
-  const activeMembers = members?.filter((m) => {
-    if (m.isActive === false || m.role === "Admin") return false;
-    if (!formData.storeId) return true;
-    return m.assignedStores?.some(
-      (s) => String(s._id) === String(formData.storeId) && s.isActive
-    );
-  }) || [];
+  const activeMembers = useMemo(
+    () =>
+      members?.filter((m) => {
+        if (m.isActive === false || m.role === "Admin") return false;
+        if (!formData.storeId) return true;
+        return m.assignedStores?.some(
+          (s) => String(s._id) === String(formData.storeId) && s.isActive
+        );
+      }) || [],
+    [members, formData.storeId]
+  );
   const memberOptions = useMemo(
     () => buildMemberOptions(activeMembers, { showHourlyRate: true }),
     [activeMembers]
@@ -367,7 +372,7 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
                   className="w-full px-4 py-2 bg-[#1e1e1e] border border-[#3a3a3a] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-[#4ECDC4]"
                 />
                 <p className="text-xs text-[#ababab] mt-1">
-                  Leave empty to use member's default salary rate
+                  Leave empty to use member&apos;s default salary rate
                 </p>
               </div>
 
@@ -404,6 +409,13 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
       </BottomSheet>
     </>
   );
+};
+
+ExtraWorkModal.propTypes = {
+  isOpen: PropTypes.bool.isRequired,
+  onClose: PropTypes.func.isRequired,
+  memberId: PropTypes.string,
+  date: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
 };
 
 export default ExtraWorkModal;

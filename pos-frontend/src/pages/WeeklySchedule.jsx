@@ -97,11 +97,11 @@ const WeeklySchedule = () => {
   const assignedStores = useSelector((state) => state.store.stores);
   const isOrgAdmin = role === "Admin";
   const canManage = canManageStore(role);
-  const canEditStore = (store) => {
+  const canEditStore = useCallback((store) => {
     if (isOrgAdmin) return true;
     if (!canManage || !store?._id) return false;
     return assignedStores.some((item) => String(item._id) === String(store._id));
-  };
+  }, [isOrgAdmin, canManage, assignedStores]);
 
   const [activeTab, setActiveTab] = useState(TABS.BY_STORE);
   const [currentWeek, setCurrentWeek] = useState(getCurrentWeekInfo());
@@ -236,7 +236,7 @@ const WeeklySchedule = () => {
     setSelectedShiftTemplate(shiftTemplate);
     setSelectedStore(store);
     setShowAssignmentModal(true);
-  }, [canManage, isOrgAdmin, assignedStores, allMembersSchedules]);
+  }, [canEditStore, allMembersSchedules]);
 
   const handleCloseModal = () => {
     setShowAssignmentModal(false);

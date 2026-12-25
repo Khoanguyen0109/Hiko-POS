@@ -23,10 +23,10 @@ function NotFound() {
             Oops! Page Not Found
           </h1>
           <p className="text-gray-600 text-lg mb-2">
-            The page you're looking for seems to have left the menu.
+            The page you&apos;re looking for seems to have left the menu.
           </p>
           <p className="text-gray-500">
-            Don't worry, let's get you back to the restaurant!
+            Don&apos;t worry, let&apos;s get you back to the restaurant!
           </p>
         </div>
 

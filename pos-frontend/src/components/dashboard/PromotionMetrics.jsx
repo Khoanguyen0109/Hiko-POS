@@ -1,4 +1,5 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
+import PropTypes from 'prop-types';
 import { skipToken } from '@reduxjs/toolkit/query/react';
 import { useGetPromotionAnalyticsQuery } from '../../redux/api/endpoints';
 import { 
@@ -296,6 +297,14 @@ const PromotionMetrics = ({ dateFilter, customDateRange }) => {
       )}
     </div>
   );
+};
+
+PromotionMetrics.propTypes = {
+  dateFilter: PropTypes.string.isRequired,
+  customDateRange: PropTypes.shape({
+    startDate: PropTypes.string,
+    endDate: PropTypes.string,
+  }).isRequired,
 };
 
 export default PromotionMetrics;

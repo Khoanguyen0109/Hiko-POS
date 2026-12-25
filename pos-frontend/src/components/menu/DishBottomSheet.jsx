@@ -95,8 +95,8 @@ const DishBottomSheet = ({
       const current = prev[toppingId] || 0;
       const next = Math.max(0, current + change);
       if (next === 0) {
-        // eslint-disable-next-line no-unused-vars
-        const { [toppingId]: _, ...rest } = prev;
+        const rest = { ...prev };
+        delete rest[toppingId];
         return rest;
       }
       return { ...prev, [toppingId]: next };

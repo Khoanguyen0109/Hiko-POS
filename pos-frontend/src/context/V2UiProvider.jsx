@@ -1,13 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import {
   isV2UiEnabled,
   setV2UiEnabled as persistV2UiEnabled,
   V2_UI_STORAGE_KEY,
 } from "../utils/featureFlags.js";
-
-// eslint-disable-next-line react-refresh/only-export-components -- hook consumers need this context
-export const V2UiContext = createContext(null);
+import { V2UiContext } from "./V2UiContext";
 
 export function V2UiProvider({ children }) {
   const [v2UiEnabled, setV2UiEnabledState] = useState(isV2UiEnabled);
@@ -38,11 +36,3 @@ export function V2UiProvider({ children }) {
 V2UiProvider.propTypes = {
   children: PropTypes.node.isRequired,
 };
-
-export function useV2UiContext() {
-  const context = useContext(V2UiContext);
-  if (!context) {
-    throw new Error("useV2UiContext must be used within V2UiProvider");
-  }
-  return context;
-}

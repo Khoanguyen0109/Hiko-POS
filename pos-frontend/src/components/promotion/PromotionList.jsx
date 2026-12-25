@@ -1,8 +1,7 @@
-import React from 'react';
+import PropTypes from 'prop-types';
 import { 
   MdEdit as PencilIcon, 
   MdDelete as TrashIcon, 
-  MdVisibility as EyeIcon,
   MdCheckCircle as CheckCircleIcon,
   MdCancel as XCircleIcon,
   MdSchedule as ClockIcon,
@@ -417,6 +416,24 @@ const PromotionList = ({
       <Pagination />
     </div>
   );
+};
+
+PromotionList.propTypes = {
+  promotions: PropTypes.arrayOf(PropTypes.object),
+  loading: PropTypes.bool,
+  pagination: PropTypes.shape({
+    totalPages: PropTypes.number,
+    currentPage: PropTypes.number,
+    limit: PropTypes.number,
+    totalCount: PropTypes.number,
+    hasPrev: PropTypes.bool,
+    hasNext: PropTypes.bool,
+  }),
+  onEdit: PropTypes.func.isRequired,
+  onDelete: PropTypes.func.isRequired,
+  onToggleStatus: PropTypes.func.isRequired,
+  onPageChange: PropTypes.func.isRequired,
+  getTypeDisplayName: PropTypes.func.isRequired,
 };
 
 export default PromotionList;

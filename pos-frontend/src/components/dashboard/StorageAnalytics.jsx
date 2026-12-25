@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useSelector } from "react-redux";
+import PropTypes from "prop-types";
 import { useGetStorageAnalyticsQuery } from "../../redux/api/endpoints";
 import { MdStorage, MdWarning, MdTrendingUp, MdTrendingDown } from "react-icons/md";
 import { formatVND } from "../../utils";
@@ -219,6 +220,14 @@ const StorageAnalytics = ({ dateFilter, customDateRange }) => {
             </div>
         </div>
     );
+};
+
+StorageAnalytics.propTypes = {
+    dateFilter: PropTypes.string.isRequired,
+    customDateRange: PropTypes.shape({
+        startDate: PropTypes.string,
+        endDate: PropTypes.string,
+    }).isRequired,
 };
 
 export default StorageAnalytics;

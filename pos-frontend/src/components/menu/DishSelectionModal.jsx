@@ -68,8 +68,8 @@ const DishSelectionModal = ({ dish, selectedCategory, onClose, onAddToOrder }) =
       const newQuantity = Math.max(0, currentQuantity + change);
       
       if (newQuantity === 0) {
-        // eslint-disable-next-line no-unused-vars
-        const { [toppingId]: _, ...rest } = prev;
+        const rest = { ...prev };
+        delete rest[toppingId];
         return rest;
       }
       
@@ -450,6 +450,9 @@ DishSelectionModal.propTypes = {
         isDefault: PropTypes.bool,
       })
     ),
+    category: PropTypes.shape({
+      name: PropTypes.string,
+    }),
   }).isRequired,
   selectedCategory: PropTypes.shape({
     _id: PropTypes.string,

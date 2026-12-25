@@ -18,8 +18,8 @@ import {
 import {
   CheckoutFullDetail,
   DiffPill,
-  getTotalBill,
 } from "./ShiftCheckoutUi";
+import { getTotalBill } from "./checkoutTotals";
 import { formatVND } from "../../utils";
 import FullScreenLoader from "../shared/FullScreenLoader";
 

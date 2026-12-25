@@ -1,4 +1,5 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
+import PropTypes from 'prop-types';
 import { useGetAllMembersSalarySummaryQuery } from '../../redux/api/endpoints';
 import { 
   MdPeople as PeopleIcon, 
@@ -375,6 +376,14 @@ const SalaryMetrics = ({ dateFilter, customDateRange }) => {
       </div>
     </div>
   );
+};
+
+SalaryMetrics.propTypes = {
+  dateFilter: PropTypes.string.isRequired,
+  customDateRange: PropTypes.shape({
+    startDate: PropTypes.string,
+    endDate: PropTypes.string,
+  }).isRequired,
 };
 
 export default SalaryMetrics;

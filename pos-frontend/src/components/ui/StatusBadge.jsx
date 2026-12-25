@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { FaCircle, FaCheckDouble, FaClock, FaTimes, FaExclamationTriangle } from 'react-icons/fa';
+import { FaCheckDouble, FaClock, FaTimes, FaExclamationTriangle } from 'react-icons/fa';
 
 /**
  * Reusable Status Badge Component

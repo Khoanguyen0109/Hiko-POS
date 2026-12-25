@@ -23,10 +23,8 @@ import {
   useDeleteShiftCheckoutMutation,
 } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
-import {
-  CheckoutStatusBadge,
-  getTotalBill,
-} from "../components/shiftcheckout/ShiftCheckoutUi";
+import { CheckoutStatusBadge } from "../components/shiftcheckout/ShiftCheckoutUi";
+import { getTotalBill } from "../components/shiftcheckout/checkoutTotals";
 import { formatVND, getTodayDate } from "../utils";
 import { canManageStore } from "../constants";
 

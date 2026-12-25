@@ -1,6 +1,6 @@
 import { BRAND_PRIMARY } from "../../constants/colors.js";
 import { useMemo } from 'react';
-import { toVietnamTime, formatVietnamTime } from '../../utils/dateUtils';
+import { toVietnamTime } from '../../utils/dateUtils';
 import {
   Chart as ChartJS,
   CategoryScale,

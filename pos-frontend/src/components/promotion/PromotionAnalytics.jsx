@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useGetPromotionAnalyticsQuery } from '../../redux/api/endpoints';
 import { getDateRangeByPeriodVietnam } from '../../utils/dateUtils';
 import { 

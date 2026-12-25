@@ -6,7 +6,7 @@ import { Provider } from "react-redux";
 import store from "./redux/store.js";
 import { SnackbarProvider } from "notistack";
 import ErrorBoundary from "./components/shared/ErrorBoundary.jsx";
-import { V2UiProvider } from "./context/V2UiContext.jsx";
+import { V2UiProvider } from "./context/V2UiProvider.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

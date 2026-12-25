@@ -1,5 +1,5 @@
 import PropTypes from "prop-types";
-import { FaCheckDouble, FaLongArrowAltRight } from "react-icons/fa";
+import { FaCheckDouble } from "react-icons/fa";
 import { FaCircle } from "react-icons/fa";
 import { getAvatarName } from "../../utils/index";
 
