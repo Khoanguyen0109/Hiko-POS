@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { makePartial } from "@/shared/ui/form/partialInput";
 import CampaignManager from "./CampaignManager";
 
 const { addCampaign, updateCampaign, enqueueSnackbar, campaign } = vi.hoisted(() => ({
@@ -311,6 +312,14 @@ test("clears the dates and the description of a campaign", async () => {
     startDate: null,
     endDate: null,
   });
+});
+
+test.each(["Start date", "End date"])("refuses a partly erased %s instead of clearing it", async (label) => {
+  openEdit();
+  makePartial(controls(label)[0] as HTMLInputElement);
+  await save();
+  expect(updateCampaign).not.toHaveBeenCalled();
+  expect(screen.getByText("Enter a valid date")).toBeTruthy();
 });
 
 test("checks the end date again when the start date changes", async () => {

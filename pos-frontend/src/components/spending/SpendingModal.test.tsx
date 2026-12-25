@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps, ReactElement } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { makePartial } from "@/shared/ui/form/partialInput";
 import SpendingModal from "./SpendingModal";
 
 const { addSpending, updateSpending, enqueueSnackbar } = vi.hoisted(() => ({
@@ -118,6 +119,14 @@ test("creates an expense with every field", async () => {
     currency: "VND",
     paymentDate: "2026-12-20T00:00:00.000Z",
   });
+});
+
+test("refuses a partly erased payment date instead of clearing it", async () => {
+  render(modal({ mode: "edit", spending }));
+  makePartial(input("paymentDate"));
+  await save("Update Expense");
+  expect(updateSpending).not.toHaveBeenCalled();
+  expect(screen.getByText("Enter a valid date")).toBeTruthy();
 });
 
 test("sends every field when editing", async () => {

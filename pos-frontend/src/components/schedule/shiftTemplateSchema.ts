@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { BRAND_PRIMARY } from "@/constants/colors";
-import { omitEmpty, requiredText } from "@/shared/ui/form";
+import { omitEmpty, requiredText, requiredTime } from "@/shared/ui/form";
 import type { ShiftTemplate } from "@/types/schedule";
 
 /** Not a comparison of the texts: the backend also accepts "7:00". */
@@ -13,8 +13,8 @@ export const shiftTemplateSchema = z
   .object({
     name: requiredText("Name is required"),
     shortName: requiredText("Short name is required"),
-    startTime: z.string().min(1, "Start time is required"),
-    endTime: z.string().min(1, "End time is required"),
+    startTime: requiredTime("Start time is required"),
+    endTime: requiredTime("End time is required"),
     color: z.string(),
     description: z.string(),
   })

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { SPENDING_PAYMENT_METHOD, SPENDING_PAYMENT_STATUS } from "@/constants/spending";
 import { getVietnamToday, toCalendarDay } from "@/shared/lib/date";
-import { hasMoreThanTwoDecimals, omitEmpty, requiredNumber, requiredText } from "@/shared/ui/form";
+import { hasMoreThanTwoDecimals, omitEmpty, optionalDate, requiredNumber, requiredText } from "@/shared/ui/form";
 import type { Spending } from "@/types/spending";
 
 const spendingFields = {
@@ -14,7 +14,7 @@ const spendingFields = {
   vendorName: z.string(),
   paymentStatus: z.enum(SPENDING_PAYMENT_STATUS),
   paymentMethod: z.enum(SPENDING_PAYMENT_METHOD),
-  paymentDate: z.string(),
+  paymentDate: optionalDate(),
   paymentReference: z.string(),
   receiptNumber: z.string(),
   // These two have no input; an update sends them back unchanged.

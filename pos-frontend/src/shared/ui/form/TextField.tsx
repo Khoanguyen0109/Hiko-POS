@@ -17,7 +17,7 @@ export interface InputFieldProps<Values extends FieldValues> extends FieldProps<
 }
 
 interface TextFieldProps<Values extends FieldValues> extends InputFieldProps<Values> {
-  type?: "text" | "email" | "tel" | "url" | "password" | "search" | "time";
+  type?: "text" | "email" | "tel" | "url" | "password" | "search";
 }
 
 export const TextField = <Values extends FieldValues = FieldValues>({

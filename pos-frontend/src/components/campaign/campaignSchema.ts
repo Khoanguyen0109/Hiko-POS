@@ -2,7 +2,7 @@ import { z } from "zod";
 import { CAMPAIGN_REWARD_TYPE } from "@/constants/campaign";
 import type { CampaignRewardType } from "@/constants/campaign";
 import { toCalendarDay } from "@/shared/lib/date";
-import { checkField, omitEmpty, optionalNumber, requiredNumber, requiredText } from "@/shared/ui/form";
+import { checkField, omitEmpty, optionalDate, optionalNumber, requiredNumber, requiredText } from "@/shared/ui/form";
 import type { Campaign } from "@/types/campaign";
 
 const { PERCENTAGE_DISCOUNT, FREE_PRODUCT, NO_PRIZE } = CAMPAIGN_REWARD_TYPE;
@@ -53,8 +53,8 @@ export const campaignSchema = z
     description: z
       .string()
       .refine((value) => value.trim().length <= 500, "Description must be 500 characters or fewer"),
-    startDate: z.string(),
-    endDate: z.string(),
+    startDate: optionalDate(),
+    endDate: optionalDate(),
     maxPlaysPerPhone: optionalNumber().pipe(
       z
         .number()

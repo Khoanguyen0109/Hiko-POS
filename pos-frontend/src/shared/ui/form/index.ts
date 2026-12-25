@@ -2,8 +2,9 @@
  * How to write a form. `components/spending/VendorModal.tsx` is the reference.
  *
  * 1. `<name>Schema.ts`, next to the component, holds everything that is not UI:
- *    - the Zod schema. Text and number inputs hold strings, so use `requiredText`,
- *      `requiredNumber` and `optionalNumber`. Put a rule about several fields in a
+ *    - the Zod schema. Every text, number, date and time input holds a string, so use
+ *      `requiredText`, `requiredNumber`, `optionalNumber`, `requiredDate`, `optionalDate` and
+ *      `requiredTime`. Put a rule about several fields in a
  *      `superRefine`, with the `path` of the field that shows the error.
  *    - `type FormInput = z.input<typeof schema>` (what the inputs hold) and
  *      `type FormValues = z.output<typeof schema>` (what submit gets).
@@ -37,6 +38,15 @@
  *   `Number.isNaN(value)` guard, or it adds a second error.
  *   A failed `z.enum`, `z.literal` or type check does stop it. For a select that must have a
  *   choice, use `z.string().min(1, "...")`, or put the rule in a schema of its own.
+ * - A date, time or number can be incomplete, such as a date without a year. The browser gives ""
+ *   for it, as for an empty input, and `FormSheet` turns off the check of the browser. Saving that
+ *   would clear the stored value. So use `DateField`, `TimeField` and `NumberField`, never a plain
+ *   input or `useController`: they give the schema a special value for it. The functions above refuse
+ *   it ("Enter a valid date"), but a plain `z.string()` lets it through, so never use that for these
+ *   fields, except with `checkField`. The text stays visible, and is checked again on blur and submit.
+ * - In a rule about several fields, a missing or incomplete date or time is "":
+ *   `if (start && end && end < start) addIssue`.
+ * - Do not read `event.target.value` or `useWatch` of these fields as a valid value without a check.
  * - A field that is only shown for some choice of another one keeps its text while hidden, so it
  *   must not be checked then. Use `checkField` in a `superRefine`, and convert it in `toPayload`.
  * - `isFooterPinned` keeps the buttons below the scrolling body. For other buttons, pass
@@ -55,9 +65,20 @@ export type { FieldStyles } from "./fieldStyles";
 export { FormError } from "./FormError";
 export { FormSheet } from "./FormSheet";
 export type { SubmittedSheet } from "./FormSheet";
-export { checkField, hasMoreThanTwoDecimals, omitEmpty, optionalNumber, requiredNumber, requiredText } from "./formValues";
+export {
+  checkField,
+  hasMoreThanTwoDecimals,
+  omitEmpty,
+  optionalDate,
+  optionalNumber,
+  requiredDate,
+  requiredNumber,
+  requiredText,
+  requiredTime,
+} from "./formValues";
 export { NumberField } from "./NumberField";
 export { SelectField } from "./SelectField";
 export { TextareaField } from "./TextareaField";
 export { TextField } from "./TextField";
+export { TimeField } from "./TimeField";
 export { useZodForm } from "./useZodForm";

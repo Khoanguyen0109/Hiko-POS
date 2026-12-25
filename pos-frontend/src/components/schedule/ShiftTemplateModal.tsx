@@ -5,7 +5,7 @@ import { BRAND_PRIMARY } from "@/constants/colors";
 import { useCreateShiftTemplateMutation, useUpdateShiftTemplateMutation } from "@/redux/api/endpoints";
 import { useNotify } from "@/shared/hooks/useNotify";
 import { getErrorMessage } from "@/shared/lib/apiError";
-import { FormSheet, TextareaField, TextField, useZodForm } from "@/shared/ui/form";
+import { FormSheet, TextareaField, TextField, TimeField, useZodForm } from "@/shared/ui/form";
 import type { FieldStyles, SubmittedSheet } from "@/shared/ui/form";
 import type { ShiftTemplate } from "@/types/schedule";
 import { shiftTemplateSchema, toFormValues, toPayload } from "./shiftTemplateSchema";
@@ -140,9 +140,8 @@ const ShiftTemplateModal = ({ isOpen, onClose, mode, template = null }: ShiftTem
         styles={{ control: "uppercase" }}
       />
       <div className="grid grid-cols-2 gap-4">
-        <TextField<ShiftTemplateFormInput>
+        <TimeField<ShiftTemplateFormInput>
           name="startTime"
-          type="time"
           label={
             <>
               <MdAccessTime className="inline mr-1" size={16} />
@@ -152,9 +151,8 @@ const ShiftTemplateModal = ({ isOpen, onClose, mode, template = null }: ShiftTem
           required
           onChange={checkEndTime}
         />
-        <TextField<ShiftTemplateFormInput>
+        <TimeField<ShiftTemplateFormInput>
           name="endTime"
-          type="time"
           label={
             <>
               <MdAccessTime className="inline mr-1" size={16} />

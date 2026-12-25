@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { BRAND_PRIMARY } from "@/constants/colors";
+import { makePartial } from "@/shared/ui/form/partialInput";
 import ShiftTemplateModal from "./ShiftTemplateModal";
 
 const { createTemplate, updateTemplate, enqueueSnackbar } = vi.hoisted(() => ({
@@ -104,6 +105,16 @@ test("refuses an end that is not after the start", async () => {
   await save("Update");
   expect(screen.getByText("End time must be after start time")).toBeTruthy();
   expect(updateTemplate).not.toHaveBeenCalled();
+});
+
+test("tells a partly erased time from an empty one", async () => {
+  openEdit();
+  const input = document.querySelector<HTMLInputElement>('[name="startTime"]');
+  if (!input) throw new Error("No start time");
+  makePartial(input);
+  await save("Update");
+  expect(updateTemplate).not.toHaveBeenCalled();
+  expect(screen.getByText("Enter a valid time")).toBeTruthy();
 });
 
 test("an earlier start clears the error of the end time", async () => {

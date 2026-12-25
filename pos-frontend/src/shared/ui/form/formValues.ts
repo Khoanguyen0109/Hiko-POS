@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-/** Form value of a number input whose text is not a number. */
-export const NOT_A_NUMBER = "NaN";
+/** Form value of a number, date or time input whose text is incomplete or invalid. */
+export const INVALID_INPUT = "invalid";
 
 /**
  * Reports an error, and gives NaN as the number. `continue` lets the rules of the whole form run
@@ -33,6 +33,28 @@ export const requiredNumber = (message: string): z.ZodType<number, string> =>
  */
 export const optionalNumber = (): z.ZodType<number | null, string> =>
   z.string().transform(parseNumber);
+
+/**
+ * Gives "" for a missing or incomplete value, so a rule about several fields can skip it with
+ * `if (start && end && end < start)`.
+ */
+const pickedValue = (invalidMessage: string, requiredMessage?: string): z.ZodType<string, string> =>
+  z.string().transform((value, context) => {
+    if (value !== "" && value !== INVALID_INPUT) return value;
+    const message = value === "" ? requiredMessage : invalidMessage;
+    if (message) context.addIssue({ code: "custom", message, continue: true });
+    return "";
+  });
+
+/** The day in a `DateField`, or "" when it is empty. */
+export const optionalDate = (): z.ZodType<string, string> => pickedValue("Enter a valid date");
+
+export const requiredDate = (message: string): z.ZodType<string, string> =>
+  pickedValue("Enter a valid date", message);
+
+/** The time in a `TimeField`. */
+export const requiredTime = (message: string): z.ZodType<string, string> =>
+  pickedValue("Enter a valid time", message);
 
 /**
  * Checks one value of a form in a `superRefine`, for a field that only counts while another value

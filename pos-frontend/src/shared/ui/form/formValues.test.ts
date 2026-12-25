@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { z } from "zod";
-import { checkField, hasMoreThanTwoDecimals, omitEmpty, optionalNumber, requiredNumber, requiredText } from "./formValues";
+import { INVALID_INPUT, checkField, hasMoreThanTwoDecimals, omitEmpty, optionalDate, optionalNumber, requiredDate, requiredNumber, requiredText, requiredTime } from "./formValues";
 
 const messages = (schema: z.ZodType, value: unknown): string[] =>
   schema.safeParse(value).error?.issues.map((issue) => issue.message) ?? [];
@@ -25,6 +25,24 @@ test("optionalNumber gives null for an empty field", () => {
   expect(limit.parse("3")).toBe(3);
   expect(messages(limit, "0")).toEqual(["Too low"]);
   expect(messages(limit, "NaN")).toEqual(["Enter a valid number"]);
+});
+
+test("dates and times tell empty and incomplete apart", () => {
+  expect(optionalDate().parse("")).toBe("");
+  expect(optionalDate().parse("2026-12-26")).toBe("2026-12-26");
+  expect(messages(optionalDate(), INVALID_INPUT)).toEqual(["Enter a valid date"]);
+  expect(messages(requiredDate("Enter a date"), "")).toEqual(["Enter a date"]);
+  expect(messages(requiredDate("Enter a date"), INVALID_INPUT)).toEqual(["Enter a valid date"]);
+  expect(messages(requiredTime("Enter a time"), "")).toEqual(["Enter a time"]);
+  expect(messages(requiredTime("Enter a time"), INVALID_INPUT)).toEqual(["Enter a valid time"]);
+});
+
+test("a rule about two dates sees an incomplete one as empty", () => {
+  const range = z.object({ start: optionalDate(), end: optionalDate() }).superRefine(({ start, end }, context) => {
+    if (start && end && end < start) context.addIssue({ code: "custom", message: "Wrong order" });
+  });
+  expect(messages(range, { start: INVALID_INPUT, end: "2026-12-26" })).toEqual(["Enter a valid date"]);
+  expect(messages(range, { start: "2026-12-27", end: "2026-12-26" })).toEqual(["Wrong order"]);
 });
 
 test("checkField only checks a field that counts, and reports it in place", () => {
