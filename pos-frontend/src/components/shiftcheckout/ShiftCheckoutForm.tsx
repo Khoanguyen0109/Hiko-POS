@@ -46,7 +46,10 @@ interface ShiftCheckoutFormProps {
   onDone: () => Promise<void>;
 }
 
-/** The count at the end of a shift. It starts from its props once, so render it anew for another shift. */
+/**
+ * The count at the end of a shift. New props replace only what the user has not changed, so render it
+ * anew for another shift.
+ */
 export const ShiftCheckoutForm = ({
   scheduleId,
   memberId,
@@ -69,17 +72,25 @@ export const ShiftCheckoutForm = ({
     };
   }, []);
 
-  const form = useZodForm(createShiftCheckoutSchema(expected), { defaultValues: toFormValues(checkout, checkIn) });
-  const { control, formState, trigger } = form;
+  const isEditing = checkout !== null;
+  const isOpeningEditable = isEditing && checkIn !== null;
+  const savedOpeningCash = checkIn?.openingCash ?? 0;
+  const { expectedCash, expectedBanking } = expected;
+
+  const form = useZodForm(createShiftCheckoutSchema(expected, isOpeningEditable ? null : savedOpeningCash), {
+    values: toFormValues(checkout, checkIn),
+    // The totals and the check-in can change while the form is open.
+    resetOptions: { keepDirtyValues: true, keepErrors: true, keepIsSubmitted: true },
+  });
+  const { control, trigger } = form;
+  const { isSubmitted } = form.formState;
   const [openingText, cashText, bankingText] = useWatch({
     control,
     name: ["openingCash", "countedCash", "countedBanking"],
   });
-  const isEditing = checkout !== null;
-  const isOpeningEditable = isEditing && checkIn !== null;
   const hasCount = isTyped(cashText) || isTyped(bankingText);
   const countedCash = toAmount(cashText);
-  const openingCash = isTyped(openingText) ? toAmount(openingText) : (checkIn?.openingCash ?? 0);
+  const openingCash = isOpeningEditable && isTyped(openingText) ? toAmount(openingText) : savedOpeningCash;
   const { shiftCollectedCash, cashDifference, bankingDifference, isMatch } = compareCount(
     { countedCash, countedBanking: toAmount(bankingText), openingCash },
     expected
@@ -89,8 +100,11 @@ export const ShiftCheckoutForm = ({
 
   // Whether notes are needed depends on the amounts.
   const checkNotes = (): void => {
-    if (formState.isSubmitted) void trigger("notes");
+    if (isSubmitted) void trigger("notes");
   };
+  useEffect(() => {
+    if (isSubmitted) void trigger();
+  }, [expectedCash, expectedBanking, savedOpeningCash, isSubmitted, trigger]);
 
   const save = async (values: ShiftCheckoutFormValues): Promise<void> => {
     const payload = toPayload(values, isOpeningEditable);
@@ -127,8 +141,8 @@ export const ShiftCheckoutForm = ({
           <CheckoutFullDetail
             checkout={checkout}
             checkIn={checkIn}
-            expectedCash={expected.expectedCash}
-            expectedBanking={expected.expectedBanking}
+            expectedCash={expectedCash}
+            expectedBanking={expectedBanking}
             totalBill={getTotalBill(expected)}
             orderCount={expected.orderCount}
           />

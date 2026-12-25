@@ -315,3 +315,51 @@ test("shows nothing of the shift before while another one loads", () => {
   rerender(modal({ scheduleId: "p2" }));
   expect(amounts()[0].value).toBe("");
 });
+
+test("uses a check-in that arrives while the form is open, and keeps the count", async () => {
+  query.preview = { ...preview, checkIn: null };
+  const { rerender } = render(modal());
+  type(amounts()[0], "3504000");
+  type(amounts()[1], "780000");
+  await click("Submit checkout");
+  expect(screen.getByText(/Please add notes explaining the difference/)).toBeTruthy();
+
+  query.preview = preview;
+  await act(async () => rerender(modal()));
+  expect(amounts().map(({ value }) => value)).toEqual(["3504000", "780000"]);
+  expect(textNear("Cash diff")).toBe("Cash diffMatch");
+  expect(screen.queryByText(/Please add notes explaining the difference/)).toBeNull();
+  await click("Submit checkout");
+  expect(submitCheckout).toHaveBeenCalledExactlyOnceWith({
+    scheduleId: "p1",
+    memberId: "m1",
+    countedCash: 3504000,
+    countedBanking: 780000,
+    notes: "",
+  });
+});
+
+test("an opening cash that is not shown is not checked", async () => {
+  query.preview = { ...preview, checkIn: { openingCash: 1159500 }, expectedCash: 2344500 };
+  render(modal());
+  type(amounts()[0], "3504000");
+  type(amounts()[1], "780000");
+  await click("Submit checkout");
+  expect(submitCheckout).toHaveBeenCalledOnce();
+});
+
+test("an edit takes over a check-in that arrives later, but keeps what is typed", async () => {
+  query.preview = { ...preview, checkIn: null, existingCheckout: checkout };
+  const { rerender } = render(modal({ canEditCheckout: true }));
+  await click("Edit checkout");
+  type(amounts()[0], "3504000");
+  query.preview = { ...preview, existingCheckout: checkout };
+  await act(async () => rerender(modal({ canEditCheckout: true })));
+  expect(amounts().map(({ value }) => value)).toEqual(["1159000", "3504000", "780000"]);
+  expect(textNear("Cash diff")).toBe("Cash diffMatch");
+
+  type(amounts()[0], "1158000");
+  query.preview = { ...preview, checkIn: { openingCash: 1160000 }, existingCheckout: checkout };
+  await act(async () => rerender(modal({ canEditCheckout: true })));
+  expect(amounts()[0].value).toBe("1158000");
+});

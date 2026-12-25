@@ -17,11 +17,18 @@ const checkoutFields = z.object({
 export type ShiftCheckoutFormInput = z.input<typeof checkoutFields>;
 export type ShiftCheckoutFormValues = z.output<typeof checkoutFields>;
 
-/** The rule about the notes depends on the expected amounts, and those can still change. */
+/**
+ * The rule about the notes depends on amounts that can still change while the form is open.
+ * `fixedOpeningCash`: the opening cash when the form does not show it, instead of the form value.
+ */
 export const createShiftCheckoutSchema = (
-  expected: ExpectedAmounts
+  expected: ExpectedAmounts,
+  fixedOpeningCash: number | null = null
 ): z.ZodType<ShiftCheckoutFormValues, ShiftCheckoutFormInput> =>
-  checkoutFields.superRefine((values, context) => {
+  (fixedOpeningCash === null
+    ? checkoutFields
+    : checkoutFields.extend({ openingCash: z.string().transform(() => fixedOpeningCash) })
+  ).superRefine((values, context) => {
     const { cashDifference, bankingDifference, isMatch } = compareCount(values, expected);
     // An amount that is missing or invalid has its own error.
     if (Number.isNaN(cashDifference) || Number.isNaN(bankingDifference)) return;
@@ -34,7 +41,7 @@ export const createShiftCheckoutSchema = (
     }
   });
 
-/** The opening cash is part of every form, because the difference depends on it, but only shown in an edit. */
+/** The opening cash is only shown and used in an edit; see `createShiftCheckoutSchema`. */
 export const toFormValues = (checkout: ShiftCheckout | null, checkIn: ShiftCheckIn | null): ShiftCheckoutFormInput => ({
   openingCash: String(checkIn?.openingCash ?? 0),
   countedCash: checkout ? String(checkout.countedCash) : "",
