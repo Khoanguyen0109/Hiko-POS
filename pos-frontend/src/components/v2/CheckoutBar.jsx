@@ -1,8 +1,8 @@
 import PropTypes from "prop-types";
 import { useSelector } from "react-redux";
 import { getTotalPrice, getSubtotal } from "../../redux/slices/cartSlice";
-import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
 import { formatVND } from "@/shared/lib/money";
+import { calculateRewardDiscount } from "@/utils/rewardDiscount";
 
 const CheckoutBar = ({ onOpenCart, hidden }) => {
   const cartItems = useSelector((state) => state.cart.items);
@@ -10,21 +10,10 @@ const CheckoutBar = ({ onOpenCart, hidden }) => {
   const total = useSelector(getTotalPrice);
   const appliedReward = useSelector((state) => state.rewards.appliedReward);
 
-  const getRewardDiscountAmount = () => {
-    if (!appliedReward) return 0;
-    if (appliedReward.type === REWARD_PROGRAM_TYPE.FREE_DISH) {
-      const prices = (cartItems || []).map(
-        (item) => item.pricePerQuantity || item.price / (item.quantity || 1)
-      );
-      return prices.length > 0 ? Math.min(...prices) : 0;
-    }
-    if (appliedReward.type === REWARD_PROGRAM_TYPE.PERCENTAGE_DISCOUNT) {
-      return Math.round(subtotal * (appliedReward.discountPercent || 0) / 100);
-    }
-    return 0;
-  };
-
-  const totalWithReward = Math.max(0, total - getRewardDiscountAmount());
+  const rewardDiscount = appliedReward
+    ? calculateRewardDiscount(appliedReward, cartItems || [], subtotal)
+    : 0;
+  const totalWithReward = Math.max(0, total - rewardDiscount);
   const itemCount = cartItems?.length || 0;
 
   if (hidden || itemCount === 0) {

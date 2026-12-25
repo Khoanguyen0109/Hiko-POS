@@ -22,12 +22,12 @@ import { useReactToPrint } from "react-to-print";
 import ThermalReceiptTemplate from "../print/ThermalReceiptTemplate";
 import { resolveStoreBankQrSrc } from "../../constants/storeBankQr";
 import { calculateFreeToppingDiscount, isItemEligibleForPromotion, itemPromotionDiscountForItem, promotionsAppliedForItem } from "../../utils/promotionUtils";
+import { calculateRewardDiscount } from "../../utils/rewardDiscount";
 import { logger } from "../../utils/logger";
 import { useV2Ui } from "../../hooks/useV2Ui";
 import PropTypes from "prop-types";
 import { ORDER_STATUS } from "@/constants/order";
 import { PROMOTION_TYPE } from "@/constants/promotion";
-import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
 import { ROUTES } from "../../constants";
 import { formatVND } from "@/shared/lib/money";
 import { useConfirm } from "@/shared/hooks/useConfirm";
@@ -61,21 +61,10 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
   const activeStore = useSelector((state) => state.store.activeStore);
   const bankQrSrc = resolveStoreBankQrSrc(activeStore);
 
-  const getRewardDiscountAmount = () => {
-    if (!appliedReward) return 0;
-    if (appliedReward.type === REWARD_PROGRAM_TYPE.FREE_DISH) {
-      const prices = (cartData.items || []).map(
-        (item) => item.pricePerQuantity || item.price / (item.quantity || 1)
-      );
-      return prices.length > 0 ? Math.min(...prices) : 0;
-    }
-    if (appliedReward.type === REWARD_PROGRAM_TYPE.PERCENTAGE_DISCOUNT) {
-      return Math.round(subtotal * (appliedReward.discountPercent || 0) / 100);
-    }
-    return 0;
-  };
 
-  const rewardDiscount = getRewardDiscountAmount();
+  const rewardDiscount = appliedReward
+    ? calculateRewardDiscount(appliedReward, cartData.items || [], subtotal)
+    : 0;
   const totalWithReward = Math.max(0, total - rewardDiscount);
   
   // Debug logs (development only)

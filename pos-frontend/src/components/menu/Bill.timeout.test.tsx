@@ -190,3 +190,12 @@ test("an order without a customer has none", async () => {
   await screen.findByText("Was the order placed?");
   expect(ordersSent).toEqual([expect.objectContaining({ customer: null })]);
 });
+
+test("a free dish is limited to the highest value that the backend accepts", async () => {
+  attachCustomer();
+  store.dispatch(applyReward({ ...reward, type: REWARD_PROGRAM_TYPE.FREE_DISH, maxFreeDishValue: 30000 }));
+  renderBill();
+  click("Place Order");
+  await screen.findByText("Was the order placed?");
+  expect(ordersSent[0]).toMatchObject({ bills: { subtotal: 50000, total: 20000 }, appliedReward: { discountAmount: 30000 } });
+});
