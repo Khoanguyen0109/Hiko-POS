@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import type { FormEvent, ReactElement } from "react";
+import { useEffect, useRef } from "react";
+import type { ReactElement } from "react";
 import { FormProvider, useWatch } from "react-hook-form";
 import { MdLogin, MdWarning } from "react-icons/md";
 import FullScreenLoader from "@/components/shared/FullScreenLoader";
 import { useSubmitShiftCheckoutMutation, useUpdateShiftCheckoutMutation } from "@/redux/api/endpoints";
 import { useNotify } from "@/shared/hooks/useNotify";
 import { formatVND } from "@/shared/lib/money";
-import { FieldStylesContext, NumberField, TextareaField, useZodForm } from "@/shared/ui/form";
+import { FieldStylesContext, NumberField, TextareaField, useSubmitOnce, useZodForm } from "@/shared/ui/form";
 import type { FieldStyles } from "@/shared/ui/form";
 import type { ShiftCheckIn, ShiftCheckout, ShiftTotals } from "@/types/shiftCheckout";
 import { CASH_STEP } from "./cashAmount";
@@ -60,9 +60,6 @@ export const ShiftCheckoutForm = ({
   const notify = useNotify();
   const [submitCheckout] = useSubmitShiftCheckoutMutation();
   const [updateCheckout] = useUpdateShiftCheckoutMutation();
-  const [isSaving, setIsSaving] = useState(false);
-  // The second tap of a double tap comes before the button is disabled.
-  const isSavingRef = useRef(false);
   const isMountedRef = useRef(false);
 
   useEffect(() => {
@@ -119,18 +116,7 @@ export const ShiftCheckoutForm = ({
     if (isMountedRef.current) await onDone();
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
-    event.preventDefault();
-    if (isSavingRef.current) return;
-    isSavingRef.current = true;
-    setIsSaving(true);
-    try {
-      await form.handleSubmit(save)(event);
-    } finally {
-      isSavingRef.current = false;
-      setIsSaving(false);
-    }
-  };
+  const { handleSubmit, isSaving } = useSubmitOnce(form, save);
 
   return (
     <FormProvider {...form}>

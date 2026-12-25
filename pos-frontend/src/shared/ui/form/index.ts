@@ -54,7 +54,7 @@
  * - Until a save from an earlier opening ends, the sheet shows "Saving..." and cannot submit.
  * - Render a second sheet next to the first `FormSheet`, not inside it: HTML has no nested forms.
  * - Outside a sheet, wrap the fields in `FormProvider` and a `<form noValidate>`, and provide
- *   styles with `FieldStylesContext`.
+ *   styles with `FieldStylesContext`. `useSubmitOnce` keeps a double tap from saving twice.
  * - For other inputs (autocomplete, radio group, colors), use `useController` inside `FieldFrame`.
  */
 export { CheckboxField } from "./CheckboxField";
@@ -85,4 +85,5 @@ export { SelectField } from "./SelectField";
 export { TextareaField } from "./TextareaField";
 export { TextField } from "./TextField";
 export { TimeField } from "./TimeField";
+export { useSubmitOnce } from "./useSubmitOnce";
 export { useZodForm } from "./useZodForm";
