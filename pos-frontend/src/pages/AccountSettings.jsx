@@ -1,13 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
-import { MdPerson, MdLock, MdVisibility, MdVisibilityOff, MdAttachMoney, MdCalendarToday, MdAccessTime, MdCheckCircle, MdCancel, MdStar } from "react-icons/md";
-import {
-  useGetOwnProfileQuery,
-  useChangePasswordMutation,
-} from "../redux/api/endpoints";
+import { MdPerson, MdLock, MdAttachMoney, MdCalendarToday, MdAccessTime, MdCheckCircle, MdCancel, MdStar } from "react-icons/md";
+import { useGetOwnProfileQuery } from "../redux/api/endpoints";
 import { getMonthlySalary } from "../https/salaryApi";
 import { getMyTickets } from "../https/ticketApi";
 import FullScreenLoader from "../components/shared/FullScreenLoader";
 import BackButton from "../components/shared/BackButton";
+import { PasswordForm } from "../components/account/PasswordForm";
 import { ProfileForm } from "../components/account/ProfileForm";
 import { EXTRA_WORK_TYPE } from "@/constants/schedule";
 import { formatInstant } from "@/shared/lib/date";
@@ -16,22 +14,7 @@ import { useNotify } from "@/shared/hooks/useNotify";
 const AccountSettings = () => {
   const notify = useNotify();
   const { data: profile, isLoading: profileLoading, error: profileError } = useGetOwnProfileQuery();
-  const [changePassword, { isLoading: passwordLoading }] = useChangePasswordMutation();
-  
-  const [passwordData, setPasswordData] = useState({
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: ""
-  });
-  
-  const [showPasswords, setShowPasswords] = useState({
-    current: false,
-    new: false,
-    confirm: false
-  });
-  
-  const [errors, setErrors] = useState({});
-  
+
   // Salary calculator state
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
@@ -92,78 +75,6 @@ const AccountSettings = () => {
       notify.error(profileError);
     }
   }, [notify, profileError]);
-
-  const handlePasswordChange = (e) => {
-    const { name, value } = e.target;
-    setPasswordData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-
-    // Clear error when user starts typing
-    if (errors[name]) {
-      setErrors(prev => ({
-        ...prev,
-        [name]: ""
-      }));
-    }
-  };
-
-  const togglePasswordVisibility = (field) => {
-    setShowPasswords(prev => ({
-      ...prev,
-      [field]: !prev[field]
-    }));
-  };
-
-  const validatePasswordForm = () => {
-    const newErrors = {};
-
-    if (!passwordData.currentPassword.trim()) {
-      newErrors.currentPassword = "Current password is required";
-    }
-
-    if (!passwordData.newPassword.trim()) {
-      newErrors.newPassword = "New password is required";
-    } else if (passwordData.newPassword.length < 6) {
-      newErrors.newPassword = "New password must be at least 6 characters long";
-    }
-
-    if (!passwordData.confirmPassword.trim()) {
-      newErrors.confirmPassword = "Please confirm your new password";
-    } else if (passwordData.newPassword !== passwordData.confirmPassword) {
-      newErrors.confirmPassword = "Passwords do not match";
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handlePasswordSubmit = async (e) => {
-    e.preventDefault();
-    
-    if (!validatePasswordForm()) {
-      return;
-    }
-
-    try {
-      await changePassword({
-        currentPassword: passwordData.currentPassword,
-        newPassword: passwordData.newPassword
-      }).unwrap();
-      
-      notify.success("Password changed successfully!");
-      
-      // Reset password form
-      setPasswordData({
-        currentPassword: "",
-        newPassword: "",
-        confirmPassword: ""
-      });
-    } catch (error) {
-      notify.error(error, "Failed to change password");
-    }
-  };
 
   if (profileLoading) {
     return <FullScreenLoader />;
@@ -738,117 +649,7 @@ const AccountSettings = () => {
             </p>
           </div>
 
-          <form onSubmit={handlePasswordSubmit} className="p-4 sm:p-6 space-y-4 sm:space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-              {/* Current Password */}
-              <div>
-                <label className="block text-content-muted mb-1.5 sm:mb-2 text-xs sm:text-sm font-medium">
-                  Current Password
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPasswords.current ? "text" : "password"}
-                    name="currentPassword"
-                    value={passwordData.currentPassword}
-                    onChange={handlePasswordChange}
-                    placeholder="Enter current password"
-                    className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 pr-10 sm:pr-12 bg-surface-input border rounded-lg text-sm text-content placeholder-content-muted focus:outline-none focus:border-brand transition-colors ${
-                      errors.currentPassword ? "border-red-500" : "border-line"
-                    }`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => togglePasswordVisibility("current")}
-                    className="absolute right-2.5 sm:right-3 top-1/2 transform -translate-y-1/2 text-content-muted hover:text-content transition-colors"
-                  >
-                    {showPasswords.current ? <MdVisibilityOff size={18} className="sm:w-5 sm:h-5" /> : <MdVisibility size={18} className="sm:w-5 sm:h-5" />}
-                  </button>
-                </div>
-                {errors.currentPassword && (
-                  <p className="mt-1 text-red-400 text-sm">{errors.currentPassword}</p>
-                )}
-              </div>
-
-              {/* New Password */}
-              <div>
-                <label className="block text-content-muted mb-1.5 sm:mb-2 text-xs sm:text-sm font-medium">
-                  New Password
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPasswords.new ? "text" : "password"}
-                    name="newPassword"
-                    value={passwordData.newPassword}
-                    onChange={handlePasswordChange}
-                    placeholder="Enter new password (min 6 characters)"
-                    className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 pr-10 sm:pr-12 bg-surface-input border rounded-lg text-sm text-content placeholder-content-muted focus:outline-none focus:border-brand transition-colors ${
-                      errors.newPassword ? "border-red-500" : "border-line"
-                    }`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => togglePasswordVisibility("new")}
-                    className="absolute right-2.5 sm:right-3 top-1/2 transform -translate-y-1/2 text-content-muted hover:text-content transition-colors"
-                  >
-                    {showPasswords.new ? <MdVisibilityOff size={18} className="sm:w-5 sm:h-5" /> : <MdVisibility size={18} className="sm:w-5 sm:h-5" />}
-                  </button>
-                </div>
-                {errors.newPassword && (
-                  <p className="mt-1 text-red-400 text-sm">{errors.newPassword}</p>
-                )}
-              </div>
-
-              {/* Confirm New Password */}
-              <div>
-                <label className="block text-content-muted mb-1.5 sm:mb-2 text-xs sm:text-sm font-medium">
-                  Confirm New Password
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPasswords.confirm ? "text" : "password"}
-                    name="confirmPassword"
-                    value={passwordData.confirmPassword}
-                    onChange={handlePasswordChange}
-                    placeholder="Confirm new password"
-                    className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 pr-10 sm:pr-12 bg-surface-input border rounded-lg text-sm text-content placeholder-content-muted focus:outline-none focus:border-brand transition-colors ${
-                      errors.confirmPassword ? "border-red-500" : "border-line"
-                    }`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => togglePasswordVisibility("confirm")}
-                    className="absolute right-2.5 sm:right-3 top-1/2 transform -translate-y-1/2 text-content-muted hover:text-content transition-colors"
-                  >
-                    {showPasswords.confirm ? <MdVisibilityOff size={18} className="sm:w-5 sm:h-5" /> : <MdVisibility size={18} className="sm:w-5 sm:h-5" />}
-                  </button>
-                </div>
-                {errors.confirmPassword && (
-                  <p className="mt-1 text-red-400 text-sm">{errors.confirmPassword}</p>
-                )}
-              </div>
-            </div>
-
-            {/* Submit Button */}
-            <div className="pt-4">
-              <button
-                type="submit"
-                disabled={passwordLoading}
-                className="w-full sm:w-auto px-4 sm:px-6 py-2.5 sm:py-3 bg-brand text-content rounded-lg font-medium hover:bg-brand-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm sm:text-base"
-              >
-                {passwordLoading ? (
-                  <>
-                    <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 border-2 border-surface-raised border-t-transparent rounded-full animate-spin"></div>
-                    Changing Password...
-                  </>
-                ) : (
-                  <>
-                    <MdLock size={14} className="sm:w-4 sm:h-4" />
-                    Change Password
-                  </>
-                )}
-              </button>
-            </div>
-          </form>
+          <PasswordForm />
         </div>
 
         {/* Account Information */}
