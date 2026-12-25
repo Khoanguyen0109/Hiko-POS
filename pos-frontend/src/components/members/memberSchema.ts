@@ -10,7 +10,7 @@ const memberFields = {
   ),
   email: z
     .string()
-    .refine((value) => value.trim() === "" || /\S+@\S+\.\S+/.test(value), "Please enter a valid email address"),
+    .refine((value) => value.trim() === "" || /^\S+@\S+\.\S+$/.test(value.trim()), "Please enter a valid email address"),
   phone: requiredText("Phone number is required").refine(
     (value) => value.trim() === "" || /^\d{10}$/.test(value.replace(/\s/g, "")),
     "Please enter a valid phone number (exactly 10 digits)"

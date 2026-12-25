@@ -37,6 +37,10 @@ test("a new member needs a name, phone, password and role, but no email", () => 
 test("applies the limits of each field", () => {
   expect(errors({ name: " L " })).toEqual([["name", "Name must be at least 2 characters long"]]);
   expect(errors({ email: "lan@example" })).toEqual([["email", "Please enter a valid email address"]]);
+  expect(errors({ email: "lan@example.com, minh@example.com" })).toEqual([
+    ["email", "Please enter a valid email address"],
+  ]);
+  expect(errors({ email: " lan@example.com " })).toEqual([]);
   expect(errors({ phone: "090000000" })).toEqual([["phone", "Please enter a valid phone number (exactly 10 digits)"]]);
   expect(errors({ phone: "0900 000 001" })).toEqual([]);
   expect(errors({ password: "      " })).toEqual([["password", "Password is required"]]);

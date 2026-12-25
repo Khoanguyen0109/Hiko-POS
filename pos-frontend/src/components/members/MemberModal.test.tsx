@@ -146,6 +146,12 @@ test("asks for a password only when creating, and explains the role", () => {
   expect(screen.getByPlaceholderText(PASSWORD).getAttribute("type")).toBe("password");
 });
 
+test("does not let the browser fill in the login of the admin", () => {
+  openCreate();
+  expect(screen.getByPlaceholderText(PHONE).getAttribute("autocomplete")).toBe("off");
+  expect(screen.getByPlaceholderText(PASSWORD).getAttribute("autocomplete")).toBe("new-password");
+});
+
 test("shows each broken rule at its field", async () => {
   openCreate();
   await save("Create Member");

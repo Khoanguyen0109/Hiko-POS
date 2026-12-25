@@ -137,6 +137,8 @@ const MemberModal = ({ isOpen, onClose, mode, member = null }: MemberModalProps)
         type="tel"
         label={<IconLabel icon={<MdPhone size={16} />}>Phone Number</IconLabel>}
         placeholder="Enter phone number (10 digits)"
+        // Otherwise the browser offers the login of the admin for the new account.
+        autoComplete={mode === "create" ? "off" : undefined}
         required
       />
       {mode === "create" ? (
@@ -145,6 +147,7 @@ const MemberModal = ({ isOpen, onClose, mode, member = null }: MemberModalProps)
           type="password"
           label={<IconLabel icon={<MdLock size={16} />}>Password</IconLabel>}
           placeholder="Enter password (min 6 characters)"
+          autoComplete="new-password"
           hint="Minimum 6 characters required"
           required
         />
