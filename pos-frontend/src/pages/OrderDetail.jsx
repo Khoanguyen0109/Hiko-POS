@@ -179,6 +179,14 @@ const OrderDetail = () => {
 
   const canEditOrder = currentOrder?.orderStatus === ORDER_STATUS.PROGRESS;
 
+  // The backend refuses other lines from then on, and the buttons to save or cancel are gone.
+  useEffect(() => {
+    if (!canEditOrder) {
+      setIsEditMode(false);
+      setShowAddItemsModal(false);
+    }
+  }, [canEditOrder]);
+
   const handleEnterEditMode = () => {
     setEditableItems(currentOrder?.items ? JSON.parse(JSON.stringify(currentOrder.items)) : []);
     setIsEditMode(true);

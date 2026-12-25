@@ -184,3 +184,17 @@ test("editing keeps a vendor that is not saved yet", async () => {
     ["put", ORDER_URL, { orderStatus: "completed", paymentMethod: "Cash", thirdPartyVendor: "Grab" }],
   ]);
 });
+
+test("editing ends when the order is no longer in progress", async () => {
+  await edit();
+  await click(button("Remove item"));
+  await click("Add");
+  backend.beforeSave = () => {
+    backend.order = { ...backend.order, orderStatus: "completed", paymentMethod: "Cash" };
+  };
+  await click("Cash Payment");
+  expect(editors()).toEqual([]);
+  expect(screen.queryByText("Foam")).not.toBeNull();
+  expect(screen.queryByRole("img", { name: "Matcha latte" })).not.toBeNull();
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
