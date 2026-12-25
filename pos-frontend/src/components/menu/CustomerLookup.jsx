@@ -19,6 +19,7 @@ import RewardCategoryCounts from "./RewardCategoryCounts";
 const CustomerLookup = () => {
   const dispatch = useDispatch();
   const sliceCustomerRewards = useSelector((state) => state.rewards.customerRewards);
+  const rewardsCustomerId = useSelector((state) => state.rewards.customerId);
 
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -44,12 +45,13 @@ const CustomerLookup = () => {
   const [addCustomer] = useAddCustomerMutation();
 
   useEffect(() => {
-    if (!sliceCustomerRewards) {
+    // Not the rewards themselves: those are also empty while loading and after a failure.
+    if (!rewardsCustomerId) {
       setSelectedCustomer(null);
       setQuery("");
       setShowDropdown(false);
     }
-  }, [sliceCustomerRewards]);
+  }, [rewardsCustomerId]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {

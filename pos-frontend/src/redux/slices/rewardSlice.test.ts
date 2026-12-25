@@ -43,6 +43,12 @@ const customerRewards: CustomerRewards = {
   progress: [],
 };
 
+const otherCustomerRewards: CustomerRewards = {
+  customer: { ...customerRewards.customer, _id: "customer-2", name: "Mai", phone: "0911111111" },
+  rewards: [],
+  progress: [],
+};
+
 const respondWith = <T>(data: T, status = 200): AxiosResponse<T> => ({
   data,
   status,
@@ -61,6 +67,27 @@ interface TestStore {
 }
 
 const makeStore = (): TestStore => configureStore({ reducer: { rewards: rewardReducer } });
+
+type RewardsResponse = Awaited<ReturnType<typeof getCustomerRewards>>;
+
+interface PendingResponse {
+  resolve: (rewards: CustomerRewards) => void;
+  reject: (error: Error) => void;
+}
+
+/** Makes the next rewards request wait until the test settles it. */
+const holdNextResponse = (): PendingResponse => {
+  let settle: { resolve: (response: RewardsResponse) => void; reject: (error: Error) => void } | undefined;
+  vi.mocked(getCustomerRewards).mockReturnValueOnce(
+    new Promise<RewardsResponse>((resolve, reject) => {
+      settle = { resolve, reject };
+    })
+  );
+  return {
+    resolve: (rewards) => settle?.resolve(respondWith({ success: true, data: rewards })),
+    reject: (error) => settle?.reject(error),
+  };
+};
 
 beforeEach(() => {
   vi.mocked(getCustomerRewards).mockReset();
@@ -86,17 +113,23 @@ describe("customer rewards", () => {
     await request;
 
     expect(getCustomerRewards).toHaveBeenCalledWith("customer-1");
-    expect(store.getState().rewards).toEqual({ customerRewards, rewardsLoading: false, appliedReward: null });
+    expect(store.getState().rewards).toMatchObject({
+      customerId: "customer-1",
+      customerRewards,
+      rewardsLoading: false,
+      appliedReward: null,
+    });
 
     store.dispatch(applyReward(reward));
     store.dispatch(clearCustomerRewards());
-    expect(store.getState().rewards).toEqual({ customerRewards: null, rewardsLoading: false, appliedReward: null });
+    expect(store.getState().rewards).toEqual(rewardReducer(undefined, { type: "init" }));
   });
 
-  test("a failed load rejects with the server message and keeps the previous customer's rewards", async () => {
+  test("a failed load rejects with the server message and leaves no rewards of the previous customer", async () => {
     const store = makeStore();
     vi.mocked(getCustomerRewards).mockResolvedValueOnce(respondWith({ success: true, data: customerRewards }));
     await store.dispatch(fetchCustomerRewards("customer-1"));
+    store.dispatch(applyReward(reward));
 
     vi.mocked(getCustomerRewards).mockRejectedValueOnce(
       new AxiosError("Not found", undefined, undefined, undefined, respondWith({ message: "Customer not found!" }, 404))
@@ -104,24 +137,86 @@ describe("customer rewards", () => {
     const result = await store.dispatch(fetchCustomerRewards("customer-2"));
 
     expect(result.payload).toBe("Customer not found!");
-    expect(store.getState().rewards).toMatchObject({ customerRewards, rewardsLoading: false });
+    expect(store.getState().rewards).toMatchObject({
+      customerId: "customer-2",
+      customerRewards: null,
+      rewardsLoading: false,
+      appliedReward: null,
+    });
   });
 
-  test("a load that finishes after clearing puts the rewards back", async () => {
-    let finish: (response: Awaited<ReturnType<typeof getCustomerRewards>>) => void = () => undefined;
-    vi.mocked(getCustomerRewards).mockReturnValue(
-      new Promise((resolve) => {
-        finish = resolve;
-      })
-    );
+  test("starting a load clears the previous customer's rewards and applied reward", async () => {
+    const store = makeStore();
+    vi.mocked(getCustomerRewards).mockResolvedValueOnce(respondWith({ success: true, data: customerRewards }));
+    await store.dispatch(fetchCustomerRewards("customer-1"));
+    store.dispatch(applyReward(reward));
+
+    const second = holdNextResponse();
+    const request = store.dispatch(fetchCustomerRewards("customer-2"));
+
+    expect(store.getState().rewards).toMatchObject({
+      customerId: "customer-2",
+      customerRewards: null,
+      rewardsLoading: true,
+      appliedReward: null,
+    });
+
+    second.resolve(otherCustomerRewards);
+    await request;
+    expect(store.getState().rewards.customerRewards).toEqual(otherCustomerRewards);
+  });
+
+  test("ignores a load that finishes after the customer was deselected", async () => {
+    const response = holdNextResponse();
     const store = makeStore();
 
     const request = store.dispatch(fetchCustomerRewards("customer-1"));
     store.dispatch(clearCustomerRewards());
-    finish(respondWith({ success: true, data: customerRewards }));
+    expect(store.getState().rewards.rewardsLoading).toBe(false);
+    response.resolve(customerRewards);
     await request;
 
-    expect(store.getState().rewards.customerRewards).toEqual(customerRewards);
+    expect(store.getState().rewards).toMatchObject({ customerId: null, customerRewards: null, rewardsLoading: false });
+  });
+
+  test("ignores a response for the previous customer, in either order", async () => {
+    const first = holdNextResponse();
+    const second = holdNextResponse();
+    const store = makeStore();
+    const firstRequest = store.dispatch(fetchCustomerRewards("customer-1"));
+    const secondRequest = store.dispatch(fetchCustomerRewards("customer-2"));
+
+    first.resolve(customerRewards);
+    await firstRequest;
+    expect(store.getState().rewards).toMatchObject({ customerRewards: null, rewardsLoading: true });
+
+    second.resolve(otherCustomerRewards);
+    await secondRequest;
+    expect(store.getState().rewards).toMatchObject({ customerRewards: otherCustomerRewards, rewardsLoading: false });
+
+    const late = holdNextResponse();
+    const lateRequest = store.dispatch(fetchCustomerRewards("customer-1"));
+    vi.mocked(getCustomerRewards).mockResolvedValueOnce(respondWith({ success: true, data: otherCustomerRewards }));
+    await store.dispatch(fetchCustomerRewards("customer-2"));
+    late.resolve(customerRewards);
+    await lateRequest;
+    expect(store.getState().rewards.customerRewards).toEqual(otherCustomerRewards);
+  });
+
+  test("a late failure for the previous customer leaves the current load alone", async () => {
+    const first = holdNextResponse();
+    const second = holdNextResponse();
+    const store = makeStore();
+    const firstRequest = store.dispatch(fetchCustomerRewards("customer-1"));
+    const secondRequest = store.dispatch(fetchCustomerRewards("customer-2"));
+
+    first.reject(new Error("offline"));
+    await firstRequest;
+    expect(store.getState().rewards.rewardsLoading).toBe(true);
+
+    second.resolve(otherCustomerRewards);
+    await secondRequest;
+    expect(store.getState().rewards.customerRewards).toEqual(otherCustomerRewards);
   });
 
   test("uses the fallback message without a server response", async () => {
