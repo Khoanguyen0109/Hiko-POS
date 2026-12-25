@@ -1,18 +1,19 @@
 import PropTypes from "prop-types";
 import { MdDelete } from "react-icons/md";
 import { formatDate } from "../../utils/dateUtils";
+import { EXTRA_WORK_TYPE } from "@/constants/schedule";
 
 const WORK_TYPE_COLORS = {
-  overtime: "bg-orange-900/20 text-orange-400 border-orange-700",
-  extra_shift: "bg-blue-900/20 text-blue-400 border-blue-700",
-  emergency: "bg-red-900/20 text-red-400 border-red-700",
-  training: "bg-green-900/20 text-green-400 border-green-700",
-  event: "bg-purple-900/20 text-purple-400 border-purple-700",
-  other: "bg-gray-900/20 text-gray-400 border-gray-700",
+  [EXTRA_WORK_TYPE.OVERTIME]: "bg-orange-900/20 text-orange-400 border-orange-700",
+  [EXTRA_WORK_TYPE.EXTRA_SHIFT]: "bg-blue-900/20 text-blue-400 border-blue-700",
+  [EXTRA_WORK_TYPE.EMERGENCY]: "bg-red-900/20 text-red-400 border-red-700",
+  [EXTRA_WORK_TYPE.TRAINING]: "bg-green-900/20 text-green-400 border-green-700",
+  [EXTRA_WORK_TYPE.EVENT]: "bg-purple-900/20 text-purple-400 border-purple-700",
+  [EXTRA_WORK_TYPE.OTHER]: "bg-gray-900/20 text-gray-400 border-gray-700",
 };
 
 const getWorkTypeColor = (workType) =>
-  WORK_TYPE_COLORS[workType] || WORK_TYPE_COLORS.other;
+  WORK_TYPE_COLORS[workType] || WORK_TYPE_COLORS[EXTRA_WORK_TYPE.OTHER];
 
 const ExtraWorkEntryCard = ({ entry, onDelete }) => {
   const durationNegative = entry.durationHours < 0;

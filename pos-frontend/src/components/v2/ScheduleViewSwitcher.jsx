@@ -1,16 +1,8 @@
 import PropTypes from "prop-types";
+import { SCHEDULE_VIEW_MODE, SCHEDULE_VIEW_MODE_LABEL } from "@/constants/schedule";
+import { toOptions } from "@/shared/lib/options";
 
-const SCHEDULE_VIEW_MODES = {
-  COMPACT: "compact",
-  FULL_WEEK: "fullWeek",
-  CALENDAR: "calendar",
-};
-
-const VIEW_OPTIONS = [
-  { value: SCHEDULE_VIEW_MODES.COMPACT, label: "Compact" },
-  { value: SCHEDULE_VIEW_MODES.FULL_WEEK, label: "Full week" },
-  { value: SCHEDULE_VIEW_MODES.CALENDAR, label: "Calendar" },
-];
+const VIEW_OPTIONS = toOptions(SCHEDULE_VIEW_MODE_LABEL);
 
 const ScheduleViewSwitcher = ({ value, onChange }) => (
   <div
@@ -41,7 +33,7 @@ const ScheduleViewSwitcher = ({ value, onChange }) => (
 );
 
 ScheduleViewSwitcher.propTypes = {
-  value: PropTypes.oneOf(["compact", "fullWeek", "calendar"]).isRequired,
+  value: PropTypes.oneOf(Object.values(SCHEDULE_VIEW_MODE)).isRequired,
   onChange: PropTypes.func.isRequired,
 };
 

@@ -10,6 +10,7 @@ import { getMonthlySalary } from "../https/salaryApi";
 import { getMyTickets } from "../https/ticketApi";
 import FullScreenLoader from "../components/shared/FullScreenLoader";
 import BackButton from "../components/shared/BackButton";
+import { EXTRA_WORK_TYPE } from "@/constants/schedule";
 
 const AccountSettings = () => {
   const { data: profile, isLoading: profileLoading, error: profileError } = useGetOwnProfileQuery();
@@ -612,14 +613,14 @@ const AccountSettings = () => {
                               {salaryData.extraWork.map((entry, index) => {
                                 const getWorkTypeColor = (workType) => {
                                   const colors = {
-                                    overtime: "bg-orange-900/20 text-orange-400 border-orange-700",
-                                    extra_shift: "bg-blue-900/20 text-blue-400 border-blue-700",
-                                    emergency: "bg-red-900/20 text-red-400 border-red-700",
-                                    training: "bg-green-900/20 text-green-400 border-green-700",
-                                    event: "bg-purple-900/20 text-purple-400 border-purple-700",
-                                    other: "bg-gray-900/20 text-gray-400 border-gray-700"
+                                    [EXTRA_WORK_TYPE.OVERTIME]: "bg-orange-900/20 text-orange-400 border-orange-700",
+                                    [EXTRA_WORK_TYPE.EXTRA_SHIFT]: "bg-blue-900/20 text-blue-400 border-blue-700",
+                                    [EXTRA_WORK_TYPE.EMERGENCY]: "bg-red-900/20 text-red-400 border-red-700",
+                                    [EXTRA_WORK_TYPE.TRAINING]: "bg-green-900/20 text-green-400 border-green-700",
+                                    [EXTRA_WORK_TYPE.EVENT]: "bg-purple-900/20 text-purple-400 border-purple-700",
+                                    [EXTRA_WORK_TYPE.OTHER]: "bg-gray-900/20 text-gray-400 border-gray-700"
                                   };
-                                  return colors[workType] || colors.other;
+                                  return colors[workType] || colors[EXTRA_WORK_TYPE.OTHER];
                                 };
 
                                 return (

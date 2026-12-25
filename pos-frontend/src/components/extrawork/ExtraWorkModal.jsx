@@ -20,6 +20,8 @@ import FullScreenLoader from "../shared/FullScreenLoader";
 import { getLocalDateString } from "../../utils/dateUtils";
 import { isAdminRole } from "@/constants/roles";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
+import { EXTRA_WORK_TYPE, EXTRA_WORK_TYPE_LABEL } from "@/constants/schedule";
+import { toOptions } from "@/shared/lib/options";
 
 const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
   const { isAdmin } = useAuthRole();
@@ -39,7 +41,7 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
     storeId: activeStoreId,
     date: date ? getLocalDateString(new Date(date)) : getLocalDateString(new Date()),
     durationHours: "",
-    workType: "overtime",
+    workType: EXTRA_WORK_TYPE.OVERTIME,
     description: "",
     hourlyRate: "",
     notes: ""
@@ -52,7 +54,7 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
         storeId: activeStoreId,
         date: date ? getLocalDateString(new Date(date)) : getLocalDateString(new Date()),
         durationHours: "",
-        workType: "overtime",
+        workType: EXTRA_WORK_TYPE.OVERTIME,
         description: "",
         hourlyRate: "",
         notes: ""
@@ -63,7 +65,7 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
         storeId: activeStoreId,
         date: getLocalDateString(new Date()),
         durationHours: "",
-        workType: "overtime",
+        workType: EXTRA_WORK_TYPE.OVERTIME,
         description: "",
         hourlyRate: "",
         notes: ""
@@ -140,7 +142,7 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
       storeId: activeStoreId,
       date: getLocalDateString(new Date()),
       durationHours: "",
-      workType: "overtime",
+      workType: EXTRA_WORK_TYPE.OVERTIME,
       description: "",
       hourlyRate: "",
       notes: ""
@@ -164,14 +166,6 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
     [activeMembers]
   );
   const activeStores = (isAdmin ? allStores : assignedStores)?.filter((store) => store.isActive !== false) || [];
-  const workTypes = [
-    { value: "overtime", label: "Overtime" },
-    { value: "extra_shift", label: "Extra Shift" },
-    { value: "emergency", label: "Emergency" },
-    { value: "training", label: "Training" },
-    { value: "event", label: "Special Event" },
-    { value: "other", label: "Other" }
-  ];
 
   const duration = parseFloat(formData.durationHours) || 0;
   const payment = parseFloat(calculatePayment()) || 0;
@@ -350,9 +344,9 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
                   onChange={handleChange}
                   className="w-full px-4 py-2 bg-[#1e1e1e] border border-[#3a3a3a] rounded-lg text-[#f5f5f5] focus:outline-none focus:border-[#4ECDC4]"
                 >
-                  {workTypes.map(type => (
-                    <option key={type.value} value={type.value}>
-                      {type.label}
+                  {toOptions(EXTRA_WORK_TYPE_LABEL).map(({ value, label }) => (
+                    <option key={value} value={value}>
+                      {label}
                     </option>
                   ))}
                 </select>
