@@ -6,7 +6,7 @@ import { useCreateSupplierMutation, useUpdateSupplierMutation } from "@/redux/ap
 import { useNotify } from "@/shared/hooks/useNotify";
 import { getErrorMessage } from "@/shared/lib/apiError";
 import { CheckboxField, FormSheet, TextareaField, TextField, useZodForm } from "@/shared/ui/form";
-import type { FieldStyles } from "@/shared/ui/form";
+import type { FieldStyles, SubmittedSheet } from "@/shared/ui/form";
 import type { Supplier } from "@/types/storage";
 import { supplierSchema, toFormValues, toPayload } from "./supplierSchema";
 import type { SupplierFormInput, SupplierFormValues } from "./supplierSchema";
@@ -66,7 +66,6 @@ interface SupplierModalProps {
   mode?: "create" | "edit" | "view";
   /** The supplier to edit or view. */
   supplier?: Supplier | null;
-  onSuccess?: () => void;
 }
 
 const SupplierModal = ({
@@ -74,7 +73,6 @@ const SupplierModal = ({
   onClose,
   mode = "create",
   supplier = null,
-  onSuccess,
 }: SupplierModalProps): ReactElement => {
   const notify = useNotify();
   const [createSupplier] = useCreateSupplierMutation();
@@ -82,7 +80,7 @@ const SupplierModal = ({
   const editedSupplier = mode === "create" ? null : supplier;
   const form = useZodForm(supplierSchema, { values: toFormValues(editedSupplier) });
 
-  const handleSubmit = async (values: SupplierFormValues): Promise<void> => {
+  const handleSubmit = async (values: SupplierFormValues, sheet: SubmittedSheet): Promise<void> => {
     try {
       if (editedSupplier) {
         await updateSupplier({ id: editedSupplier._id, ...toPayload(values, "edit") }).unwrap();
@@ -91,11 +89,10 @@ const SupplierModal = ({
         await createSupplier(toPayload(values, "create")).unwrap();
         notify.success("Supplier created successfully!");
       }
-      onSuccess?.();
-      onClose();
+      sheet.close();
     } catch (error) {
       const message = getErrorMessage(error, `Failed to ${mode} supplier`);
-      form.setError("root", { message });
+      sheet.showError(message);
       notify.error(message);
     }
   };

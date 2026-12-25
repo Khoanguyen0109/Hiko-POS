@@ -208,8 +208,6 @@ const Suppliers = () => {
     }
   };
 
-  const handleModalSuccess = () => {};
-
   const handleCloseModal = () => {
     setIsSupplierModalOpen(false);
     setEditingSupplier(null);
@@ -340,7 +338,6 @@ const Suppliers = () => {
           onClose={handleCloseModal}
           mode={editingSupplier ? "edit" : "create"}
           supplier={editingSupplier}
-          onSuccess={handleModalSuccess}
         />
       </div>
     </div>

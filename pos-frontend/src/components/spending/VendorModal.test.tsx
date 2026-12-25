@@ -17,7 +17,6 @@ vi.mock("@/redux/api/endpoints", () => ({
 
 const vendor = { _id: "vendor-1", name: "Tea House", phone: "0901234567", isActive: false };
 const onClose = vi.fn();
-const onSuccess = vi.fn();
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -41,11 +40,11 @@ const save = async (name: string): Promise<void> => {
 };
 
 const openCreate = (): void => {
-  render(<VendorModal isOpen onClose={onClose} onSuccess={onSuccess} />);
+  render(<VendorModal isOpen onClose={onClose} />);
 };
 
 const openEdit = (): void => {
-  render(<VendorModal isOpen mode="edit" vendor={vendor} onClose={onClose} onSuccess={onSuccess} />);
+  render(<VendorModal isOpen mode="edit" vendor={vendor} onClose={onClose} />);
 };
 
 test("creates a vendor with every field, as typed", async () => {
@@ -61,7 +60,6 @@ test("creates a vendor with every field, as typed", async () => {
     isActive: false,
   });
   expect(enqueueSnackbar).toHaveBeenCalledWith("Vendor created!", expect.objectContaining({ variant: "success" }));
-  expect(onSuccess).toHaveBeenCalledOnce();
   expect(onClose).toHaveBeenCalledOnce();
 });
 
@@ -108,7 +106,6 @@ test("keeps the form open and shows why saving failed", async () => {
   expect(screen.getByText("Vendor is locked")).toBeTruthy();
   expect(enqueueSnackbar).toHaveBeenCalledWith("Vendor is locked", expect.objectContaining({ variant: "error" }));
   expect(onClose).not.toHaveBeenCalled();
-  expect(onSuccess).not.toHaveBeenCalled();
 });
 
 test("previews what is typed", () => {

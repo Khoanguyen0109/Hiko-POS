@@ -16,6 +16,7 @@ import {
   requiredText,
   useZodForm,
 } from ".";
+import type { SubmittedSheet } from ".";
 
 const schema = z.object({
   name: requiredText("Enter a name"),
@@ -44,7 +45,8 @@ const units = [
   { value: "l", label: "Litre" },
 ];
 
-const onSubmit = vi.fn<(values: z.output<typeof schema>) => Promise<void> | void>();
+const onSubmit = vi.fn<(values: z.output<typeof schema>, sheet: SubmittedSheet) => Promise<void> | void>();
+const onClose = vi.fn();
 
 interface ItemSheetProps
   extends Pick<ComponentProps<typeof FormSheet>, "className" | "footer" | "isFooterPinned" | "children"> {
@@ -52,7 +54,6 @@ interface ItemSheetProps
   isOpen?: boolean;
   readOnly?: boolean;
   options?: typeof units;
-  rootError?: string;
   keepDirtyValues?: boolean;
 }
 
@@ -61,7 +62,6 @@ const ItemSheet = ({
   isOpen = true,
   readOnly = false,
   options = units,
-  rootError,
   keepDirtyValues,
   children,
   ...sheetProps
@@ -70,12 +70,9 @@ const ItemSheet = ({
   return (
     <FormSheet
       form={form}
-      onSubmit={(output) => {
-        if (rootError) form.setError("root", { message: rootError });
-        return onSubmit(output);
-      }}
+      onSubmit={onSubmit}
       isOpen={isOpen}
-      onClose={() => undefined}
+      onClose={onClose}
       title="Item"
       readOnly={readOnly}
       {...sheetProps}
@@ -108,6 +105,7 @@ const save = async (): Promise<void> => {
 
 beforeEach(() => {
   onSubmit.mockReset();
+  onClose.mockReset();
 });
 
 afterEach(cleanup);
@@ -222,11 +220,57 @@ test("selects the value once its option has loaded", () => {
 });
 
 test("shows an error of the whole form, and allows another try", async () => {
-  render(<ItemSheet rootError="Server is down" />);
+  onSubmit.mockImplementation((_values, sheet) => sheet.showError("Server is down"));
+  render(<ItemSheet />);
   await save();
   expect(screen.getByRole("alert").textContent).toBe("Server is down");
   await save();
   expect(onSubmit).toHaveBeenCalledTimes(2);
+});
+
+test("closes when the save asks for it", async () => {
+  onSubmit.mockImplementation((_values, sheet) => sheet.close());
+  render(<ItemSheet />);
+  await save();
+  expect(onClose).toHaveBeenCalledOnce();
+});
+
+test("ignores the result of a save from an earlier opening", async () => {
+  let finish = (): void => undefined;
+  onSubmit.mockImplementationOnce(async (_values, sheet) => {
+    await new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    sheet.showError("Server is down");
+    sheet.close();
+  });
+  const { rerender } = render(<ItemSheet />);
+  await save();
+  rerender(<ItemSheet isOpen={false} />);
+  rerender(<ItemSheet values={{ ...item, name: "Sencha" }} />);
+  await act(async () => finish());
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(onClose).not.toHaveBeenCalled();
+
+  onSubmit.mockImplementationOnce((_values, sheet) => sheet.showError("Name is taken"));
+  await save();
+  expect(screen.getByRole("alert").textContent).toBe("Name is taken");
+});
+
+test.each(["closed", "removed"])("a save does not close a sheet that is already %s", async (change) => {
+  let finish = (): void => undefined;
+  onSubmit.mockImplementation(async (_values, sheet) => {
+    await new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    sheet.close();
+  });
+  const { rerender } = render(<ItemSheet />);
+  await save();
+  // The parent can have opened another sheet by now, which shares its `onClose`.
+  rerender(change === "closed" ? <ItemSheet isOpen={false} /> : <></>);
+  await act(async () => finish());
+  expect(onClose).not.toHaveBeenCalled();
 });
 
 test("cannot be edited or saved when read-only", () => {

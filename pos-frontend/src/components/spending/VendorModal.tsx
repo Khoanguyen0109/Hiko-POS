@@ -6,6 +6,7 @@ import { useAddVendorMutation, useUpdateVendorMutation } from "@/redux/api/endpo
 import { useNotify } from "@/shared/hooks/useNotify";
 import { getErrorMessage } from "@/shared/lib/apiError";
 import { CheckboxField, FormSheet, TextField, useZodForm } from "@/shared/ui/form";
+import type { SubmittedSheet } from "@/shared/ui/form";
 import type { SpendingVendor } from "@/types/spending";
 import { toFormValues, toPayload, vendorSchema } from "./vendorSchema";
 import type { VendorFormInput, VendorFormValues } from "./vendorSchema";
@@ -49,7 +50,6 @@ interface VendorModalProps {
   mode?: "create" | "edit" | "view";
   /** The vendor to edit or view. */
   vendor?: SpendingVendor | null;
-  onSuccess?: () => void;
 }
 
 const VendorModal = ({
@@ -57,7 +57,6 @@ const VendorModal = ({
   onClose,
   mode = "create",
   vendor = null,
-  onSuccess,
 }: VendorModalProps): ReactElement => {
   const notify = useNotify();
   const [addVendor] = useAddVendorMutation();
@@ -65,7 +64,7 @@ const VendorModal = ({
   const editedVendor = mode === "create" ? null : vendor;
   const form = useZodForm(vendorSchema, { values: toFormValues(editedVendor) });
 
-  const handleSubmit = async (values: VendorFormValues): Promise<void> => {
+  const handleSubmit = async (values: VendorFormValues, sheet: SubmittedSheet): Promise<void> => {
     try {
       if (editedVendor) {
         await updateVendor({ vendorId: editedVendor._id, ...toPayload(values, "edit") }).unwrap();
@@ -74,11 +73,10 @@ const VendorModal = ({
         await addVendor(toPayload(values, "create")).unwrap();
         notify.success("Vendor created!");
       }
-      onSuccess?.();
-      onClose();
+      sheet.close();
     } catch (error) {
       const message = getErrorMessage(error, `Failed to ${mode} vendor`);
-      form.setError("root", { message });
+      sheet.showError(message);
       notify.error(message);
     }
   };

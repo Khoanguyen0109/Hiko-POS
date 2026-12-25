@@ -15,8 +15,10 @@
  *    that can refetch while the form is open, add `resetOptions: { keepDirtyValues: true }`.
  *    Opening the sheet always starts from the saved values. Close it between two records, or
  *    give the form component the record's id as `key`; otherwise the typed text moves along.
- * 3. `onSubmit` sends `toPayload(values, mode)`, and reports a failure with `useNotify` and
- *    `form.setError("root", { message })`.
+ * 3. `onSubmit={async (values, sheet) => ...}` sends `toPayload(values, mode)`. It ends with
+ *    `sheet.close()`, or reports a failure with `useNotify` and `sheet.showError(message)`. Do not
+ *    call `onClose` or `form.setError("root")` there: the user can close the sheet during a save
+ *    and open another record, and only the functions of `sheet` leave that one alone.
  *
  * Good to know:
  * - Name the form type to have field names checked: `<TextField<FormInput> name="phone" />`.
@@ -36,8 +38,7 @@
  *   choice, use `z.string().min(1, "...")`, or put the rule in a schema of its own.
  * - `isFooterPinned` keeps the buttons below the scrolling body. For other buttons, pass
  *   `footer={({ submitProps, isBusy }) => ...}` and spread `submitProps` on the submit button.
- * - The user can close the sheet during a save. Until that save ends, the next record shows
- *   "Saving...", and `onClose` of the first save closes it.
+ * - Until a save from an earlier opening ends, the sheet shows "Saving..." and cannot submit.
  * - Render a second sheet next to the first `FormSheet`, not inside it: HTML has no nested forms.
  * - Outside a sheet, wrap the fields in `FormProvider` and a `<form noValidate>`, and provide
  *   styles with `FieldStylesContext`.
@@ -50,6 +51,7 @@ export { FieldStylesContext } from "./fieldStyles";
 export type { FieldStyles } from "./fieldStyles";
 export { FormError } from "./FormError";
 export { FormSheet } from "./FormSheet";
+export type { SubmittedSheet } from "./FormSheet";
 export { omitEmpty, optionalNumber, requiredNumber, requiredText } from "./formValues";
 export { NumberField } from "./NumberField";
 export { SelectField } from "./SelectField";

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import type { ReactElement } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import SupplierModal from "./SupplierModal";
 
@@ -37,7 +38,6 @@ const PLACEHOLDERS = {
 };
 
 const onClose = vi.fn();
-const onSuccess = vi.fn();
 
 const fill = (values: Partial<typeof details>): void => {
   for (const [name, value] of Object.entries(values)) {
@@ -53,11 +53,11 @@ const save = async (name: string): Promise<void> => {
 };
 
 const openCreate = (): void => {
-  render(<SupplierModal isOpen onClose={onClose} onSuccess={onSuccess} />);
+  render(<SupplierModal isOpen onClose={onClose} />);
 };
 
 const openEdit = (): void => {
-  render(<SupplierModal isOpen mode="edit" supplier={supplier} onClose={onClose} onSuccess={onSuccess} />);
+  render(<SupplierModal isOpen mode="edit" supplier={supplier} onClose={onClose} />);
 };
 
 beforeEach(() => {
@@ -76,7 +76,6 @@ test("creates a supplier with every field, as typed", async () => {
 
   expect(createSupplier).toHaveBeenCalledExactlyOnceWith({ ...details, name: " Matcha supplier ", isActive: false });
   expect(enqueueSnackbar).toHaveBeenCalledExactlyOnceWith("Supplier created successfully!", { variant: "success" });
-  expect(onSuccess).toHaveBeenCalledOnce();
   expect(onClose).toHaveBeenCalledOnce();
 });
 
@@ -138,6 +137,28 @@ test("keeps the form open and shows why saving failed", async () => {
 
   expect(screen.getByText("Supplier with this code already exists")).toBeTruthy();
   expect(enqueueSnackbar).toHaveBeenCalledExactlyOnceWith("Supplier with this code already exists", { variant: "error" });
+  expect(onClose).not.toHaveBeenCalled();
+});
+
+test("a save that fails after closing does not touch the next supplier", async () => {
+  let fail = (): void => undefined;
+  updateSupplier.mockReturnValue({
+    unwrap: () =>
+      new Promise((_resolve, reject) => {
+        fail = () => reject({ status: 400, data: { message: "Supplier with this code already exists" } });
+      }),
+  });
+  const sheet = (isOpen: boolean, name: string): ReactElement => (
+    <SupplierModal isOpen={isOpen} mode="edit" supplier={{ ...supplier, name }} onClose={onClose} />
+  );
+  const { rerender } = render(sheet(true, "Matcha supplier"));
+  await save("Update Supplier");
+  rerender(sheet(false, "Matcha supplier"));
+  rerender(sheet(true, "Tea supplier"));
+  await act(async () => fail());
+
+  expect(enqueueSnackbar).toHaveBeenCalledExactlyOnceWith("Supplier with this code already exists", { variant: "error" });
+  expect(screen.queryByRole("alert")).toBeNull();
   expect(onClose).not.toHaveBeenCalled();
 });
 

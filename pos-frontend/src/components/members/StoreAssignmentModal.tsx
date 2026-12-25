@@ -9,6 +9,7 @@ import { useNotify } from "@/shared/hooks/useNotify";
 import { getErrorMessage } from "@/shared/lib/apiError";
 import { Button } from "@/shared/ui/Button";
 import { FormSheet, useZodForm } from "@/shared/ui/form";
+import type { SubmittedSheet } from "@/shared/ui/form";
 import type { Member } from "@/types/member";
 import type { Store } from "@/types/store";
 import { storeAssignmentSchema, toFormValues, toggleStore, toPayload } from "./storeAssignmentSchema";
@@ -145,14 +146,14 @@ const StoreAssignmentModal = ({ isOpen, onClose, member }: StoreAssignmentModalP
 
   const activeStores = (unwrapList(storesQuery.data) as Store[]).filter((store) => store.isActive !== false);
 
-  const handleSubmit = async (values: StoreAssignmentFormValues): Promise<void> => {
+  const handleSubmit = async (values: StoreAssignmentFormValues, sheet: SubmittedSheet): Promise<void> => {
     try {
       await updateMemberStores({ id: member._id, assignments: toPayload(values) }).unwrap();
       notify.success("Store assignments updated!");
-      onClose();
+      sheet.close();
     } catch (error) {
       const message = getErrorMessage(error, "Failed to update store assignments");
-      form.setError("root", { message });
+      sheet.showError(message);
       notify.error(message);
     }
   };

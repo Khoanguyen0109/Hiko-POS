@@ -8,7 +8,7 @@ import { useNotify } from "@/shared/hooks/useNotify";
 import { getErrorMessage } from "@/shared/lib/apiError";
 import { Button } from "@/shared/ui/Button";
 import { FormSheet, NumberField, SelectField, TextField, useZodForm } from "@/shared/ui/form";
-import type { FieldStyles } from "@/shared/ui/form";
+import type { FieldStyles, SubmittedSheet } from "@/shared/ui/form";
 import type { Member } from "@/types/member";
 import { memberSchemas, toCreatePayload, toFormValues, toUpdatePayload } from "./memberSchema";
 import type { MemberFormInput, MemberFormValues } from "./memberSchema";
@@ -75,7 +75,7 @@ const MemberModal = ({ isOpen, onClose, mode, member = null }: MemberModalProps)
   const editedMember = mode === "edit" ? member : null;
   const form = useZodForm(memberSchemas[mode], { values: toFormValues(editedMember) });
 
-  const handleSubmit = async (values: MemberFormValues): Promise<void> => {
+  const handleSubmit = async (values: MemberFormValues, sheet: SubmittedSheet): Promise<void> => {
     try {
       if (editedMember) {
         const changes = toUpdatePayload(values, editedMember);
@@ -89,10 +89,10 @@ const MemberModal = ({ isOpen, onClose, mode, member = null }: MemberModalProps)
         await createMember(toCreatePayload(values)).unwrap();
         notify.success("Member created successfully!");
       }
-      onClose();
+      sheet.close();
     } catch (error) {
       const message = getErrorMessage(error, "Operation failed");
-      form.setError("root", { message });
+      sheet.showError(message);
       notify.error(message);
     }
   };
