@@ -20,12 +20,15 @@ import {
   toFormValues,
   toPayloadItems,
 } from "./checklistSchema";
-import type { ChecklistFormInput, ChecklistFormValues } from "./checklistSchema";
+import type { ChecklistFormInput, ChecklistFormValues, ChecklistItemInput } from "./checklistSchema";
 import DayChecklistEditor from "./DayChecklistEditor";
 import SelfChecklistEditor from "./SelfChecklistEditor";
 import TrainingSegmentedControl from "./TrainingSegmentedControl";
 
 const TYPE_LABELS: Record<TrainingChecklistType, string> = { self: "Self-learning", day: "Day plan" };
+
+const isSame = (items: readonly ChecklistItemInput[], others: readonly ChecklistItemInput[]): boolean =>
+  JSON.stringify(items) === JSON.stringify(others);
 
 const FIELD_STYLES: FieldStyles = {
   control: "bg-surface-input px-3 text-sm placeholder-content-subtle",
@@ -59,6 +62,8 @@ const ChecklistDraftEditor = ({ checklists }: ChecklistDraftEditorProps): ReactE
     takenRef.current = checklists;
     const nextItems = toFormValues(checklists);
     for (const type of CHECKLIST_TYPES) {
+      // New values mount the inputs again, which loses the focus and closes an empty detail.
+      if (isSame(nextItems[type], savedItems[type])) continue;
       if (!isChecklistChanged(getValues(type), savedItems[type], type)) setValue(type, nextItems[type]);
     }
     setSavedItems(nextItems);
@@ -90,7 +95,7 @@ const ChecklistDraftEditor = ({ checklists }: ChecklistDraftEditorProps): ReactE
         }).unwrap()) as TrainingChecklist;
         // The answer has the ids of new items.
         const nextItems = toFormItems(saved);
-        setValue(type, nextItems);
+        if (!isSame(nextItems, getValues(type))) setValue(type, nextItems);
         setSavedItems((current) => ({ ...current, [type]: nextItems }));
       } catch (error) {
         notify.error(error, `Could not save ${TYPE_LABELS[type].toLowerCase()}`);

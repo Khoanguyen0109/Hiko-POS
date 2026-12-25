@@ -8,7 +8,7 @@ const ChecklistEditor = () => {
   const { data: checklists, isLoading, error } = useGetTrainingChecklistsQuery();
 
   if (isLoading) return <LoadingState message="Loading checklists..." />;
-  if (error || !checklists) {
+  if (!checklists) {
     return <ErrorBanner message={getErrorMessage(error, "Could not load checklists.")} />;
   }
 
