@@ -54,7 +54,8 @@ const render = async (): Promise<void> => {
 };
 const open = async (): Promise<void> => {
   await render();
-  await screen.findByLabelText("Start date");
+  // Shown once both the training and the team have loaded.
+  await screen.findByPlaceholderText("Add a buddy...");
 };
 const date = (): HTMLInputElement => screen.getByLabelText("Start date");
 const setDate = (value: string): void => {
