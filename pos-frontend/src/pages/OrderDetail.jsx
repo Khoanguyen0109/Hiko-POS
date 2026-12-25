@@ -40,8 +40,7 @@ import {
 } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
 import { getAvatarName, getOrderDisplayTotal, getOrderRewardDiscount } from "../utils";
-import { getStoredUser } from "../utils/auth";
-import { canManageStore } from "@/constants/roles";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import FullScreenLoader from "../components/shared/FullScreenLoader";
 import BackButton from "../components/shared/BackButton";
 import OrderItemEditor from "../components/orders/OrderItemEditor";
@@ -95,9 +94,7 @@ const OrderDetail = () => {
   const activeStore = useSelector((state) => state.store.activeStore);
   const bankQrSrc = resolveStoreBankQrSrc(activeStore);
 
-  // Get user role for admin checking
-  const user = getStoredUser();
-  const isAdmin = canManageStore(user?.role);
+  const { canManageStore } = useAuthRole();
 
   const { data: searchResult, isFetching: searchLoading } = useSearchCustomersQuery(
     debouncedQuery,
@@ -993,8 +990,8 @@ const OrderDetail = () => {
             </div>
           </div>
 
-          {/* Admin Delete Button - Only for pending or cancelled orders */}
-          {isAdmin && [ORDER_STATUS.PENDING, ORDER_STATUS.CANCELLED].includes(order.orderStatus) && (
+          {/* Delete button for admins and store managers - Only for pending or cancelled orders */}
+          {canManageStore && [ORDER_STATUS.PENDING, ORDER_STATUS.CANCELLED].includes(order.orderStatus) && (
             <div className="flex gap-3">
               <button
                 onClick={handleDelete}

@@ -5,7 +5,6 @@ import { BiSolidDish } from "react-icons/bi";
 import { MdAddCircle } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../constants";
-import { canManageStore, isAdminRole } from "@/constants/roles";
 import Metrics from "../components/dashboard/Metrics";
 import PromotionMetrics from "../components/dashboard/PromotionMetrics";
 import SalaryMetrics from "../components/dashboard/SalaryMetrics";
@@ -16,7 +15,7 @@ import RedeemRewardDashboard from "../components/dashboard/RedeemRewardDashboard
 import ShiftCheckoutDashboard from "../components/dashboard/ShiftCheckoutDashboard";
 import CategoryModal from "../components/dashboard/CategoryModal";
 import DishModal from "../components/dashboard/DishModal";
-import { getStoredUser } from "../utils/auth";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { useGetSpendingAnalyticsQuery } from "../redux/api/endpoints";
 import DateFilterBar from "../components/shared/DateFilterBar";
 import LoadingState from "../components/shared/LoadingState";
@@ -237,9 +236,7 @@ SpendingAnalytics.propTypes = {
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const user = getStoredUser();
-  const isOrgAdmin = isAdminRole(user?.role);
-  const canManage = canManageStore(user?.role);
+  const { isAdmin: isOrgAdmin, canManageStore: canManage } = useAuthRole();
   const [activeTab, setActiveTab] = useState("Metrics");
 
   // Memoize buttons array to prevent recreation on every render

@@ -49,14 +49,16 @@ export const answerRequests = (answer: (request: ApiRequest) => unknown): void =
 };
 
 /** Signs in, in the session and in the profile that is saved for the next visit. */
-export const signIn = (role: UserRole): void => {
-  const user = { _id: "u1", name: "Lan", phone: "0900000001", role, isActive: true };
-  setAuthData(user);
-  store.dispatch(setUser(user));
+const signIn = (role: UserRole, savedRole: UserRole): void => {
+  const user = { _id: "u1", name: "Lan", phone: "0900000001", isActive: true };
+  setAuthData({ ...user, role: savedRole });
+  store.dispatch(setUser({ ...user, role }));
 };
 
 interface PageOptions {
   role?: UserRole;
+  /** Role in the saved profile, when it is older than the session. */
+  savedRole?: UserRole;
   /** Route pattern and the address to open, for a page that reads parameters. */
   path?: string;
   address?: string;
@@ -65,10 +67,10 @@ interface PageOptions {
 /** Renders a page with the real store, and waits for its first requests. */
 export const renderPage = async (
   page: ReactElement,
-  { role = USER_ROLE.ADMIN, path = "/", address = path }: PageOptions = {}
+  { role = USER_ROLE.ADMIN, savedRole = role, path = "/", address = path }: PageOptions = {}
 ): Promise<ReturnType<typeof render>> => {
   store.dispatch(baseApi.util.resetApiState());
-  signIn(role);
+  signIn(role, savedRole);
   const view = render(
     <Provider store={store}>
       <V2UiProvider>

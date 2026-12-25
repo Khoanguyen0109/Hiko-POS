@@ -28,9 +28,8 @@ import RecordStatusBadge from "../components/shared/RecordStatusBadge";
 import { useNavigate } from "react-router-dom";
 import StorageStockCard from "../components/v2/StorageStockCard";
 import { useV2Ui } from "../hooks/useV2Ui";
-import { getStoredUser } from "../utils/auth";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { ROUTES } from "../constants";
-import { canManageStore } from "@/constants/roles";
 import { logger } from "../utils/logger";
 import {
   exportStorageExportsXls,
@@ -396,8 +395,7 @@ const Storage = () => {
   const confirm = useConfirm();
   const navigate = useNavigate();
   const { v2UiEnabled } = useV2Ui();
-  const user = getStoredUser();
-  const isAdmin = canManageStore(user?.role);
+  const { canManageStore } = useAuthRole();
   const { activeStore } = useSelector((state) => state.store);
 
   const [activeTab, setActiveTab] = useState("stock");
@@ -696,7 +694,7 @@ const Storage = () => {
                 {isExportingXls ? "Exporting..." : "Export XLS"}
               </HeaderActionButton>
             ) : null}
-            {isAdmin ? (
+            {canManageStore ? (
               <>
                 <HeaderActionButton
                   variant="secondary"
