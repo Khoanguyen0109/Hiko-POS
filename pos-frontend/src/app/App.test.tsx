@@ -14,6 +14,7 @@ import storeReducer, { setActiveStore } from "@/redux/slices/storeSlice";
 import userReducer, { setUser } from "@/redux/slices/userSlice";
 import { V2_UI_STORAGE_KEY } from "@/utils/featureFlags";
 import { App } from "./App";
+import { FREQUENT_PAGES } from "./routes";
 
 const { page } = vi.hoisted(() => ({
   page: (name: string) => ({ default: (): ReactElement => <main data-testid="page">{name}</main> }),
@@ -144,6 +145,8 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 describe("signed out", () => {
@@ -247,6 +250,23 @@ describe("signed in", () => {
     expect(screen.queryByTestId("header")).not.toBeNull();
     expect(screen.queryByTestId("bottom-nav")).toBeNull();
   });
+});
+
+test("the pages that staff use most are fetched shortly after the start, once signed in", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const preloads = FREQUENT_PAGES.map((page) => vi.spyOn(page, "preload"));
+  const wasPreloaded = (): boolean[] => preloads.map((preload) => preload.mock.calls.length === 1);
+
+  await open("/auth");
+  act(() => void vi.advanceTimersByTime(5000));
+  expect(wasPreloaded()).toEqual([false, false, false, false]);
+
+  cleanup();
+  signIn(USER_ROLE.USER);
+  await open("/");
+  expect(wasPreloaded()).toEqual([false, false, false, false]);
+  act(() => void vi.advanceTimersByTime(5000));
+  expect(wasPreloaded()).toEqual([true, true, true, true]);
 });
 
 describe("the active store", () => {

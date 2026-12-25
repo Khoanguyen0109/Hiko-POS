@@ -1,36 +1,42 @@
-import type { ComponentType } from "react";
 import { ROUTES } from "@/constants";
-import AccountSettings from "@/pages/AccountSettings";
-import CampaignManager from "@/pages/CampaignManager";
-import Categories from "@/pages/Categories";
-import Customers from "@/pages/Customers";
-import Dashboard from "@/pages/Dashboard";
-import Dishes from "@/pages/dishes";
-import Docs from "@/pages/Docs";
-import FeatureToggles from "@/pages/FeatureToggles";
 import Home from "@/pages/Home";
-import Members from "@/pages/Members";
-import Menu from "@/pages/Menu";
-import MenuOrder from "@/pages/MenuOrder";
-import OrderDetail from "@/pages/OrderDetail";
-import Orders from "@/pages/Orders";
-import PromotionManager from "@/pages/PromotionManager";
-import Recipes from "@/pages/Recipes";
-import RedeemReward from "@/pages/RedeemReward";
-import RewardPrograms from "@/pages/RewardPrograms";
-import ShiftCheckout from "@/pages/ShiftCheckout";
-import ShiftTemplates from "@/pages/ShiftTemplates";
-import SpendingManager from "@/pages/SpendingManager";
-import Storage from "@/pages/Storage";
-import StorageItems from "@/pages/StorageItems";
-import StorageOverview from "@/pages/StorageOverview";
-import Stores from "@/pages/Stores";
-import Suppliers from "@/pages/Suppliers";
-import Tables from "@/pages/Tables";
-import Tickets from "@/pages/Tickets";
-import Toppings from "@/pages/Toppings";
-import Training from "@/pages/Training";
-import WeeklySchedule from "@/pages/WeeklySchedule";
+import { lazyPage } from "./lazyPage";
+import type { LazyPage } from "./lazyPage";
+
+// Home is in the first script: it is the page after the login.
+const home: LazyPage = { name: "Home", Page: Home, preload: () => Promise.resolve() };
+const accountSettings = lazyPage("AccountSettings", () => import("@/pages/AccountSettings"));
+const campaignManager = lazyPage("CampaignManager", () => import("@/pages/CampaignManager"));
+const categories = lazyPage("Categories", () => import("@/pages/Categories"));
+const customers = lazyPage("Customers", () => import("@/pages/Customers"));
+const dashboard = lazyPage("Dashboard", () => import("@/pages/Dashboard"));
+const dishes = lazyPage("Dishes", () => import("@/pages/dishes"));
+const docs = lazyPage("Docs", () => import("@/pages/Docs"));
+const featureToggles = lazyPage("FeatureToggles", () => import("@/pages/FeatureToggles"));
+const members = lazyPage("Members", () => import("@/pages/Members"));
+const menu = lazyPage("Menu", () => import("@/pages/Menu"));
+const menuOrder = lazyPage("MenuOrder", () => import("@/pages/MenuOrder"));
+const orderDetail = lazyPage("OrderDetail", () => import("@/pages/OrderDetail"));
+const orders = lazyPage("Orders", () => import("@/pages/Orders"));
+const promotionManager = lazyPage("PromotionManager", () => import("@/pages/PromotionManager"));
+const recipes = lazyPage("Recipes", () => import("@/pages/Recipes"));
+const redeemReward = lazyPage("RedeemReward", () => import("@/pages/RedeemReward"));
+const rewardPrograms = lazyPage("RewardPrograms", () => import("@/pages/RewardPrograms"));
+const shiftCheckout = lazyPage("ShiftCheckout", () => import("@/pages/ShiftCheckout"));
+const shiftTemplates = lazyPage("ShiftTemplates", () => import("@/pages/ShiftTemplates"));
+const spendingManager = lazyPage("SpendingManager", () => import("@/pages/SpendingManager"));
+const storage = lazyPage("Storage", () => import("@/pages/Storage"));
+const storageItems = lazyPage("StorageItems", () => import("@/pages/StorageItems"));
+const storageOverview = lazyPage("StorageOverview", () => import("@/pages/StorageOverview"));
+const stores = lazyPage("Stores", () => import("@/pages/Stores"));
+const suppliers = lazyPage("Suppliers", () => import("@/pages/Suppliers"));
+const tables = lazyPage("Tables", () => import("@/pages/Tables"));
+const tickets = lazyPage("Tickets", () => import("@/pages/Tickets"));
+const toppings = lazyPage("Toppings", () => import("@/pages/Toppings"));
+const training = lazyPage("Training", () => import("@/pages/Training"));
+const weeklySchedule = lazyPage("WeeklySchedule", () => import("@/pages/WeeklySchedule"));
+export const notFound = lazyPage("NotFound", () => import("@/pages/NotFound"));
+export const selectStore = lazyPage("SelectStore", () => import("@/pages/SelectStore"));
 
 /** Who may open a route. Everybody else goes to the login page, which sends signed-in users home. */
 export type RouteAccess = "signedIn" | "storeManager" | "admin";
@@ -38,44 +44,46 @@ export type RouteAccess = "signedIn" | "storeManager" | "admin";
 interface StoreRoute {
   path: string;
   access: RouteAccess;
-  Page: ComponentType;
+  page: LazyPage;
 }
 
 /** The routes that need a session and, for users with stores, an active store. */
 export const STORE_ROUTES: StoreRoute[] = [
-  { path: ROUTES.ROOT, access: "signedIn", Page: Home },
-  { path: ROUTES.ORDERS, access: "signedIn", Page: Orders },
-  { path: ROUTES.ORDER_DETAIL, access: "signedIn", Page: OrderDetail },
-  { path: ROUTES.TABLES, access: "signedIn", Page: Tables },
-  { path: ROUTES.MENU, access: "signedIn", Page: Menu },
-  { path: ROUTES.MENU_ORDER, access: "signedIn", Page: MenuOrder },
-  { path: ROUTES.DASHBOARD, access: "storeManager", Page: Dashboard },
-  { path: ROUTES.DISHES, access: "storeManager", Page: Dishes },
-  { path: ROUTES.RECIPES, access: "storeManager", Page: Recipes },
-  { path: ROUTES.CATEGORIES, access: "storeManager", Page: Categories },
-  { path: ROUTES.MEMBERS, access: "admin", Page: Members },
-  { path: ROUTES.ACCOUNT_SETTINGS, access: "signedIn", Page: AccountSettings },
-  { path: ROUTES.TOPPINGS, access: "storeManager", Page: Toppings },
-  { path: ROUTES.PROMOTIONS, access: "storeManager", Page: PromotionManager },
-  { path: ROUTES.CAMPAIGNS, access: "storeManager", Page: CampaignManager },
-  { path: ROUTES.SPENDING, access: "signedIn", Page: SpendingManager },
-  { path: ROUTES.SHIFT_CHECKOUT, access: "signedIn", Page: ShiftCheckout },
-  { path: ROUTES.REDEEM_REWARD, access: "signedIn", Page: RedeemReward },
-  { path: ROUTES.SCHEDULES, access: "signedIn", Page: WeeklySchedule },
-  { path: ROUTES.SHIFT_TEMPLATES, access: "storeManager", Page: ShiftTemplates },
-  { path: ROUTES.STORAGE, access: "signedIn", Page: Storage },
-  { path: ROUTES.STORAGE_OVERVIEW, access: "storeManager", Page: StorageOverview },
-  { path: ROUTES.STORAGE_ITEMS, access: "storeManager", Page: StorageItems },
-  { path: ROUTES.SUPPLIERS, access: "storeManager", Page: Suppliers },
-  { path: ROUTES.STORES, access: "admin", Page: Stores },
-  { path: ROUTES.TICKETS, access: "signedIn", Page: Tickets },
-  { path: ROUTES.REWARD_PROGRAMS, access: "storeManager", Page: RewardPrograms },
-  { path: ROUTES.CUSTOMERS, access: "storeManager", Page: Customers },
-  { path: ROUTES.DOCS, access: "signedIn", Page: Docs },
-  { path: `${ROUTES.DOCS}/:docId`, access: "signedIn", Page: Docs },
-  { path: ROUTES.FEATURE_TOGGLES, access: "signedIn", Page: FeatureToggles },
-  { path: ROUTES.TRAINING, access: "signedIn", Page: Training },
+  { path: ROUTES.ROOT, access: "signedIn", page: home },
+  { path: ROUTES.ORDERS, access: "signedIn", page: orders },
+  { path: ROUTES.ORDER_DETAIL, access: "signedIn", page: orderDetail },
+  { path: ROUTES.TABLES, access: "signedIn", page: tables },
+  { path: ROUTES.MENU, access: "signedIn", page: menu },
+  { path: ROUTES.MENU_ORDER, access: "signedIn", page: menuOrder },
+  { path: ROUTES.DASHBOARD, access: "storeManager", page: dashboard },
+  { path: ROUTES.DISHES, access: "storeManager", page: dishes },
+  { path: ROUTES.RECIPES, access: "storeManager", page: recipes },
+  { path: ROUTES.CATEGORIES, access: "storeManager", page: categories },
+  { path: ROUTES.MEMBERS, access: "admin", page: members },
+  { path: ROUTES.ACCOUNT_SETTINGS, access: "signedIn", page: accountSettings },
+  { path: ROUTES.TOPPINGS, access: "storeManager", page: toppings },
+  { path: ROUTES.PROMOTIONS, access: "storeManager", page: promotionManager },
+  { path: ROUTES.CAMPAIGNS, access: "storeManager", page: campaignManager },
+  { path: ROUTES.SPENDING, access: "signedIn", page: spendingManager },
+  { path: ROUTES.SHIFT_CHECKOUT, access: "signedIn", page: shiftCheckout },
+  { path: ROUTES.REDEEM_REWARD, access: "signedIn", page: redeemReward },
+  { path: ROUTES.SCHEDULES, access: "signedIn", page: weeklySchedule },
+  { path: ROUTES.SHIFT_TEMPLATES, access: "storeManager", page: shiftTemplates },
+  { path: ROUTES.STORAGE, access: "signedIn", page: storage },
+  { path: ROUTES.STORAGE_OVERVIEW, access: "storeManager", page: storageOverview },
+  { path: ROUTES.STORAGE_ITEMS, access: "storeManager", page: storageItems },
+  { path: ROUTES.SUPPLIERS, access: "storeManager", page: suppliers },
+  { path: ROUTES.STORES, access: "admin", page: stores },
+  { path: ROUTES.TICKETS, access: "signedIn", page: tickets },
+  { path: ROUTES.REWARD_PROGRAMS, access: "storeManager", page: rewardPrograms },
+  { path: ROUTES.CUSTOMERS, access: "storeManager", page: customers },
+  { path: ROUTES.DOCS, access: "signedIn", page: docs },
+  { path: `${ROUTES.DOCS}/:docId`, access: "signedIn", page: docs },
+  { path: ROUTES.FEATURE_TOGGLES, access: "signedIn", page: featureToggles },
+  { path: ROUTES.TRAINING, access: "signedIn", page: training },
 ];
+
+export const FREQUENT_PAGES = [orders, menuOrder, orderDetail, menu];
 
 const HEADER_HIDDEN_PATHS: string[] = [ROUTES.AUTH, ROUTES.SELECT_STORE];
 

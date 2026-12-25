@@ -2,11 +2,10 @@ import type { ReactElement } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { ROUTES } from "@/constants";
 import Auth from "@/pages/Auth";
-import NotFound from "@/pages/NotFound";
-import SelectStore from "@/pages/SelectStore";
 import { useAppSelector } from "@/redux/hooks";
 import { RequireAccess, RequireStore } from "./guards";
-import { STORE_ROUTES } from "./routes";
+import { PageSlot } from "./PageSlot";
+import { notFound, selectStore, STORE_ROUTES } from "./routes";
 
 export const AppRoutes = (): ReactElement => {
   const isAuth = useAppSelector((state) => state.user.isAuth);
@@ -19,26 +18,26 @@ export const AppRoutes = (): ReactElement => {
         path={ROUTES.SELECT_STORE}
         element={
           <RequireAccess access="signedIn">
-            <SelectStore />
+            <PageSlot page={selectStore} />
           </RequireAccess>
         }
       />
 
-      {STORE_ROUTES.map(({ path, access, Page }) => (
+      {STORE_ROUTES.map(({ path, access, page }) => (
         <Route
           key={path}
           path={path}
           element={
             <RequireAccess access={access}>
               <RequireStore>
-                <Page />
+                <PageSlot page={page} />
               </RequireStore>
             </RequireAccess>
           }
         />
       ))}
 
-      <Route path="*" element={<NotFound />} />
+      <Route path="*" element={<PageSlot page={notFound} />} />
     </Routes>
   );
 };

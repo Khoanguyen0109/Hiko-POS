@@ -10,6 +10,7 @@ import { useV2Ui } from "@/hooks/useV2Ui";
 import { useAppSelector } from "@/redux/hooks";
 import { AppRoutes } from "./AppRoutes";
 import { hasHeader } from "./routes";
+import { usePagePreload } from "./usePagePreload";
 import { useSessionCheck } from "./useSessionCheck";
 
 /** The page with the navigation around it, once the session is known. */
@@ -18,6 +19,7 @@ export const AppLayout = (): ReactElement => {
   const isAuth = useAppSelector((state) => state.user.isAuth);
   const { v2UiEnabled } = useV2Ui() as { v2UiEnabled: boolean };
   const isCheckingSession = useSessionCheck();
+  usePagePreload(isAuth && !isCheckingSession);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const closeSidebar = useCallback(() => setIsSidebarOpen(false), []);
   const openSidebar = useCallback(() => setIsSidebarOpen(true), []);
