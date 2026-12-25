@@ -1,15 +1,18 @@
 // @vitest-environment jsdom
 import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import { createElement } from "react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { floorApi } from "@/redux/api/endpoints/floorEndpoints";
+import store from "@/redux/store";
 import { activeStore, click, field, submit, type } from "./editedRecord.testUtils";
-import { answerRequests, renderPage } from "./renderPage.testUtils";
+import { answerRequests, refetchAll, renderPage } from "./renderPage.testUtils";
 import type { ApiRequest } from "./renderPage.testUtils";
 import Suppliers from "./Suppliers";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
 
 const SUPPLIERS = "/api/storage/supplier";
+const ORDERS = "/api/order";
 const NAME = /^Supplier Name/;
 const PHONE = /Phone/;
 
@@ -82,4 +85,66 @@ test("a record stays locked while a save of another record holds back the refetc
     { name: "New farm", phone: "0909", isActive: true },
     { name: "Mill", isActive: false },
   ]);
+});
+
+/** Asks for the orders, as the sidebar does every 15 seconds. */
+const pollOrders = (): void => {
+  void store.dispatch(floorApi.endpoints.getOrders.initiate(undefined, { forceRefetch: true }));
+};
+const warning = (): HTMLElement | null => within(screen.getByRole("dialog")).queryByRole("alert");
+
+describe("requests that have nothing to do with the record", () => {
+  beforeEach(async () => {
+    await act(async () => pollOrders());
+  });
+
+  test("do not lock it for longer once its refetch has started", async () => {
+    hold(SUPPLIERS);
+    await renameFirst();
+    await edit(0);
+    hold(ORDERS);
+    await act(async () => pollOrders());
+    expect(isLocked()).toBe(true);
+    await release(SUPPLIERS);
+    await waitFor(() => expect(isLocked()).toBe(false));
+    expect(field(NAME).value).toBe("New farm");
+    expect(warning()).toBeNull();
+  });
+
+  test("do not cause a warning when they fail", async () => {
+    hold(ORDERS);
+    await act(async () => pollOrders());
+    await renameFirst();
+    await edit(0);
+    hold(SUPPLIERS);
+    await release(ORDERS, new Error("The server is away"));
+    expect(isLocked()).toBe(true);
+    await release(SUPPLIERS);
+    await waitFor(() => expect(isLocked()).toBe(false));
+    expect(warning()).toBeNull();
+  });
+
+  test("keep it locked while they hold back its refetch", async () => {
+    hold(ORDERS);
+    await act(async () => pollOrders());
+    await renameFirst();
+    await edit(0);
+    expect(isLocked()).toBe(true);
+    await release(ORDERS);
+    await waitFor(() => expect(isLocked()).toBe(false));
+    expect(field(NAME).value).toBe("New farm");
+  });
+});
+
+test("a record whose list was loaded after a failure opens without a new request", async () => {
+  hold(SUPPLIERS);
+  await renameFirst();
+  await release(SUPPLIERS, new Error("The server is away"));
+  await refetchAll();
+  await screen.findByText("New farm");
+  hold(SUPPLIERS);
+  await edit(0);
+  expect(isLocked()).toBe(false);
+  expect(held.get(SUPPLIERS)).toHaveLength(0);
+  expect(warning()).toBeNull();
 });

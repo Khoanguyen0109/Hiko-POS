@@ -27,10 +27,10 @@ export const OUTDATED_MESSAGE =
   "The latest values could not be loaded, so this form may show old ones. Check every field before you save.";
 
 const refetches = new Map<string, RecordRefetch>();
-let refetchAfterSave: Refetch = () => Promise.resolve(null);
+let refetchAfterSave: (recordKey: string) => ReturnType<Refetch> = () => Promise.resolve(null);
 
 /** The store sets this, so that the forms do not depend on it. */
-export const setRefetchAfterSave = (refetch: Refetch): void => {
+export const setRefetchAfterSave = (refetch: typeof refetchAfterSave): void => {
   refetchAfterSave = refetch;
 };
 
@@ -78,7 +78,7 @@ export const runSave = async (recordKey: string | null, save: () => Promise<void
     if (recordKey !== null) {
       savingKeys.delete(recordKey);
       getOpenSheet(recordKey)?.setIsLocked(false);
-      void trackRefetch(recordKey, refetchAfterSave, null);
+      void trackRefetch(recordKey, () => refetchAfterSave(recordKey), null);
     }
   }
 };
