@@ -38,9 +38,17 @@ const getDishFromRecipe = (recipe) =>
 const getToppingFromRecipe = (recipe) =>
   typeof recipe.toppingId === "object" ? recipe.toppingId : null;
 
+/** The stored sizes, unless the dish no longer has sizes; then its base recipe counts. */
+const getSizeRecipes = (recipe) => {
+  const dish = getDishFromRecipe(recipe);
+  const hasSizes = !dish || (dish.hasSizeVariants && dish.sizeVariants?.length > 0);
+  return hasSizes ? (recipe.sizeVariantRecipes ?? []) : [];
+};
+
 const getDishRecipeCostSummary = (recipe) => {
-  if (recipe.sizeVariantRecipes?.length > 0) {
-    const costs = recipe.sizeVariantRecipes.map((variant) =>
+  const sizeRecipes = getSizeRecipes(recipe);
+  if (sizeRecipes.length > 0) {
+    const costs = sizeRecipes.map((variant) =>
       getRecipeTotalCost(variant.totalIngredientCost || 0, variant.otherCost)
     );
     const min = Math.min(...costs);
@@ -469,9 +477,10 @@ const Recipes = () => {
                 <tbody className="divide-y divide-line">
                   {filteredDishRecipes.map((recipe) => {
                     const dish = getDishFromRecipe(recipe);
+                    const sizeRecipes = getSizeRecipes(recipe);
                     const lineCount =
-                      recipe.sizeVariantRecipes?.length > 0
-                        ? recipe.sizeVariantRecipes.reduce(
+                      sizeRecipes.length > 0
+                        ? sizeRecipes.reduce(
                             (total, variant) => total + (variant.ingredients?.length || 0),
                             0
                           )
