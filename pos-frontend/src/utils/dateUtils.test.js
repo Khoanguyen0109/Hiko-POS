@@ -1,12 +1,30 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
+  formatDate,
+  formatDateForDisplayVietnam,
+  formatDateForInputVietnam,
+  formatVietnamDateOnly,
+  formatVietnamTime,
+  getCurrentWeekInfo,
   getDateRangeByPeriodVietnam,
+  getDayName,
   getLocalDateString,
   getTodayDateVietnam,
   getWeekDates,
   getWeekInfo,
+  getWeekRangeString,
+  isShiftOver,
   navigateWeek,
+  toVietnamTime,
 } from "./dateUtils";
+import {
+  formatDate as formatLongDate,
+  formatDateAndTime,
+  formatDateForDisplay,
+  formatPriceK,
+  formatVND,
+  getTodayDate,
+} from "./index";
 
 describe("getWeekInfo", () => {
   test("uses the ISO week year around New Year", () => {
@@ -80,5 +98,79 @@ describe("getDateRangeByPeriodVietnam", () => {
     vi.stubEnv("TZ", "Asia/Tokyo");
     expect(new Date().getTimezoneOffset()).toBe(-540); // the timezone change took effect
     expect(getDateRangeByPeriodVietnam(period)).toEqual({ start, end });
+  });
+});
+
+// Pins the text shown on a device set to Vietnam time. src/shared/lib/date.test.ts and
+// money.test.ts carry the same expected values.
+describe("output on a Vietnam device", () => {
+  const lateEvening = "2027-01-05T18:04:09.000Z"; // 01:04:09 on Wednesday Jan 6 in Vietnam
+
+  beforeEach(() => {
+    vi.stubEnv("TZ", "Asia/Ho_Chi_Minh");
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2027-01-02T18:30:00.000Z")); // 01:30 on Sunday Jan 3 in Vietnam
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+
+  test("dates and times", () => {
+    expect(formatDate(lateEvening, "short")).toBe("Jan 6");
+    expect(formatDate(lateEvening, "full")).toBe("Wednesday, January 6, 2027");
+    expect(formatDate(lateEvening, "iso")).toBe("2027-01-06");
+    expect(getDayName(lateEvening, "short")).toBe("Wed");
+    expect(getDayName(lateEvening, "long")).toBe("Wednesday");
+    expect(getLocalDateString(lateEvening)).toBe("2027-01-06");
+    expect(getLocalDateString("2026-12-31")).toBe("2026-12-31");
+    expect(formatDateForInputVietnam(lateEvening)).toBe("2027-01-06");
+    expect(formatDateForInputVietnam(null)).toBe("");
+    expect(formatDateForDisplayVietnam(lateEvening)).toBe("06/01/2027");
+    expect(formatVietnamDateOnly(lateEvening)).toBe("06/01/2027");
+    expect(formatVietnamTime(lateEvening)).toBe("06/01/2027 01:04");
+    expect(formatVietnamTime(undefined)).toBe("");
+    expect(formatLongDate(new Date(lateEvening))).toBe("January 06, 2027");
+    expect(formatDateAndTime(lateEvening)).toBe("January 06, 2027 at 01:04:09 AM");
+    expect(formatDateForDisplay("2026-12-31")).toBe("31/12/2026");
+    expect(toVietnamTime(lateEvening).getHours()).toBe(1);
+    expect(toVietnamTime(lateEvening).getDay()).toBe(3);
+  });
+
+  test("today, weeks and shifts", () => {
+    expect(getTodayDate()).toBe("2027-01-03");
+    expect(getCurrentWeekInfo()).toEqual({ year: 2026, week: 53 });
+    expect(getWeekRangeString(2026, 53)).toBe("Dec 28 - Jan 3");
+    expect(isShiftOver("2027-01-02", "23:00")).toBe(true);
+    expect(isShiftOver("2027-01-03", "01:30")).toBe(true);
+    expect(isShiftOver("2027-01-03", "01:31")).toBe(false);
+    expect(isShiftOver("2027-01-04", "00:00")).toBe(false);
+    expect(isShiftOver(null, "10:00")).toBe(false);
+  });
+
+  test.each([
+    ["today", "2027-01-03", "2027-01-03"],
+    ["yesterday", "2027-01-02", "2027-01-02"],
+    ["last7days", "2026-12-28", "2027-01-03"],
+    ["last30days", "2026-12-05", "2027-01-03"],
+    ["thisWeek", "2026-12-28", "2027-01-03"],
+    ["lastWeek", "2026-12-21", "2026-12-27"],
+    ["thisMonth", "2027-01-01", "2027-01-03"],
+    ["lastMonth", "2026-12-01", "2026-12-31"],
+    ["thisYear", "2027-01-01", "2027-01-03"],
+    ["lastYear", "2026-01-01", "2026-12-31"],
+    ["unknown", "2027-01-03", "2027-01-03"],
+  ])("range preset %s on a Sunday", (period, start, end) => {
+    expect(getDateRangeByPeriodVietnam(period)).toEqual({ start, end });
+  });
+
+  test("money", () => {
+    expect(formatVND(55000)).toBe("55.000\u00a0₫");
+    expect(formatVND(0)).toBe("0\u00a0₫");
+    expect(formatVND(-1500.6)).toBe("-1.501\u00a0₫");
+    expect(formatVND(undefined)).toBe("0 ₫");
+    expect(formatPriceK(55000)).toBe("55k");
+    expect(formatPriceK(null)).toBe("0k");
   });
 });
