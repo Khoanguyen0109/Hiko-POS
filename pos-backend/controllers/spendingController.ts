@@ -525,7 +525,8 @@ const addVendor = async (req, res, next) => {
             taxId,
             paymentTerms,
             customPaymentTerms,
-            notes
+            notes,
+            isActive
         } = req.body;
 
         if (!name || name.trim().length === 0) {
@@ -542,7 +543,8 @@ const addVendor = async (req, res, next) => {
             taxId: taxId?.trim(),
             paymentTerms: paymentTerms || 'immediate',
             customPaymentTerms: customPaymentTerms?.trim(),
-            notes: notes?.trim()
+            notes: notes?.trim(),
+            isActive
         };
 
         const vendor = new Vendor(vendorData);
