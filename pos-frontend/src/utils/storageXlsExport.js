@@ -1,16 +1,6 @@
 import { formatDateForDisplayVietnam, getTodayDateVietnam } from "./dateUtils";
 import { downloadXls } from "./downloadXls";
-
-const IMPORT_SOURCE_LABELS = {
-  supplier: "Supplier",
-  from_store: "From Store",
-};
-
-const EXPORT_REASON_LABELS = {
-  production: "Used",
-  damaged: "Damaged",
-  to_store: "To Store",
-};
+import { IMPORT_SOURCE_LABEL, EXPORT_REASON_LABEL } from "@/constants/storage";
 
 export const slugifyFilenamePart = (value) => {
   const slug = String(value || "store")
@@ -96,7 +86,7 @@ export const exportStorageImportsXls = ({
     record.unit || "",
     record.unitCost ?? 0,
     record.totalCost ?? 0,
-    IMPORT_SOURCE_LABELS[record.source] || record.source || "Supplier",
+    IMPORT_SOURCE_LABEL[record.source] || record.source || "Supplier",
     record.supplierName || "",
     record.supplierInvoice || "",
     record.sourceStoreName || "",
@@ -140,7 +130,7 @@ export const exportStorageExportsXls = ({
     itemCode(record),
     record.quantity ?? 0,
     record.unit || "",
-    EXPORT_REASON_LABELS[record.reason] || record.reason || "",
+    EXPORT_REASON_LABEL[record.reason] || record.reason || "",
     record.destinationStoreName || "",
     record.exportedBy?.userName || "",
     formatDateForDisplayVietnam(record.exportDate),

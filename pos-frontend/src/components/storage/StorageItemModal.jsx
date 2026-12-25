@@ -15,9 +15,16 @@ import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import { PACKAGING_UNITS } from "../../utils/recipeCost";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
+import {
+  STORAGE_UNIT,
+  STORAGE_UNIT_LABEL,
+  CONTENT_UNIT,
+  CONTENT_UNIT_LABEL,
+} from "@/constants/storage";
+import { toOptions } from "@/shared/lib/options";
 
-const UNIT_OPTIONS = ['kg', 'g', 'liter', 'ml', 'piece', 'pack', 'box', 'bag'];
-const CONTENT_UNIT_OPTIONS = ['ml', 'liter', 'g', 'kg', 'piece'];
+const UNIT_OPTIONS = toOptions(STORAGE_UNIT_LABEL);
+const CONTENT_UNIT_OPTIONS = toOptions(CONTENT_UNIT_LABEL);
 
 const StorageItemModal = ({ 
   isOpen, 
@@ -53,13 +60,13 @@ const StorageItemModal = ({
     code: "",
     description: "",
     category: "Ingredient",
-    unit: "kg",
+    unit: STORAGE_UNIT.KG,
     minStock: 0,
     maxStock: 1000,
     averageCost: 0,
     lastPurchaseCost: 0,
     contentQuantity: 0,
-    contentUnit: "ml",
+    contentUnit: CONTENT_UNIT.ML,
     isActive: true
   }), []);
 
@@ -75,13 +82,13 @@ const StorageItemModal = ({
         code: item.code || "",
         description: item.description || "",
         category: item.category || "Ingredient",
-        unit: item.unit || "kg",
+        unit: item.unit || STORAGE_UNIT.KG,
         minStock: item.minStock || 0,
         maxStock: item.maxStock || 1000,
         averageCost: item.averageCost || 0,
         lastPurchaseCost: item.lastPurchaseCost || 0,
         contentQuantity: item.contentQuantity || 0,
-        contentUnit: item.contentUnit || "ml",
+        contentUnit: item.contentUnit || CONTENT_UNIT.ML,
         isActive: item.isActive !== undefined ? item.isActive : true
       });
     } else if (mode === "create") {
@@ -123,7 +130,7 @@ const StorageItemModal = ({
 
       if (name === "unit" && !PACKAGING_UNITS.includes(value)) {
         next.contentQuantity = 0;
-        next.contentUnit = "ml";
+        next.contentUnit = CONTENT_UNIT.ML;
       }
 
       return next;
@@ -347,9 +354,9 @@ const StorageItemModal = ({
                     required
                     className="bg-transparent flex-1 text-white focus:outline-none disabled:opacity-50"
                   >
-                    {UNIT_OPTIONS.map(unit => (
-                      <option key={unit} value={unit} className="bg-[#1f1f1f]">
-                        {unit}
+                    {UNIT_OPTIONS.map(({ value, label }) => (
+                      <option key={value} value={value} className="bg-[#1f1f1f]">
+                        {label}
                       </option>
                     ))}
                   </select>
@@ -457,9 +464,9 @@ const StorageItemModal = ({
                       required={isPackagingUnit}
                       className="bg-transparent flex-1 text-white focus:outline-none disabled:opacity-50"
                     >
-                      {CONTENT_UNIT_OPTIONS.map((unit) => (
-                        <option key={unit} value={unit} className="bg-[#1f1f1f]">
-                          {unit}
+                      {CONTENT_UNIT_OPTIONS.map(({ value, label }) => (
+                        <option key={value} value={value} className="bg-[#1f1f1f]">
+                          {label}
                         </option>
                       ))}
                     </select>

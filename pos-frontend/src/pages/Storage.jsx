@@ -39,6 +39,13 @@ import {
   exportStorageImportsXls,
   exportStorageStockXls,
 } from "../utils/storageXlsExport";
+import {
+  IMPORT_SOURCE,
+  IMPORT_SOURCE_LABEL,
+  EXPORT_REASON,
+  EXPORT_REASON_LABEL,
+  STORAGE_RECORD_STATUS,
+} from "@/constants/storage";
 
 const XLS_PAGE_SIZE = 200;
 
@@ -65,11 +72,6 @@ const fetchAllQueryPages = async (trigger, baseParams) => {
 
 const thClass = "px-4 py-3 text-left text-xs font-medium text-[#ababab] uppercase tracking-wider";
 const tdClass = "px-4 py-3 text-sm text-[#f5f5f5] whitespace-nowrap";
-
-const IMPORT_SOURCE_LABELS = {
-  supplier: "Supplier",
-  from_store: "From Store",
-};
 
 const EditButton = ({ onClick }) => (
   <button
@@ -122,13 +124,13 @@ const ImportList = memo(({ imports, loading, onCancel }) => {
               <td className={tdClass}>{r.quantity} {r.unit}</td>
               <td className={tdClass}>{r.unitCost?.toLocaleString("vi-VN")}</td>
               <td className={`${tdClass} text-brand font-semibold`}>{r.totalCost?.toLocaleString("vi-VN")}</td>
-              <td className={tdClass}>{IMPORT_SOURCE_LABELS[r.source] || r.source || "Supplier"}</td>
+              <td className={tdClass}>{IMPORT_SOURCE_LABEL[r.source] || r.source || "Supplier"}</td>
               <td className={tdClass}>{r.supplierName || "—"}</td>
               <td className={tdClass}>{r.importedBy?.userName || r.importedBy?.userId?.name || "N/A"}</td>
               <td className={tdClass}>{new Date(r.importDate).toLocaleDateString("vi-VN")}</td>
               <td className={tdClass}><RecordStatusBadge status={r.status} /></td>
               <td className={`${tdClass} text-right`}>
-                {r.status !== "cancelled" && <CancelButton onClick={() => onCancel(r._id)} />}
+                {r.status !== STORAGE_RECORD_STATUS.CANCELLED && <CancelButton onClick={() => onCancel(r._id)} />}
               </td>
             </tr>
           ))}
@@ -142,12 +144,6 @@ ImportList.propTypes = {
   imports: PropTypes.arrayOf(PropTypes.object).isRequired,
   loading: PropTypes.bool.isRequired,
   onCancel: PropTypes.func.isRequired,
-};
-
-const EXPORT_REASON_LABELS = {
-  production: "Used",
-  damaged: "Damaged",
-  to_store: "To Store",
 };
 
 const ExportList = memo(({ exports, loading, onCancel, onEdit }) => {
@@ -175,12 +171,12 @@ const ExportList = memo(({ exports, loading, onCancel, onEdit }) => {
                 <span className="font-medium">{r.storageItemId?.name || "N/A"}</span>
               </td>
               <td className={tdClass}>{r.quantity} {r.unit}</td>
-              <td className={tdClass}>{EXPORT_REASON_LABELS[r.reason] || r.reason || "N/A"}</td>
+              <td className={tdClass}>{EXPORT_REASON_LABEL[r.reason] || r.reason || "N/A"}</td>
               <td className={tdClass}>{r.exportedBy?.userName || "N/A"}</td>
               <td className={tdClass}>{new Date(r.exportDate).toLocaleDateString("vi-VN")}</td>
               <td className={tdClass}><RecordStatusBadge status={r.status} /></td>
               <td className={`${tdClass} text-right`}>
-                {r.status !== "cancelled" && (
+                {r.status !== STORAGE_RECORD_STATUS.CANCELLED && (
                   <div className="flex justify-end gap-2">
                     <EditButton onClick={() => onEdit(r)} />
                     <CancelButton onClick={() => onCancel(r._id)} />
@@ -454,14 +450,14 @@ const Storage = () => {
     : activeTab === "imports"
       ? dateParams
       : activeTab === "transfers"
-        ? { ...dateParams, source: "from_store", limit: 200 }
+        ? { ...dateParams, source: IMPORT_SOURCE.FROM_STORE, limit: 200 }
         : skipToken;
   const exportQueryArg = !dateParams
     ? skipToken
     : activeTab === "exports"
       ? dateParams
       : activeTab === "transfers"
-        ? { ...dateParams, reason: "to_store", limit: 200 }
+        ? { ...dateParams, reason: EXPORT_REASON.TO_STORE, limit: 200 }
         : skipToken;
 
   const { data: importsResult, isLoading: importsLoading, error: importsError } =
@@ -494,7 +490,7 @@ const Storage = () => {
 
   const transferRows = useMemo(() => {
     const incoming = imports
-      .filter((r) => r.source === "from_store")
+      .filter((r) => r.source === IMPORT_SOURCE.FROM_STORE)
       .map((r) => ({
         id: `in-${r._id}`,
         direction: "in",
@@ -509,7 +505,7 @@ const Storage = () => {
       }));
 
     const outgoing = exports
-      .filter((r) => r.reason === "to_store")
+      .filter((r) => r.reason === EXPORT_REASON.TO_STORE)
       .map((r) => ({
         id: `out-${r._id}`,
         direction: "out",

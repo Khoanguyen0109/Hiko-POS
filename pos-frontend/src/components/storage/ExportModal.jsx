@@ -18,14 +18,12 @@ import { unwrapList } from "../../redux/api/queryResult";
 import RelatedStoreSelect from "./RelatedStoreSelect";
 import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
+import { EXPORT_REASON, EXPORT_REASON_LABEL } from "@/constants/storage";
+import { toOptions } from "@/shared/lib/options";
 
-const EXPORT_REASONS = [
-  { value: "production", label: "Used" },
-  { value: "damaged", label: "Damaged" },
-  { value: "to_store", label: "To Store" },
-];
+const EXPORT_REASONS = toOptions(EXPORT_REASON_LABEL);
 
-const DEFAULT_EXPORT_REASON = "production";
+const DEFAULT_EXPORT_REASON = EXPORT_REASON.PRODUCTION;
 
 const toDateInputValue = (value) => {
   const date = value ? new Date(value) : new Date();
@@ -105,7 +103,7 @@ const ExportModal = ({
     [allStores, targetStore]
   );
 
-  const isToStore = formData.reason === "to_store";
+  const isToStore = formData.reason === EXPORT_REASON.TO_STORE;
 
   useEffect(() => {
     if (!isOpen) {
@@ -149,7 +147,7 @@ const ExportModal = ({
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => {
-      if (name === "reason" && value !== "to_store") {
+      if (name === "reason" && value !== EXPORT_REASON.TO_STORE) {
         return { ...prev, reason: value, destinationStore: "" };
       }
       return {
@@ -183,7 +181,7 @@ const ExportModal = ({
       return;
     }
 
-    if (formData.reason === "to_store" && !formData.destinationStore) {
+    if (formData.reason === EXPORT_REASON.TO_STORE && !formData.destinationStore) {
       setError("Please select the destination store");
       setLoading(false);
       return;
@@ -206,7 +204,7 @@ const ExportModal = ({
         storageItemId: formData.storageItemId,
         quantity: formData.quantity,
         reason: formData.reason,
-        destinationStore: formData.reason === "to_store" ? formData.destinationStore : undefined,
+        destinationStore: formData.reason === EXPORT_REASON.TO_STORE ? formData.destinationStore : undefined,
         ...(formData.exportDate ? { exportDate: fromDateInputValue(formData.exportDate) } : {}),
       };
 

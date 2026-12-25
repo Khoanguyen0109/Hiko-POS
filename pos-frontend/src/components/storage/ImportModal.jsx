@@ -19,13 +19,12 @@ import {
   filterStorageItemOption,
   renderStorageItemOption,
 } from "./storageItemAutocompleteUtils";
+import { IMPORT_SOURCE, IMPORT_SOURCE_LABEL } from "@/constants/storage";
+import { toOptions } from "@/shared/lib/options";
 
-const IMPORT_SOURCES = [
-  { value: "supplier", label: "Supplier" },
-  { value: "from_store", label: "From Store" },
-];
+const IMPORT_SOURCES = toOptions(IMPORT_SOURCE_LABEL);
 
-const DEFAULT_IMPORT_SOURCE = "supplier";
+const DEFAULT_IMPORT_SOURCE = IMPORT_SOURCE.SUPPLIER;
 
 function importPriceLimit(item, unitCost) {
   if (!item) return { hint: "", error: "" };
@@ -147,7 +146,7 @@ const ImportModal = ({
     }
   }, [importRecord, mode, initialFormData]);
 
-  const isFromStore = formData.source === "from_store";
+  const isFromStore = formData.source === IMPORT_SOURCE.FROM_STORE;
   const priceLimit = useMemo(() => {
     if (isFromStore) return { hint: "", error: "" };
     return importPriceLimit(selectedItem, formData.unitCost);
@@ -171,7 +170,7 @@ const ImportModal = ({
         ? (parseFloat(value) || 0)
         : value;
 
-      if (name === "source" && value === "from_store") {
+      if (name === "source" && value === IMPORT_SOURCE.FROM_STORE) {
         return {
           ...prev,
           source: value,
@@ -181,7 +180,7 @@ const ImportModal = ({
         };
       }
 
-      if (name === "source" && value !== "from_store") {
+      if (name === "source" && value !== IMPORT_SOURCE.FROM_STORE) {
         return { ...prev, source: value, sourceStore: "" };
       }
 

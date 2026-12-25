@@ -1,45 +1,47 @@
+import { STORAGE_UNIT, CONTENT_UNIT } from "@/constants/storage";
+
 const UNIT_ALIASES = {
-  kilogram: "kg",
-  kilograms: "kg",
-  gram: "g",
-  grams: "g",
-  litre: "liter",
-  litres: "liter",
-  liters: "liter",
-  l: "liter",
-  milliliter: "ml",
-  milliliters: "ml",
-  pieces: "piece",
-  pcs: "piece",
-  packs: "pack",
-  boxes: "box",
-  bags: "bag",
+  kilogram: STORAGE_UNIT.KG,
+  kilograms: STORAGE_UNIT.KG,
+  gram: STORAGE_UNIT.G,
+  grams: STORAGE_UNIT.G,
+  litre: STORAGE_UNIT.LITER,
+  litres: STORAGE_UNIT.LITER,
+  liters: STORAGE_UNIT.LITER,
+  l: STORAGE_UNIT.LITER,
+  milliliter: STORAGE_UNIT.ML,
+  milliliters: STORAGE_UNIT.ML,
+  pieces: STORAGE_UNIT.PIECE,
+  pcs: STORAGE_UNIT.PIECE,
+  packs: STORAGE_UNIT.PACK,
+  boxes: STORAGE_UNIT.BOX,
+  bags: STORAGE_UNIT.BAG,
 };
 
 const BASE_UNIT = {
-  kg: "g",
-  g: "g",
-  liter: "ml",
-  ml: "ml",
-  piece: "piece",
-  pack: "pack",
-  box: "box",
-  bag: "bag",
+  [STORAGE_UNIT.KG]: STORAGE_UNIT.G,
+  [STORAGE_UNIT.G]: STORAGE_UNIT.G,
+  [STORAGE_UNIT.LITER]: STORAGE_UNIT.ML,
+  [STORAGE_UNIT.ML]: STORAGE_UNIT.ML,
+  [STORAGE_UNIT.PIECE]: STORAGE_UNIT.PIECE,
+  [STORAGE_UNIT.PACK]: STORAGE_UNIT.PACK,
+  [STORAGE_UNIT.BOX]: STORAGE_UNIT.BOX,
+  [STORAGE_UNIT.BAG]: STORAGE_UNIT.BAG,
 };
 
 const TO_BASE_FACTOR = {
-  kg: 1000,
-  g: 1,
-  liter: 1000,
-  ml: 1,
-  piece: 1,
-  pack: 1,
-  box: 1,
-  bag: 1,
+  [STORAGE_UNIT.KG]: 1000,
+  [STORAGE_UNIT.G]: 1,
+  [STORAGE_UNIT.LITER]: 1000,
+  [STORAGE_UNIT.ML]: 1,
+  [STORAGE_UNIT.PIECE]: 1,
+  [STORAGE_UNIT.PACK]: 1,
+  [STORAGE_UNIT.BOX]: 1,
+  [STORAGE_UNIT.BAG]: 1,
 };
 
-export const PACKAGING_UNITS = ["box", "pack", "bag"];
-export const RECIPE_UNIT_OPTIONS = ["ml", "liter", "g", "kg", "piece"];
+export const PACKAGING_UNITS = [STORAGE_UNIT.BOX, STORAGE_UNIT.PACK, STORAGE_UNIT.BAG];
+export const RECIPE_UNIT_OPTIONS = Object.values(CONTENT_UNIT);
 
 export function normalizeUnit(unit = "") {
   const trimmed = unit.trim().toLowerCase();

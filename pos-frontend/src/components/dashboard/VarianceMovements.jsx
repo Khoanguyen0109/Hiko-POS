@@ -3,18 +3,24 @@ import { useGetStorageVarianceMovementsQuery } from "../../redux/api/endpoints";
 import { formatVND } from "../../utils";
 import { formatVietnamTime } from "../../utils/dateUtils";
 import RecordStatusBadge from "../shared/RecordStatusBadge";
+import {
+  IMPORT_SOURCE,
+  IMPORT_SOURCE_LABEL,
+  EXPORT_REASON,
+  EXPORT_REASON_LABEL,
+} from "@/constants/storage";
 
 const formatQty = (qty) => Number(Number(qty || 0).toFixed(3));
 
-const IMPORT_SOURCE_LABELS = {
-    supplier: "Supplier",
-    from_store: "From store",
+// This table writes its labels in sentence case, unlike the storage page.
+const MOVEMENT_SOURCE_LABEL = {
+    ...IMPORT_SOURCE_LABEL,
+    [IMPORT_SOURCE.FROM_STORE]: "From store",
 };
 
-const EXPORT_REASON_LABELS = {
-    production: "Used",
-    damaged: "Damaged",
-    to_store: "To store",
+const MOVEMENT_REASON_LABEL = {
+    ...EXPORT_REASON_LABEL,
+    [EXPORT_REASON.TO_STORE]: "To store",
 };
 
 const dash = (value) => (value ? value : "—");
@@ -94,7 +100,7 @@ const VarianceMovements = ({ storeId, storageItemId, startDate, endDate, scopeAl
                             <td className={`${tdClass} whitespace-nowrap`}>{formatQty(row.quantity)} {row.unit}</td>
                             <td className={tdClass}>{formatVND(row.unitCost)}</td>
                             <td className={`${tdClass} text-brand font-medium`}>{formatVND(row.totalCost)}</td>
-                            <td className={tdClass}>{IMPORT_SOURCE_LABELS[row.source] || row.source || "—"}</td>
+                            <td className={tdClass}>{MOVEMENT_SOURCE_LABEL[row.source] || row.source || "—"}</td>
                             <td className={tdClass}>{dash(row.supplierName)}</td>
                             <td className={tdClass}>{dash(row.supplierInvoice)}</td>
                             <td className={tdClass}>{dash(row.sourceStoreName)}</td>
@@ -124,7 +130,7 @@ const VarianceMovements = ({ storeId, storageItemId, startDate, endDate, scopeAl
                         <tr key={row.id} className="border-b border-[#2a2a2a] last:border-0">
                             <td className={`${tdClass} font-medium whitespace-nowrap`}>{row.exportNumber}</td>
                             <td className={`${tdClass} whitespace-nowrap`}>{formatQty(row.quantity)} {row.unit}</td>
-                            <td className={tdClass}>{EXPORT_REASON_LABELS[row.reason] || row.reason || "—"}</td>
+                            <td className={tdClass}>{MOVEMENT_REASON_LABEL[row.reason] || row.reason || "—"}</td>
                             <td className={tdClass}>{dash(row.destinationStoreName)}</td>
                             <td className={`${tdClass} whitespace-nowrap`}>{formatVietnamTime(row.exportDate) || "—"}</td>
                             <td className={tdClass}>{row.status ? <RecordStatusBadge status={row.status} /> : "—"}</td>

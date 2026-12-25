@@ -24,6 +24,7 @@ import {
   getRecipeTotalCost,
   getRecipeUnitOptions,
 } from "../../utils/recipeCost";
+import { STORAGE_UNIT } from "@/constants/storage";
 
 const emptyLine = () => ({ storageItemId: "", quantity: 0, unit: "", notes: "" });
 
@@ -208,7 +209,7 @@ const ToppingRecipeModal = ({ isOpen, onClose, topping, onSuccess }) => {
 
   const renderIngredientRow = (line, index) => {
     const selectedItem = storageItems.find((entry) => entry._id === line.storageItemId);
-    const unitOptions = selectedItem ? getRecipeUnitOptions(selectedItem) : ["ml", "g", "piece"];
+    const unitOptions = selectedItem ? getRecipeUnitOptions(selectedItem) : [STORAGE_UNIT.ML, STORAGE_UNIT.G, STORAGE_UNIT.PIECE];
     const lineCost = calculateRecipeLineCost(line.quantity, line.unit, selectedItem);
     const packageLabel = selectedItem ? formatPackageLabel(selectedItem) : null;
 
