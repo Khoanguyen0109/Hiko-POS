@@ -1,5 +1,6 @@
-/** Organisation-wide role. The backend lists these in `constants/user.ts`. */
-export type UserRole = "Admin" | "Store manager" | "User";
+import type { UserRole } from "../constants/roles";
+
+export type { UserRole };
 
 /** User fields returned by login and by `GET /api/user`. */
 export interface SessionUser {

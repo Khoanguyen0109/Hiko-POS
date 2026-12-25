@@ -193,12 +193,3 @@ export const PROTECTED_ROUTES = [
 
 // Routes where header should be hidden
 export const HEADER_HIDDEN_ROUTES = [ROUTES.AUTH, ROUTES.SELECT_STORE];
-
-export const userRoles = {
-  ADMIN: "Admin",
-  STORE_MANAGER: "Store manager",
-  USER: "User",
-};
-
-export const canManageStore = (role) =>
-  role === userRoles.ADMIN || role === userRoles.STORE_MANAGER;

@@ -8,8 +8,9 @@ import {
   useUpdateMemberStoresMutation,
 } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
+import { STORE_ROLE, STORE_ROLE_LABEL } from "@/constants/roles";
 
-const STORE_ROLES = ["Staff", "Manager", "Owner"];
+const STORE_ROLES = [STORE_ROLE.STAFF, STORE_ROLE.MANAGER, STORE_ROLE.OWNER];
 
 const StoreAssignmentModal = ({ isOpen, onClose, member, onUpdated }) => {
   const { data: storesResult, isLoading: allStoresLoading } = useGetAllStoresQuery(
@@ -27,7 +28,7 @@ const StoreAssignmentModal = ({ isOpen, onClose, member, onUpdated }) => {
     const initial = {};
     for (const store of member.assignedStores || []) {
       if (store.isActive) {
-        initial[store._id] = store.storeRole || "Staff";
+        initial[store._id] = store.storeRole || STORE_ROLE.STAFF;
       }
     }
     setSelections(initial);
@@ -41,7 +42,7 @@ const StoreAssignmentModal = ({ isOpen, onClose, member, onUpdated }) => {
       if (next[storeId]) {
         delete next[storeId];
       } else {
-        next[storeId] = "Staff";
+        next[storeId] = STORE_ROLE.STAFF;
       }
       return next;
     });
@@ -164,7 +165,7 @@ const StoreAssignmentModal = ({ isOpen, onClose, member, onUpdated }) => {
                     >
                       {STORE_ROLES.map((r) => (
                         <option key={r} value={r}>
-                          {r}
+                          {STORE_ROLE_LABEL[r]}
                         </option>
                       ))}
                     </select>

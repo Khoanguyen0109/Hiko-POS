@@ -1,9 +1,9 @@
 import { Fragment, useMemo, useState } from "react";
-import { useSelector } from "react-redux";
 import PropTypes from "prop-types";
 import { MdWarning, MdTrendingUp, MdTrendingDown, MdInventory, MdReceipt, MdStore, MdKeyboardArrowDown } from "react-icons/md";
 import { useGetStorageVarianceQuery } from "../../redux/api/endpoints";
 import { formatVND } from "../../utils";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { getTodayDateVietnam, getDateRangeByPeriodVietnam } from "../../utils/dateUtils";
 import LoadingState from "../shared/LoadingState";
 import StoreSummariesTable from "./StoreSummariesTable";
@@ -23,7 +23,7 @@ const varianceClass = (value) => {
 };
 
 const MaterialVariance = ({ dateFilter, customDateRange }) => {
-    const isOrgAdmin = useSelector((state) => state.user.role) === "Admin";
+    const { isAdmin: isOrgAdmin } = useAuthRole();
     const [storeFilter, setStoreFilter] = useState("");
     const [openRows, setOpenRows] = useState(() => new Set());
     const params = useMemo(() => {

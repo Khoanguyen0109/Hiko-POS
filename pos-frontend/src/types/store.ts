@@ -1,7 +1,7 @@
+import type { StoreRole } from "../constants/roles";
 import type { User } from "./user";
 
-/** Role of a user within one store, separate from the organisation-wide `UserRole`. */
-export type StoreRole = "Owner" | "Manager" | "Staff";
+export type { StoreRole };
 
 export interface StoreSettings {
   currency: string;
@@ -44,6 +44,8 @@ export interface SessionStore {
   bankAccountName: string;
   bankQrImage: string;
   role: StoreRole;
+  /** Read when `role` is missing. The session endpoints do not send it. */
+  storeRole?: StoreRole;
 }
 
 /** Store membership with its user populated. */

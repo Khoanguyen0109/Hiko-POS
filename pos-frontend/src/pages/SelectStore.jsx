@@ -1,6 +1,7 @@
 import { useSelector, useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { setActiveStore } from "../redux/slices/storeSlice";
+import { STORE_ROLE } from "@/constants/roles";
 import { MdStore, MdLocationOn, MdArrowForward } from "react-icons/md";
 import logo from "../assets/images/logo.png";
 
@@ -17,8 +18,8 @@ const SelectStore = () => {
 
   const getRoleBadgeColor = (role) => {
     switch (role) {
-      case "Owner": return "bg-yellow-500/20 text-yellow-400";
-      case "Manager": return "bg-blue-500/20 text-blue-400";
+      case STORE_ROLE.OWNER: return "bg-yellow-500/20 text-yellow-400";
+      case STORE_ROLE.MANAGER: return "bg-blue-500/20 text-blue-400";
       default: return "bg-gray-500/20 text-gray-400";
     }
   };

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { useSelector } from "react-redux";
 import { skipToken } from "@reduxjs/toolkit/query/react";
 import { useNavigate, useParams } from "react-router-dom";
 import { enqueueSnackbar } from "notistack";
@@ -35,6 +34,7 @@ import {
 } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
 import { ROUTES } from "../constants";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import {
   DOCS_ROOT_ID,
   getDocApiNode,
@@ -56,8 +56,7 @@ const findNodeById = (nodes, id) => {
 const Docs = () => {
   const navigate = useNavigate();
   const { docId } = useParams();
-  const { role } = useSelector((state) => state.user);
-  const isAdmin = role === "Admin";
+  const { isAdmin } = useAuthRole();
 
   const { data: treeResult, isLoading: treeLoading } = useGetDocTreeQuery();
   const tree = Array.isArray(treeResult) ? treeResult : unwrapList(treeResult);

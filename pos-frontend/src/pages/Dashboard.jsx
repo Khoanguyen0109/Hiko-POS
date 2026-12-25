@@ -4,7 +4,8 @@ import { MdCategory, MdDateRange, MdToday, MdCalendarMonth, MdLocalOffer, MdAcco
 import { BiSolidDish } from "react-icons/bi";
 import { MdAddCircle } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
-import { ROUTES, canManageStore } from "../constants";
+import { ROUTES } from "../constants";
+import { canManageStore, isAdminRole } from "@/constants/roles";
 import Metrics from "../components/dashboard/Metrics";
 import PromotionMetrics from "../components/dashboard/PromotionMetrics";
 import SalaryMetrics from "../components/dashboard/SalaryMetrics";
@@ -240,7 +241,7 @@ SpendingAnalytics.propTypes = {
 const Dashboard = () => {
   const navigate = useNavigate();
   const user = getStoredUser();
-  const isOrgAdmin = user?.role === "Admin";
+  const isOrgAdmin = isAdminRole(user?.role);
   const canManage = canManageStore(user?.role);
   const [activeTab, setActiveTab] = useState("Metrics");
 

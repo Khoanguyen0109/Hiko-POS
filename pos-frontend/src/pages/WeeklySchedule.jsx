@@ -34,7 +34,9 @@ import {
   useDeleteExtraWorkMutation,
 } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
-import { ROUTES, canManageStore } from "../constants";
+import { ROUTES } from "../constants";
+import { isAdminRole } from "@/constants/roles";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 
 const TABS = {
   BY_STORE: "by_store",
@@ -93,10 +95,8 @@ function getMonthGridDays(year, month) {
 const WeeklySchedule = () => {
   const { v2UiEnabled } = useV2Ui();
   const { activeStore } = useSelector((state) => state.store);
-  const { role } = useSelector((state) => state.user);
   const assignedStores = useSelector((state) => state.store.stores);
-  const isOrgAdmin = role === "Admin";
-  const canManage = canManageStore(role);
+  const { isAdmin: isOrgAdmin, canManageStore: canManage } = useAuthRole();
   const canEditStore = useCallback((store) => {
     if (isOrgAdmin) return true;
     if (!canManage || !store?._id) return false;
@@ -167,7 +167,7 @@ const WeeklySchedule = () => {
   const extraWorkFilterMembers = useMemo(
     () =>
       members?.filter((m) => {
-        if (m.isActive === false || m.role === "Admin") return false;
+        if (m.isActive === false || isAdminRole(m.role)) return false;
         if (!extraWorkFilters.storeId) return true;
         return m.assignedStores?.some(
           (s) => String(s._id) === String(extraWorkFilters.storeId) && s.isActive

@@ -7,7 +7,8 @@ import { clearAuthData } from "../../utils/auth";
 import { MdDashboard, MdPerson, MdSettings, MdKeyboardArrowDown } from "react-icons/md";
 import { useState, useRef, useEffect } from "react";
 
-import { ROUTES, canManageStore } from "../../constants";
+import { ROUTES } from "../../constants";
+import { canManageStore } from "@/constants/roles";
 import StoreSwitcher from "./StoreSwitcher";
 import { clearStore } from "../../redux/slices/storeSlice";
 

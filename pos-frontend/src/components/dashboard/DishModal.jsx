@@ -13,7 +13,7 @@ import {
 } from "../../redux/api/endpoints/catalogEndpoints";
 import { useGetAllStoresQuery } from "../../redux/api/endpoints/peopleEndpoints";
 import { unwrapList } from "../../redux/api/queryResult";
-import { canManageStore } from "../../constants";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { enqueueSnackbar } from "notistack"
 import PropTypes from "prop-types";
 import BottomSheet from "../shared/BottomSheet";
@@ -40,9 +40,7 @@ const buildStoreRows = (stores, overlays) =>
   });
 
 const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) => {
-  const role = useSelector((state) => state.user.role);
-  const isAdmin = role === "Admin";
-  const canManage = canManageStore(role);
+  const { isAdmin, canManageStore: canManage } = useAuthRole();
   const activeStore = useSelector((state) => state.store.activeStore);
   const dishId = editingDish?._id;
   const { data: categoriesResult, isLoading: categoriesLoading } =

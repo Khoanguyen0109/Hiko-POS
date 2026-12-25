@@ -56,12 +56,12 @@ import {
   PUBLIC_ROUTES,
   PROTECTED_ROUTES,
   HEADER_HIDDEN_ROUTES,
-  canManageStore,
 } from "./constants";
 import Sidebar from "./components/shared/Sidebar";
 import V2Shell from "./components/v2/V2Shell";
 import Copilot from "./components/copilot/Copilot";
 import { useV2Ui } from "./hooks/useV2Ui";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 
 const COMPONENT_MAP = {
   Home,
@@ -253,7 +253,7 @@ function ProtectedRoutes({ children }) {
 
 function AdminProtectedRoutes({ children }) {
   const { isAuth } = useSelector((state) => state.user);
-  const isAdmin = useSelector((state) => state.user.role) === "Admin";
+  const { isAdmin } = useAuthRole();
   if (!isAuth || !isAdmin) {
     return <Navigate to={ROUTES.AUTH} />;
   }
@@ -261,8 +261,9 @@ function AdminProtectedRoutes({ children }) {
 }
 
 function StoreManagerRoutes({ children }) {
-  const { isAuth, role } = useSelector((state) => state.user);
-  if (!isAuth || !canManageStore(role)) {
+  const { isAuth } = useSelector((state) => state.user);
+  const { canManageStore } = useAuthRole();
+  if (!isAuth || !canManageStore) {
     return <Navigate to={ROUTES.AUTH} />;
   }
   return children;

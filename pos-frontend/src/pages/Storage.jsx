@@ -30,7 +30,8 @@ import { useNavigate } from "react-router-dom";
 import StorageStockCard from "../components/v2/StorageStockCard";
 import { useV2Ui } from "../hooks/useV2Ui";
 import { getStoredUser } from "../utils/auth";
-import { ROUTES, canManageStore } from "../constants";
+import { ROUTES } from "../constants";
+import { canManageStore } from "@/constants/roles";
 import { logger } from "../utils/logger";
 import { getDateRangeByPeriodVietnam } from "../utils/dateUtils";
 import {

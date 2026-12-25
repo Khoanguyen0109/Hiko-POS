@@ -16,7 +16,7 @@ import {
 } from "../redux/api/endpoints/catalogEndpoints";
 import { useGetAllStoresQuery } from "../redux/api/endpoints/peopleEndpoints";
 import { unwrapList } from "../redux/api/queryResult";
-import { canManageStore } from "../constants";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { formatVND } from "../utils";
 import Modal from "../components/shared/Modal";
 import DeleteConfirmationModal from "../components/shared/DeleteConfirmationModal";
@@ -39,9 +39,7 @@ const buildStoreRows = (stores, overlays) =>
   });
 
 const Toppings = () => {
-  const role = useSelector((state) => state.user.role);
-  const isAdmin = role === "Admin";
-  const canManage = canManageStore(role);
+  const { isAdmin, canManageStore: canManage } = useAuthRole();
   const activeStore = useSelector((state) => state.store.activeStore);
   const [showModal, setShowModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);

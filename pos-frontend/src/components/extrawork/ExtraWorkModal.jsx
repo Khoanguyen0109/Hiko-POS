@@ -18,9 +18,11 @@ import {
 import { unwrapList } from "../../redux/api/queryResult";
 import FullScreenLoader from "../shared/FullScreenLoader";
 import { getLocalDateString } from "../../utils/dateUtils";
+import { isAdminRole } from "@/constants/roles";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 
 const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
-  const { role } = useSelector((state) => state.user);
+  const { isAdmin } = useAuthRole();
   const assignedStores = useSelector((state) => state.store.stores);
   const activeStoreId = useSelector((state) => state.store.activeStore?._id || "");
   const { data: membersResult } = useGetAllMembersQuery(
@@ -149,7 +151,7 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
   const activeMembers = useMemo(
     () =>
       members?.filter((m) => {
-        if (m.isActive === false || m.role === "Admin") return false;
+        if (m.isActive === false || isAdminRole(m.role)) return false;
         if (!formData.storeId) return true;
         return m.assignedStores?.some(
           (s) => String(s._id) === String(formData.storeId) && s.isActive
@@ -161,7 +163,7 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
     () => buildMemberOptions(activeMembers, { showHourlyRate: true }),
     [activeMembers]
   );
-  const activeStores = (role === "Admin" ? allStores : assignedStores)?.filter((store) => store.isActive !== false) || [];
+  const activeStores = (isAdmin ? allStores : assignedStores)?.filter((store) => store.isActive !== false) || [];
   const workTypes = [
     { value: "overtime", label: "Overtime" },
     { value: "extra_shift", label: "Extra Shift" },

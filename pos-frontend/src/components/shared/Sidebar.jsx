@@ -26,10 +26,12 @@ import { BiSolidDish } from "react-icons/bi";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import PropTypes from "prop-types";
-import { ROUTES, canManageStore } from "../../constants";
+import { ROUTES } from "../../constants";
+import { canManageTickets } from "@/constants/roles";
 import { useGetOrdersQuery } from "../../redux/api/endpoints";
 import { unwrapPaginated } from "../../redux/api/queryResult";
 import { useV2Ui } from "../../hooks/useV2Ui";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import Tooltip from "./Tooltip";
 
 function playWebOrderSound() {
@@ -57,12 +59,9 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { v2UiEnabled } = useV2Ui();
-  const { role } = useSelector((state) => state.user);
   const activeStore = useSelector((state) => state.store.activeStore);
-  const isAdmin = role === "Admin";
-  const canManage = canManageStore(role);
-  const storeRole = activeStore?.role || activeStore?.storeRole || "";
-  const canManageTickets = canManage || storeRole === "Owner" || storeRole === "Manager";
+  const { role, storeRole, isAdmin, canManageStore: canManage } = useAuthRole();
+  const showTickets = canManageTickets(role, storeRole);
 
   const sidebarRef = useRef(null);
   const previousWebCount = useRef(null);
@@ -283,7 +282,7 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
           : []),
       ],
     },
-    ...(canManageTickets
+    ...(showTickets
       ? [
           {
             label: "Tickets",

@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { useSelector } from "react-redux";
 import { MdPeople, MdCardGiftcard, MdTrendingUp, MdLocalOffer } from "react-icons/md";
 import { useGetRewardAnalyticsQuery } from "../../redux/api/endpoints";
 import LoadingState from "../shared/LoadingState";
 import EmptyState from "../shared/EmptyState";
 import StoreSummariesTable from "./StoreSummariesTable";
 import { formatVND } from "../../utils";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 
 const PERIODS = [
   { label: "7D", value: "7d" },
@@ -15,7 +15,7 @@ const PERIODS = [
 ];
 
 const RewardsDashboard = () => {
-  const isOrgAdmin = useSelector((state) => state.user.role) === "Admin";
+  const { isAdmin: isOrgAdmin } = useAuthRole();
   const [period, setPeriod] = useState("30d");
   const { data: analytics, isLoading: analyticsLoading } = useGetRewardAnalyticsQuery({
     period,

@@ -1,3 +1,5 @@
+import { STORE_ROLE } from "@/constants/roles";
+
 export const getErrorMessage = (error, fallback) => {
   if (typeof error?.data === "string" && error.data) return error.data;
   if (typeof error?.data?.message === "string") return error.data.message;
@@ -29,7 +31,7 @@ export const toPercent = (value, total) => {
 };
 
 export const STORE_ROLE_BADGE_CLASSES = {
-  Owner: "bg-yellow-500/15 text-yellow-400 border-yellow-700",
-  Manager: "bg-blue-500/15 text-blue-400 border-blue-700",
-  Staff: "bg-[#343434] text-[#ababab] border-[#3a3a3a]",
+  [STORE_ROLE.OWNER]: "bg-yellow-500/15 text-yellow-400 border-yellow-700",
+  [STORE_ROLE.MANAGER]: "bg-blue-500/15 text-blue-400 border-blue-700",
+  [STORE_ROLE.STAFF]: "bg-[#343434] text-[#ababab] border-[#3a3a3a]",
 };

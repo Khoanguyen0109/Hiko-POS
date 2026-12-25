@@ -26,7 +26,8 @@ import { unwrapList } from "../redux/api/queryResult";
 import { CheckoutStatusBadge } from "../components/shiftcheckout/ShiftCheckoutUi";
 import { getTotalBill } from "../components/shiftcheckout/checkoutTotals";
 import { formatVND, getTodayDate } from "../utils";
-import { canManageStore } from "../constants";
+import { STORE_ROLE } from "@/constants/roles";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 
 const TABS = {
   MY_SHIFT: "my_shift",
@@ -200,12 +201,10 @@ DayCheckoutRow.propTypes = {
 
 const ShiftCheckout = () => {
   const location = useLocation();
-  const { role, _id: userId } = useSelector((state) => state.user);
-  const activeStore = useSelector((state) => state.store.activeStore);
-  const storeRole = activeStore?.role || activeStore?.storeRole || "";
-  const canManage = canManageStore(role);
+  const { _id: userId } = useSelector((state) => state.user);
+  const { storeRole, canManageStore: canManage } = useAuthRole();
   const canViewDay =
-    canManage || storeRole === "Owner" || storeRole === "Manager";
+    canManage || storeRole === STORE_ROLE.OWNER || storeRole === STORE_ROLE.MANAGER;
   const canEditCheckout = canViewDay;
 
   const [activeTab, setActiveTab] = useState(TABS.MY_SHIFT);

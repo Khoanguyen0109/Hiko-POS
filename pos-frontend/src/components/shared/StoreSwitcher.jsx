@@ -4,17 +4,17 @@ import { useNavigate } from "react-router-dom";
 import { setActiveStore } from "../../redux/slices/storeSlice";
 import { useGetAllStoresQuery, useGetMyStoresQuery } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { MdStore, MdKeyboardArrowDown, MdCheck } from "react-icons/md";
 
 const StoreSwitcher = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { activeStore } = useSelector((state) => state.store);
-  const { role } = useSelector((state) => state.user);
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef(null);
 
-  const isAdmin = role === "Admin";
+  const { isAdmin } = useAuthRole();
   const { data: allStoresResult } = useGetAllStoresQuery(undefined, { skip: !isAdmin });
   const { data: myStoresResult } = useGetMyStoresQuery(undefined, { skip: isAdmin });
   const allStores = unwrapList(allStoresResult);

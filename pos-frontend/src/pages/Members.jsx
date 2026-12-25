@@ -1,5 +1,4 @@
 import { useState, useEffect, useMemo } from "react";
-import { useSelector } from "react-redux";
 import { MdAdd, MdEdit, MdDelete, MdSearch, MdRefresh, MdToggleOn, MdToggleOff, MdAttachMoney, MdStore } from "react-icons/md";
 import { FaUser, FaEnvelope, FaPhone } from "react-icons/fa";
 import { enqueueSnackbar } from "notistack";
@@ -16,10 +15,11 @@ import HeaderActionButton from "../components/shared/HeaderActionButton";
 import MemberModal from "../components/members/MemberModal";
 import DeleteConfirmationModal from "../components/shared/DeleteConfirmationModal";
 import StoreAssignmentModal from "../components/members/StoreAssignmentModal";
+import { STORE_ROLE } from "@/constants/roles";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 
 const Members = () => {
-  const { role } = useSelector((state) => state.user);
-  const isAdmin = role === "Admin";
+  const { isAdmin } = useAuthRole();
 
   const {
     data: membersResult,
@@ -313,8 +313,8 @@ const MemberCard = ({ member, onEdit, onDelete, onToggleActive, onManageStores, 
 
   const getStoreRoleColor = (role) => {
     switch (role) {
-      case 'Owner': return 'text-yellow-400';
-      case 'Manager': return 'text-blue-400';
+      case STORE_ROLE.OWNER: return 'text-yellow-400';
+      case STORE_ROLE.MANAGER: return 'text-blue-400';
       default: return 'text-gray-400';
     }
   };

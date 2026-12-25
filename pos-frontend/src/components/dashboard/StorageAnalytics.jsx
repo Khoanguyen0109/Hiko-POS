@@ -1,15 +1,15 @@
 import { useMemo } from "react";
-import { useSelector } from "react-redux";
 import PropTypes from "prop-types";
 import { useGetStorageAnalyticsQuery } from "../../redux/api/endpoints";
 import { MdStorage, MdWarning, MdTrendingUp, MdTrendingDown } from "react-icons/md";
 import { formatVND } from "../../utils";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { getTodayDateVietnam, getDateRangeByPeriodVietnam } from "../../utils/dateUtils";
 import LoadingState from "../shared/LoadingState";
 import StoreSummariesTable from "./StoreSummariesTable";
 
 const StorageAnalytics = ({ dateFilter, customDateRange }) => {
-    const isOrgAdmin = useSelector((state) => state.user.role) === "Admin";
+    const { isAdmin: isOrgAdmin } = useAuthRole();
     const params = useMemo(() => {
         const next = isOrgAdmin ? { scope: "all" } : {};
         const today = getTodayDateVietnam();

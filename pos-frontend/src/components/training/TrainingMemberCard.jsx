@@ -2,10 +2,11 @@ import PropTypes from "prop-types";
 import { MdChevronRight } from "react-icons/md";
 import PersonChips from "./PersonChips";
 import TrainingProgressBar from "./TrainingProgressBar";
+import { STORE_ROLE } from "@/constants/roles";
 import { formatTrainingDate, STORE_ROLE_BADGE_CLASSES } from "./trainingUtils";
 
 const TrainingMemberCard = ({ member, onSelect }) => {
-  const roleClass = STORE_ROLE_BADGE_CLASSES[member.storeRole] || STORE_ROLE_BADGE_CLASSES.Staff;
+  const roleClass = STORE_ROLE_BADGE_CLASSES[member.storeRole] || STORE_ROLE_BADGE_CLASSES[STORE_ROLE.STAFF];
 
   return (
     <button

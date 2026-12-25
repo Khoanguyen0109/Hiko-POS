@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { useSelector } from "react-redux";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import {
   MdAdd,
   MdEdit,
@@ -29,8 +29,7 @@ import StoreModal from "../components/stores/StoreModal";
 import DeleteConfirmationModal from "../components/shared/DeleteConfirmationModal";
 
 const Stores = () => {
-  const { role } = useSelector((state) => state.user);
-  const isAdmin = role === "Admin";
+  const { isAdmin } = useAuthRole();
 
   const {
     data: storesResult,

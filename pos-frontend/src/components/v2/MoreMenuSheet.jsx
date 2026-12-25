@@ -20,12 +20,13 @@ import {
 } from "react-icons/md";
 import { BiSolidDish } from "react-icons/bi";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
 import PropTypes from "prop-types";
-import { ROUTES, canManageStore } from "../../constants";
+import { ROUTES } from "../../constants";
+import { canManageTickets } from "@/constants/roles";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import BottomSheet from "../shared/BottomSheet";
 
-function buildMoreMenuSections({ isAdmin, canManage, canManageTickets }) {
+function buildMoreMenuSections({ isAdmin, canManage, showTickets }) {
   return [
     {
       label: "Main",
@@ -113,7 +114,7 @@ function buildMoreMenuSections({ isAdmin, canManage, canManageTickets }) {
           },
         ]
       : []),
-    ...(canManageTickets
+    ...(showTickets
       ? [
           {
             label: "Tickets",
@@ -138,14 +139,13 @@ function buildMoreMenuSections({ isAdmin, canManage, canManageTickets }) {
 const MoreMenuSheet = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { role } = useSelector((state) => state.user);
-  const activeStore = useSelector((state) => state.store.activeStore);
-  const isAdmin = role === "Admin";
-  const canManage = canManageStore(role);
-  const storeRole = activeStore?.role || activeStore?.storeRole || "";
-  const canManageTickets = canManage || storeRole === "Owner" || storeRole === "Manager";
+  const { role, storeRole, isAdmin, canManageStore: canManage } = useAuthRole();
 
-  const sections = buildMoreMenuSections({ isAdmin, canManage, canManageTickets });
+  const sections = buildMoreMenuSections({
+    isAdmin,
+    canManage,
+    showTickets: canManageTickets(role, storeRole),
+  });
 
   const isActive = (path) => {
     if (path === ROUTES.DOCS) {

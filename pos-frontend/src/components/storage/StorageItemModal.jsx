@@ -14,6 +14,7 @@ import { unwrapList } from "../../redux/api/queryResult";
 import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import { PACKAGING_UNITS } from "../../utils/recipeCost";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 
 const UNIT_OPTIONS = ['kg', 'g', 'liter', 'ml', 'piece', 'pack', 'box', 'bag'];
 const CONTENT_UNIT_OPTIONS = ['ml', 'liter', 'g', 'kg', 'piece'];
@@ -28,9 +29,8 @@ const StorageItemModal = ({
   const [createStorageItem] = useCreateStorageItemMutation();
   const [updateStorageItem] = useUpdateStorageItemMutation();
   const [patchStorageOverviewItem] = usePatchStorageOverviewItemMutation();
-  const { role } = useSelector((state) => state.user);
   const { activeStore } = useSelector((state) => state.store);
-  const isAdmin = role === "Admin";
+  const { isAdmin } = useAuthRole();
   const itemCode = mode !== "create" ? item?.code : undefined;
   const { data: allStoresResult, isLoading: allStoresLoading } = useGetAllStoresQuery(undefined, {
     skip: !isOpen || !isAdmin || mode !== "create",

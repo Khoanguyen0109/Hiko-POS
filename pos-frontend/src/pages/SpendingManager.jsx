@@ -1,5 +1,4 @@
 import { useState, useCallback, useMemo, useEffect } from "react";
-import { useSelector } from "react-redux";
 import PropTypes from "prop-types";
 import { enqueueSnackbar } from "notistack";
 import { 
@@ -30,7 +29,7 @@ import {
 } from "../redux/api/endpoints";
 import { unwrapList, unwrapPaginated } from "../redux/api/queryResult";
 import { formatVND, getTodayDate } from "../utils";
-import { canManageStore } from "../constants";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import SpendingModal from "../components/spending/SpendingModal";
 import CategoryModal from "../components/spending/CategoryModal";
 import VendorModal from "../components/spending/VendorModal";
@@ -40,8 +39,7 @@ import EmptyState from "../components/shared/EmptyState";
 import HeaderActionButton from "../components/shared/HeaderActionButton";
 
 const SpendingManager = () => {
-  const { role } = useSelector((state) => state.user);
-  const isAdmin = canManageStore(role);
+  const { canManageStore: isAdmin } = useAuthRole();
 
   const [activeTab, setActiveTab] = useState("spending");
   const today = getTodayDate();

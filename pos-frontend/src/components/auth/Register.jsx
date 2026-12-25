@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { enqueueSnackbar } from "notistack";
 import { useDispatch, useSelector } from "react-redux";
 import { registerUser, clearError } from "../../redux/slices/userSlice";
-import { userRoles } from "../../constants";
+import { USER_ROLE } from "@/constants/roles";
 import PropTypes from "prop-types";
 
 const Register = ({setIsRegister}) => {
@@ -14,7 +14,7 @@ const Register = ({setIsRegister}) => {
     email: "",
     phone: "",
     password: "",
-    role: userRoles.USER,
+    role: USER_ROLE.USER,
   });
 
   const handleChange = (e) => {
@@ -32,7 +32,7 @@ const Register = ({setIsRegister}) => {
           email: "",
           phone: "",
           password: "",
-          role: userRoles.USER,
+          role: USER_ROLE.USER,
         });
         
         setTimeout(() => {

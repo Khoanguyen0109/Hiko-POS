@@ -19,7 +19,8 @@ import {
   useGetStoreMembersQuery,
 } from "../redux/api/endpoints";
 import { unwrapList, unwrapPaginated } from "../redux/api/queryResult";
-import { canManageStore } from "../constants";
+import { canManageTickets } from "@/constants/roles";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 
 const MONTHS = [
   "January","February","March","April","May","June",
@@ -30,7 +31,7 @@ const currentYear = new Date().getFullYear();
 const YEARS = Array.from({ length: 3 }, (_, i) => currentYear - i);
 
 const Tickets = () => {
-  const { role } = useSelector((s) => s.user);
+  const { role, storeRole } = useAuthRole();
   const activeStore = useSelector((s) => s.store.activeStore);
 
   const now = new Date();
@@ -42,8 +43,7 @@ const Tickets = () => {
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [deletingId,   setDeletingId]   = useState(null);
 
-  const storeRole = activeStore?.role || activeStore?.storeRole || "";
-  const canManage = canManageStore(role) || storeRole === "Owner" || storeRole === "Manager";
+  const canManage = canManageTickets(role, storeRole);
 
   const { data: membersResult } = useGetStoreMembersQuery(activeStore?._id ?? skipToken);
   const storeMembers = unwrapList(membersResult);

@@ -1,12 +1,11 @@
 import { formatDateAndTime, formatVND } from "../../utils/index";
-import { canManageStore } from "../../constants";
 import { useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
 import { useDeleteOrderMutation } from "../../redux/api/endpoints";
 import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import { Card, StatusBadge } from "../ui";
 import { useV2Ui } from "../../hooks/useV2Ui";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import {
   getStatusTheme,
   getPaymentTheme,
@@ -27,9 +26,8 @@ import {
 const OrderCard = ({ order }) => {
   const navigate = useNavigate();
   const [deleteOrder] = useDeleteOrderMutation();
-  const { role } = useSelector((state) => state.user);
   const { v2UiEnabled } = useV2Ui();
-  const isAdmin = canManageStore(role);
+  const { canManageStore: isAdmin } = useAuthRole();
   const statusTheme = getStatusTheme(order.orderStatus);
   const paymentTheme = getPaymentTheme(order.paymentMethod);
   const vendorTheme = getVendorTheme(order.thirdPartyVendor);

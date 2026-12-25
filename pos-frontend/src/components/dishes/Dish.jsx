@@ -1,6 +1,5 @@
 import PropTypes from "prop-types";
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
 import { IoMdPricetag, IoMdTrash } from "react-icons/io";
 import { MdOutlineInventory, MdToggleOn, MdToggleOff, MdEdit, MdMenuBook } from "react-icons/md";
 import {
@@ -11,7 +10,7 @@ import {
 import { enqueueSnackbar } from "notistack";
 import biryani from "../../assets/images/hyderabadibiryani.jpg";
 import { formatPriceK, formatVND } from "../../utils";
-import { canManageStore } from "../../constants";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 
 const hasStorePriceOverride = (overlay) => {
   if (!overlay) return false;
@@ -20,7 +19,7 @@ const hasStorePriceOverride = (overlay) => {
 };
 
 const Dish = ({ dish, onEdit, onRecipe }) => {
-  const canManage = canManageStore(useSelector((state) => state.user.role));
+  const { canManageStore: canManage } = useAuthRole();
   const [deleteDish] = useDeleteDishMutation();
   const [toggleDishAvailability] = useToggleDishAvailabilityMutation();
   const [upsertDishStore] = useUpsertDishStoreMutation();

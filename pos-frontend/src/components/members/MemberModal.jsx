@@ -16,6 +16,7 @@ import {
 } from "../../redux/api/endpoints";
 import PropTypes from "prop-types";
 import { FaUserTag } from "react-icons/fa";
+import { USER_ROLE, USER_ROLE_LABEL } from "@/constants/roles";
 
 const MemberModal = ({ isOpen, onClose, mode, member }) => {
   const [createMember, { isLoading: createLoading }] = useCreateMemberMutation();
@@ -26,7 +27,7 @@ const MemberModal = ({ isOpen, onClose, mode, member }) => {
     email: "",
     phone: "",
     password: "",
-    role: "User",
+    role: USER_ROLE.USER,
     salary: 0,
   });
 
@@ -42,7 +43,7 @@ const MemberModal = ({ isOpen, onClose, mode, member }) => {
         email: member.email || "",
         phone: member.phone || "",
         password: "", // Don't populate password in edit mode
-        role: member.role || "User",
+        role: member.role || USER_ROLE.USER,
         salary: member.salary || 0,
       });
     } else {
@@ -51,7 +52,7 @@ const MemberModal = ({ isOpen, onClose, mode, member }) => {
         email: "",
         phone: "",
         password: "",
-        role: "User",
+        role: USER_ROLE.USER,
         salary: 0,
       });
     }
@@ -163,18 +164,18 @@ const MemberModal = ({ isOpen, onClose, mode, member }) => {
 
   const roleOptions = [
     {
-      value: "Admin",
-      label: "Admin",
+      value: USER_ROLE.ADMIN,
+      label: USER_ROLE_LABEL[USER_ROLE.ADMIN],
       description: "Full access to all features",
     },
     {
-      value: "Store manager",
-      label: "Store manager",
+      value: USER_ROLE.STORE_MANAGER,
+      label: USER_ROLE_LABEL[USER_ROLE.STORE_MANAGER],
       description: "Full access to assigned stores",
     },
     {
-      value: "User",
-      label: "User",
+      value: USER_ROLE.USER,
+      label: USER_ROLE_LABEL[USER_ROLE.USER],
       description: "Basic access to orders and menu",
     },
   ];

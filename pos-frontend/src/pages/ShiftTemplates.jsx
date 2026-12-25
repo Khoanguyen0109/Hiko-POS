@@ -21,12 +21,11 @@ import {
   useToggleShiftTemplateActiveStatusMutation,
 } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
-import { canManageStore } from "../constants";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 
 const ShiftTemplates = () => {
   const { activeStore } = useSelector((state) => state.store);
-  const { role } = useSelector((state) => state.user);
-  const canManage = canManageStore(role);
+  const { canManageStore: canManage } = useAuthRole();
   const canLoad = canManage && Boolean(activeStore?._id);
 
   const {

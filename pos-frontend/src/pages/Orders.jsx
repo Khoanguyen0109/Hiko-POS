@@ -8,14 +8,12 @@ import EmptyState from "../components/shared/EmptyState";
 import FullScreenLoader from "../components/shared/FullScreenLoader";
 import { enqueueSnackbar } from "notistack";
 import { getTodayDate } from "../utils";
-import { useSelector } from "react-redux";
 import { useGetOrdersQuery, useGetAllMembersQuery } from "../redux/api/endpoints";
-import { canManageStore } from "../constants";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { unwrapList, unwrapPaginated } from "../redux/api/queryResult";
 
 const Orders = () => {
-  const { role } = useSelector((state) => state.user);
-  const isAdmin = canManageStore(role);
+  const { canManageStore: isAdmin } = useAuthRole();
 
   // Scroll container ref for scroll position persistence
   const scrollContainerRef = useRef(null);
