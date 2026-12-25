@@ -30,7 +30,7 @@
 - [ ] Dashboard, Storage and OrderDetail use `useAuthRole` instead of the stored user.
 - [ ] Pages keep the id of the record being edited and read the record from the query, so a form opened between a save and the refetch does not show old values. The list of pages is in the Phase 4 Task 2 report, under "Review fixes".
 - [ ] Add a test for `AllStoresWeekGrid`, and `src/types/index.ts` as the entry for the domain models.
-- [ ] Recipe editor: a dish whose sizes were added after its recipe was made can be edited. Each current size gets a section. New sections start with the base lines when the recipe has no sizes yet, and empty otherwise; the user sees that they are not saved yet.
+- [ ] Convert the training checklist editor (`ChecklistDraftEditor`, `ChecklistItemEditor`), the last handwritten form.
 
 ### Task 3: OrderDetail
 
