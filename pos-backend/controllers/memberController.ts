@@ -9,6 +9,9 @@ import Store from "../models/storeModel.js";
 import bcrypt from "bcrypt";
 import { userRoles, isStoreManagerRole } from "../constants/user.js";
 
+// The user model accepts spaces in a phone, but login only finds the plain 10 digits.
+const normalizePhone = (phone) => phone?.replace(/\s/g, "");
+
 // Admin: Get all members (paginated)
 const getAllMembers = async (req, res, next) => {
     try {
@@ -125,6 +128,7 @@ const createMember = async (req, res, next) => {
     try {
         const { name, email, phone, password, role, salary } = req.body;
         const normalizedEmail = email?.trim().toLowerCase();
+        const normalizedPhone = normalizePhone(phone);
 
         // Validate required fields; the email is optional, as in the user model
         if (!name || !phone || !password || !role) {
@@ -152,7 +156,7 @@ const createMember = async (req, res, next) => {
         }
 
         // Check if phone already exists
-        const existingPhone = await User.findOne({ phone });
+        const existingPhone = await User.findOne({ phone: normalizedPhone });
         if (existingPhone) {
             const error = createHttpError(400, "User with this phone number already exists!");
             return next(error);
@@ -162,7 +166,7 @@ const createMember = async (req, res, next) => {
         const newMember = new User({
             name: name.trim(),
             email: normalizedEmail || undefined,
-            phone: phone.trim(),
+            phone: normalizedPhone,
             password,
             role,
             salary: salary !== undefined ? salary : 0
@@ -189,6 +193,7 @@ const updateMember = async (req, res, next) => {
     try {
         const { id } = req.params;
         const { name, email, phone, role, salary } = req.body;
+        const normalizedPhone = normalizePhone(phone);
 
         if (!id) {
             const error = createHttpError(400, "Member ID is required!");
@@ -224,8 +229,8 @@ const updateMember = async (req, res, next) => {
         }
 
         // Check if new phone already exists (excluding current member)
-        if (phone && phone !== member.phone) {
-            const existingPhone = await User.findOne({ phone: phone.trim(), _id: { $ne: id } });
+        if (normalizedPhone && normalizedPhone !== member.phone) {
+            const existingPhone = await User.findOne({ phone: normalizedPhone, _id: { $ne: id } });
             if (existingPhone) {
                 const error = createHttpError(400, "Phone number already in use by another user!");
                 return next(error);
@@ -243,7 +248,7 @@ const updateMember = async (req, res, next) => {
         if (name) updateData.name = name.trim();
         if (email?.trim()) updateData.email = email.trim().toLowerCase();
         else if (email !== undefined) updateData.$unset = { email: 1 };
-        if (phone) updateData.phone = phone.trim();
+        if (phone) updateData.phone = normalizedPhone;
         if (role) updateData.role = role;
         if (salary !== undefined) updateData.salary = salary;
 
