@@ -19,12 +19,13 @@ import RewardCategoryCounts from "./RewardCategoryCounts";
 const CustomerLookup = () => {
   const dispatch = useDispatch();
   const sliceCustomerRewards = useSelector((state) => state.rewards.customerRewards);
-  const rewardsCustomerId = useSelector((state) => state.rewards.customerId);
+  // From the store, because the order keeps its customer while the user visits another page.
+  const selectedCustomerId = useSelector((state) => state.rewards.customerId);
+  const { customerName, customerPhone } = useSelector((state) => state.customer);
 
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
-  const [selectedCustomer, setSelectedCustomer] = useState(null);
 
   const wrapperRef = useRef(null);
 
@@ -40,19 +41,18 @@ const CustomerLookup = () => {
   const searchResults = unwrapList(searchResult);
   // `data` would still hold the rewards of the previous customer while the new ones load.
   const { currentData: queriedRewards } = useGetCustomerRewardsQuery(
-    selectedCustomer?._id ?? skipToken
+    selectedCustomerId ?? skipToken
   );
   const customerRewards = queriedRewards || sliceCustomerRewards;
   const [addCustomer] = useAddCustomerMutation();
 
   useEffect(() => {
     // Not the rewards themselves: those are also empty while loading and after a failure.
-    if (!rewardsCustomerId) {
-      setSelectedCustomer(null);
+    if (!selectedCustomerId) {
       setQuery("");
       setShowDropdown(false);
     }
-  }, [rewardsCustomerId]);
+  }, [selectedCustomerId]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -69,7 +69,6 @@ const CustomerLookup = () => {
     isValidPhone && !searchLoading && searchResults.length === 0;
 
   const handleSelect = (customer) => {
-    setSelectedCustomer(customer);
     setShowDropdown(false);
     setQuery("");
     dispatch(
@@ -93,31 +92,30 @@ const CustomerLookup = () => {
   };
 
   const handleDeselect = () => {
-    setSelectedCustomer(null);
-    setQuery("");
-    setShowDropdown(false);
     dispatch(removeCustomer());
     dispatch(clearCustomerRewards());
   };
 
-  if (selectedCustomer) {
+  if (selectedCustomerId) {
     return (
       <div className="px-3 py-2">
         <div className="flex items-center gap-3 bg-surface-hover rounded-lg p-3">
           <div className="w-9 h-9 rounded-full bg-brand flex items-center justify-center text-content font-bold text-sm shrink-0">
-            {getAvatarName(selectedCustomer.name || selectedCustomer.phone)}
+            {getAvatarName(customerName || customerPhone)}
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-content text-sm font-medium truncate">
-              {selectedCustomer.name || selectedCustomer.phone}
+              {customerName || customerPhone}
             </p>
-            <p className="text-content-muted text-xs">{selectedCustomer.phone}</p>
+            <p className="text-content-muted text-xs">{customerPhone}</p>
             <RewardCategoryCounts
               className="mt-1"
               progress={customerRewards?.progress}
             />
           </div>
           <button
+            type="button"
+            aria-label="Remove customer"
             onClick={handleDeselect}
             className="text-content-muted hover:text-content transition-colors"
           >

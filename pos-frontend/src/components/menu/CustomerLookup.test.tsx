@@ -6,7 +6,7 @@ import { Provider } from "react-redux";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { getCustomerRewards } from "@/https";
 import customerReducer from "@/redux/slices/customerSlice";
-import rewardReducer, { clearCustomerRewards } from "@/redux/slices/rewardSlice";
+import rewardReducer, { applyReward, clearCustomerRewards } from "@/redux/slices/rewardSlice";
 import CustomerLookup from "./CustomerLookup";
 
 const { addCustomer, searchResults, rewardsQuery } = vi.hoisted(() => ({
@@ -32,8 +32,10 @@ const respondWithCustomer = (customer: typeof lan): void => {
   } as unknown as Awaited<ReturnType<typeof getCustomerRewards>>);
 };
 
-const renderLookup = (): EnhancedStore => {
-  const store = configureStore({ reducer: { rewards: rewardReducer, customer: customerReducer } });
+const createStore = (): EnhancedStore =>
+  configureStore({ reducer: { rewards: rewardReducer, customer: customerReducer } });
+
+const renderLookup = (store = createStore()): EnhancedStore => {
   render(
     <Provider store={store}>
       <CustomerLookup />
@@ -125,4 +127,28 @@ test("does not show the dish counts of the previous customer while the new ones 
   search("Lan");
   fireEvent.click(screen.getByText("Lan"));
   expect(screen.getByText(/Coffee/)).toBeTruthy();
+});
+
+test.each([
+  ["with rewards", () => respondWithCustomer(lan)],
+  ["whose rewards did not load", () => vi.mocked(getCustomerRewards).mockRejectedValueOnce(new Error("offline"))],
+])("shows an attached customer %s again after leaving the page, and can remove them", async (_name, respond) => {
+  respond();
+  const store = renderLookup();
+  search("Lan");
+  fireEvent.click(screen.getByText("Lan"));
+  await act(async () => {});
+  store.dispatch(applyReward({ name: "10% off" } as Parameters<typeof applyReward>[0]));
+  cleanup();
+
+  renderLookup(store);
+  expect(screen.queryByText("Lan")).not.toBeNull();
+  expect(screen.queryByText(lan.phone)).not.toBeNull();
+
+  fireEvent.click(screen.getByRole("button", { name: "Remove customer" }));
+  expect(screen.queryByPlaceholderText("Phone or nickname…")).not.toBeNull();
+  expect(store.getState()).toMatchObject({
+    customer: { customerName: "", customerPhone: "" },
+    rewards: { customerId: null, customerRewards: null, appliedReward: null },
+  });
 });
