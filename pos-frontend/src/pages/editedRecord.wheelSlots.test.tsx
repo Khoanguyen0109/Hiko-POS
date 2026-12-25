@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { backend, click, getCase, openForm, setRecord, startBackend, submit } from "./editedRecord.testUtils";
+import { getCase } from "./editedRecord.cases";
+import { backend, click, openForm, setRecord, startBackend, submit } from "./editedRecord.testUtils";
 import { refetchAll } from "./renderPage.testUtils";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));

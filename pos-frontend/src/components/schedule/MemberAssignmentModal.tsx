@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactElement } from "react";
-import { useWatch } from "react-hook-form";
+import { useController } from "react-hook-form";
 import { MdAccessTime, MdBlock, MdPerson, MdStore } from "react-icons/md";
 import {
   useBatchAssignMembersMutation,
@@ -64,9 +64,14 @@ const MemberAssignmentModal = ({
     schedule && shiftTemplate ? isShiftOver(toCalendarDay(schedule.date), shiftTemplate.endTime) : false;
 
   const savedValues = toFormValues(schedule);
-  const form = useZodForm(memberAssignmentSchema, { values: savedValues });
+  const form = useZodForm(memberAssignmentSchema, {
+    values: savedValues,
+    resetOptions: { keepDirtyValues: true },
+  });
   const { control, getValues, setValue } = form;
-  const memberIds = useWatch({ control, name: "memberIds" });
+  // One field for the whole list, so that a refetch keeps or replaces it as a whole.
+  const { field } = useController({ control, name: "memberIds" });
+  const { value: memberIds, onChange: changeMembers } = field;
   const hasChanges = !hasSameMembers(savedValues.memberIds, memberIds);
 
   useEffect(() => {
@@ -119,12 +124,11 @@ const MemberAssignmentModal = ({
   const handleToggleMember = useCallback(
     (memberId: string): void => {
       const selected = getValues("memberIds");
-      setValue(
-        "memberIds",
+      changeMembers(
         selected.includes(memberId) ? selected.filter((id) => id !== memberId) : [...selected, memberId]
       );
     },
-    [getValues, setValue]
+    [getValues, changeMembers]
   );
 
   const handleClose = (): void => {

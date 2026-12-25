@@ -79,7 +79,10 @@ const StoreModal = ({ isOpen, onClose, mode, store = null }: StoreModalProps): R
   const [createStore] = useCreateStoreMutation();
   const [updateStore] = useUpdateStoreMutation();
   const editedStore = mode === "edit" ? store : null;
-  const form = useZodForm(storeSchemas[mode], { values: toFormValues(editedStore) });
+  const form = useZodForm(storeSchemas[mode], {
+    values: toFormValues(editedStore),
+    resetOptions: { keepDirtyValues: true },
+  });
 
   const saveChanges = async (id: string, changes: UpdateStorePayload): Promise<void> => {
     const saved = (await updateStore({ id, ...changes }).unwrap()) as Store | undefined;

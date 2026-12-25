@@ -22,8 +22,8 @@ export const BasicFields = (): ReactElement => {
 
   const handleUnitChange = (event: ChangeEvent<HTMLSelectElement>): void => {
     if (isPackagingUnit(event.target.value as StorageUnit)) return;
-    setValue("contentQuantity", "");
-    setValue("contentUnit", CONTENT_UNIT.ML);
+    setValue("contentQuantity", "", { shouldDirty: true });
+    setValue("contentUnit", CONTENT_UNIT.ML, { shouldDirty: true });
   };
 
   return (

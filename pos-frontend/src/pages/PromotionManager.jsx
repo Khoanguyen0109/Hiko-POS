@@ -19,6 +19,7 @@ import {
 import { PROMOTION_TYPE_LABEL } from '@/constants/promotion';
 import { toOptions } from '@/shared/lib/options';
 import { useConfirm } from '@/shared/hooks/useConfirm';
+import { useEditedRecord } from '@/shared/hooks/useEditedRecord';
 import { useNotify } from '@/shared/hooks/useNotify';
 import { getErrorMessage } from '@/shared/lib/apiError';
 
@@ -35,10 +36,10 @@ const PromotionManager = () => {
   });
   const [showForm, setShowForm] = useState(false);
   const [showAnalytics, setShowAnalytics] = useState(false);
-  const [editingPromotion, setEditingPromotion] = useState(null);
 
   const { data: promotionsResult, isLoading, isFetching, isError, error, refetch } = useGetPromotionsQuery(filters);
   const promotions = unwrapList(promotionsResult);
+  const [editingPromotion, setEditingPromotion] = useEditedRecord(promotions);
   const pagination = promotionsResult?.pagination ?? null;
   const [deletePromotion] = useDeletePromotionMutation();
   const [togglePromotionStatus] = useTogglePromotionStatusMutation();

@@ -48,6 +48,7 @@ import {
   toCalendarDay,
 } from "@/shared/lib/date";
 import { useConfirm } from "@/shared/hooks/useConfirm";
+import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const TABS = {
@@ -86,7 +87,6 @@ const WeeklySchedule = () => {
   const [currentWeek, setCurrentWeek] = useState(getCurrentWeekInfo());
   const [showAssignmentModal, setShowAssignmentModal] = useState(false);
   const [showExtraWorkModal, setShowExtraWorkModal] = useState(false);
-  const [selectedSchedule, setSelectedSchedule] = useState(null);
   const [selectedShiftTemplate, setSelectedShiftTemplate] = useState(null);
   const [selectedStore, setSelectedStore] = useState(null);
   const [selectedDate, setSelectedDate] = useState(null);
@@ -119,6 +119,7 @@ const WeeklySchedule = () => {
     error: weekError,
   } = useGetAllMembersWeekQuery(currentWeek, { skip: activeTab !== TABS.BY_STORE });
   const allMembersSchedules = useMemo(() => unwrapList(weekResult), [weekResult]);
+  const [selectedSchedule, setSelectedSchedule] = useEditedRecord(allMembersSchedules);
 
   const { data: storesResult, isLoading: allStoresLoading, error: storesError } =
     useGetAllStoresQuery(undefined, { skip: activeTab !== TABS.BY_STORE });
@@ -215,7 +216,7 @@ const WeeklySchedule = () => {
     setSelectedShiftTemplate(shiftTemplate);
     setSelectedStore(store);
     setShowAssignmentModal(true);
-  }, [canEditStore, allMembersSchedules, notify]);
+  }, [canEditStore, allMembersSchedules, notify, setSelectedSchedule]);
 
   const handleCloseModal = () => {
     setShowAssignmentModal(false);

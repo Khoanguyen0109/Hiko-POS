@@ -2,7 +2,8 @@
 import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { OUTDATED_MESSAGE } from "@/shared/ui/form/openSheets";
-import { backend, CASES, click, field, getCase, openForm, setRecord, startBackend, submit, type } from "./editedRecord.testUtils";
+import { CASES, getCase } from "./editedRecord.cases";
+import { backend, click, field, openForm, setRecord, startBackend, submit, type } from "./editedRecord.testUtils";
 import type { PageCase, RecordData } from "./editedRecord.testUtils";
 import { answerRequests, refetchAll } from "./renderPage.testUtils";
 

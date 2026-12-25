@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { ReactElement } from "react";
 import { useFormContext, useFormState } from "react-hook-form";
 import { useAddPromotionMutation, useUpdatePromotionMutation } from "@/redux/api/endpoints";
@@ -50,9 +51,14 @@ const PromotionForm = ({ promotion, onClose }: PromotionFormProps): ReactElement
   const notify = useNotify();
   const [addPromotion] = useAddPromotionMutation();
   const [updatePromotion] = useUpdatePromotionMutation();
+  const [source, setSource] = useState(promotion);
   const form = useZodForm(promotion ? promotionSchemas.edit : promotionSchemas.create, {
-    values: toFormValues(promotion),
+    values: toFormValues(source),
+    resetOptions: { keepDirtyValues: true },
   });
+  const { dirtyFields } = form.formState;
+  // `keepDirtyValues` undoes added and removed time slots, so a form with changed ones takes over nothing.
+  if (source !== promotion && !dirtyFields.timeSlots) setSource(promotion);
 
   const handleSubmit = async (values: PromotionFormValues, sheet: SubmittedSheet): Promise<void> => {
     try {

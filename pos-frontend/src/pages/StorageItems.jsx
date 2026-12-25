@@ -15,6 +15,7 @@ import ErrorBanner from "../components/shared/ErrorBanner";
 import EmptyState from "../components/shared/EmptyState";
 import HeaderActionButton from "../components/shared/HeaderActionButton";
 import { useConfirm } from "@/shared/hooks/useConfirm";
+import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const thClass = "px-4 py-3 text-left text-xs font-medium text-content-muted uppercase tracking-wider";
@@ -65,7 +66,7 @@ const StorageItems = () => {
   const [updateStorageItem] = useUpdateStorageItemMutation();
 
   const [isItemModalOpen, setIsItemModalOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState(null);
+  const [editingItem, setEditingItem] = useEditedRecord(storageItems);
   const [filterStock, setFilterStock] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -73,12 +74,12 @@ const StorageItems = () => {
   const handleAddItem = useCallback(() => {
     setEditingItem(null);
     setIsItemModalOpen(true);
-  }, []);
+  }, [setEditingItem]);
 
   const handleEditItem = useCallback((item) => {
     setEditingItem(item);
     setIsItemModalOpen(true);
-  }, []);
+  }, [setEditingItem]);
 
   const handleDeleteItem = useCallback(async (item) => {
     const confirmed = await confirm({
@@ -108,7 +109,7 @@ const StorageItems = () => {
   const handleCloseModal = useCallback(() => {
     setIsItemModalOpen(false);
     setEditingItem(null);
-  }, []);
+  }, [setEditingItem]);
 
   const filteredItems = storageItems.filter((item) => {
     if (filterStatus === "active" && !item.isActive) return false;

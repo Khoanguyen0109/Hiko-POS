@@ -160,6 +160,12 @@ const StorageOverview = () => {
     });
   }, [items, search, category, lowOnly]);
 
+  // An open form also gets what a refetch brings; the row can change its name, the copy keeps its id.
+  const selectedId = selection?.cell?.itemId;
+  const currentCell = selectedId
+    ? items.map((row) => row.stores[selection.store._id]).find((cell) => cell?.itemId === selectedId)
+    : null;
+
   const problemCount = (mismatches?.notReceived?.length || 0)
     + (mismatches?.importWithoutExport?.length || 0)
     + (mismatches?.quantityDiffers?.length || 0);
@@ -416,7 +422,10 @@ const StorageOverview = () => {
           </div>
         )}
 
-      <StoreItemSheet selection={selection} onClose={() => setSelection(null)} />
+      <StoreItemSheet
+        selection={selection && { ...selection, cell: currentCell ?? selection.cell }}
+        onClose={() => setSelection(null)}
+      />
 
       <div className="fixed bottom-24 right-4 z-30 flex flex-col items-end gap-2">
         <button

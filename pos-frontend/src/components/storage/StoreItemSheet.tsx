@@ -33,7 +33,10 @@ const EditStoreItemSheet = ({
 }: StoreItemProps & { cell: StorageOverviewCell }): ReactElement => {
   const notify = useNotify();
   const [patchItem] = usePatchStorageOverviewItemMutation();
-  const form = useZodForm(storeItemSchema, { values: toFormValues(cell) });
+  const form = useZodForm(storeItemSchema, {
+    values: toFormValues(cell),
+    resetOptions: { keepDirtyValues: true },
+  });
   const { isSubmitted } = form.formState;
 
   const handleSubmit = async (values: StoreItemFormValues, sheet: SubmittedSheet): Promise<void> => {

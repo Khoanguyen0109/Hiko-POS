@@ -46,6 +46,7 @@ import {
 import { cn } from "@/shared/lib/cn";
 import { formatCalendarDay, formatInstant, getDateRangeByPeriod } from "@/shared/lib/date";
 import { useConfirm } from "@/shared/hooks/useConfirm";
+import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const XLS_PAGE_SIZE = 200;
@@ -402,7 +403,6 @@ const Storage = () => {
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [editingImport, setEditingImport] = useState(null);
-  const [editingExport, setEditingExport] = useState(null);
   const [dateFilter, setDateFilter] = useState("week");
   const [customDateRange, setCustomDateRange] = useState({ startDate: "", endDate: "" });
   const [showDateFilter, setShowDateFilter] = useState(true);
@@ -468,6 +468,7 @@ const Storage = () => {
     useGetStorageExportsQuery(exportQueryArg);
   const imports = unwrapList(importsResult);
   const exports = unwrapList(exportsResult);
+  const [editingExport, setEditingExport] = useEditedRecord(exports);
   const [cancelStorageImport] = useCancelStorageImportMutation();
   const [cancelStorageExport] = useCancelStorageExportMutation();
   const [triggerGetStorageImports] = useLazyGetStorageImportsQuery();
@@ -528,8 +529,8 @@ const Storage = () => {
   const transfersError = importsError || exportsError;
 
   const handleCreateImport = useCallback(() => { setEditingImport(null); setIsImportModalOpen(true); }, []);
-  const handleCreateExport = useCallback(() => { setEditingExport(null); setIsExportModalOpen(true); }, []);
-  const handleEditExport = useCallback((record) => { setEditingExport(record); setIsExportModalOpen(true); }, []);
+  const handleCreateExport = useCallback(() => { setEditingExport(null); setIsExportModalOpen(true); }, [setEditingExport]);
+  const handleEditExport = useCallback((record) => { setEditingExport(record); setIsExportModalOpen(true); }, [setEditingExport]);
 
   const handleTabChange = useCallback((tab) => {
     setActiveTab(tab);

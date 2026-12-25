@@ -27,6 +27,7 @@ import HeaderActionButton from "../components/shared/HeaderActionButton";
 import StoreModal from "../components/stores/StoreModal";
 import { DeleteConfirmationModal } from "@/shared/ui/DeleteConfirmationModal";
 import { formatInstant } from "@/shared/lib/date";
+import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const Stores = () => {
@@ -49,7 +50,7 @@ const Stores = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [selectedStore, setSelectedStore] = useState(null);
+  const [selectedStore, setSelectedStore] = useEditedRecord(allStores);
 
   useEffect(() => {
     document.title = "POS | Stores";

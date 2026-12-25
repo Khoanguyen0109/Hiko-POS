@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { backend, byTitle, CASES, click, field, getCase, openForm, setRecord, startBackend, submit, type } from "./editedRecord.testUtils";
+import { CASES, getCase } from "./editedRecord.cases";
+import { backend, byTitle, click, field, openForm, setRecord, startBackend, submit, type } from "./editedRecord.testUtils";
 import type { RecordData } from "./editedRecord.testUtils";
 import Docs from "./Docs";
 import { refetchAll, renderPage } from "./renderPage.testUtils";

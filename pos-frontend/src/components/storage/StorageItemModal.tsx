@@ -44,7 +44,10 @@ const StorageItemModal = ({ isOpen, onClose, mode = "create", item = null }: Sto
   const shownItem = mode === "create" ? null : item;
   const { rows, isLoading } = useStoreRows(shownItem, isOpen);
   const schema = useMemo(() => createStorageItemSchema(shownItem, rows), [shownItem, rows]);
-  const form = useZodForm(schema, { values: toFormValues(shownItem) });
+  const form = useZodForm(schema, {
+    values: toFormValues(shownItem),
+    resetOptions: { keepDirtyValues: true },
+  });
 
   const createItem = async (values: StorageItemFormValues): Promise<void> => {
     const storeIds = rows.filter((row) => isChosen(row, values.storeChoices)).map(({ storeId }) => storeId);

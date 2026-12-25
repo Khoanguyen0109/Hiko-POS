@@ -12,6 +12,7 @@ import ToppingModal from "../components/toppings/ToppingModal";
 import RecipeEditor from "../components/recipes/RecipeEditor";
 import ToppingCategoryModal from "../components/toppings/ToppingCategoryModal";
 import { formatVND } from "@/shared/lib/money";
+import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const Toppings = () => {
@@ -20,7 +21,6 @@ const Toppings = () => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showRecipeModal, setShowRecipeModal] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
-  const [selectedTopping, setSelectedTopping] = useState(null);
   const [filterCategory, setFilterCategory] = useState("");
   const [filterAvailable, setFilterAvailable] = useState("");
 
@@ -37,6 +37,7 @@ const Toppings = () => {
     available: filterAvailable || undefined,
   });
   const toppings = unwrapList(toppingsResult);
+  const [selectedTopping, setSelectedTopping] = useEditedRecord(toppings);
   const [deleteTopping] = useDeleteToppingMutation();
   const [toggleToppingAvailability] = useToggleToppingAvailabilityMutation();
 
