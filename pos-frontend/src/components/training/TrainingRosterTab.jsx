@@ -42,7 +42,7 @@ const TrainingRosterTab = ({ scope }) => {
   }, [data, search]);
 
   if (isLoading) return <LoadingState message="Loading training progress..." />;
-  if (error) return <ErrorBanner message={getErrorMessage(error, copy.loadError)} />;
+  if (!data) return <ErrorBanner message={getErrorMessage(error, copy.loadError)} />;
 
   const hasAnyMember = Array.isArray(data) && data.length > 0;
 

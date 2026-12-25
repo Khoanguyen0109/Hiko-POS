@@ -60,13 +60,14 @@ const TrainingAssignmentEditor = ({ detail }: TrainingAssignmentEditorProps): Re
     resetOptions: { keepDirtyValues: true },
   });
   const { control, setValue } = form;
-  // Read in every render: React Hook Form keeps it up to date only after it was read once.
-  void form.formState.dirtyFields;
   const startDate = useWatch({ control, name: "startDate" });
   // As one field: with `setValue`, a refetch would bring removed buddies back.
   const { field: buddiesField } = useController({ control, name: "buddies" });
   const buddies = buddiesField.value;
   const isChanged = startDate !== savedStartDate || sortedIds(buddies) !== sortedIds(savedBuddies);
+  // The saved buddies in another order are no change, which must not keep them after a refetch.
+  const setBuddies = (people: TrainingPerson[]): void =>
+    buddiesField.onChange(sortedIds(people) === sortedIds(savedBuddies) ? savedBuddies : people);
 
   const buddyOptions = useMemo((): BuddyOption[] => {
     const takenIds = new Set([userId, ...buddies.map(({ _id }) => _id)]);
@@ -77,11 +78,11 @@ const TrainingAssignmentEditor = ({ detail }: TrainingAssignmentEditorProps): Re
 
   const handleAddBuddy = (buddyId: string): void => {
     const option = buddyOptions.find(({ value }) => value === buddyId);
-    if (option) buddiesField.onChange([...buddies, { _id: option.value, name: option.label }]);
+    if (option) setBuddies([...buddies, { _id: option.value, name: option.label }]);
   };
 
   const handleRemoveBuddy = ({ _id }: TrainingPerson): void => {
-    buddiesField.onChange(buddies.filter((buddy) => buddy._id !== _id));
+    setBuddies(buddies.filter((buddy) => buddy._id !== _id));
   };
 
   const save = async (values: AssignmentValues): Promise<void> => {

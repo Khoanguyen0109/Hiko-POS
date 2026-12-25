@@ -16,7 +16,8 @@ import { getErrorMessage } from "@/shared/lib/apiError";
 const MemberTrainingSheet = ({ member, onClose }) => {
   const notify = useNotify();
   const userId = member?.user?._id;
-  const { data: detail, isLoading, error } = useGetMemberTrainingQuery(userId ?? skipToken);
+  // `data` would still be that of the last member while the next one loads.
+  const { currentData: detail, isFetching, error } = useGetMemberTrainingQuery(userId ?? skipToken);
   const [toggleMemberItem] = useToggleMemberTrainingItemMutation();
 
   const handleToggle = async (item, checked) => {
@@ -28,7 +29,7 @@ const MemberTrainingSheet = ({ member, onClose }) => {
   };
 
   let body;
-  if (isLoading) {
+  if (!detail && isFetching) {
     body = <LoadingState message="Loading training..." />;
   } else if (!detail) {
     body = (

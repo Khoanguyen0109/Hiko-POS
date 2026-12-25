@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { answerRequests, refetchAll, renderPage } from "@/pages/renderPage.testUtils";
 import type { ApiRequest } from "@/pages/renderPage.testUtils";
@@ -142,6 +144,16 @@ describe("when the data is fetched again", () => {
     await waitFor(() => expect(buddies()).toEqual(["Remove Hoa"]));
   });
 
+  test("the same buddies in another order are no change", async () => {
+    detail.buddies = [MINH, HOA];
+    await open();
+    await click("Remove Minh");
+    addBuddy("Minh");
+    expect(saveButton().disabled).toBe(true);
+    await changeOnServer({ buddies: [NAM] });
+    await waitFor(() => expect(buddies()).toEqual(["Remove Nam"]));
+  });
+
   test("a failure keeps the form and what was typed", async () => {
     await open();
     setDate("2026-12-05");
@@ -167,6 +179,31 @@ test("after a save, later changes of others show up again", async () => {
   await changeOnServer({ startDate: "2026-12-09", buddies: [NAM] });
   await waitFor(() => expect(date().value).toBe("2026-12-09"));
   expect(buddies()).toEqual(["Remove Nam"]);
+});
+
+test("another member never shows the data of the last one", async () => {
+  const view = await renderPage(<MemberTrainingSheet member={{ user: LAN }} onClose={vi.fn()} />);
+  await screen.findByLabelText("Start date");
+  view.unmount();
+  answerRequests(({ url }) => (url.endsWith(HOA._id) ? new Promise(() => undefined) : memberDetail()));
+
+  const Switcher = (): ReactElement => {
+    const [user, setUser] = useState(LAN);
+    return (
+      <>
+        <button onClick={() => setUser(HOA)}>Next member</button>
+        <MemberTrainingSheet member={{ user }} onClose={vi.fn()} />
+      </>
+    );
+  };
+  await renderPage(<Switcher />);
+  await screen.findByLabelText("Start date");
+  await act(async () => {
+    fireEvent.click(screen.getByText("Next member"));
+  });
+  expect(screen.getByRole("dialog", { name: "Hoa" })).toBeTruthy();
+  expect(screen.queryByLabelText("Start date")).toBeNull();
+  expect(screen.getByText("Loading training...")).toBeTruthy();
 });
 
 test("shows the error when there is nothing to show", async () => {
