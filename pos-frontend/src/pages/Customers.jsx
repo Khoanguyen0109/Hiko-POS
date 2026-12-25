@@ -1,23 +1,16 @@
 import { useState, useMemo } from "react";
-import { MdPeople, MdSearch, MdEdit } from "react-icons/md";
-import {
-  useGetCustomersQuery,
-  useUpdateCustomerMutation,
-} from "../redux/api/endpoints";
+import { MdPeople, MdSearch } from "react-icons/md";
+import { useGetCustomersQuery } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
-import { BottomSheet } from "@/shared/ui/BottomSheet";
-import { useNotify } from "@/shared/hooks/useNotify";
+import CustomerSheet from "../components/customers/CustomerSheet";
+import { getInitials } from "../components/customers/getInitials";
 
 const Customers = () => {
-  const notify = useNotify();
   const { data: customersResult, isLoading: loading } = useGetCustomersQuery();
   const customers = unwrapList(customersResult);
-  const [updateCustomer] = useUpdateCustomerMutation();
 
   const [search, setSearch] = useState("");
   const [selectedCustomer, setSelectedCustomer] = useState(null);
-  const [editForm, setEditForm] = useState({ name: "", nickname: "" });
-  const [saving, setSaving] = useState(false);
 
   const filtered = useMemo(() => {
     if (!search.trim()) return customers;
@@ -30,41 +23,9 @@ const Customers = () => {
     );
   }, [customers, search]);
 
-  const getInitials = (c) => {
-    const n = c.name || c.nickname || c.phone || "?";
-    return n
-      .split(" ")
-      .map((w) => w[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase();
-  };
-
-  const openDetail = (c) => {
-    setSelectedCustomer(c);
-    setEditForm({ name: c.name || "", nickname: c.nickname || "" });
-  };
-
-  const closeDetail = () => {
-    setSelectedCustomer(null);
-  };
-
-  const handleSave = async () => {
-    if (!selectedCustomer) return;
-    setSaving(true);
-    try {
-      await updateCustomer({
-        customerId: selectedCustomer._id,
-        name: editForm.name.trim(),
-        nickname: editForm.nickname.trim(),
-      }).unwrap();
-      notify.success("Customer updated!");
-      setSelectedCustomer({ ...selectedCustomer, ...editForm });
-    } catch (err) {
-      notify.error(err, "Update failed");
-    } finally {
-      setSaving(false);
-    }
+  const handleSaved = (customerId, names) => {
+    // The user can have closed the sheet, or opened another customer.
+    setSelectedCustomer((current) => (current?._id === customerId ? { ...current, ...names } : current));
   };
 
   return (
@@ -162,7 +123,7 @@ const Customers = () => {
                   {/* View btn */}
                   <div className="flex-shrink-0">
                     <button
-                      onClick={() => openDetail(c)}
+                      onClick={() => setSelectedCustomer(c)}
                       className="px-3 py-1.5 rounded-lg text-xs font-medium text-content-muted hover:bg-line hover:text-content transition-colors"
                     >
                       View
@@ -177,76 +138,12 @@ const Customers = () => {
 
       {/* Detail modal */}
       {selectedCustomer && (
-        <BottomSheet
-          isOpen={Boolean(selectedCustomer)}
-          onClose={closeDetail}
-          title="Customer Details"
-          size="sm"
-          bodyClassName="p-4 sm:p-6"
-          footer={
-            <div className="flex justify-end gap-3">
-              <button
-                onClick={closeDetail}
-                className="rounded-lg px-4 py-2 text-sm font-medium text-content-muted transition-colors hover:bg-line"
-              >
-                Close
-              </button>
-              <button
-                onClick={handleSave}
-                disabled={saving}
-                className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-content transition-colors hover:bg-brand-hover disabled:opacity-50"
-              >
-                <MdEdit size={14} />
-                {saving ? "Saving…" : "Save"}
-              </button>
-            </div>
-          }
-        >
-          <div className="space-y-4">
-              {/* Info card */}
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-brand-20 text-brand flex items-center justify-center text-lg font-bold">
-                  {getInitials(selectedCustomer)}
-                </div>
-                <div>
-                  <p className="text-content font-medium">
-                    {selectedCustomer.phone}
-                  </p>
-                  <p className="text-content-subtle text-xs">
-                    {selectedCustomer.totalDishCount ?? 0} dishes ordered
-                  </p>
-                </div>
-              </div>
-
-              {/* Edit fields */}
-              <div className="space-y-3">
-                <div>
-                  <label className="block text-content-muted text-xs mb-1.5">
-                    Name
-                  </label>
-                  <input
-                    value={editForm.name}
-                    onChange={(e) =>
-                      setEditForm((f) => ({ ...f, name: e.target.value }))
-                    }
-                    className="w-full bg-surface-raised border border-line rounded-lg px-3 py-2 text-content text-sm focus:outline-none focus:border-brand"
-                  />
-                </div>
-                <div>
-                  <label className="block text-content-muted text-xs mb-1.5">
-                    Nickname
-                  </label>
-                  <input
-                    value={editForm.nickname}
-                    onChange={(e) =>
-                      setEditForm((f) => ({ ...f, nickname: e.target.value }))
-                    }
-                    className="w-full bg-surface-raised border border-line rounded-lg px-3 py-2 text-content text-sm focus:outline-none focus:border-brand"
-                  />
-                </div>
-              </div>
-          </div>
-        </BottomSheet>
+        <CustomerSheet
+          key={selectedCustomer._id}
+          customer={selectedCustomer}
+          onClose={() => setSelectedCustomer(null)}
+          onSaved={handleSaved}
+        />
       )}
     </div>
   );
