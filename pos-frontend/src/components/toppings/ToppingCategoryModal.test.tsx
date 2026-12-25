@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { BoundFunctions, queries } from "@testing-library/react";
+import type { ReactElement } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { RenameToppingCategoryForm } from "./ToppingCategoryForms";
 import ToppingCategoryModal from "./ToppingCategoryModal";
 
 const { createCategory, updateCategory, reorderCategories, deleteCategory, enqueueSnackbar } = vi.hoisted(() => ({
@@ -110,4 +112,31 @@ test("a slow rename leaves the input of another category open", async () => {
   await click(row(1).getByTitle("Rename"));
   await act(async () => finish());
   expect(row(1).getByRole<HTMLInputElement>("textbox").value).toBe("Jelly");
+});
+
+test("a slow rename leaves the same category open when it is renamed again", async () => {
+  let finish = (): void => undefined;
+  updateCategory.mockReturnValue({ unwrap: () => new Promise<void>((resolve) => (finish = resolve)) });
+  await click(row(0).getByTitle("Rename"));
+  type(row(0).getByRole("textbox"), "Boba");
+  await click(row(0).getByTitle("Save"));
+  await click(row(0).getByTitle("Cancel"));
+  await click(row(0).getByTitle("Rename"));
+  type(row(0).getByRole("textbox"), "Black pearls");
+  await act(async () => finish());
+  expect(row(0).getByRole<HTMLInputElement>("textbox").value).toBe("Black pearls");
+});
+
+test("a new name from the server replaces the old one, but not typed text", async () => {
+  const rename = (name: string): ReactElement => (
+    <RenameToppingCategoryForm category={{ _id: "c1", name }} onClose={() => undefined} />
+  );
+  cleanup();
+  const { rerender } = render(rename("Pearls"));
+  const input = screen.getByRole<HTMLInputElement>("textbox");
+  rerender(rename("Boba"));
+  expect(input.value).toBe("Boba");
+  type(input, "Black pearls");
+  rerender(rename("Tapioca"));
+  expect(input.value).toBe("Black pearls");
 });

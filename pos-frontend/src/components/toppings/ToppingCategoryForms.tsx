@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { ReactElement } from "react";
 import { FormProvider, useWatch } from "react-hook-form";
 import { MdAdd, MdCheck, MdClose } from "react-icons/md";
@@ -53,7 +54,7 @@ export const AddToppingCategoryForm = (): ReactElement => {
 
 interface RenameToppingCategoryFormProps {
   category: ToppingCategory;
-  /** Called after saving and on cancel. */
+  /** Called on cancel, and after saving if the form is still there. */
   onClose: () => void;
 }
 
@@ -61,13 +62,25 @@ interface RenameToppingCategoryFormProps {
 export const RenameToppingCategoryForm = ({ category, onClose }: RenameToppingCategoryFormProps): ReactElement => {
   const notify = useNotify();
   const [updateCategory, { isLoading }] = useUpdateToppingCategoryMutation();
-  // Not `values`: a refetch of the list must not replace what is being typed.
-  const form = useZodForm(toppingCategorySchema, { defaultValues: { name: category.name } });
+  // A refetch of the list brings in a new name, but does not replace what is being typed.
+  const form = useZodForm(toppingCategorySchema, {
+    values: { name: category.name },
+    resetOptions: { keepDirtyValues: true },
+  });
+  const isMountedRef = useRef(false);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const handleRename = async (values: ToppingCategoryFormValues): Promise<void> => {
     try {
       await updateCategory({ categoryId: category._id, ...toPayload(values) }).unwrap();
-      onClose();
+      // After a cancel, the row may have been opened again, or another one.
+      if (isMountedRef.current) onClose();
       notify.success("Topping category updated");
     } catch (error) {
       notify.error(error, "Failed to update category");

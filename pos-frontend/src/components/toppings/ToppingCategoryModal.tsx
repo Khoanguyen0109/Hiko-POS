@@ -72,11 +72,6 @@ const ToppingCategoryModal = ({ isOpen, onClose }: ToppingCategoryModalProps): R
     }
   };
 
-  // A slow save may end after the user started to rename another category.
-  const stopEditing = (categoryId: string): void => {
-    setEditingId((current) => (current === categoryId ? null : current));
-  };
-
   const renderCategory = (category: ToppingCategory, index: number): ReactElement => (
     <>
       <span className="min-w-0 flex-1 truncate text-content">{category.name}</span>
@@ -128,7 +123,7 @@ const ToppingCategoryModal = ({ isOpen, onClose }: ToppingCategoryModalProps): R
             className="flex items-center gap-2 rounded-lg border border-line bg-surface-input px-3 py-2"
           >
             {editingId === category._id ? (
-              <RenameToppingCategoryForm category={category} onClose={() => stopEditing(category._id)} />
+              <RenameToppingCategoryForm category={category} onClose={() => setEditingId(null)} />
             ) : (
               renderCategory(category, index)
             )}
