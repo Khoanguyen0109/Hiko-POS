@@ -21,9 +21,17 @@ const ask = (options: Partial<ConfirmOptions> = {}): Promise<boolean> => {
   return answer;
 };
 
+/** Backdrop clicks do nothing until the dialog has been open for a moment. */
+const waitForBackdrop = (): void => {
+  act(() => {
+    vi.advanceTimersByTime(300);
+  });
+};
+
 const button = (name: string): HTMLElement => screen.getByRole("button", { name });
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   render(
     <ConfirmProvider>
       <Trigger />
@@ -31,7 +39,10 @@ beforeEach(() => {
   );
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 test("shows the title, message and button texts", () => {
   void ask({ confirmText: "Delete", cancelText: "Keep" });
@@ -58,10 +69,38 @@ test.each([
   ["browser navigation", () => fireEvent.popState(window)],
 ])("resolves to false on %s and closes", async (_name, close) => {
   const answer = ask();
+  waitForBackdrop();
   close();
 
   await expect(answer).resolves.toBe(false);
   expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("ignores the second tap on the trigger, which lands on the backdrop", async () => {
+  const backdrop = (): HTMLElement => screen.getAllByRole("button", { name: "Close" })[0];
+  void ask();
+  fireEvent.click(backdrop());
+  expect(screen.getByRole("dialog")).toBeTruthy();
+
+  waitForBackdrop();
+  const second = ask({ title: "Delete order" });
+  fireEvent.click(backdrop());
+  expect(screen.getByRole("dialog", { name: "Delete order" })).toBeTruthy();
+
+  waitForBackdrop();
+  fireEvent.click(backdrop());
+  await expect(second).resolves.toBe(false);
+});
+
+test("a second request moves the focus to its own safe button", () => {
+  button("Trigger").focus();
+  void ask();
+  expect(document.activeElement).toBe(button("Confirm"));
+  void ask({ tone: "danger" });
+  expect(document.activeElement).toBe(button("Cancel"));
+
+  fireEvent.click(button("Cancel"));
+  expect(document.activeElement).toBe(button("Trigger"));
 });
 
 test("a second request resolves the first to false and takes over the dialog", async () => {

@@ -25,4 +25,12 @@ describe("cn", () => {
       "text-sm text-content border border-line"
     );
   });
+
+  it("treats an opacity modifier as the same property", () => {
+    expect(cn("bg-brand", "bg-brand/10")).toBe("bg-brand/10");
+  });
+
+  it("only compares classes of the same variant", () => {
+    expect(cn("bg-surface hover:bg-line", "hover:bg-brand-hover")).toBe("bg-surface hover:bg-brand-hover");
+  });
 });

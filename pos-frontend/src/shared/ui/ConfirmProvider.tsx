@@ -7,17 +7,28 @@ import { cn } from "@/shared/lib/cn";
 import { BottomSheet } from "./BottomSheet";
 import { Button } from "./Button";
 
+/** The second tap of a double tap on the trigger lands on the backdrop of the new dialog. */
+const BACKDROP_DELAY_MS = 300;
+
+interface ConfirmRequest {
+  id: number;
+  options: ConfirmOptions;
+}
+
 interface ConfirmProviderProps {
   children: ReactNode;
 }
 
 /** Holds the one confirmation dialog of the app; open it with `useConfirm`. */
 export const ConfirmProvider = ({ children }: ConfirmProviderProps): ReactElement => {
-  const [options, setOptions] = useState<ConfirmOptions | null>(null);
+  const [request, setRequest] = useState<ConfirmRequest | null>(null);
+  const [isBackdropActive, setIsBackdropActive] = useState(false);
+  const lastIdRef = useRef(0);
   const resolveRef = useRef<((confirmed: boolean) => void) | null>(null);
   const returnFocusRef = useRef<Element | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const isOpen = options !== null;
+  const options = request?.options;
+  const isOpen = request !== null;
   const isDanger = options?.tone === "danger";
 
   const confirm = useCallback<Confirm>(
@@ -29,7 +40,9 @@ export const ConfirmProvider = ({ children }: ConfirmProviderProps): ReactElemen
           returnFocusRef.current = document.activeElement;
         }
         resolveRef.current = resolve;
-        setOptions(nextOptions);
+        lastIdRef.current += 1;
+        setRequest({ id: lastIdRef.current, options: nextOptions });
+        setIsBackdropActive(false);
       }),
     []
   );
@@ -37,12 +50,18 @@ export const ConfirmProvider = ({ children }: ConfirmProviderProps): ReactElemen
   const settle = useCallback((confirmed: boolean) => {
     resolveRef.current?.(confirmed);
     resolveRef.current = null;
-    setOptions(null);
+    setRequest(null);
     if (returnFocusRef.current instanceof HTMLElement) {
       returnFocusRef.current.focus({ preventScroll: true });
     }
     returnFocusRef.current = null;
   }, []);
+
+  useEffect(() => {
+    if (!request) return undefined;
+    const timer = setTimeout(() => setIsBackdropActive(true), BACKDROP_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [request]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -78,10 +97,13 @@ export const ConfirmProvider = ({ children }: ConfirmProviderProps): ReactElemen
   return (
     <ConfirmContext.Provider value={confirm}>
       {children}
-      {options ? (
+      {request && options ? (
         <div ref={containerRef}>
           <BottomSheet
+            // A new sheet for every request, so that `autoFocus` applies to each.
+            key={request.id}
             isOpen
+            closeOnBackdrop={isBackdropActive}
             onClose={() => settle(false)}
             size="sm"
             bodyClassName="p-6"

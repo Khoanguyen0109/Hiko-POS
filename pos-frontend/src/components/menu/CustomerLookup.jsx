@@ -38,7 +38,8 @@ const CustomerLookup = () => {
     { skip: debouncedQuery.length < 2 }
   );
   const searchResults = unwrapList(searchResult);
-  const { data: queriedRewards } = useGetCustomerRewardsQuery(
+  // `data` would still hold the rewards of the previous customer while the new ones load.
+  const { currentData: queriedRewards } = useGetCustomerRewardsQuery(
     selectedCustomer?._id ?? skipToken
   );
   const customerRewards = queriedRewards || sliceCustomerRewards;

@@ -5,9 +5,7 @@ import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
 
 const RewardSelector = () => {
   const dispatch = useDispatch();
-  const { customerRewards, rewardsLoading, appliedReward } = useSelector(
-    (state) => state.rewards
-  );
+  const { customerRewards, appliedReward } = useSelector((state) => state.rewards);
 
   if (!customerRewards) return null;
 
@@ -26,10 +24,6 @@ const RewardSelector = () => {
 
       {progress.length > 0 && (
         <RewardCategoryCounts progress={progress} className="mb-2" />
-      )}
-
-      {rewardsLoading && (
-        <p className="text-content-muted text-xs text-center py-2">Loading…</p>
       )}
 
       <div className="space-y-2">

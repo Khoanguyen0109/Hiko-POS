@@ -9,7 +9,8 @@ import customerReducer from "@/redux/slices/customerSlice";
 import rewardReducer, { clearCustomerRewards } from "@/redux/slices/rewardSlice";
 import CustomerLookup from "./CustomerLookup";
 
-const { addCustomer, searchResults } = vi.hoisted(() => ({
+const { addCustomer, searchResults, rewardsQuery } = vi.hoisted(() => ({
+  rewardsQuery: { current: {} as { data?: unknown; currentData?: unknown } },
   addCustomer: vi.fn(),
   searchResults: { current: [] as { _id: string; name: string; phone: string }[] },
 }));
@@ -17,7 +18,7 @@ const { addCustomer, searchResults } = vi.hoisted(() => ({
 vi.mock("@/https", () => ({ getCustomerRewards: vi.fn() }));
 vi.mock("@/redux/api/endpoints", () => ({
   useSearchCustomersQuery: () => ({ data: searchResults.current, isLoading: false }),
-  useGetCustomerRewardsQuery: () => ({ data: undefined }),
+  useGetCustomerRewardsQuery: () => rewardsQuery.current,
   useAddCustomerMutation: () => [addCustomer],
 }));
 
@@ -49,6 +50,7 @@ beforeEach(() => {
   vi.mocked(getCustomerRewards).mockReset();
   addCustomer.mockReset();
   searchResults.current = [lan];
+  rewardsQuery.current = {};
 });
 
 afterEach(cleanup);
@@ -101,4 +103,26 @@ test("shows a new customer whose creation finishes after another customer was se
   await act(async () => finishCreate(mai));
 
   expect(screen.getByText("Mai")).toBeTruthy();
+});
+
+test("does not show the dish counts of the previous customer while the new ones load", async () => {
+  const progress = [
+    { rewardProgramId: "program-1", dishCount: 7, dishThreshold: 10, categoryLabels: ["Coffee"] },
+  ];
+  // The query hook keeps the last result in `data` until the next one arrives.
+  rewardsQuery.current = { data: { progress }, currentData: undefined };
+  vi.mocked(getCustomerRewards).mockReturnValueOnce(new Promise(() => undefined));
+  renderLookup();
+  search("Lan");
+  fireEvent.click(screen.getByText("Lan"));
+  await act(async () => {});
+  expect(screen.queryByText(/Coffee/)).toBeNull();
+
+  cleanup();
+  rewardsQuery.current = { data: { progress }, currentData: { progress } };
+  vi.mocked(getCustomerRewards).mockReturnValueOnce(new Promise(() => undefined));
+  renderLookup();
+  search("Lan");
+  fireEvent.click(screen.getByText("Lan"));
+  expect(screen.getByText(/Coffee/)).toBeTruthy();
 });
