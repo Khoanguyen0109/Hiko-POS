@@ -1,5 +1,12 @@
-import { afterEach, describe, expect, test, vi } from "vitest";
-import { getLocalDateString, getTodayDateVietnam, getWeekDates, getWeekInfo, navigateWeek } from "./dateUtils";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import {
+  getDateRangeByPeriodVietnam,
+  getLocalDateString,
+  getTodayDateVietnam,
+  getWeekDates,
+  getWeekInfo,
+  navigateWeek,
+} from "./dateUtils";
 
 describe("getWeekInfo", () => {
   test("uses the ISO week year around New Year", () => {
@@ -38,5 +45,40 @@ describe("getTodayDateVietnam", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-24T18:00:00.000Z")); // 01:00 on Dec 25 in Vietnam
     expect(getTodayDateVietnam()).toBe("2026-12-25");
+  });
+});
+
+describe("getDateRangeByPeriodVietnam", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-26T05:00:00.000Z")); // Saturday 12:00 in Vietnam
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+
+  test("last30days covers 30 days including today", () => {
+    const { start, end } = getDateRangeByPeriodVietnam("last30days");
+    expect({ start, end }).toEqual({ start: "2026-11-27", end: "2026-12-26" });
+    expect((Date.parse(end) - Date.parse(start)) / 86400000 + 1).toBe(30);
+  });
+
+  test.each([
+    ["today", "2026-12-26", "2026-12-26"],
+    ["yesterday", "2026-12-25", "2026-12-25"],
+    ["last7days", "2026-12-20", "2026-12-26"],
+    ["last30days", "2026-11-27", "2026-12-26"],
+    ["thisWeek", "2026-12-21", "2026-12-26"],
+    ["lastWeek", "2026-12-14", "2026-12-20"],
+    ["thisMonth", "2026-12-01", "2026-12-26"],
+    ["lastMonth", "2026-11-01", "2026-11-30"],
+    ["thisYear", "2026-01-01", "2026-12-26"],
+    ["lastYear", "2025-01-01", "2025-12-31"],
+  ])("%s is correct on a device east of UTC+7", (period, start, end) => {
+    vi.stubEnv("TZ", "Asia/Tokyo");
+    expect(new Date().getTimezoneOffset()).toBe(-540); // the timezone change took effect
+    expect(getDateRangeByPeriodVietnam(period)).toEqual({ start, end });
   });
 });

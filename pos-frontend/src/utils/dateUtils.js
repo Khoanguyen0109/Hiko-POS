@@ -349,8 +349,9 @@ export const getDateRangeByPeriodVietnam = (period) => {
             end = new Date(year, month, day);
     }
     
+    // start and end already hold Vietnam calendar fields; converting again would shift the day
     return {
-        start: formatDateForInputVietnam(start),
-        end: formatDateForInputVietnam(end)
+        start: getLocalDateString(start),
+        end: getLocalDateString(end)
     };
 };
