@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "@jest/globals";
+import { beforeEach, describe, expect, jest, test } from "@jest/globals";
 import mongoose from "mongoose";
 import Campaign from "../models/campaignModel.js";
 import "../models/dishModel.js";
@@ -52,6 +52,19 @@ describe("the dates of a campaign", () => {
     expect(saved).toMatchObject({ name: "Winter spin", slug: "spin" });
     expect(saved).not.toHaveProperty("startDate");
     expect(saved).not.toHaveProperty("endDate");
+  });
+
+  test("that are not sent do not undo a change made during the update", async () => {
+    const { _id } = await CampaignService.createCampaign(input, userId);
+    const earlier = await Campaign.findById(_id);
+    const findById = jest.spyOn(Campaign, "findById").mockResolvedValueOnce(earlier);
+    try {
+      await Campaign.updateOne({ _id }, { $set: { startDate: new Date("2026-12-20T17:00:00.000Z") }, $unset: { endDate: 1 } });
+      await CampaignService.updateCampaign(String(_id), { name: "Winter spin" });
+    } finally {
+      findById.mockRestore();
+    }
+    expect(await savedDates()).toEqual({ start: "2026-12-20T17:00:00.000Z", end: undefined });
   });
 
   test("are kept when they are not sent, and cannot end before they start", async () => {

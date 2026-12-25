@@ -256,15 +256,16 @@ export class CampaignService {
         ? parseCampaignDate(data.endDate, "end")
         : existing.endDate ?? undefined;
 
-    if (startDate) updates.startDate = startDate;
-    if (endDate) updates.endDate = endDate;
-
     this.validateDateRange(startDate, endDate);
+
+    // Only dates that were sent: the others can have changed since `existing` was read.
+    if (data.startDate !== undefined && startDate) updates.startDate = startDate;
+    if (data.endDate !== undefined && endDate) updates.endDate = endDate;
 
     // Mongoose ignores undefined in an update, so a cleared date has to be removed.
     const clearedDates = {
-      ...(startDate ? {} : { startDate: 1 }),
-      ...(endDate ? {} : { endDate: 1 }),
+      ...(data.startDate !== undefined && !startDate && { startDate: 1 }),
+      ...(data.endDate !== undefined && !endDate && { endDate: 1 }),
     };
     const campaign = await Campaign.findByIdAndUpdate(
       id,
