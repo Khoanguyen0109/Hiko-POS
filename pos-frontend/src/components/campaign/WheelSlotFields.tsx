@@ -21,7 +21,8 @@ const SlotTitle = ({ index }: SlotProps): ReactElement => {
   const slots = useWatch({ control, name: "wheelSlots" });
   const slot = slots.at(index);
   const totalWeight = getTotalWeight(slots);
-  const chance = totalWeight > 0 ? `${((Number(slot?.weight) / totalWeight) * 100).toFixed(1)}%` : "0%";
+  const weight = slot ? getTotalWeight([slot]) : 0;
+  const chance = totalWeight > 0 ? `${((weight / totalWeight) * 100).toFixed(1)}%` : "0%";
   return (
     <div className="flex items-center gap-2 min-w-0">
       <span

@@ -322,6 +322,22 @@ test.each(["Start date", "End date"])("refuses a partly erased %s instead of cle
   expect(screen.getByText("Enter a valid date")).toBeTruthy();
 });
 
+test("a slug that is typed in capitals after a failed save repairs the error", async () => {
+  openCreate();
+  await save();
+  expect(screen.getByText("Slug is required")).toBeTruthy();
+  await act(async () => type("Slug", "SUMMER"));
+  expect(controls("Slug")[0].value).toBe("summer");
+  expect(screen.queryByText("Slug is required")).toBeNull();
+});
+
+test("a weight that is no number counts as 0", () => {
+  openEdit();
+  makePartial(controls("Weight")[0] as HTMLInputElement);
+  expect(screen.getByText(/Total weight: 80/)).toBeTruthy();
+  expect(screen.getAllByText(/chance$/)[0].textContent).toBe("0.0% chance");
+});
+
 test("checks the end date again when the start date changes", async () => {
   openEdit();
   type("Start date", "2026-12-27");

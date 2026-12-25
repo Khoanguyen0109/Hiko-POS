@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import type { ChangeEvent, ReactElement } from "react";
-import { useFormContext, useWatch } from "react-hook-form";
+import { useFormContext, useFormState, useWatch } from "react-hook-form";
 import { useAddCampaignMutation, useGetDishesQuery, useUpdateCampaignMutation } from "@/redux/api/endpoints";
 import { unwrapList } from "@/redux/api/queryResult";
 import { useNotify } from "@/shared/hooks/useNotify";
@@ -34,6 +34,7 @@ interface SlugFieldProps {
 
 const SlugField = ({ onType }: SlugFieldProps): ReactElement => {
   const { control, setValue } = useFormContext<CampaignFormInput>();
+  const { isSubmitted } = useFormState({ control });
   const slug = useWatch({ control, name: "slug" });
   return (
     <TextField<CampaignFormInput>
@@ -45,7 +46,7 @@ const SlugField = ({ onType }: SlugFieldProps): ReactElement => {
       styles={{ control: "font-mono text-sm" }}
       onChange={(event) => {
         onType();
-        setValue("slug", event.target.value.toLowerCase());
+        setValue("slug", event.target.value.toLowerCase(), { shouldValidate: isSubmitted });
       }}
     />
   );
