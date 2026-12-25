@@ -13,7 +13,7 @@ interface SelectFieldProps<Values extends FieldValues>
       "name" | "value" | "defaultValue" | "required" | "className" | "children" | "multiple"
     > {
   options: readonly Option<string>[];
-  /** Adds a first option with the value "". */
+  /** Adds a first option with the value "". It can only be chosen when the field is optional. */
   placeholder?: string;
 }
 
@@ -35,6 +35,9 @@ export const SelectField = <Values extends FieldValues = FieldValues>({
   const { control } = useFormContext<Values>();
   // Controlled, unlike the other fields: the value must also show when its option loads later.
   const { field } = useController({ control, name });
+  // Without a matching option, React selects the first enabled one, which would look like a choice.
+  const isInList = options.some((option) => option.value === field.value);
+  const shownValue = placeholder === undefined || isInList ? field.value : "";
 
   return (
     <FieldFrame<Values> {...{ name, label, hint, required, styles, id }} baseStyles={SELECT_STYLES}>
@@ -44,7 +47,7 @@ export const SelectField = <Values extends FieldValues = FieldValues>({
           {...controlProps}
           name={field.name}
           ref={field.ref}
-          value={field.value}
+          value={shownValue}
           onChange={(event) => {
             field.onChange(event);
             onChange?.(event);
@@ -56,7 +59,7 @@ export const SelectField = <Values extends FieldValues = FieldValues>({
         >
           {/* The list of a transparent select needs its own background. */}
           {placeholder === undefined ? null : (
-            <option value="" className="bg-surface-raised">
+            <option value="" disabled={required} className="bg-surface-raised">
               {placeholder}
             </option>
           )}

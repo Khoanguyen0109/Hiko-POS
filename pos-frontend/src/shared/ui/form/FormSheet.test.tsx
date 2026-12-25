@@ -219,6 +219,30 @@ test("selects the value once its option has loaded", () => {
   expect(field("Unit").value).toBe("kg");
 });
 
+test("the placeholder of a select can only be chosen when the field is optional", () => {
+  const UnitSheet = ({ value, required }: { value: string; required: boolean }): ReactElement => {
+    const form = useZodForm(z.object({ unit: z.string() }), { values: { unit: value } });
+    return (
+      <FormSheet form={form} onSubmit={() => undefined} isOpen onClose={onClose} title="Choose">
+        <SelectField name="unit" label="Unit" options={units} placeholder="Select a unit" required={required} />
+      </FormSheet>
+    );
+  };
+  const placeholder = (): HTMLOptionElement => screen.getByRole("option", { name: "Select a unit" });
+
+  const { rerender } = render(<UnitSheet value="kg" required={false} />);
+  expect(placeholder().disabled).toBe(false);
+  rerender(<UnitSheet value="kg" required />);
+  expect(placeholder().disabled).toBe(true);
+  expect(field("Unit").value).toBe("kg");
+
+  // Without a choice, or with one that is not in the list, the first unit must not look chosen.
+  rerender(<UnitSheet value="" required />);
+  expect(placeholder().selected).toBe(true);
+  rerender(<UnitSheet value="gram" required />);
+  expect(placeholder().selected).toBe(true);
+});
+
 test("shows an error of the whole form, and allows another try", async () => {
   onSubmit.mockImplementation((_values, sheet) => sheet.showError("Server is down"));
   render(<ItemSheet />);
