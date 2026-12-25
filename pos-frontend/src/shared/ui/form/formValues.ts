@@ -34,6 +34,16 @@ export const requiredNumber = (message: string): z.ZodType<number, string> =>
 export const optionalNumber = (): z.ZodType<number | null, string> =>
   z.string().transform(parseNumber);
 
+/**
+ * Checks one value of a form in a `superRefine`, for a field that only counts while another value
+ * is chosen. Give that field a plain `z.string()`, so that what was typed is not checked while hidden.
+ */
+export const checkField = (context: z.RefinementCtx, name: string, schema: z.ZodType, value: unknown): void => {
+  for (const { message } of schema.safeParse(value).error?.issues ?? []) {
+    context.addIssue({ code: "custom", path: [name], message });
+  }
+};
+
 /** For money. It allows for rounding: 1.1 * 100 is not exactly 110. */
 export const hasMoreThanTwoDecimals = (value: number): boolean =>
   Math.abs(value * 100 - Math.round(value * 100)) > 1e-4;

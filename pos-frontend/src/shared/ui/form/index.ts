@@ -36,6 +36,8 @@
  *   `Number.isNaN(value)` guard, or it adds a second error.
  *   A failed `z.enum`, `z.literal` or type check does stop it. For a select that must have a
  *   choice, use `z.string().min(1, "...")`, or put the rule in a schema of its own.
+ * - A field that is only shown for some choice of another one keeps its text while hidden, so it
+ *   must not be checked then. Use `checkField` in a `superRefine`, and convert it in `toPayload`.
  * - `isFooterPinned` keeps the buttons below the scrolling body. For other buttons, pass
  *   `footer={({ submitProps, isBusy }) => ...}` and spread `submitProps` on the submit button.
  * - Until a save from an earlier opening ends, the sheet shows "Saving..." and cannot submit.
@@ -52,7 +54,7 @@ export type { FieldStyles } from "./fieldStyles";
 export { FormError } from "./FormError";
 export { FormSheet } from "./FormSheet";
 export type { SubmittedSheet } from "./FormSheet";
-export { hasMoreThanTwoDecimals, omitEmpty, optionalNumber, requiredNumber, requiredText } from "./formValues";
+export { checkField, hasMoreThanTwoDecimals, omitEmpty, optionalNumber, requiredNumber, requiredText } from "./formValues";
 export { NumberField } from "./NumberField";
 export { SelectField } from "./SelectField";
 export { TextareaField } from "./TextareaField";

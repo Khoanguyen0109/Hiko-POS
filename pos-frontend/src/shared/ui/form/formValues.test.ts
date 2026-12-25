@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { z } from "zod";
-import { hasMoreThanTwoDecimals, omitEmpty, optionalNumber, requiredNumber, requiredText } from "./formValues";
+import { checkField, hasMoreThanTwoDecimals, omitEmpty, optionalNumber, requiredNumber, requiredText } from "./formValues";
 
 const messages = (schema: z.ZodType, value: unknown): string[] =>
   schema.safeParse(value).error?.issues.map((issue) => issue.message) ?? [];
@@ -25,6 +25,24 @@ test("optionalNumber gives null for an empty field", () => {
   expect(limit.parse("3")).toBe(3);
   expect(messages(limit, "0")).toEqual(["Too low"]);
   expect(messages(limit, "NaN")).toEqual(["Enter a valid number"]);
+});
+
+test("checkField only checks a field that counts, and reports it in place", () => {
+  const discount = z
+    .object({ type: z.enum(["percent", "none"]), percent: z.string() })
+    .superRefine(({ type, percent }, context) => {
+      if (type === "percent") {
+        checkField(context, "percent", requiredNumber("Enter a discount").pipe(z.number().max(100, "Too high")), percent);
+      }
+    });
+  const errors = (value: unknown): unknown[] =>
+    z.object({ slots: z.array(discount) }).safeParse({ slots: [value] }).error?.issues.map(({ path, message }) => [path, message]) ?? [];
+  const path = ["slots", 0, "percent"];
+
+  expect(errors({ type: "percent", percent: "" })).toEqual([[path, "Enter a discount"]]);
+  expect(errors({ type: "percent", percent: "101" })).toEqual([[path, "Too high"]]);
+  expect(errors({ type: "percent", percent: "NaN" })).toEqual([[path, "Enter a valid number"]]);
+  expect(errors({ type: "none", percent: "NaN" })).toEqual([]);
 });
 
 test("hasMoreThanTwoDecimals is not misled by rounding", () => {
