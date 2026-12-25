@@ -8,6 +8,7 @@ import createHttpError from "http-errors";
 import Order from "../models/orderModel.js";
 import Dish from "../models/dishModel.js";
 import DishStore from "../models/dishStoreModel.js";
+import DishRecipe from "../models/dishRecipeModel.js";
 import Topping from "../models/toppingModel.js";
 import ToppingStore from "../models/toppingStoreModel.js";
 import RewardProgram from "../models/rewardProgramModel.js";
@@ -27,6 +28,7 @@ import {
   overlayByToppingId,
   resolveToppingUnitPrice,
 } from "../utils/resolveToppingForStore.js";
+import { recipeCostForSize } from "../utils/storeRecipeCost.js";
 
 function toRewardItems(orderItems = []) {
   return orderItems
@@ -150,6 +152,12 @@ const processOrderItems = async (
     dish: { $in: dishes.map((dish) => dish._id) },
   }).lean();
   const overlayMap = overlayByDishId(overlays);
+  const recipes = await DishRecipe.find({
+    store: storeId,
+    dishId: { $in: dishes.map((dish) => dish._id) },
+    isActive: true,
+  }).lean();
+  const recipeByDishId = new Map(recipes.map((recipe) => [recipe.dishId.toString(), recipe]));
 
   return items.map((item, index) => {
     if (item.itemType === "topping") {
@@ -280,13 +288,17 @@ const processOrderItems = async (
       toppings
     };
 
+    const recipeCost = recipeCostForSize(
+      recipeByDishId.get(item.dishId.toString()),
+      priced.variant?.size
+    );
     if (priced.variant) {
-      processedItem.variant = priced.variant;
+      processedItem.variant = { ...priced.variant, cost: recipeCost ?? priced.variant.cost };
     } else if (item.variant) {
       processedItem.variant = {
         size: item.variant.size ? item.variant.size.trim() : undefined,
         price: priced.price,
-        cost: priced.cost
+        cost: recipeCost ?? priced.cost
       };
     }
 

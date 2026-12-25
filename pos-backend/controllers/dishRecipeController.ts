@@ -10,6 +10,8 @@ import {
     recalculateAllRecipeCosts,
     updateDishCostsFromRecipe,
 } from "../services/recipeService.js";
+import { syncDishRecipeToAllStores } from "../services/recipeSharingService.js";
+import * as cache from "../services/cacheService.js";
 
 interface RecipeLineBody {
     storageItemId: string;
@@ -64,7 +66,6 @@ async function validateStorageItemsBelongToStore(
     const count = await StorageItem.countDocuments({
         _id: { $in: ids },
         store: storeId,
-        isActive: true,
     });
 
     if (count !== ids.length) {
@@ -163,13 +164,15 @@ export const createOrUpdateRecipe = async (req, res, next) => {
 
         await calculateRecipeCost(recipe, req.store._id);
         await recipe.save();
-        await updateDishCostsFromRecipe(dishId);
+        await updateDishCostsFromRecipe(dishId, req.store._id);
+        await syncDishRecipeToAllStores(recipe.toObject());
+        await cache.delByPattern("dishes:*");
 
         await recipe.populate(recipePopulate);
 
         res.status(200).json({
             success: true,
-            message: recipe.isNew ? "Recipe created successfully" : "Recipe updated successfully",
+            message: "Recipe saved for all stores",
             data: recipe,
         });
     } catch (error) {
@@ -265,8 +268,7 @@ export const deleteRecipe = async (req, res, next) => {
             return next(createHttpError(404, "Recipe not found"));
         }
 
-        recipe.isActive = false;
-        await recipe.save();
+        await DishRecipe.updateMany({ dishId }, { $set: { isActive: false } });
 
         const dish = await Dish.findById(dishId);
         if (dish) {
@@ -279,10 +281,11 @@ export const deleteRecipe = async (req, res, next) => {
             }
             await dish.save();
         }
+        await cache.delByPattern("dishes:*");
 
         res.json({
             success: true,
-            message: "Recipe deleted successfully",
+            message: "Recipe deleted for all stores",
         });
     } catch (error) {
         next(error);
@@ -292,6 +295,7 @@ export const deleteRecipe = async (req, res, next) => {
 export const recalculateAllCosts = async (req, res, next) => {
     try {
         const updatedCount = await recalculateAllRecipeCosts(req.store._id);
+        await cache.delByPattern("dishes:*");
 
         res.json({
             success: true,
@@ -324,7 +328,7 @@ export const calculateDishCost = async (req, res, next) => {
 
         await calculateRecipeCost(recipe, req.store._id);
         await recipe.save();
-        await updateDishCostsFromRecipe(dishId);
+        await updateDishCostsFromRecipe(dishId, req.store._id);
 
         const costData = getRecipeForSize(recipe, size);
 

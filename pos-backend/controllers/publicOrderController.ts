@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import Store from "../models/storeModel.js";
 import Dish from "../models/dishModel.js";
 import DishStore from "../models/dishStoreModel.js";
+import DishRecipe from "../models/dishRecipeModel.js";
 import ToppingStore from "../models/toppingStoreModel.js";
 import "../models/toppingModel.js";
 import Customer from "../models/customerModel.js";
@@ -20,6 +21,7 @@ import {
     overlayByToppingId,
     resolveToppingUnitPrice,
 } from "../utils/resolveToppingForStore.js";
+import { recipeCostForSize } from "../utils/storeRecipeCost.js";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const MAX_QUANTITY = 20;
@@ -292,6 +294,13 @@ const createPublicOrder = async (req, res, next) => {
         const overlayMap = overlayByDishId(overlays);
         const toppingOverlays = await toppingOverlayMapFor(storeId, dishes as unknown as Array<{ compatibleToppings?: ToppingDoc[] }>);
 
+        const recipes = await DishRecipe.find({
+            store: storeId,
+            dishId: { $in: [...dishById.keys()] },
+            isActive: true,
+        }).lean();
+        const recipeByDishId = new Map(recipes.map((recipe) => [recipe.dishId.toString(), recipe]));
+
         const orderItems = items.map((item, index) => {
             const dishId = asString(item.dishId);
             const dish = dishById.get(dishId);
@@ -312,7 +321,11 @@ const createPublicOrder = async (req, res, next) => {
             }
             const unitPrice = priced.price;
             const variant = priced.variant
-                ? { size: priced.variant.size, price: priced.variant.price }
+                ? {
+                    size: priced.variant.size,
+                    price: priced.variant.price,
+                    cost: recipeCostForSize(recipeByDishId.get(dishId), priced.variant.size) ?? priced.variant.cost,
+                }
                 : undefined;
 
             const allowedToppings = new Map(

@@ -5,6 +5,7 @@ import createHttpError from "http-errors";
 import mongoose from "mongoose";
 import Dish from "../models/dishModel.js";
 import DishStore, { SIZE_OPTIONS } from "../models/dishStoreModel.js";
+import DishRecipe from "../models/dishRecipeModel.js";
 import Store from "../models/storeModel.js";
 import Category from "../models/categoryModel.js";
 import * as cache from "../services/cacheService.js";
@@ -13,6 +14,7 @@ import {
     dishBelongsToStore,
     overlayByDishId,
 } from "../utils/resolveDishForStore.js";
+import { applyRecipeCost } from "../utils/storeRecipeCost.js";
 
 const CACHE_ALL       = "dishes:all";
 const CACHE_AVAILABLE = "dishes:available";
@@ -41,10 +43,16 @@ async function withStoreOverlay<T extends DishLike & { _id: { toString(): string
         dish: { $in: dishes.map((dish) => dish._id) },
     }).lean();
     const overlayMap = overlayByDishId(overlays);
+    const recipes = await DishRecipe.find({
+        store: storeId,
+        dishId: { $in: dishes.map((dish) => dish._id) },
+        isActive: true,
+    }).lean();
+    const recipeByDishId = new Map(recipes.map((recipe) => [recipe.dishId.toString(), recipe]));
     return dishes.map((dish) => {
         const overlay = overlayMap.get(dish._id.toString()) ?? null;
         return {
-            ...applyDishStoreOverlay(dish, overlay),
+            ...applyRecipeCost(applyDishStoreOverlay(dish, overlay), recipeByDishId.get(dish._id.toString())),
             storeOverlay: overlay,
         };
     });

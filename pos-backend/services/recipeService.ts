@@ -49,7 +49,6 @@ async function loadStorageItemCosts(
     const items = await StorageItem.find({
         _id: { $in: ids },
         store: storeId,
-        isActive: true,
     }).select("_id unit averageCost contentQuantity contentUnit");
 
     const costMap = new Map<string, { unit: string; averageCost: number; contentQuantity?: number; contentUnit?: string }>();
@@ -112,11 +111,17 @@ export async function calculateRecipeCost(
     return recipe;
 }
 
+/** Updates the shared catalog cost, which is only a fallback for stores without a recipe. */
 export async function updateDishCostsFromRecipe(
-    dishId: Types.ObjectId | string
+    dishId: Types.ObjectId | string,
+    storeId?: Types.ObjectId | string
 ): Promise<void> {
     const dish = await Dish.findById(dishId);
-    const recipe = await DishRecipe.findOne({ dishId, isActive: true });
+    const recipe = await DishRecipe.findOne({
+        dishId,
+        isActive: true,
+        ...(storeId ? { store: storeId } : {}),
+    });
 
     if (!dish || !recipe) {
         return;
@@ -181,7 +186,7 @@ export async function recalculateAllRecipeCosts(
     for (const recipe of recipes) {
         await calculateRecipeCost(recipe as RecipeDocument, storeId);
         await recipe.save();
-        await updateDishCostsFromRecipe(recipe.dishId);
+        await updateDishCostsFromRecipe(recipe.dishId, storeId);
         updated += 1;
     }
 
@@ -189,10 +194,15 @@ export async function recalculateAllRecipeCosts(
 }
 
 export async function updateToppingCostsFromRecipe(
-    toppingId: Types.ObjectId | string
+    toppingId: Types.ObjectId | string,
+    storeId?: Types.ObjectId | string
 ): Promise<void> {
     const topping = await Topping.findById(toppingId);
-    const recipe = await ToppingRecipe.findOne({ toppingId, isActive: true });
+    const recipe = await ToppingRecipe.findOne({
+        toppingId,
+        isActive: true,
+        ...(storeId ? { store: storeId } : {}),
+    });
 
     if (!topping || !recipe) {
         return;
@@ -214,7 +224,7 @@ export async function recalculateAllToppingRecipeCosts(
     for (const recipe of recipes) {
         await calculateRecipeCost(recipe as RecipeDocument, storeId);
         await recipe.save();
-        await updateToppingCostsFromRecipe(recipe.toppingId);
+        await updateToppingCostsFromRecipe(recipe.toppingId, storeId);
         updated += 1;
     }
 

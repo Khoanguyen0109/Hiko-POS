@@ -9,6 +9,7 @@ import {
     recalculateAllToppingRecipeCosts,
     updateToppingCostsFromRecipe,
 } from "../services/recipeService.js";
+import { syncToppingRecipeToAllStores } from "../services/recipeSharingService.js";
 
 interface RecipeLineBody {
     storageItemId: string;
@@ -51,7 +52,6 @@ async function validateStorageItemsBelongToStore(storeId, lines) {
     const count = await StorageItem.countDocuments({
         _id: { $in: ids },
         store: storeId,
-        isActive: true,
     });
 
     if (count !== ids.length) {
@@ -93,7 +93,7 @@ export const createOrUpdateToppingRecipe = async (req, res, next) => {
 
         const topping = await Topping.findOne({
             _id: toppingId,
-            store: req.store._id,
+            $or: [{ store: req.store._id }, { store: null }],
         });
 
         if (!topping) {
@@ -141,13 +141,14 @@ export const createOrUpdateToppingRecipe = async (req, res, next) => {
 
         await calculateRecipeCost(recipe, req.store._id);
         await recipe.save();
-        await updateToppingCostsFromRecipe(toppingId);
+        await updateToppingCostsFromRecipe(toppingId, req.store._id);
+        await syncToppingRecipeToAllStores(recipe.toObject());
 
         await recipe.populate(recipePopulate);
 
         res.status(200).json({
             success: true,
-            message: recipe.isNew ? "Topping recipe created successfully" : "Topping recipe updated successfully",
+            message: "Topping recipe saved for all stores",
             data: recipe,
         });
     } catch (error) {
@@ -243,12 +244,11 @@ export const deleteToppingRecipe = async (req, res, next) => {
             return next(createHttpError(404, "Recipe not found"));
         }
 
-        recipe.isActive = false;
-        await recipe.save();
+        await ToppingRecipe.updateMany({ toppingId }, { $set: { isActive: false } });
 
         const topping = await Topping.findOne({
             _id: toppingId,
-            store: req.store._id,
+            $or: [{ store: req.store._id }, { store: null }],
         });
 
         if (topping) {
@@ -258,7 +258,7 @@ export const deleteToppingRecipe = async (req, res, next) => {
 
         res.json({
             success: true,
-            message: "Topping recipe deleted successfully",
+            message: "Topping recipe deleted for all stores",
         });
     } catch (error) {
         next(error);
@@ -299,7 +299,7 @@ export const calculateToppingCost = async (req, res, next) => {
 
         await calculateRecipeCost(recipe, req.store._id);
         await recipe.save();
-        await updateToppingCostsFromRecipe(toppingId);
+        await updateToppingCostsFromRecipe(toppingId, req.store._id);
 
         res.json({
             success: true,
