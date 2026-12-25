@@ -64,7 +64,7 @@ export const createRecipeSchema = (recipe: Recipe | null) => {
     .object({
       /** The dish or topping. Part of the values, so that choosing another one starts again. */
       recordId: z.string(),
-      /** Whether each size has its own lines. `ingredients` and `otherCost` are hidden then. */
+      /** Whether the dish has sizes. Then only `sizes` are shown, else only `ingredients` and `otherCost`. */
       hasSizes: z.boolean(),
       ingredients: z.array(lineSchema),
       otherCost: z.string(),
@@ -132,14 +132,14 @@ const toLineInputs = (lines: RecipeLine[]): RecipeLineInput[] =>
 /**
  * `recipe` is null for a record without one. A size that the dish got after its recipe was made
  * starts with a copy of the base recipe, which it used until now. Stored sizes stay, also those that
- * the dish no longer has.
+ * the dish no longer has; they are hidden when it has no sizes at all.
  */
 export const toFormValues = (recipe: Recipe | null, record: RecipeRecord | null): RecipeFormInput => {
   const recordSizes = record?.hasSizeVariants ? (record.sizeVariants ?? []) : [];
   const storedSizes = recipe?.sizeVariantRecipes ?? [];
   const newSizes = recordSizes.filter(({ size }) => !storedSizes.some((stored) => stored.size === size));
   const baseLines = recipe?.ingredients ?? [];
-  const hasSizes = storedSizes.length > 0 || recordSizes.length > 0;
+  const hasSizes = recordSizes.length > 0;
   return {
     recordId: record?._id ?? "",
     hasSizes,
@@ -196,11 +196,14 @@ export interface RecipePayload {
 const toLinePayloads = (lines: RecipeLineInput[]): RecipeLinePayload[] =>
   lines.map((line) => ({ ...line, quantity: Number(line.quantity) }));
 
+/** A hidden line whose item is gone would make every save fail, and the user could not see why. */
+const toHiddenLinePayloads = (lines: RecipeLineInput[]): RecipeLinePayload[] =>
+  toLinePayloads(lines.filter(({ storageItemId }) => storageItemId));
+
 export const toPayload = (values: RecipeFormValues, kind: RecipeKind): RecipePayload => {
   const { recordId, hasSizes, ingredients, otherCost, sizes, servings, prepTime, instructions, notes } = values;
   const payload: RecipePayload = {
-    // A hidden line whose item is gone would make every save fail, and the user could not see why.
-    ingredients: toLinePayloads(hasSizes ? ingredients.filter(({ storageItemId }) => storageItemId) : ingredients),
+    ingredients: hasSizes ? toHiddenLinePayloads(ingredients) : toLinePayloads(ingredients),
     servings: servings ?? 1,
     prepTime: prepTime ?? 0,
     instructions,
@@ -215,7 +218,7 @@ export const toPayload = (values: RecipeFormValues, kind: RecipeKind): RecipePay
       size: part.size,
       totalIngredientCost: part.totalIngredientCost,
       otherCost: Number(part.otherCost),
-      ingredients: toLinePayloads(part.ingredients),
+      ingredients: hasSizes ? toLinePayloads(part.ingredients) : toHiddenLinePayloads(part.ingredients),
     })),
   };
 };

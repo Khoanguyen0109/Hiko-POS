@@ -66,6 +66,22 @@ test("leaves out hidden base lines whose item is gone, because the backend refus
   expect(toPayload(values, "dish").ingredients).toEqual([straw]);
 });
 
+test("leaves out a line without its item from sizes that the dish no longer has", () => {
+  const deleted = { ...straw, storageItemId: null };
+  const stored: Recipe = {
+    ...recipe,
+    sizeVariantRecipes: [{ size: "Medium", totalIngredientCost: 1, otherCost: 0, ingredients: [deleted, straw] }],
+  };
+  const values = toFormValues(stored, { ...sizedRecord, hasSizeVariants: false });
+  expect(getErrors(values, stored)).toEqual({});
+  expect(toPayload(createRecipeSchema(stored).parse(values), "dish")).toMatchObject({
+    ingredients: [straw],
+    sizeVariantRecipes: [{ size: "Medium", ingredients: [straw] }],
+  });
+  // While the size is shown, its line has to be corrected.
+  expect(getErrors(toFormValues(stored, sizedRecord), stored)).toHaveProperty(["sizes.0.ingredients.0.storageItemId"]);
+});
+
 test("sends sizes only for a dish", () => {
   const values = createRecipeSchema(recipe).parse(toFormValues(recipe, record));
   expect(toPayload(values, "dish")).toMatchObject({ dishId: "latte", sizeVariantRecipes: [] });

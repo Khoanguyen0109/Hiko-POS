@@ -375,8 +375,7 @@ describe("a dish with sizes", () => {
 
   test("changes only the lines of one size, which may stay without any", async () => {
     recipes.tea = loaded(stored);
-    // The sizes of the recipe count, also when the dish has none any more.
-    render(editor("dish", tea));
+    render(editor("dish", sizedTea));
     addLine(1);
     setLine(2, "straw", "1");
     removeLine(0);
@@ -387,6 +386,23 @@ describe("a dish with sizes", () => {
       sizeVariantRecipes: [
         { ...medium, ingredients: [] },
         { ...large, ingredients: [line("oat", 200, "ml"), line("straw", 1, "piece")] },
+      ],
+    });
+  });
+
+  test("edits the base recipe when the dish has no sizes any more, and keeps the old sizes", async () => {
+    recipes.tea = loaded(stored);
+    render(editor("dish", tea));
+    expect(shownText()).not.toContain("Medium");
+    expect([itemInput(0).value, quantityInput(0).value]).toEqual(["Straw (STRAW)", "7"]);
+    setValue(quantityInput(0), "8");
+    await save();
+    expect(saveDish).toHaveBeenCalledExactlyOnceWith({
+      ...payload,
+      ingredients: [line("straw", 8, "piece", "old")],
+      sizeVariantRecipes: [
+        { ...medium, ingredients: [line("oat", 100, "ml", "warm")] },
+        { ...large, ingredients: [line("oat", 200, "ml")] },
       ],
     });
   });
