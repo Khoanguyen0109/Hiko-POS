@@ -88,3 +88,39 @@ test("a new promotion cannot start and end on the same day", async () => {
   await createPromotion({ body, store }, response, next);
   expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: "End date must be after start date" }));
 });
+
+describe("the generated code", () => {
+  const otherStore = new mongoose.Types.ObjectId();
+  const withoutCode = { ...savedPromotion, code: undefined };
+
+  /** Stores a promotion for every code that can be generated for the name "Weekend". */
+  const takeEveryCode = (owner: mongoose.Types.ObjectId) =>
+    Promotion.collection.insertMany(
+      Array.from({ length: 10000 }, (_, index) => ({
+        store: owner,
+        code: `WEEKE${String(index).padStart(4, "0")}`,
+      }))
+    );
+
+  test("differs from the codes of the other promotions in the store", async () => {
+    jest.spyOn(Date, "now").mockReturnValue(new Date("2027-01-05T00:00:01.234Z").getTime());
+    const first = await Promotion.create(withoutCode);
+    const second = await Promotion.create(withoutCode);
+    expect(first.code).toBe("WEEKE1234");
+    expect(second.code).toMatch(/^WEEKE\d{4}$/);
+    expect(second.code).not.toBe(first.code);
+  });
+
+  test("may equal the code of a promotion in another store", async () => {
+    await takeEveryCode(otherStore);
+    expect((await Promotion.create(withoutCode)).code).toMatch(/^WEEKE\d{4}$/);
+  });
+
+  test("is given up after a number of attempts", async () => {
+    await takeEveryCode(store._id);
+    await expect(Promotion.create(withoutCode)).rejects.toMatchObject({
+      status: 409,
+      message: "Could not generate a promotion code. Please enter one.",
+    });
+  });
+});
