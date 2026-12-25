@@ -90,34 +90,12 @@ export const formatDate = (date, format = "short") => {
     return d.toLocaleDateString();
 };
 
-// Convert Date object to YYYY-MM-DD string in local timezone for API requests
-export const toISODateString = (date) => {
-    if (!date) return null;
-    const d = new Date(date);
-    if (isNaN(d.getTime())) return null;
-    return getLocalDateString(d); // YYYY-MM-DD in local timezone
-};
-
 // Get week range string (e.g., "Dec 11 - Dec 17")
 export const getWeekRangeString = (year, weekNumber) => {
     const dates = getWeekDates(year, weekNumber);
     const start = formatDate(dates[0], "short");
     const end = formatDate(dates[6], "short");
     return `${start} - ${end}`;
-};
-
-// Check if date is today
-export const isToday = (date) => {
-    const today = new Date();
-    const d = new Date(date);
-    return d.toDateString() === today.toDateString();
-};
-
-// Check if date is in past
-export const isPast = (date) => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    return new Date(date) < today;
 };
 
 // Check if a shift has ended (date is past, or today and current time >= endTime)
@@ -155,50 +133,6 @@ export const navigateWeek = (year, week, direction) => {
 export const getDayName = (date, format = "long") => {
     const d = new Date(date);
     return d.toLocaleDateString('en-US', { weekday: format });
-};
-
-// Format time (HH:MM)
-export const formatTime = (time) => {
-    if (!time) return "";
-    // If already in HH:MM format
-    if (typeof time === 'string' && time.includes(':')) {
-        return time;
-    }
-    // If it's a date object
-    if (time instanceof Date) {
-        return time.toLocaleTimeString('en-US', { 
-            hour: '2-digit', 
-            minute: '2-digit',
-            hour12: false 
-        });
-    }
-    return time;
-};
-
-// Calculate duration between two times (in hours)
-export const calculateDuration = (startTime, endTime) => {
-    const [startHour, startMin] = startTime.split(':').map(Number);
-    const [endHour, endMin] = endTime.split(':').map(Number);
-    
-    const startMinutes = startHour * 60 + startMin;
-    const endMinutes = endHour * 60 + endMin;
-    
-    return (endMinutes - startMinutes) / 60;
-};
-
-// Check if two time ranges overlap
-export const timeRangesOverlap = (start1, end1, start2, end2) => {
-    const [s1Hour, s1Min] = start1.split(':').map(Number);
-    const [e1Hour, e1Min] = end1.split(':').map(Number);
-    const [s2Hour, s2Min] = start2.split(':').map(Number);
-    const [e2Hour, e2Min] = end2.split(':').map(Number);
-    
-    const s1 = s1Hour * 60 + s1Min;
-    const e1 = e1Hour * 60 + e1Min;
-    const s2 = s2Hour * 60 + s2Min;
-    const e2 = e2Hour * 60 + e2Min;
-    
-    return s1 < e2 && s2 < e1;
 };
 
 // ============================================
