@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps, ReactElement } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { makePartial } from "@/shared/ui/form/partialInput";
+import { makePartial } from "@/shared/ui/form/partialInput.testUtils";
 import SpendingModal from "./SpendingModal";
 
 const { addSpending, updateSpending, enqueueSnackbar } = vi.hoisted(() => ({

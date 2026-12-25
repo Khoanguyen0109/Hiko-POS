@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { BRAND_PRIMARY } from "@/constants/colors";
-import { makePartial } from "@/shared/ui/form/partialInput";
+import { makePartial } from "@/shared/ui/form/partialInput.testUtils";
 import ShiftTemplateModal from "./ShiftTemplateModal";
 
 const { createTemplate, updateTemplate, enqueueSnackbar } = vi.hoisted(() => ({

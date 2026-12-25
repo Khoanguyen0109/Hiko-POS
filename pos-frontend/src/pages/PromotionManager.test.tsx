@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { makePartial } from "@/shared/ui/form/partialInput";
+import { makePartial } from "@/shared/ui/form/partialInput.testUtils";
 import PromotionManager from "./PromotionManager";
 
 const { addPromotion, updatePromotion, enqueueSnackbar, promotion, list } = vi.hoisted(() => {

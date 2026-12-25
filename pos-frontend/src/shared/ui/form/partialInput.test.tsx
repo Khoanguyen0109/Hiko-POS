@@ -4,7 +4,7 @@ import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { z } from "zod";
 import { DateField, FormSheet, NumberField, TimeField, optionalDate, optionalNumber, requiredTime, useZodForm } from ".";
-import { makePartial } from "./partialInput";
+import { makePartial } from "./partialInput.testUtils";
 
 const schema = z.object({ date: optionalDate(), time: requiredTime("Enter a time"), count: optionalNumber() });
 type FormInput = z.input<typeof schema>;
