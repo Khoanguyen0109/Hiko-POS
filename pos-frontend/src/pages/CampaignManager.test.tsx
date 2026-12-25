@@ -338,6 +338,25 @@ test("a weight that is no number counts as 0", () => {
   expect(screen.getAllByText(/chance$/)[0].textContent).toBe("0.0% chance");
 });
 
+test("removing a slot moves the focus to the next one, or to the button that adds one", async () => {
+  openEdit();
+  fireEvent.click(screen.getByRole("button", { name: "Add slot" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add slot" }));
+  const remove = async (index: number): Promise<void> => {
+    await act(async () => {
+      fireEvent.click(screen.getAllByTitle("Remove slot")[index]);
+    });
+  };
+  await remove(1);
+  expect(document.activeElement).toBe(screen.getAllByTitle("Remove slot")[1]);
+  await remove(3);
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Add slot" }));
+
+  // With two slots left, neither can be removed.
+  await remove(0);
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Add slot" }));
+});
+
 test("checks the end date again when the start date changes", async () => {
   openEdit();
   type("Start date", "2026-12-27");

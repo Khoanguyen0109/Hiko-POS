@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import type { ReactElement, Ref } from "react";
 import { useController, useFormContext, useWatch } from "react-hook-form";
 import { MdDelete } from "react-icons/md";
 import { CAMPAIGN_REWARD_TYPE, CAMPAIGN_REWARD_TYPE_LABEL } from "@/constants/campaign";
@@ -61,9 +61,10 @@ interface WheelSlotFieldsProps extends SlotProps {
   dishes: FreeDish[];
   canRemove: boolean;
   onRemove: () => void;
+  removeButtonRef: Ref<HTMLButtonElement>;
 }
 
-const WheelSlotFields = ({ index, dishes, canRemove, onRemove }: WheelSlotFieldsProps): ReactElement => {
+const WheelSlotFields = ({ index, dishes, canRemove, onRemove, removeButtonRef }: WheelSlotFieldsProps): ReactElement => {
   const { control } = useFormContext<CampaignFormInput>();
   const rewardType = useWatch({ control, name: `wheelSlots.${index}.rewardType` });
   return (
@@ -71,6 +72,7 @@ const WheelSlotFields = ({ index, dishes, canRemove, onRemove }: WheelSlotFields
       <div className="flex items-center justify-between gap-2">
         <SlotTitle index={index} />
         <button
+          ref={removeButtonRef}
           type="button"
           onClick={onRemove}
           disabled={!canRemove}

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { ReactElement } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import { MdAdd } from "react-icons/md";
@@ -30,6 +31,17 @@ interface WheelSlotEditorProps {
 const WheelSlotEditor = ({ dishes }: WheelSlotEditorProps): ReactElement => {
   const { control } = useFormContext<CampaignFormInput>();
   const { fields, append, remove } = useFieldArray({ control, name: "wheelSlots" });
+  const addButtonRef = useRef<HTMLButtonElement>(null);
+  const removeButtonsRef = useRef<(HTMLButtonElement | null)[]>([]);
+  const removedIndexRef = useRef<number | null>(null);
+
+  // The focused button disappears with its slot, so the focus moves to the slot that takes its place.
+  useEffect(() => {
+    if (removedIndexRef.current === null) return;
+    const nextButton = removeButtonsRef.current[removedIndexRef.current];
+    removedIndexRef.current = null;
+    (nextButton && !nextButton.disabled ? nextButton : addButtonRef.current)?.focus();
+  }, [fields]);
 
   return (
     <div className="space-y-4">
@@ -41,6 +53,7 @@ const WheelSlotEditor = ({ dishes }: WheelSlotEditorProps): ReactElement => {
           </p>
         </div>
         <button
+          ref={addButtonRef}
           type="button"
           onClick={() => append(createEmptySlot(fields.length), { shouldFocus: false })}
           className="inline-flex items-center px-3 py-1.5 text-sm bg-surface-input border border-line rounded-md text-content hover:bg-surface-hover transition-colors"
@@ -60,7 +73,13 @@ const WheelSlotEditor = ({ dishes }: WheelSlotEditorProps): ReactElement => {
               index={index}
               dishes={dishes}
               canRemove={fields.length > MIN_SLOTS}
-              onRemove={() => remove(index)}
+              onRemove={() => {
+                removedIndexRef.current = index;
+                remove(index);
+              }}
+              removeButtonRef={(button) => {
+                removeButtonsRef.current[index] = button;
+              }}
             />
           ))}
         </div>
