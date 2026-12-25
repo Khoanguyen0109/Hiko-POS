@@ -344,9 +344,6 @@ const SpendingManager = () => {
         onClose={closeModals}
         mode={modalMode}
         category={selectedItem}
-        onSuccess={() => {
-          closeModals();
-        }}
       />
 
       <VendorModal
