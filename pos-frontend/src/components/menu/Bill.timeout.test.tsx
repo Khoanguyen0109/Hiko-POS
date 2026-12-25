@@ -171,3 +171,28 @@ test("an order that the server refused shows its message and no question", async
   await waitFor(() => expect(enqueueSnackbar).toHaveBeenCalledWith("Store is closed", { variant: "error" }));
   expect(screen.queryByText("Was the order placed?")).toBeNull();
 });
+
+test.each([
+  ["are still loading", () => undefined],
+  ["did not load", () => store.dispatch(fetchCustomerRewards.rejected(new Error("offline"), "r1", "c1"))],
+])("an order keeps the customer whose rewards %s", async (_name, answerRewards) => {
+  store.dispatch(setCustomer({ name: "Lan", phone: "0900000000", guests: 0 }));
+  store.dispatch(fetchCustomerRewards.pending("r1", "c1"));
+  answerRewards();
+  renderBill();
+  click("Place Order");
+  await screen.findByText("Was the order placed?");
+  expect(ordersSent).toEqual([
+    expect.objectContaining({
+      customer: "c1",
+      customerDetails: { name: "Lan", phone: "0900000000", guests: 0 },
+    }),
+  ]);
+});
+
+test("an order without a customer has none", async () => {
+  renderBill();
+  click("Place Order");
+  await screen.findByText("Was the order placed?");
+  expect(ordersSent).toEqual([expect.objectContaining({ customer: null })]);
+});

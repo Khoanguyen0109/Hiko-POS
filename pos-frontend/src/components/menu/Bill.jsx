@@ -58,6 +58,8 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
   const promotions = unwrapList(promotionsResult);
   const appliedReward = useSelector((state) => state.rewards.appliedReward);
   const customerRewards = useSelector((state) => state.rewards.customerRewards);
+  // Also there while the rewards load, or when they could not be loaded.
+  const customerId = useSelector((state) => state.rewards.customerId);
   const activeStore = useSelector((state) => state.store.activeStore);
   const bankQrSrc = resolveStoreBankQrSrc(activeStore);
 
@@ -222,7 +224,7 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
     }));
 
     const orderData = {
-      customer: customerRewards?.customer?._id || null,
+      customer: customerRewards?.customer?._id || customerId,
       customerDetails: {
         name:
           customerRewards?.customer?.name || customerData.customerName || "",
@@ -263,7 +265,7 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
         : [],
       items: enhancedItems,
       thirdPartyVendor: cartData.thirdPartyVendor,
-      ...(appliedReward && customerRewards?.customer?._id
+      ...(appliedReward && customerId
         ? {
             appliedReward: {
               rewardProgram: appliedReward.rewardProgramId,
