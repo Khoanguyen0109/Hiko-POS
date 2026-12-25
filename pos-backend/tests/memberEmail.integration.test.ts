@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, jest, test } from "@jest/globals";
-import { createMember, updateMember } from "../controllers/memberController.js";
+import { createMember, updateMember, updateOwnProfile } from "../controllers/memberController.js";
 import User from "../models/userModel.js";
 
 const member = { name: "Lan", phone: "0900000001", password: "secret1", role: "User" };
@@ -60,5 +60,36 @@ describe("the email of a member", () => {
     const updated = await User.findById(_id).lean();
     expect(updated).toMatchObject({ name: "Lan Anh", phone: member.phone });
     expect(updated).not.toHaveProperty("email");
+  });
+});
+
+describe("the email of an own profile", () => {
+  beforeEach(async () => {
+    await User.deleteMany({});
+  });
+
+  const updateOwn = async (body: Record<string, unknown>) => {
+    const user = await User.create({ ...member, email: "lan@example.com" });
+    const next = jest.fn();
+    await updateOwnProfile({ user, body }, createResponse(), next);
+    return { next, saved: await User.findById(user._id).lean() };
+  };
+
+  test.each(["", "  "])("is cleared by an empty value (%p)", async (email) => {
+    const { next, saved } = await updateOwn({ email });
+    expect(next).not.toHaveBeenCalled();
+    expect(saved).toMatchObject({ name: "Lan", phone: member.phone });
+    expect(saved).not.toHaveProperty("email");
+  });
+
+  test("is kept when it is not sent", async () => {
+    const { next, saved } = await updateOwn({ name: "Lan Anh" });
+    expect(next).not.toHaveBeenCalled();
+    expect(saved).toMatchObject({ name: "Lan Anh", email: "lan@example.com" });
+  });
+
+  test("still needs at least one field", async () => {
+    const { next } = await updateOwn({});
+    expect(next).toHaveBeenCalledWith(expect.objectContaining({ status: 400 }));
   });
 });

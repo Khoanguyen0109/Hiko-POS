@@ -363,7 +363,7 @@ const updateOwnProfile = async (req, res, next) => {
         const userId = req.user._id;
 
         // Validate required fields
-        if (!name && !email && !phone) {
+        if (!name && email === undefined && !phone) {
             const error = createHttpError(400, "At least one field is required to update!");
             return next(error);
         }
@@ -389,7 +389,8 @@ const updateOwnProfile = async (req, res, next) => {
         // Update fields
         const updateData: MongoFilter = {};
         if (name) updateData.name = name.trim();
-        if (email) updateData.email = email.trim().toLowerCase();
+        if (email?.trim()) updateData.email = email.trim().toLowerCase();
+        else if (email !== undefined) updateData.$unset = { email: 1 };
         if (phone) updateData.phone = normalizedPhone;
 
         const updatedUser = await User.findByIdAndUpdate(
