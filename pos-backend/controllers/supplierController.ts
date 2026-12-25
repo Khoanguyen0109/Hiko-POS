@@ -9,7 +9,7 @@ import StorageImport from "../models/storageImportModel.js";
 const addSupplier = async (req, res, next) => {
     try {
         const { _id: userId, name: userName } = req.user || {};
-        const { name, code, email, phone, address, taxId, notes } = req.body;
+        const { name, code, email, phone, address, taxId, notes, isActive } = req.body;
 
         // Validate required fields
         if (!name || name.trim().length === 0) {
@@ -70,6 +70,7 @@ const addSupplier = async (req, res, next) => {
             address: address ? address.trim() : undefined,
             taxId: taxId ? taxId.trim() : undefined,
             notes: notes ? notes.trim() : undefined,
+            isActive,
             createdBy: userId && userName ? { userId, userName } : undefined
         });
 
