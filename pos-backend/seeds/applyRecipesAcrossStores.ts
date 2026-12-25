@@ -32,6 +32,31 @@ export const PACK_SIZE_FIXES: Record<string, string[]> = {
     ],
 };
 
+/**
+ * Before multi-store, each dish or topping could have only one recipe in total. That unique
+ * index blocks per-store recipes, so drop it once the per-store unique index is in place.
+ */
+async function dropSingleStoreIndex(
+    collection: mongoose.Collection,
+    field: "dishId" | "toppingId",
+    execute: boolean
+): Promise<void> {
+    const indexes = await collection.indexes();
+    const legacy = indexes.find(
+        (index) => index.unique && Object.keys(index.key).length === 1 && index.key[field] === 1
+    );
+    if (!legacy?.name) return;
+
+    const hasPerStoreIndex = indexes.some(
+        (index) => index.unique && Object.keys(index.key).join() === `store,${field}`
+    );
+    if (!hasPerStoreIndex) {
+        throw new Error(`${collection.collectionName} has no unique store + ${field} index`);
+    }
+    console.log(`${execute ? "Drop" : "Would drop"} old index ${collection.collectionName}.${legacy.name}`);
+    if (execute) await collection.dropIndex(legacy.name);
+}
+
 export async function applyRecipesAcrossStores({
     execute = false,
     sourceCode = "MAIN",
@@ -41,6 +66,9 @@ export async function applyRecipesAcrossStores({
     const source = await Store.findOne({ code: sourceCode }).lean();
     if (!source) throw new Error(`Store ${sourceCode} not found`);
     const targets = await Store.find({ _id: { $ne: source._id } }).lean();
+
+    await dropSingleStoreIndex(DishRecipe.collection, "dishId", execute);
+    await dropSingleStoreIndex(ToppingRecipe.collection, "toppingId", execute);
 
     const allDishRecipes = await DishRecipe.find({ store: source._id, isActive: true }).lean();
     const allToppingRecipes = await ToppingRecipe.find({ store: source._id, isActive: true }).lean();

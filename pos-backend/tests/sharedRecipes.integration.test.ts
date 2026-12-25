@@ -96,6 +96,13 @@ describe("recipes shared by all stores", () => {
         expect((await recipeAt(hvb)).sizeVariantRecipes[0].totalIngredientCost).toBeCloseTo(2000);
     });
 
+    test("an item with a different code but the same name is reused", async () => {
+        await StorageItem.updateOne({ _id: leloiMilk._id }, { code: "MILK" });
+        await request(app).post("/recipe").send(recipeBody(mainMilk)).expect(200);
+        expect(await StorageItem.countDocuments({ store: leloi._id })).toBe(1);
+        expect(String((await recipeAt(leloi)).sizeVariantRecipes[0].ingredients[0].storageItemId)).toBe(String(leloiMilk._id));
+    });
+
     test("a shared topping recipe can be saved and reaches every store", async () => {
         await request(app)
             .post("/topping-recipe")
@@ -123,6 +130,10 @@ describe("recipes shared by all stores", () => {
     });
 
     test("the copy script fixes listed pack sizes, skips deleted dishes, and can be re-run", async () => {
+        await DishRecipe.init();
+        await ToppingRecipe.init();
+        await DishRecipe.collection.createIndex({ dishId: 1 }, { unique: true });
+        await ToppingRecipe.collection.createIndex({ toppingId: 1 }, { unique: true });
         await StorageItem.updateOne({ _id: leloiMilk._id }, { contentQuantity: 1, currentStock: 7 });
         const line = [{ storageItemId: mainMilk._id, quantity: 100, unit: "ml" }];
         await DishRecipe.create({ store: main._id, dishId: dish._id, sizeVariantRecipes: [{ size: "Medium", ingredients: line }] });

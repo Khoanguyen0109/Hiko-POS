@@ -9,7 +9,7 @@ import { calculateRecipeCost } from "./recipeService.js";
 /**
  * Recipes are shared by every store. Each store still has its own recipe document,
  * because recipe lines point at that store's storage items (own cost and stock).
- * Storage items are matched between stores by code.
+ * Storage items are matched between stores by code, then by exact name.
  */
 
 type Id = Types.ObjectId | string;
@@ -69,7 +69,10 @@ async function mapItemsToStore(
 
     const targetItems = await StorageItem.find({
         store: targetStoreId,
-        code: { $in: sourceItems.map((item) => item.code) },
+        $or: [
+            { code: { $in: sourceItems.map((item) => item.code) } },
+            { name: { $in: sourceItems.map((item) => item.name) } },
+        ],
     }).lean();
     const targetByCode = new Map<string, (typeof targetItems)[number]>();
     for (const item of targetItems) {
@@ -82,7 +85,8 @@ async function mapItemsToStore(
     const itemIds = new Map<string, Id>();
     const createdCodes: string[] = [];
     for (const item of sourceItems) {
-        const match = targetByCode.get(item.code);
+        const match =
+            targetByCode.get(item.code) ?? targetItems.find((candidate) => candidate.name === item.name);
         if (match) {
             itemIds.set(String(item._id), match._id);
             continue;
