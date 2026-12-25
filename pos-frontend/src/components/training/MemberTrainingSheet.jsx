@@ -27,16 +27,10 @@ const MemberTrainingSheet = ({ member, onClose }) => {
     }
   };
 
-  const assignmentKey = detail
-    ? `${detail.user._id}-${detail.startDate || ""}-${(detail.buddies || [])
-        .map((buddy) => buddy._id)
-        .join(",")}`
-    : "";
-
   let body;
   if (isLoading) {
     body = <LoadingState message="Loading training..." />;
-  } else if (error || !detail) {
+  } else if (!detail) {
     body = (
       <ErrorBanner
         className="mb-0"
@@ -47,7 +41,7 @@ const MemberTrainingSheet = ({ member, onClose }) => {
     body = (
       <div className="space-y-4">
         {detail.permissions?.canEditAssignment ? (
-          <TrainingAssignmentEditor key={assignmentKey} detail={detail} />
+          <TrainingAssignmentEditor key={`assignment-${detail.user._id}`} detail={detail} />
         ) : (
           <TrainingAssignmentSummary startDate={detail.startDate} buddies={detail.buddies} />
         )}

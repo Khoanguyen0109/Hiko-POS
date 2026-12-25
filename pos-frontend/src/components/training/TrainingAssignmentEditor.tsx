@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { ReactElement } from "react";
-import { FormProvider, useWatch } from "react-hook-form";
+import { FormProvider, useController, useWatch } from "react-hook-form";
 import { z } from "zod";
 import Autocomplete from "@/components/shared/Autocomplete";
 import { useGetTeamTrainingQuery, useUpdateTrainingAssignmentMutation } from "@/redux/api/endpoints";
@@ -42,7 +42,7 @@ interface TrainingAssignmentEditorProps {
   detail: TrainingAssignment;
 }
 
-/** Start date and buddies of a member. It starts from `detail` once, so render it anew for another one. */
+/** Start date and buddies of a member. Give it the id of the member as `key`. */
 const TrainingAssignmentEditor = ({ detail }: TrainingAssignmentEditorProps): ReactElement => {
   const notify = useNotify();
   const userId = detail.user._id;
@@ -55,10 +55,17 @@ const TrainingAssignmentEditor = ({ detail }: TrainingAssignmentEditorProps): Re
   const [updateAssignment, { isLoading: isSaving }] = useUpdateTrainingAssignmentMutation();
 
   const form = useZodForm(assignmentSchema, {
-    defaultValues: { startDate: savedStartDate, buddies: savedBuddies },
+    values: { startDate: savedStartDate, buddies: savedBuddies },
+    // The training is fetched again after every checked item, and when the window gets the focus.
+    resetOptions: { keepDirtyValues: true },
   });
-  const { control, getValues, setValue } = form;
-  const [startDate, buddies] = useWatch({ control, name: ["startDate", "buddies"] });
+  const { control, setValue } = form;
+  // Read in every render: React Hook Form keeps it up to date only after it was read once.
+  void form.formState.dirtyFields;
+  const startDate = useWatch({ control, name: "startDate" });
+  // As one field: with `setValue`, a refetch would bring removed buddies back.
+  const { field: buddiesField } = useController({ control, name: "buddies" });
+  const buddies = buddiesField.value;
   const isChanged = startDate !== savedStartDate || sortedIds(buddies) !== sortedIds(savedBuddies);
 
   const buddyOptions = useMemo((): BuddyOption[] => {
@@ -70,14 +77,11 @@ const TrainingAssignmentEditor = ({ detail }: TrainingAssignmentEditorProps): Re
 
   const handleAddBuddy = (buddyId: string): void => {
     const option = buddyOptions.find(({ value }) => value === buddyId);
-    if (option) setValue("buddies", [...getValues("buddies"), { _id: option.value, name: option.label }]);
+    if (option) buddiesField.onChange([...buddies, { _id: option.value, name: option.label }]);
   };
 
   const handleRemoveBuddy = ({ _id }: TrainingPerson): void => {
-    setValue(
-      "buddies",
-      getValues("buddies").filter((buddy) => buddy._id !== _id)
-    );
+    buddiesField.onChange(buddies.filter((buddy) => buddy._id !== _id));
   };
 
   const save = async (values: AssignmentValues): Promise<void> => {
@@ -87,6 +91,8 @@ const TrainingAssignmentEditor = ({ detail }: TrainingAssignmentEditorProps): Re
         startDate: values.startDate || null,
         buddyIds: values.buddies.map(({ _id }) => _id),
       }).unwrap();
+      // Nothing is unsaved now; `resetOptions` would keep these values for good.
+      form.reset(values, { keepDirtyValues: false });
       notify.success("Training assignment saved");
     } catch (error) {
       notify.error(error, "Could not save assignment");
@@ -107,7 +113,7 @@ const TrainingAssignmentEditor = ({ detail }: TrainingAssignmentEditorProps): Re
               {startDate ? (
                 <button
                   type="button"
-                  onClick={() => setValue("startDate", "", { shouldValidate: true })}
+                  onClick={() => setValue("startDate", "", { shouldDirty: true, shouldValidate: true })}
                   className="min-h-[44px] rounded-lg px-3 text-sm text-content-muted transition-colors hover:bg-line hover:text-content"
                 >
                   Clear
