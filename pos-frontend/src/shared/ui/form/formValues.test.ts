@@ -30,3 +30,24 @@ test("optionalNumber gives null for an empty field", () => {
 test("omitEmpty keeps zero, false and empty lists", () => {
   expect(omitEmpty({ a: "", b: null, c: undefined, d: 0, e: false, f: [] })).toEqual({ d: 0, e: false, f: [] });
 });
+
+test("an empty or invalid number does not hide errors of rules about several fields", () => {
+  const range = z
+    .object({
+      price: requiredNumber("Enter a price").pipe(z.number().min(0, "Too low")),
+      stock: optionalNumber().pipe(z.number().min(0, "Too low").nullable()),
+      start: z.string(),
+      end: z.string(),
+    })
+    .superRefine(({ price, start, end }, context) => {
+      if (price > 100) context.addIssue({ code: "custom", path: ["price"], message: "Too expensive" });
+      if (end < start) context.addIssue({ code: "custom", path: ["end"], message: "Ends before it starts" });
+    });
+  const dates = { start: "2026-12-26", end: "2026-12-25" };
+
+  expect(messages(range, { price: "", stock: "", ...dates })).toEqual(["Enter a price", "Ends before it starts"]);
+  expect(messages(range, { price: "1", stock: "NaN", ...dates })).toEqual([
+    "Enter a valid number",
+    "Ends before it starts",
+  ]);
+});

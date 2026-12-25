@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 import { get, useFormContext, useFormState } from "react-hook-form";
 import type { FieldError, FieldPath, FieldValues } from "react-hook-form";
 import { cn } from "@/shared/lib/cn";
+import { ErrorIcon } from "./ErrorIcon";
 import { useFieldStyles } from "./fieldStyles";
 import type { FieldStyles } from "./fieldStyles";
 
@@ -95,6 +96,7 @@ export const FieldFrame = <Values extends FieldValues = FieldValues>({
 
       {error ? (
         <p id={messageId} className={classes.error}>
+          <ErrorIcon icon={classes.errorIcon} />
           {error}
         </p>
       ) : null}

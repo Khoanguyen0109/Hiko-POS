@@ -42,7 +42,7 @@ const SIZE_CLASSES = {
 const ICON_SIZES = { sm: 10, md: 12, lg: 16 };
 
 interface StatusBadgeProps {
-  status?: string;
+  status?: string | null;
   type?: BadgeType;
   size?: keyof typeof SIZE_CLASSES;
   showIcon?: boolean;
@@ -53,7 +53,7 @@ interface StatusBadgeProps {
 }
 
 export const StatusBadge = ({
-  status = "",
+  status,
   type = "order",
   size = "md",
   showIcon = true,
@@ -61,7 +61,7 @@ export const StatusBadge = ({
   customText,
   className = "",
 }: StatusBadgeProps): ReactElement => {
-  const style: StatusStyle = STATUS_STYLES[type][status.toLowerCase()] ?? {
+  const style: StatusStyle = STATUS_STYLES[type][status?.toLowerCase() ?? ""] ?? {
     color: "warning",
     icon: FaExclamationTriangle,
     text: status || "Unknown",

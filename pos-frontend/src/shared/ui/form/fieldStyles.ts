@@ -26,6 +26,8 @@ type FieldPart = Exclude<keyof FieldStyles, "look">;
 
 interface LookStyles extends Record<FieldPart, string> {
   requiredMark: string;
+  /** Shown before the error. */
+  errorIcon?: string;
   invalidBox: string;
   invalidControl: string;
 }
@@ -60,7 +62,8 @@ const LOOKS: Record<FieldLook, LookStyles> = {
     requiredMark: "text-red-500",
     box: "relative",
     control: "input-field",
-    error: "text-red-500 text-sm mt-1",
+    error: "text-red-500 text-sm mt-1 flex items-center",
+    errorIcon: "⚠️",
     hint: "text-content-muted text-sm mt-1",
     invalidBox: "",
     invalidControl: "input-error",

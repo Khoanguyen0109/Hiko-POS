@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import type { ReactElement } from "react";
+import type { ComponentProps, ReactElement } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { z } from "zod";
 import {
@@ -46,12 +46,14 @@ const units = [
 
 const onSubmit = vi.fn<(values: z.output<typeof schema>) => Promise<void> | void>();
 
-interface ItemSheetProps {
+interface ItemSheetProps
+  extends Pick<ComponentProps<typeof FormSheet>, "className" | "footer" | "isFooterPinned" | "children"> {
   values?: FormInput;
   isOpen?: boolean;
   readOnly?: boolean;
   options?: typeof units;
   rootError?: string;
+  keepDirtyValues?: boolean;
 }
 
 const ItemSheet = ({
@@ -60,8 +62,11 @@ const ItemSheet = ({
   readOnly = false,
   options = units,
   rootError,
+  keepDirtyValues,
+  children,
+  ...sheetProps
 }: ItemSheetProps): ReactElement => {
-  const form = useZodForm(schema, { values });
+  const form = useZodForm(schema, { values, resetOptions: { keepDirtyValues } });
   return (
     <FormSheet
       form={form}
@@ -73,6 +78,7 @@ const ItemSheet = ({
       onClose={() => undefined}
       title="Item"
       readOnly={readOnly}
+      {...sheetProps}
     >
       <TextField<FormInput> name="name" label="Name" hint="As on the invoice" required />
       <NumberField<FormInput> name="price" label="Price" />
@@ -81,6 +87,7 @@ const ItemSheet = ({
       <DateField<FormInput> name="date" label="Date" />
       <TextareaField<FormInput> name="notes" label="Notes" />
       <CheckboxField<FormInput> name="isActive" label="Active" />
+      {children}
     </FormSheet>
   );
 };
@@ -226,4 +233,130 @@ test("cannot be edited or saved when read-only", () => {
   render(<ItemSheet readOnly />);
   expect(field("Name").matches(":disabled")).toBe(true);
   expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+});
+
+test("keeps typed text when the same record is loaded again, but not for another record", () => {
+  const sencha = { ...item, name: "Sencha", notes: "Green" };
+  const { rerender } = render(<ItemSheet keepDirtyValues />);
+  type("Name", "Typed");
+  rerender(<ItemSheet keepDirtyValues values={{ ...item, notes: "Changed on the server" }} />);
+  expect(field("Name").value).toBe("Typed");
+  expect(field("Notes").value).toBe("Changed on the server");
+
+  rerender(<ItemSheet keepDirtyValues isOpen={false} />);
+  rerender(<ItemSheet keepDirtyValues values={sencha} />);
+  expect(field("Name").value).toBe("Sencha");
+  expect(field("Notes").value).toBe("Green");
+
+  type("Name", "Typed again");
+  rerender(<ItemSheet keepDirtyValues values={sencha} isOpen={false} />);
+  rerender(<ItemSheet keepDirtyValues />);
+  expect(field("Name").value).toBe("Matcha");
+});
+
+test("shows the saved values when a cancelled record is opened again", async () => {
+  const { rerender } = render(<ItemSheet keepDirtyValues />);
+  type("Name", "Typed");
+  rerender(<ItemSheet keepDirtyValues isOpen={false} />);
+  rerender(<ItemSheet keepDirtyValues />);
+  expect(field("Name").value).toBe("Matcha");
+
+  await save();
+  expect(onSubmit.mock.calls[0][0].name).toBe("Matcha");
+});
+
+test("a pinned footer is outside the form, and still submits it once and resets it", async () => {
+  let finish = (): void => undefined;
+  onSubmit.mockReturnValue(
+    new Promise<void>((resolve) => {
+      finish = resolve;
+    })
+  );
+  const { rerender } = render(<ItemSheet isFooterPinned />);
+  const button = screen.getByRole<HTMLButtonElement>("button", { name: "Save" });
+  const form = document.querySelector("form");
+  expect(form?.contains(button)).toBe(false);
+  expect(button.form).toBe(form);
+
+  type("Name", "Typed");
+  await act(async () => {
+    fireEvent.click(button);
+    fireEvent.click(button);
+  });
+  expect(onSubmit).toHaveBeenCalledOnce();
+  expect(onSubmit.mock.calls[0][0].name).toBe("Typed");
+  expect(button.disabled).toBe(true);
+  await act(async () => finish());
+
+  rerender(<ItemSheet isFooterPinned isOpen={false} />);
+  rerender(<ItemSheet isFooterPinned />);
+  expect(field("Name").value).toBe("Matcha");
+});
+
+test.each([false, true])("a custom footer gets the props of its submit button (pinned: %s)", async (isFooterPinned) => {
+  render(
+    <ItemSheet
+      isFooterPinned={isFooterPinned}
+      footer={({ submitProps, isBusy }) => <button {...submitProps}>{isBusy ? "Wait" : "Send"}</button>}
+    />
+  );
+  expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+  });
+  expect(onSubmit).toHaveBeenCalledOnce();
+});
+
+test("a read-only form has no pinned footer", () => {
+  render(<ItemSheet isFooterPinned readOnly />);
+  expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+});
+
+test("applies className once", () => {
+  render(<ItemSheet className="p-4" />);
+  expect(document.querySelectorAll("form.p-4, form .p-4")).toHaveLength(1);
+});
+
+test("stays busy when another record is opened during a save", async () => {
+  let finish = (): void => undefined;
+  onSubmit.mockReturnValue(
+    new Promise<void>((resolve) => {
+      finish = resolve;
+    })
+  );
+  const { rerender } = render(<ItemSheet />);
+  await save();
+  rerender(<ItemSheet isOpen={false} />);
+  rerender(<ItemSheet values={{ ...item, name: "Sencha" }} />);
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Saving..." }).disabled).toBe(true);
+
+  await act(async () => finish());
+  await save();
+  expect(onSubmit).toHaveBeenCalledTimes(2);
+  expect(onSubmit.mock.calls[1][0].name).toBe("Sencha");
+});
+
+test("a sheet inside another submits only itself", async () => {
+  // React warns about a form in a form.
+  const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const onInnerSubmit = vi.fn();
+  const InnerSheet = (): ReactElement => {
+    const form = useZodForm(z.object({ code: z.string() }), { defaultValues: { code: "A1" } });
+    return (
+      <FormSheet form={form} onSubmit={onInnerSubmit} isOpen onClose={() => undefined} title="Inner" submitText="Add">
+        <TextField name="code" label="Code" />
+      </FormSheet>
+    );
+  };
+  render(
+    <ItemSheet>
+      <InnerSheet />
+    </ItemSheet>
+  );
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+  });
+  expect(onInnerSubmit).toHaveBeenCalledOnce();
+  expect(onSubmit).not.toHaveBeenCalled();
+  consoleError.mockRestore();
 });

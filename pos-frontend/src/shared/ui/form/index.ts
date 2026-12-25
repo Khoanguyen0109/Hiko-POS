@@ -13,6 +13,8 @@
  * 2. The component calls `useZodForm(schema, { values: toFormValues(record) })` and renders a
  *    `FormSheet` with fields. A change in `values` replaces what the user typed, so for a record
  *    that can refetch while the form is open, add `resetOptions: { keepDirtyValues: true }`.
+ *    Opening the sheet always starts from the saved values. Close it between two records, or
+ *    give the form component the record's id as `key`; otherwise the typed text moves along.
  * 3. `onSubmit` sends `toPayload(values, mode)`, and reports a failure with `useNotify` and
  *    `form.setError("root", { message })`.
  *
@@ -24,6 +26,17 @@
  *   sheet: `{ look: "boxed" }`, or classes for single parts. `styles` does the same for one field.
  * - After a failed submit, typing validates only that field. If a rule involves a second field,
  *   call `form.trigger("other")` in `onChange` once `form.formState.isSubmitted`.
+ * - An error whose path has no field, such as a rule about a whole list, is only visible with
+ *   `<FormError<FormInput> name="items" />`.
+ * - While a number is empty or invalid, `superRefine` still runs and sees NaN. Write the rule as
+ *   what is wrong (`if (max < min) addIssue`), because every comparison with NaN is false.
+ *   A failed `z.enum`, `z.literal` or type check does stop it. For a select that must have a
+ *   choice, use `z.string().min(1, "...")`, or put the rule in a schema of its own.
+ * - `isFooterPinned` keeps the buttons below the scrolling body. For other buttons, pass
+ *   `footer={({ submitProps, isBusy }) => ...}` and spread `submitProps` on the submit button.
+ * - The user can close the sheet during a save. Until that save ends, the next record shows
+ *   "Saving...", and `onClose` of the first save closes it.
+ * - Render a second sheet next to the first `FormSheet`, not inside it: HTML has no nested forms.
  * - Outside a sheet, wrap the fields in `FormProvider` and a `<form noValidate>`, and provide
  *   styles with `FieldStylesContext`.
  * - For other inputs (autocomplete, radio group, colors), use `useController` inside `FieldFrame`.
@@ -33,6 +46,7 @@ export { DateField } from "./DateField";
 export { FieldFrame } from "./FieldFrame";
 export { FieldStylesContext } from "./fieldStyles";
 export type { FieldStyles } from "./fieldStyles";
+export { FormError } from "./FormError";
 export { FormSheet } from "./FormSheet";
 export { omitEmpty, optionalNumber, requiredNumber, requiredText } from "./formValues";
 export { NumberField } from "./NumberField";

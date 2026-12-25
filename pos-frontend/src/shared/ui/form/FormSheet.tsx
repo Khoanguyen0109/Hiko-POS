@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { ComponentProps, FormEvent, ReactElement, ReactNode } from "react";
 import { FormProvider, useFormState } from "react-hook-form";
 import type { FieldValues, UseFormReturn } from "react-hook-form";
@@ -7,6 +7,14 @@ import { cn } from "@/shared/lib/cn";
 import { BottomSheet } from "../BottomSheet";
 import { FieldStylesContext } from "./fieldStyles";
 import type { FieldStyles } from "./fieldStyles";
+
+/** What a custom footer needs to submit the form. */
+interface FormFooterState {
+  /** Spread these on the submit button. */
+  submitProps: { type: "submit"; form: string; disabled: boolean };
+  /** True while saving. */
+  isBusy: boolean;
+}
 
 interface FormSheetProps<Input extends FieldValues, Output> {
   form: UseFormReturn<Input, unknown, Output>;
@@ -25,9 +33,11 @@ interface FormSheetProps<Input extends FieldValues, Output> {
   size?: ComponentProps<typeof BottomSheet>["size"];
   /** Styles of every field in the form. Keep the object outside the component. */
   fieldStyles?: FieldStyles;
-  /** Replaces the footer. It is inside the form, so it needs a button with `type="submit"`. */
-  footer?: ReactNode;
-  /** Classes that space the children, `space-y-6` by default. */
+  /** Replaces the Cancel and Save buttons. */
+  footer?: (state: FormFooterState) => ReactNode;
+  /** Keeps the footer below the scrolling body, in the bordered footer of `BottomSheet`. */
+  isFooterPinned?: boolean;
+  /** Classes of the element around the children, which has `space-y-6` by default. */
   className?: string;
   bodyClassName?: string;
   errorClassName?: string;
@@ -55,6 +65,7 @@ export const FormSheet = <Input extends FieldValues, Output>({
   size,
   fieldStyles = NO_STYLES,
   footer,
+  isFooterPinned = false,
   className,
   bodyClassName = "p-4 sm:p-6",
   errorClassName,
@@ -63,28 +74,45 @@ export const FormSheet = <Input extends FieldValues, Output>({
 }: FormSheetProps<Input, Output>): ReactElement => {
   const { control, handleSubmit, reset } = form;
   const formState = useFormState({ control });
-  const isSubmittingRef = useRef(false);
-  const isBusy = isSubmitting || formState.isSubmitting;
-  const layout = cn("space-y-6", className);
+  const formId = useId();
+  const isSavingRef = useRef(false);
+  // Not the state of React Hook Form, which a reset clears while the request is still running.
+  const [isSaving, setIsSaving] = useState(false);
+  const isBusy = isSubmitting || isSaving;
 
   useEffect(() => {
-    if (isOpen) reset();
+    // `resetOptions` of the form are for new `values` while it is open, so they must not apply here.
+    if (isOpen) reset(undefined, { keepDirtyValues: false });
   }, [isOpen, reset]);
 
   const submit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
+    // React also passes the event to a form around this sheet.
+    event.stopPropagation();
     // The second click of a double click comes before the button is disabled.
-    if (isSubmittingRef.current || isBusy || isSubmitDisabled || readOnly) return;
-    isSubmittingRef.current = true;
+    if (isSavingRef.current || isBusy || isSubmitDisabled || readOnly) return;
+    isSavingRef.current = true;
+    setIsSaving(true);
     try {
       await handleSubmit(onSubmit)(event);
     } finally {
-      isSubmittingRef.current = false;
+      isSavingRef.current = false;
+      setIsSaving(false);
     }
   };
 
+  const submitProps: FormFooterState["submitProps"] = {
+    type: "submit",
+    form: formId,
+    disabled: isBusy || isSubmitDisabled,
+  };
   const defaultFooter = (
-    <div className="flex items-center justify-end gap-4 pt-6 border-t border-line">
+    <div
+      className={cn(
+        "flex items-center justify-end gap-4",
+        !isFooterPinned && "pt-6 border-t border-line"
+      )}
+    >
       <button
         type="button"
         onClick={onClose}
@@ -93,8 +121,7 @@ export const FormSheet = <Input extends FieldValues, Output>({
         <MdCancel /> Cancel
       </button>
       <button
-        type="submit"
-        disabled={isBusy || isSubmitDisabled}
+        {...submitProps}
         className={cn(
           "px-6 py-2 bg-brand text-content rounded-lg hover:bg-brand-hover transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed",
           submitClassName
@@ -106,25 +133,35 @@ export const FormSheet = <Input extends FieldValues, Output>({
     </div>
   );
 
-  return (
-    <BottomSheet isOpen={isOpen} onClose={onClose} title={title} size={size} bodyClassName={bodyClassName}>
-      {formState.errors.root?.message ? (
-        <div role="alert" className={cn("mb-4 rounded-lg bg-red-500 p-4 text-white", errorClassName)}>
-          {formState.errors.root.message}
-        </div>
-      ) : null}
+  const editFooter = footer ? footer({ submitProps, isBusy }) : defaultFooter;
+  const footerNode = readOnly ? null : editFooter;
 
-      <FormProvider {...form}>
-        <FieldStylesContext.Provider value={fieldStyles}>
-          {/* The schema validates, so the browser must not. */}
-          <form onSubmit={submit} noValidate className={layout}>
-            <fieldset disabled={readOnly} className={cn("min-w-0", layout)}>
+  return (
+    <FormProvider {...form}>
+      <FieldStylesContext.Provider value={fieldStyles}>
+        <BottomSheet
+          isOpen={isOpen}
+          onClose={onClose}
+          title={title}
+          size={size}
+          bodyClassName={bodyClassName}
+          footer={isFooterPinned ? footerNode : null}
+        >
+          {formState.errors.root?.message ? (
+            <div role="alert" className={cn("mb-4 rounded-lg bg-red-500 p-4 text-white", errorClassName)}>
+              {formState.errors.root.message}
+            </div>
+          ) : null}
+
+          {/* The schema validates, so the browser must not. The fieldset does the layout. */}
+          <form id={formId} onSubmit={submit} noValidate className="contents">
+            <fieldset disabled={readOnly} className={cn("min-w-0 space-y-6", className)}>
               {children}
+              {isFooterPinned ? null : footerNode}
             </fieldset>
-            {readOnly ? null : (footer ?? defaultFooter)}
           </form>
-        </FieldStylesContext.Provider>
-      </FormProvider>
-    </BottomSheet>
+        </BottomSheet>
+      </FieldStylesContext.Provider>
+    </FormProvider>
   );
 };

@@ -1,10 +1,21 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { afterEach, expect, test } from "vitest";
 import { FieldStylesContext, SelectField, TextField } from ".";
 import type { FieldStyles } from ".";
+
+const NameForm = ({ look }: { look: FieldStyles["look"] }): ReactElement => {
+  const form = useForm({ defaultValues: { name: "" }, errors: { name: { type: "custom", message: "Enter a name" } } });
+  return (
+    <FormProvider {...form}>
+      <FieldStylesContext.Provider value={{ look }}>
+        <TextField name="name" label="Name" />
+      </FieldStylesContext.Provider>
+    </FormProvider>
+  );
+};
 
 const TestForm = ({ styles, children }: { styles: FieldStyles; children: ReactNode }): ReactElement => (
   <FormProvider {...useForm({ defaultValues: { name: "", unit: "" } })}>
@@ -41,4 +52,15 @@ test("a boxed input shares its box with an icon, and a boxed select fills its bo
   const select = screen.getByLabelText("Unit");
   expect(select.classList.contains("w-full")).toBe(true);
   expect(select.parentElement?.classList.contains("flex")).toBe(false);
+});
+
+test("only the inputField look has a warning icon before its error", async () => {
+  const { rerender } = render(<NameForm look="inputField" />);
+  await act(async () => {});
+  expect(screen.getByText("⚠️").getAttribute("aria-hidden")).toBe("true");
+  expect(screen.getByText("Enter a name")).toBeTruthy();
+
+  rerender(<NameForm look="outlined" />);
+  expect(screen.queryByText("⚠️")).toBeNull();
+  expect(screen.getByText("Enter a name")).toBeTruthy();
 });

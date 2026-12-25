@@ -3,12 +3,19 @@ import { z } from "zod";
 /** Form value of a number input whose text is not a number. */
 export const NOT_A_NUMBER = "NaN";
 
+/**
+ * Reports an error, and gives NaN as the number. `continue` lets the rules of the whole form run
+ * too, so that all errors show at once; NaN makes every comparison in those rules false.
+ */
+const failNumber = (message: string, context: z.RefinementCtx): number => {
+  context.addIssue({ code: "custom", message, continue: true });
+  return NaN;
+};
+
 const parseNumber = (value: string, context: z.RefinementCtx): number | null => {
   if (value.trim() === "") return null;
   const parsed = Number(value);
-  if (Number.isFinite(parsed)) return parsed;
-  context.addIssue({ code: "custom", message: "Enter a valid number" });
-  return z.NEVER;
+  return Number.isFinite(parsed) ? parsed : failNumber("Enter a valid number", context);
 };
 
 /** Text that is not blank. It is not trimmed; do that in `toPayload` where the endpoint needs it. */
@@ -17,12 +24,7 @@ export const requiredText = (message: string): z.ZodString =>
 
 /** The number typed into a `NumberField`. Add limits with `.pipe(z.number().min(0, "..."))`. */
 export const requiredNumber = (message: string): z.ZodType<number, string> =>
-  z.string().transform((value, context) => {
-    const parsed = parseNumber(value, context);
-    if (parsed !== null) return parsed;
-    context.addIssue({ code: "custom", message });
-    return z.NEVER;
-  });
+  z.string().transform((value, context) => parseNumber(value, context) ?? failNumber(message, context));
 
 /**
  * Like `requiredNumber`, but an empty field is `null`, never 0.
