@@ -17,3 +17,27 @@ export interface TrainingTeamMember {
   user?: TrainingPerson;
   storeRole?: string;
 }
+
+/** Item or sub-item of a checklist. */
+interface TrainingChecklistEntry {
+  _id: string;
+  title: string;
+  detail?: string;
+  sortOrder?: number;
+}
+
+export interface TrainingChecklistItem extends TrainingChecklistEntry {
+  /** Only in the day plan; counts from 1. */
+  dayNumber?: number | null;
+  subItems?: TrainingChecklistEntry[];
+}
+
+export interface TrainingChecklist {
+  items?: TrainingChecklistItem[];
+}
+
+/** `self` is the self-learning list, `day` the plan per day. */
+export type TrainingChecklistType = "self" | "day";
+
+/** `GET /api/training/checklists`: the lists of the active store. */
+export type TrainingChecklists = Partial<Record<TrainingChecklistType, TrainingChecklist | null>>;
