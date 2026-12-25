@@ -28,6 +28,7 @@ import { useV2Ui } from "../../hooks/useV2Ui";
 import PropTypes from "prop-types";
 import { ORDER_STATUS } from "@/constants/order";
 import { PROMOTION_TYPE } from "@/constants/promotion";
+import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
 
 const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange }, ref) => {
   const dispatch = useDispatch();
@@ -55,13 +56,13 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
 
   const getRewardDiscountAmount = () => {
     if (!appliedReward) return 0;
-    if (appliedReward.type === "free_dish") {
+    if (appliedReward.type === REWARD_PROGRAM_TYPE.FREE_DISH) {
       const prices = (cartData.items || []).map(
         (item) => item.pricePerQuantity || item.price / (item.quantity || 1)
       );
       return prices.length > 0 ? Math.min(...prices) : 0;
     }
-    if (appliedReward.type === "percentage_discount") {
+    if (appliedReward.type === REWARD_PROGRAM_TYPE.PERCENTAGE_DISCOUNT) {
       return Math.round(subtotal * (appliedReward.discountPercent || 0) / 100);
     }
     return 0;

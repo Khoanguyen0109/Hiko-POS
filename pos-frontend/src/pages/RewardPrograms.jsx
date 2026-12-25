@@ -16,11 +16,13 @@ import {
 } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
 import BottomSheet from "../components/shared/BottomSheet";
+import { REWARD_PROGRAM_TYPE, REWARD_PROGRAM_TYPE_LABEL } from "@/constants/campaign";
+import { toOptions } from "@/shared/lib/options";
 
 const EMPTY_FORM = {
   name: "",
   description: "",
-  type: "percentage_discount",
+  type: REWARD_PROGRAM_TYPE.PERCENTAGE_DISCOUNT,
   dishThreshold: "",
   cycleLength: "",
   discountPercent: "",
@@ -56,7 +58,7 @@ const RewardPrograms = () => {
     setForm({
       name: p.name || "",
       description: p.description || "",
-      type: p.type || "percentage_discount",
+      type: p.type || REWARD_PROGRAM_TYPE.PERCENTAGE_DISCOUNT,
       dishThreshold: p.dishThreshold ?? "",
       cycleLength: p.cycleLength ?? "",
       discountPercent: p.discountPercent ?? "",
@@ -93,10 +95,10 @@ const RewardPrograms = () => {
       priority: Number(form.priority),
       eligibleCategories: form.eligibleCategories || [],
     };
-    if (form.type === "percentage_discount") {
+    if (form.type === REWARD_PROGRAM_TYPE.PERCENTAGE_DISCOUNT) {
       payload.discountPercent = Number(form.discountPercent);
     }
-    if (form.type === "free_dish" && form.maxFreeDishValue) {
+    if (form.type === REWARD_PROGRAM_TYPE.FREE_DISH && form.maxFreeDishValue) {
       payload.maxFreeDishValue = Number(form.maxFreeDishValue);
     }
 
@@ -196,7 +198,7 @@ const RewardPrograms = () => {
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="text-2xl flex-shrink-0">
-                    {p.type === "free_dish" ? "🍜" : "🎫"}
+                    {p.type === REWARD_PROGRAM_TYPE.FREE_DISH ? "🍜" : "🎫"}
                   </span>
                   <div className="min-w-0">
                     <h3 className="text-[#f5f5f5] font-semibold text-sm truncate">
@@ -234,7 +236,7 @@ const RewardPrograms = () => {
                     {p.dishThreshold} dishes
                   </p>
                 </div>
-                {p.type === "percentage_discount" && (
+                {p.type === REWARD_PROGRAM_TYPE.PERCENTAGE_DISCOUNT && (
                   <div className="bg-[#1f1f1f] rounded-lg px-3 py-2">
                     <p className="text-[#6a6a6a]">Discount</p>
                     <p className="text-brand font-bold">
@@ -242,7 +244,7 @@ const RewardPrograms = () => {
                     </p>
                   </div>
                 )}
-                {p.type === "free_dish" && (
+                {p.type === REWARD_PROGRAM_TYPE.FREE_DISH && (
                   <div className="bg-[#1f1f1f] rounded-lg px-3 py-2">
                     <p className="text-[#6a6a6a]">Max Value</p>
                     <p className="text-brand font-bold">
@@ -358,10 +360,9 @@ const RewardPrograms = () => {
                   onChange={handleChange}
                   className="w-full bg-[#1f1f1f] border border-[#343434] rounded-lg px-3 py-2 text-[#f5f5f5] text-sm focus:outline-none focus:border-brand"
                 >
-                  <option value="percentage_discount">
-                    Percentage Discount
-                  </option>
-                  <option value="free_dish">Free Dish</option>
+                  {toOptions(REWARD_PROGRAM_TYPE_LABEL).map(({ value, label }) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
                 </select>
               </div>
 
@@ -453,7 +454,7 @@ const RewardPrograms = () => {
               </p>
 
               <div className="grid grid-cols-2 gap-3">
-                {form.type === "percentage_discount" && (
+                {form.type === REWARD_PROGRAM_TYPE.PERCENTAGE_DISCOUNT && (
                   <div>
                     <label className="block text-[#ababab] text-xs mb-1.5">
                       Discount %
@@ -471,7 +472,7 @@ const RewardPrograms = () => {
                   </div>
                 )}
 
-                {form.type === "free_dish" && (
+                {form.type === REWARD_PROGRAM_TYPE.FREE_DISH && (
                   <div>
                     <label className="block text-[#ababab] text-xs mb-1.5">
                       Max Value (opt.)

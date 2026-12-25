@@ -6,11 +6,12 @@ import { useGetDishesQuery } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
 import { formatDateForInputVietnam } from "../../utils/dateUtils";
 import { getSpinUrl } from "../../utils/spinQr";
+import { CAMPAIGN_REWARD_TYPE } from "@/constants/campaign";
 
 const DEFAULT_SLOTS = [
   {
     label: "10% Off",
-    rewardType: "percentage_discount",
+    rewardType: CAMPAIGN_REWARD_TYPE.PERCENTAGE_DISCOUNT,
     discountPercent: 10,
     freeDish: "",
     weight: 20,
@@ -18,7 +19,7 @@ const DEFAULT_SLOTS = [
   },
   {
     label: "Free Drink",
-    rewardType: "free_product",
+    rewardType: CAMPAIGN_REWARD_TYPE.FREE_PRODUCT,
     discountPercent: "",
     freeDish: "",
     weight: 10,
@@ -26,7 +27,7 @@ const DEFAULT_SLOTS = [
   },
   {
     label: "Try Again",
-    rewardType: "no_prize",
+    rewardType: CAMPAIGN_REWARD_TYPE.NO_PRIZE,
     discountPercent: "",
     freeDish: "",
     weight: 70,
@@ -73,7 +74,7 @@ const CampaignForm = ({ campaign, onSubmit, onClose }) => {
         isActive: campaign.isActive !== undefined ? campaign.isActive : true,
         wheelSlots: (campaign.wheelSlots || []).map((slot) => ({
           label: slot.label || "",
-          rewardType: slot.rewardType || "no_prize",
+          rewardType: slot.rewardType || CAMPAIGN_REWARD_TYPE.NO_PRIZE,
           discountPercent: slot.discountPercent ?? "",
           freeDish:
             typeof slot.freeDish === "object"
@@ -126,12 +127,12 @@ const CampaignForm = ({ campaign, onSubmit, onClose }) => {
         nextErrors[`slot_${index}_weight`] = "Weight must be at least 1";
       }
       if (
-        slot.rewardType === "percentage_discount" &&
+        slot.rewardType === CAMPAIGN_REWARD_TYPE.PERCENTAGE_DISCOUNT &&
         (slot.discountPercent === "" || Number(slot.discountPercent) < 0)
       ) {
         nextErrors[`slot_${index}_discount`] = "Discount % is required";
       }
-      if (slot.rewardType === "free_product" && !slot.freeDish) {
+      if (slot.rewardType === CAMPAIGN_REWARD_TYPE.FREE_PRODUCT && !slot.freeDish) {
         nextErrors[`slot_${index}_dish`] = "Free dish is required";
       }
     });
@@ -159,10 +160,10 @@ const CampaignForm = ({ campaign, onSubmit, onClose }) => {
             weight: Number(slot.weight),
             color: slot.color,
           };
-          if (slot.rewardType === "percentage_discount") {
+          if (slot.rewardType === CAMPAIGN_REWARD_TYPE.PERCENTAGE_DISCOUNT) {
             normalized.discountPercent = Number(slot.discountPercent);
           }
-          if (slot.rewardType === "free_product") {
+          if (slot.rewardType === CAMPAIGN_REWARD_TYPE.FREE_PRODUCT) {
             normalized.freeDish = slot.freeDish;
           }
           return normalized;

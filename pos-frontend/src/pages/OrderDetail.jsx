@@ -53,6 +53,7 @@ import { resolveStoreBankQrSrc } from "../constants/storeBankQr";
 import PropTypes from "prop-types";
 import { ORDER_STATUS, PAYMENT_METHOD, VENDOR } from "@/constants/order";
 import { PROMOTION_TYPE } from "@/constants/promotion";
+import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
 
 const OrderDetail = () => {
   const { orderId } = useParams();
@@ -381,9 +382,9 @@ const OrderDetail = () => {
     setIsRewardAccordionOpen(false);
     const subtotal = currentOrder?.bills?.subtotal || currentOrder?.bills?.total || 0;
     let discountAmount = 0;
-    if (reward.type === "percentage_discount") {
+    if (reward.type === REWARD_PROGRAM_TYPE.PERCENTAGE_DISCOUNT) {
       discountAmount = Math.round(subtotal * (reward.discountPercent || 0) / 100);
-    } else if (reward.type === "free_dish") {
+    } else if (reward.type === REWARD_PROGRAM_TYPE.FREE_DISH) {
       const prices = (currentOrder?.items || []).map(i => i.pricePerQuantity || i.price / (i.quantity || 1));
       discountAmount = prices.length > 0 ? Math.min(...prices) : 0;
     }
@@ -838,7 +839,7 @@ const OrderDetail = () => {
                 <div className="flex items-center justify-between p-3 rounded-lg bg-green-900/20 border border-green-500/30">
                   <div className="flex items-center space-x-2 flex-1 min-w-0">
                     <span className="text-lg flex-shrink-0">
-                      {order.appliedReward.type === "free_dish" ? "🍜" : "🎫"}
+                      {order.appliedReward.type === REWARD_PROGRAM_TYPE.FREE_DISH ? "🍜" : "🎫"}
                     </span>
                     <div className="flex-1 min-w-0">
                       <div className="text-[#f5f5f5] text-sm font-medium truncate">
@@ -900,14 +901,14 @@ const OrderDetail = () => {
                               <div className="flex items-center justify-between">
                                 <div className="flex items-center space-x-2 flex-1 min-w-0">
                                   <span className="text-lg flex-shrink-0">
-                                    {reward.type === "free_dish" ? "🍜" : "🎫"}
+                                    {reward.type === REWARD_PROGRAM_TYPE.FREE_DISH ? "🍜" : "🎫"}
                                   </span>
                                   <div className="flex-1 min-w-0">
                                     <div className="text-[#f5f5f5] text-sm font-medium truncate">
                                       {reward.name}
                                     </div>
                                     <div className="text-xs text-[#ccc]">
-                                      {reward.type === "percentage_discount"
+                                      {reward.type === REWARD_PROGRAM_TYPE.PERCENTAGE_DISCOUNT
                                         ? `${reward.discountPercent}% off order`
                                         : "1 free dish (cheapest)"}
                                     </div>
@@ -1115,7 +1116,7 @@ const OrderDetail = () => {
               <div className="p-4 bg-green-900/10 border border-green-500/20 rounded-lg">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-lg">{order.appliedReward.type === "free_dish" ? "🍜" : "🎫"}</span>
+                    <span className="text-lg">{order.appliedReward.type === REWARD_PROGRAM_TYPE.FREE_DISH ? "🍜" : "🎫"}</span>
                     <span className="text-[#f5f5f5] font-medium">
                       {order.appliedReward.rewardProgram.name || order.appliedReward.type?.replace("_", " ")}
                     </span>

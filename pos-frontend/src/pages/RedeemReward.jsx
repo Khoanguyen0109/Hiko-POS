@@ -12,26 +12,21 @@ import {
 import FeaturePageHeader from "../components/shared/FeaturePageHeader";
 import { validateVoucher, redeemVoucher } from "../https";
 import { ROUTES } from "../constants";
+import { CAMPAIGN_REWARD_TYPE, VOUCHER_STATUS, VOUCHER_STATUS_LABEL } from "@/constants/campaign";
 
 const SCANNER_ELEMENT_ID = "redeem-reward-qr-reader";
 
-const STATUS_LABELS = {
-  active: "Active",
-  redeemed: "Already redeemed",
-  expired: "Expired",
-};
-
 const statusBadgeClass = (status, valid) => {
   if (valid) return "bg-emerald-500/15 text-emerald-400";
-  if (status === "redeemed") return "bg-amber-500/15 text-amber-400";
+  if (status === VOUCHER_STATUS.REDEEMED) return "bg-amber-500/15 text-amber-400";
   return "bg-red-500/15 text-red-400";
 };
 
 const rewardTypeLabel = (rewardType, discountPercent, freeDish) => {
-  if (rewardType === "percentage_discount") {
+  if (rewardType === CAMPAIGN_REWARD_TYPE.PERCENTAGE_DISCOUNT) {
     return `${discountPercent ?? 0}% discount`;
   }
-  if (rewardType === "free_product") {
+  if (rewardType === CAMPAIGN_REWARD_TYPE.FREE_PRODUCT) {
     return freeDish?.name ? `Free: ${freeDish.name}` : "Free product";
   }
   return rewardType;
@@ -41,7 +36,7 @@ const extractErrorMessage = (error) =>
   error?.response?.data?.message || error?.message || "Something went wrong";
 
 const PreviewCard = ({ preview, onConfirm, onCancel, isRedeeming }) => {
-  const canRedeem = preview.valid && preview.status === "active";
+  const canRedeem = preview.valid && preview.status === VOUCHER_STATUS.ACTIVE;
 
   return (
     <div className="mx-auto w-full max-w-md rounded-xl border border-[#343434] bg-[#262626] p-5 shadow-lg">
@@ -60,7 +55,7 @@ const PreviewCard = ({ preview, onConfirm, onCancel, isRedeeming }) => {
             preview.valid
           )}`}
         >
-          {STATUS_LABELS[preview.status] || preview.status}
+          {VOUCHER_STATUS_LABEL[preview.status] || preview.status}
         </span>
       </div>
 

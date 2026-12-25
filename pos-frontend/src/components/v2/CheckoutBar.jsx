@@ -2,6 +2,7 @@ import PropTypes from "prop-types";
 import { useSelector } from "react-redux";
 import { getTotalPrice, getSubtotal } from "../../redux/slices/cartSlice";
 import { formatVND } from "../../utils";
+import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
 
 const CheckoutBar = ({ onOpenCart, hidden }) => {
   const cartItems = useSelector((state) => state.cart.items);
@@ -11,13 +12,13 @@ const CheckoutBar = ({ onOpenCart, hidden }) => {
 
   const getRewardDiscountAmount = () => {
     if (!appliedReward) return 0;
-    if (appliedReward.type === "free_dish") {
+    if (appliedReward.type === REWARD_PROGRAM_TYPE.FREE_DISH) {
       const prices = (cartItems || []).map(
         (item) => item.pricePerQuantity || item.price / (item.quantity || 1)
       );
       return prices.length > 0 ? Math.min(...prices) : 0;
     }
-    if (appliedReward.type === "percentage_discount") {
+    if (appliedReward.type === REWARD_PROGRAM_TYPE.PERCENTAGE_DISCOUNT) {
       return Math.round(subtotal * (appliedReward.discountPercent || 0) / 100);
     }
     return 0;

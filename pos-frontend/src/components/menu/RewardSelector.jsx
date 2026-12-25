@@ -1,6 +1,7 @@
 import { useDispatch, useSelector } from "react-redux";
 import { applyReward, removeAppliedReward } from "../../redux/slices/rewardSlice";
 import RewardCategoryCounts from "./RewardCategoryCounts";
+import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
 
 const RewardSelector = () => {
   const dispatch = useDispatch();
@@ -34,7 +35,7 @@ const RewardSelector = () => {
       <div className="space-y-2">
         {rewards.map((reward, idx) => {
           const active = isApplied(reward);
-          const icon = reward.type === "percentage_discount" ? "🎫" : "🍜";
+          const icon = reward.type === REWARD_PROGRAM_TYPE.PERCENTAGE_DISCOUNT ? "🎫" : "🍜";
 
           return (
             <div

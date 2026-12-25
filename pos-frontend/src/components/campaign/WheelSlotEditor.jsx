@@ -1,17 +1,15 @@
 import PropTypes from "prop-types";
 import { MdAdd, MdDelete } from "react-icons/md";
+import { CAMPAIGN_REWARD_TYPE, CAMPAIGN_REWARD_TYPE_LABEL } from "@/constants/campaign";
+import { toOptions } from "@/shared/lib/options";
 
 const DEFAULT_COLORS = ["#b9d77a", "#016d3b", "#d7b75a", "#5d6b63", "#014a29", "#f5e7cf"];
 
-const REWARD_TYPES = [
-  { value: "percentage_discount", label: "Percentage discount" },
-  { value: "free_product", label: "Free product" },
-  { value: "no_prize", label: "Try again (no prize)" },
-];
+const REWARD_TYPES = toOptions(CAMPAIGN_REWARD_TYPE_LABEL);
 
 const createEmptySlot = (index) => ({
   label: "",
-  rewardType: "no_prize",
+  rewardType: CAMPAIGN_REWARD_TYPE.NO_PRIZE,
   discountPercent: "",
   freeDish: "",
   weight: 10,
@@ -132,7 +130,7 @@ const WheelSlotEditor = ({ slots, onChange, dishes = [], errors = {} }) => {
                 </select>
               </div>
 
-              {slot.rewardType === "percentage_discount" && (
+              {slot.rewardType === CAMPAIGN_REWARD_TYPE.PERCENTAGE_DISCOUNT && (
                 <div>
                   <label className="block text-xs font-medium text-[#ababab] mb-1">
                     Discount %
@@ -151,7 +149,7 @@ const WheelSlotEditor = ({ slots, onChange, dishes = [], errors = {} }) => {
                 </div>
               )}
 
-              {slot.rewardType === "free_product" && (
+              {slot.rewardType === CAMPAIGN_REWARD_TYPE.FREE_PRODUCT && (
                 <div>
                   <label className="block text-xs font-medium text-[#ababab] mb-1">
                     Free dish
