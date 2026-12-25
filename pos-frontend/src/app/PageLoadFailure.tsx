@@ -4,7 +4,7 @@ import { Button } from "@/shared/ui/Button";
 import { reloadPage } from "./reloadPage";
 
 interface PageLoadFailureProps {
-  /** An order in the cart is only in memory, so a reload removes it. */
+  /** A started order is only in memory, so a reload removes it. */
   hasOpenOrder: boolean;
   onRetry: () => void;
 }
@@ -16,7 +16,7 @@ export const PageLoadFailure = ({ hasOpenOrder, onRetry }: PageLoadFailureProps)
     <p className="mb-6 text-sm text-content-muted">
       The app was updated, or the connection was lost.{" "}
       {hasOpenOrder
-        ? "Reloading removes the items in the cart, so go back to the menu and place that order first."
+        ? "Reloading removes the order you have started, with its items, table and customer, so finish it first."
         : "Try again, or reload to get the latest version."}
     </p>
     <div className="flex justify-center gap-3">

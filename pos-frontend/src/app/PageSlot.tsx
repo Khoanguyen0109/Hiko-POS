@@ -14,7 +14,10 @@ interface PageSlotProps {
  * a transition, in which React would keep the previous page on screen instead of the loading state.
  */
 export const PageSlot = ({ page }: PageSlotProps): ReactElement => {
-  const hasOpenOrder = useAppSelector((state) => state.cart.items.length > 0);
+  const hasOpenOrder = useAppSelector(
+    ({ cart, customer, rewards }) =>
+      cart.items.length > 0 || Boolean(customer.table || customer.customerName || rewards.customerId)
+  );
 
   return (
     <PageErrorBoundary key={page.name} page={page} hasOpenOrder={hasOpenOrder}>
