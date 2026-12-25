@@ -194,9 +194,9 @@ promotionSchema.index({ isActive: 1, startDate: 1, endDate: 1 });
 promotionSchema.index({ type: 1 });
 promotionSchema.index({ createdAt: -1 });
 
-// Pre-save middleware to generate code if not provided
+// Pre-save middleware to generate code if not provided, or if an update clears it
 promotionSchema.pre('save', function(next) {
-  if (!this.code && this.isNew) {
+  if (!this.code && (this.isNew || this.isModified('code'))) {
     // Generate a simple code based on name and timestamp
     const nameCode = this.name.replace(/\s+/g, '').substring(0, 5).toUpperCase();
     const timestamp = Date.now().toString().slice(-4);
