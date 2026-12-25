@@ -10,6 +10,7 @@ import { useV2Ui } from "@/hooks/useV2Ui";
 import { useAppSelector } from "@/redux/hooks";
 import { AppRoutes } from "./AppRoutes";
 import { hasHeader } from "./routes";
+import { SessionCheckFailure } from "./SessionCheckFailure";
 import { usePagePreload } from "./usePagePreload";
 import { useSessionCheck } from "./useSessionCheck";
 
@@ -18,13 +19,14 @@ export const AppLayout = (): ReactElement => {
   const { pathname } = useLocation();
   const isAuth = useAppSelector((state) => state.user.isAuth);
   const { v2UiEnabled } = useV2Ui() as { v2UiEnabled: boolean };
-  const isCheckingSession = useSessionCheck();
-  usePagePreload(isAuth && !isCheckingSession);
+  const sessionCheck = useSessionCheck();
+  usePagePreload(isAuth && sessionCheck.status === "done");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const closeSidebar = useCallback(() => setIsSidebarOpen(false), []);
   const openSidebar = useCallback(() => setIsSidebarOpen(true), []);
 
-  if (isCheckingSession) return <FullScreenLoader />;
+  if (sessionCheck.status === "checking") return <FullScreenLoader />;
+  if (sessionCheck.status === "failed") return <SessionCheckFailure onRetry={sessionCheck.retry} />;
 
   const content = (
     <>

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { configureStore } from "@reduxjs/toolkit";
 import type { EnhancedStore } from "@reduxjs/toolkit";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { AxiosError } from "axios";
 import type { ReactElement } from "react";
 import { Provider } from "react-redux";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -10,6 +11,8 @@ import type { UserRole } from "@/constants/roles";
 import { V2UiProvider } from "@/context/V2UiProvider";
 import { getUserData } from "@/https";
 import cartReducer from "@/redux/slices/cartSlice";
+import customerReducer from "@/redux/slices/customerSlice";
+import rewardReducer from "@/redux/slices/rewardSlice";
 import storeReducer, { setActiveStore } from "@/redux/slices/storeSlice";
 import userReducer, { setUser } from "@/redux/slices/userSlice";
 import { V2_UI_STORAGE_KEY } from "@/utils/featureFlags";
@@ -117,9 +120,16 @@ const signIn = (role: UserRole, stores: object[] = [STORE_ONE]): void => {
   } as Awaited<ReturnType<typeof getUserData>>);
 };
 
-const open = async (path: string): Promise<void> => {
+const start = (path: string): void => {
   window.history.replaceState(null, "", path);
-  store = configureStore({ reducer: { user: userReducer, store: storeReducer, cart: cartReducer } });
+  store = configureStore({ reducer: {
+      user: userReducer,
+      store: storeReducer,
+      cart: cartReducer,
+      customer: customerReducer,
+      rewards: rewardReducer,
+    },
+  });
   render(
     <Provider store={store}>
       <V2UiProvider>
@@ -127,6 +137,10 @@ const open = async (path: string): Promise<void> => {
       </V2UiProvider>
     </Provider>
   );
+};
+
+const open = async (path: string): Promise<void> => {
+  start(path);
   await screen.findByTestId("page");
 };
 
@@ -315,14 +329,58 @@ describe("the active store", () => {
   });
 });
 
-test("a session that the server refuses is removed", async () => {
+/** What the server answers to the session check, or no status when it does not answer. */
+const failSessionCheck = (status?: number): void => {
+  const error = new AxiosError("failed");
+  if (status) error.response = { status, data: {} } as AxiosError["response"];
+  vi.mocked(getUserData).mockRejectedValueOnce(error);
+};
+
+test.each([
+  ["an invalid token or a deleted user", 401],
+  ["a deactivated user", 403],
+])("a session that the server refuses is removed: %s", async (_name, status) => {
   signIn(USER_ROLE.ADMIN);
   localStorage.setItem("accessToken", "token-1");
-  vi.mocked(getUserData).mockRejectedValue(new Error("Unauthorized"));
+  failSessionCheck(status);
 
   await open("/orders");
 
   await expectShown("/auth", "Auth");
   expect(localStorage.getItem("user")).toBeNull();
   expect(localStorage.getItem("accessToken")).toBeNull();
+});
+
+describe.each([
+  ["no answer", undefined],
+  ["a server error", 500],
+])("after %s to the session check", (_name, status) => {
+  beforeEach(async () => {
+    signIn(USER_ROLE.USER);
+    localStorage.setItem("accessToken", "token-1");
+    failSessionCheck(status);
+    start("/orders");
+    await screen.findByRole("alert");
+  });
+
+  test("the session stays, and nothing of the app is shown without a user", () => {
+    expect(localStorage.getItem("user")).not.toBeNull();
+    expect(localStorage.getItem("accessToken")).toBe("token-1");
+    expect(window.location.pathname).toBe("/orders");
+    for (const part of ["page", "header", "sidebar", "bottom-nav", "copilot"]) {
+      expect(screen.queryByTestId(part)).toBeNull();
+    }
+  });
+
+  test("trying again opens the page once the server answers", async () => {
+    failSessionCheck(status);
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(screen.queryByRole("alert")).toBeNull();
+    await screen.findByRole("alert");
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await screen.findByTestId("page");
+    expect(shown()).toEqual(["/orders", "Orders"]);
+    expect(getUserData).toHaveBeenCalledTimes(3);
+  });
 });

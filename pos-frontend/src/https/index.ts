@@ -14,7 +14,7 @@ export const login = (data: LoginCredentials): Promise<AxiosResponse<ApiResponse
   axiosWrapper.post("/api/user/login", data, { isSave: false });
 export const register = (data: RegisterPayload): Promise<AxiosResponse<ApiResponse<User>>> =>
   axiosWrapper.post("/api/user/register", data);
-/** Has a long timeout, because the app signs the user out when this fails. */
+/** Has a long timeout, because the app does not open without it. */
 export const getUserData = (): Promise<AxiosResponse<ApiResponse<CurrentSession>>> =>
   axiosWrapper.get("/api/user", { timeout: SLOW_REQUEST_TIMEOUT_MS });
 export const logout = (): Promise<AxiosResponse<ApiResponse<undefined>>> =>
