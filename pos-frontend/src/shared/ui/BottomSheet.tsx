@@ -1,4 +1,4 @@
-import { useEffect, useId } from "react";
+import { useEffect, useId, useInsertionEffect, useRef } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { motion } from "framer-motion";
 import { MdClose } from "react-icons/md";
@@ -46,6 +46,31 @@ export const BottomSheet = ({
   zIndexClass = "z-50",
 }: BottomSheetProps): ReactElement | null => {
   const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const openerRef = useRef<Element | null>(null);
+
+  // Runs before React applies `autoFocus`, so the opener still has the focus here.
+  useInsertionEffect(() => {
+    if (isOpen) openerRef.current = document.activeElement;
+  }, [isOpen]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!isOpen || !dialog) return undefined;
+
+    if (!dialog.contains(document.activeElement)) {
+      dialog.focus({ preventScroll: true });
+    }
+    return () => {
+      // StrictMode also runs this while the sheet stays open. And by the time the sheet is
+      // gone, something else may have taken the focus on purpose.
+      const isFocusLost = document.activeElement === null || document.activeElement === document.body;
+      if (dialog.isConnected || !isFocusLost) return;
+      if (openerRef.current instanceof HTMLElement) {
+        openerRef.current.focus({ preventScroll: true });
+      }
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -73,10 +98,12 @@ export const BottomSheet = ({
       />
 
       <motion.div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
-        className={`absolute inset-x-0 bottom-0 mx-auto flex w-full ${MAX_WIDTH_CLASSES[size]} flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-2xl ${className}`}
+        className={`absolute inset-x-0 bottom-0 mx-auto flex w-full ${MAX_WIDTH_CLASSES[size]} flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-2xl focus:outline-none ${className}`}
         style={{
           maxHeight,
           paddingBottom: "env(safe-area-inset-bottom, 0px)",
