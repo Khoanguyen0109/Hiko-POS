@@ -173,3 +173,14 @@ test("changes stay when the order is loaded again meanwhile, and are gone after 
   expect(editors()).toHaveLength(1);
   expect(editors()[0]).toContain("× 5");
 });
+
+test("editing keeps a vendor that is not saved yet", async () => {
+  await openOrder();
+  await click("Grab");
+  await click("Edit Order");
+  await click("Cancel");
+  await click("Cash Payment");
+  expect(saves()).toEqual([
+    ["put", ORDER_URL, { orderStatus: "completed", paymentMethod: "Cash", thirdPartyVendor: "Grab" }],
+  ]);
+});

@@ -116,9 +116,13 @@ const OrderDetail = () => {
       } else {
         setSelectedPromotion(null);
       }
-      if (!isEditMode) {
-        setEditableItems(currentOrder.items ? JSON.parse(JSON.stringify(currentOrder.items)) : []);
-      }
+    }
+  }, [currentOrder]);
+
+  // Not in the effect above, which would undo an unsaved vendor when editing starts or ends.
+  useEffect(() => {
+    if (currentOrder && !isEditMode) {
+      setEditableItems(currentOrder.items ? JSON.parse(JSON.stringify(currentOrder.items)) : []);
     }
   }, [currentOrder, isEditMode]);
 
