@@ -43,7 +43,11 @@ const register = async (req, res, next) => {
         const newUser = User(user);
         await newUser.save();
 
-        res.status(201).json({success: true, message: "New user created!", data: newUser});
+        // Return user data without password
+        const userData = newUser.toObject();
+        delete userData.password;
+
+        res.status(201).json({success: true, message: "New user created!", data: userData});
 
     } catch (error) {
         next(error);
