@@ -112,14 +112,15 @@ describe("requests that have nothing to do with the record", () => {
   });
 
   test("do not cause a warning when they fail", async () => {
-    hold(ORDERS);
-    await act(async () => pollOrders());
+    hold(SUPPLIERS);
     await renameFirst();
     await edit(0);
-    hold(SUPPLIERS);
-    await release(ORDERS, new Error("The server is away"));
-    expect(isLocked()).toBe(true);
+    hold(ORDERS);
+    await act(async () => pollOrders());
     await release(SUPPLIERS);
+    // New values would remove a warning, so they come first.
+    await waitFor(() => expect(field(NAME).value).toBe("New farm"));
+    await release(ORDERS, new Error("The server is away"));
     await waitFor(() => expect(isLocked()).toBe(false));
     expect(warning()).toBeNull();
   });
