@@ -583,8 +583,6 @@ const Storage = () => {
     }
   }, [cancelStorageExport, confirm, notify]);
 
-  const handleModalSuccess = useCallback(() => {}, []);
-
   const storeName = activeStore?.name || "store";
   const canExportXls = activeTab !== "transfers"
     && (activeTab === "stock" || Boolean(dateParams))
@@ -838,7 +836,6 @@ const Storage = () => {
           onClose={() => { setIsExportModalOpen(false); setEditingExport(null); }}
           mode={editingExport ? "edit" : "create"}
           exportRecord={editingExport}
-          onSuccess={handleModalSuccess}
         />
       </div>
     </div>
