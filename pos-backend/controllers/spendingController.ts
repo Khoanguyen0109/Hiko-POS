@@ -395,7 +395,7 @@ const deleteSpending = async (req, res, next) => {
 
 const addSpendingCategory = async (req, res, next) => {
     try {
-        const { name, description, color } = req.body;
+        const { name, description, color, isActive } = req.body;
 
         if (!name || name.trim().length === 0) {
             return next(createHttpError(400, "Category name is required"));
@@ -404,7 +404,8 @@ const addSpendingCategory = async (req, res, next) => {
         const categoryData = {
             name: name.trim(),
             description: description?.trim(),
-            color: color || '#3B82F6'
+            color: color || '#3B82F6',
+            isActive
         };
 
         const category = new SpendingCategory(categoryData);
