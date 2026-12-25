@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { ReactElement } from "react";
 import { useWatch } from "react-hook-form";
 import { MdInfo } from "react-icons/md";
@@ -25,6 +25,7 @@ import { RadioCardField } from "./RadioCardField";
 import { RelatedStoreField, StorageItemField, StoreField } from "./StockMovementFields";
 import { findItem, getOtherStores, getStartStoreId } from "./storageFormUtils";
 import type { NamedRecord } from "./storageFormUtils";
+import { useStartStoreChange } from "./useStartStoreChange";
 
 const FIELD_STYLES: FieldStyles = { look: "boxed" };
 const SOURCE_OPTIONS = toOptions(IMPORT_SOURCE_LABEL);
@@ -53,13 +54,16 @@ const ImportModal = ({
   const [updateStorageImport] = useUpdateStorageImportMutation();
   const editedImport = mode === "create" ? null : importRecord;
   const stores = storeOptions ?? NO_STORES;
+  const startStoreId = getStartStoreId(stores, activeStore?._id);
 
   const itemsRef = useRef<StorageItem[]>([]);
   const schema = useMemo(() => createImportSchema(() => itemsRef.current, editedImport), [editedImport]);
   const form = useZodForm(schema, {
-    values: toFormValues(editedImport, getStartStoreId(stores, activeStore?._id)),
+    values: toFormValues(editedImport, startStoreId),
+    // The stores can load while the form is open.
+    resetOptions: { keepDirtyValues: true },
   });
-  const { control, setValue, getValues, trigger } = form;
+  const { control, setValue, getValues, trigger, clearErrors } = form;
   const { isSubmitted } = form.formState;
   const [storeId, itemId, source] = useWatch({ control, name: ["storeId", "storageItemId", "source"] });
   const isFromStore = source === IMPORT_SOURCE.FROM_STORE;
@@ -80,13 +84,18 @@ const ImportModal = ({
     if (isSubmitted) void trigger("unitCost");
   }, [items, itemId, isSubmitted, trigger]);
 
-  const handleStoreChange = (newStoreId: string): void => {
-    setValue("storageItemId", "");
-    setValue("supplierId", "");
-    if (getValues("sourceStore") === newStoreId) setValue("sourceStore", "");
-  };
+  const handleStoreChange = useCallback(
+    (newStoreId: string): void => {
+      setValue("storageItemId", "");
+      setValue("supplierId", "");
+      if (getValues("sourceStore") === newStoreId) setValue("sourceStore", "");
+    },
+    [setValue, getValues]
+  );
+  useStartStoreChange(editedImport ? "" : startStoreId, activeStore?._id, handleStoreChange);
 
   const handleSourceChange = (newSource: string): void => {
+    clearErrors(["unitCost", "sourceStore"]);
     if (newSource === IMPORT_SOURCE.FROM_STORE) {
       setValue("supplierId", "");
       setValue("supplierInvoice", "");

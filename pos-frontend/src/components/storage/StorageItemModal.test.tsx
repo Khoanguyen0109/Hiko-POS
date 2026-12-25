@@ -325,3 +325,15 @@ test("does not activate an inactive item because another one has the same code",
   await save("Update Item");
   expect(updateItem).toHaveBeenCalledExactlyOnceWith({ ...savedItem, isActive: false });
 });
+
+test("checks the maximum again when the minimum changes after a failed save", async () => {
+  render(modal({ mode: "edit", item }));
+  type("minStock", "21");
+  await save("Update Item");
+  const error = "Max stock must be greater than or equal to min stock";
+  expect(screen.getByText(error)).toBeTruthy();
+  await act(async () => type("minStock", "20"));
+  expect(screen.queryByText(error)).toBeNull();
+  await act(async () => type("minStock", "22"));
+  expect(screen.getByText(error)).toBeTruthy();
+});

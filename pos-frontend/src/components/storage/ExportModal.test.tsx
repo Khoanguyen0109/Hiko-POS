@@ -316,3 +316,28 @@ test("offers no items of the last store while those of another one load", () => 
   fireEvent.focus(itemInput());
   expect(screen.getByText("No storage items found")).toBeTruthy();
 });
+
+test("keeps what was typed when the stores load after the sheet was opened", async () => {
+  const { rerender } = render(modal({ storeOptions: [] }));
+  pick("oat");
+  type("quantity", "2");
+  choose("Damaged");
+  await act(async () => rerender(modal({ storeOptions: [stores[1], stores[0]] })));
+  await save();
+  expect(createExport).toHaveBeenCalledExactlyOnceWith({
+    storageItemId: "item-2",
+    quantity: 2,
+    reason: "damaged",
+    storeId: "store-1",
+  });
+});
+
+test("forgets the item of the active store when that one cannot be chosen", async () => {
+  const { rerender } = render(modal({ storeOptions: [] }));
+  pick("oat");
+  type("quantity", "2");
+  await act(async () => rerender(modal({ storeOptions: [stores[1]] })));
+  expect([itemInput().value, input("quantity").value]).toEqual(["", "2"]);
+  await save();
+  expect(createExport).not.toHaveBeenCalled();
+});

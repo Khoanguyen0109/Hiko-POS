@@ -349,3 +349,60 @@ test("starts empty again after an import was edited", () => {
   rerender(modal());
   expect([itemInput().value, input("quantity").value, input("unitCost").value]).toEqual(["", "", ""]);
 });
+
+test("forgets the errors of the cost and the store when the source changes", async () => {
+  render(modal());
+  await save();
+  const costError = "Unit cost must be greater than 0";
+  expect(screen.getByText(costError)).toBeTruthy();
+  choose("From Store");
+  choose("Supplier");
+  expect(screen.queryByText(costError)).toBeNull();
+
+  choose("From Store");
+  await save();
+  const storeError = "Please select the source store";
+  expect(screen.getByText(storeError)).toBeTruthy();
+  choose("Supplier");
+  choose("From Store");
+  expect(screen.queryByText(storeError)).toBeNull();
+});
+
+test("keeps what was typed when the stores load after the sheet was opened", async () => {
+  const { rerender } = render(modal({ storeOptions: [] }));
+  pick("matcha");
+  type("quantity", "2");
+  type("unitCost", "110");
+  choose("Tea House (TEA)");
+  await act(async () => rerender(modal({ storeOptions: [stores[1], stores[0]] })));
+  await save();
+  expect(createImport).toHaveBeenCalledExactlyOnceWith({
+    storageItemId: "item-1",
+    quantity: 2,
+    unitCost: 110,
+    source: "supplier",
+    supplierId: "supplier-1",
+    storeId: "store-1",
+  });
+});
+
+test("forgets the item and supplier of the active store when that one cannot be chosen", async () => {
+  const { rerender } = render(modal({ storeOptions: [] }));
+  pick("matcha");
+  type("quantity", "2");
+  type("unitCost", "110");
+  choose("Tea House (TEA)");
+  await act(async () => rerender(modal({ storeOptions: [stores[1]] })));
+  expect([itemInput().value, input("quantity").value]).toEqual(["", "2"]);
+  await save();
+  expect(createImport).not.toHaveBeenCalled();
+  pick("oat");
+  await save();
+  expect(createImport).toHaveBeenCalledExactlyOnceWith({
+    storageItemId: "item-2",
+    quantity: 2,
+    unitCost: 110,
+    source: "supplier",
+    storeId: "store-2",
+  });
+});

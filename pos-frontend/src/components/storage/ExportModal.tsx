@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { ReactElement } from "react";
 import { useWatch } from "react-hook-form";
 import { EXPORT_REASON, EXPORT_REASON_LABEL } from "@/constants/storage";
@@ -23,6 +23,7 @@ import { RadioCardField } from "./RadioCardField";
 import { RelatedStoreField, StorageItemField, StoreField } from "./StockMovementFields";
 import { findItem, getOtherStores, getStartStoreId } from "./storageFormUtils";
 import type { NamedRecord } from "./storageFormUtils";
+import { useStartStoreChange } from "./useStartStoreChange";
 
 const FIELD_STYLES: FieldStyles = { look: "boxed" };
 const DATE_STYLES: FieldStyles = { control: "[color-scheme:dark]" };
@@ -52,11 +53,14 @@ const ExportModal = ({
   const [updateStorageExport] = useUpdateStorageExportMutation();
   const editedExport = mode === "create" ? null : exportRecord;
   const stores = storeOptions ?? NO_STORES;
+  const startStoreId = getStartStoreId(stores, activeStore?._id);
 
   const itemsRef = useRef<StorageItem[]>([]);
   const schema = useMemo(() => createExportSchema(() => itemsRef.current, editedExport), [editedExport]);
   const form = useZodForm(schema, {
-    values: toFormValues(editedExport, getStartStoreId(stores, activeStore?._id)),
+    values: toFormValues(editedExport, startStoreId),
+    // The stores can load while the form is open.
+    resetOptions: { keepDirtyValues: true },
   });
   const { control, setValue, getValues, trigger } = form;
   const { isSubmitted } = form.formState;
@@ -74,10 +78,14 @@ const ExportModal = ({
     if (isSubmitted) void trigger("quantity");
   }, [items, itemId, isSubmitted, trigger]);
 
-  const handleStoreChange = (newStoreId: string): void => {
-    setValue("storageItemId", "");
-    if (getValues("destinationStore") === newStoreId) setValue("destinationStore", "");
-  };
+  const handleStoreChange = useCallback(
+    (newStoreId: string): void => {
+      setValue("storageItemId", "");
+      if (getValues("destinationStore") === newStoreId) setValue("destinationStore", "");
+    },
+    [setValue, getValues]
+  );
+  useStartStoreChange(editedExport ? "" : startStoreId, activeStore?._id, handleStoreChange);
 
   const handleReasonChange = (newReason: string): void => {
     if (newReason !== EXPORT_REASON.TO_STORE) setValue("destinationStore", "");

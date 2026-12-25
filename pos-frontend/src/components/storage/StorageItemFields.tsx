@@ -1,5 +1,5 @@
 import type { ChangeEvent, ReactElement, ReactNode } from "react";
-import { useFormContext, useWatch } from "react-hook-form";
+import { useFormContext, useFormState, useWatch } from "react-hook-form";
 import { MdCategory, MdInventory, MdScale, MdTrendingUp } from "react-icons/md";
 import { CONTENT_UNIT, CONTENT_UNIT_LABEL, STORAGE_UNIT_LABEL } from "@/constants/storage";
 import type { StorageUnit } from "@/constants/storage";
@@ -116,32 +116,49 @@ export const PackageFields = (): ReactElement | null => {
   );
 };
 
-export const StockFields = ({ currentStock }: { currentStock: number }): ReactElement => (
-  <div className="space-y-4">
-    <SectionTitle>
-      <MdTrendingUp /> Stock Levels
-    </SectionTitle>
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <NumberField<StorageItemFormInput> name="minStock" label="Min Stock" min="0" step="0.01" placeholder="0" />
-      <NumberField<StorageItemFormInput> name="maxStock" label="Max Stock" min="0" step="0.01" placeholder="1000" />
-      <div>
-        <label htmlFor="storage-item-current-stock" className="block text-content-muted text-sm mb-2">
-          Current Stock
-        </label>
-        <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line opacity-50">
-          <input
-            id="storage-item-current-stock"
-            type="number"
-            value={currentStock}
-            disabled
-            className="bg-transparent flex-1 text-white focus:outline-none"
-          />
+export const StockFields = ({ currentStock }: { currentStock: number }): ReactElement => {
+  const { control, trigger } = useFormContext<StorageItemFormInput>();
+  const { isSubmitted } = useFormState({ control });
+
+  // The error of the maximum depends on both.
+  const handleMinStockChange = (): void => {
+    if (isSubmitted) void trigger("maxStock");
+  };
+
+  return (
+    <div className="space-y-4">
+      <SectionTitle>
+        <MdTrendingUp /> Stock Levels
+      </SectionTitle>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <NumberField<StorageItemFormInput>
+          name="minStock"
+          label="Min Stock"
+          min="0"
+          step="0.01"
+          placeholder="0"
+          onChange={handleMinStockChange}
+        />
+        <NumberField<StorageItemFormInput> name="maxStock" label="Max Stock" min="0" step="0.01" placeholder="1000" />
+        <div>
+          <label htmlFor="storage-item-current-stock" className="block text-content-muted text-sm mb-2">
+            Current Stock
+          </label>
+          <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line opacity-50">
+            <input
+              id="storage-item-current-stock"
+              type="number"
+              value={currentStock}
+              disabled
+              className="bg-transparent flex-1 text-white focus:outline-none"
+            />
+          </div>
+          <p className="text-content-muted text-xs mt-1">Auto-updated on import/export</p>
         </div>
-        <p className="text-content-muted text-xs mt-1">Auto-updated on import/export</p>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const CostFields = (): ReactElement => (
   <div className="space-y-4">
