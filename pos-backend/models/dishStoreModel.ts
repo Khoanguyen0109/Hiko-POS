@@ -18,7 +18,8 @@ const dishStoreSizeVariantSchema = new mongoose.Schema(
         cost: {
             type: Number,
             min: 0,
-            default: 0,
+            // Null means that the cost of the catalog counts.
+            default: null,
         },
     },
     { _id: false }

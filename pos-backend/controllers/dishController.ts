@@ -59,16 +59,17 @@ async function withStoreOverlay<T extends DishLike & { _id: { toString(): string
 }
 
 /**
- * Gives each size without a cost the stored cost of the size with the same name, or 0. The name
- * decides, as in recipes, so a renamed size does not keep the cost of the size that it was.
+ * Gives each size without a cost the stored cost of the size with the same name, or `unknownCost`. The
+ * name decides, as in recipes, so a renamed size does not keep the cost of the size that it was.
  */
-const keepSizeCosts = <T extends { size: string; cost?: number }>(
+const keepSizeCosts = <T extends { size: string; cost?: number | null }>(
     sizeVariants: T[],
-    stored: ReadonlyArray<{ size: string; cost?: number }> | null | undefined
-): Array<T & { cost: number }> =>
+    stored: ReadonlyArray<{ size: string; cost?: number | null }> | null | undefined,
+    unknownCost: number | null
+): Array<T & { cost: number | null }> =>
     sizeVariants.map((variant) => ({
         ...variant,
-        cost: variant.cost ?? stored?.find(({ size }) => size === variant.size)?.cost ?? 0,
+        cost: variant.cost ?? stored?.find(({ size }) => size === variant.size)?.cost ?? unknownCost,
     }));
 
 const addDish = async (req, res, next) => {
@@ -322,7 +323,7 @@ const updateDish = async (req, res, next) => {
                 }
 
                 const stored = await Dish.findById(id).select("sizeVariants").lean();
-                updates.sizeVariants = keepSizeCosts(sizeVariants, stored?.sizeVariants);
+                updates.sizeVariants = keepSizeCosts(sizeVariants, stored?.sizeVariants, 0);
             } else {
                 updates.sizeVariants = [];
             }
@@ -513,7 +514,8 @@ const overlayUpdatesFromBody = (
         }
         const sizeVariants = body.sizeVariants || [];
         validateOverlaySizeVariants(dish, sizeVariants);
-        updates.sizeVariants = keepSizeCosts(sizeVariants, stored?.sizeVariants).map(
+        // Without a cost of its own, the store uses the one of the catalog.
+        updates.sizeVariants = keepSizeCosts(sizeVariants, stored?.sizeVariants, null).map(
             ({ size, price, cost }) => ({ size, price, cost })
         );
     }

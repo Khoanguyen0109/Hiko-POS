@@ -4,6 +4,7 @@ import Category from "../models/categoryModel.js";
 import Dish from "../models/dishModel.js";
 import DishStore from "../models/dishStoreModel.js";
 import Store from "../models/storeModel.js";
+import { resolveDishForStore } from "../utils/resolveDishForStore.js";
 
 let dishId: string;
 let storeId: string;
@@ -89,6 +90,28 @@ test("the prices of a store keep the costs that this store has for the sizes", a
   const saved = await DishStore.findOne({ store: storeId, dish: dishId }).lean();
   expect(saved?.sizeVariants).toMatchObject([
     { size: "Large", price: 61000, cost: 14000 },
-    { size: "Medium", price: 47000, cost: 0 },
+    // Nobody gave a cost for this store.
+    { size: "Medium", price: 47000, cost: null },
+  ]);
+});
+
+test("the catalog cost counts for a store price without a cost, but an explicit 0 stays", async () => {
+  const sizeVariants = [
+    { size: "Medium", price: 47000 },
+    { size: "Large", price: 61000, cost: 0 },
+  ];
+  const overlays = [{ storeId, inherit: false, sizeVariants }];
+  expect(await call(saveDishStores, { overlays })).toBeUndefined();
+  // The second time, the costs come from the stored prices.
+  overlays[0].sizeVariants = sizeVariants.map(({ size, price }) => ({ size, price }));
+  expect(await call(saveDishStores, { overlays })).toBeUndefined();
+  const [dish, overlay] = await Promise.all([
+    Dish.findById(dishId).lean(),
+    DishStore.findOne({ store: storeId, dish: dishId }).lean(),
+  ]);
+  if (!dish) throw new Error("No dish");
+  expect(resolveDishForStore(dish, overlay).sizeVariants).toMatchObject([
+    { size: "Medium", price: 47000, cost: 9000 },
+    { size: "Large", price: 61000, cost: 0 },
   ]);
 });

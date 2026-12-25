@@ -11,7 +11,7 @@ export interface DishSizeVariantLike {
 export interface DishStoreSizeVariantLike {
     size: string;
     price: number;
-    cost?: number;
+    cost?: number | null;
 }
 
 export interface DishLike {
