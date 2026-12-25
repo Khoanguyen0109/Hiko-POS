@@ -68,6 +68,18 @@ describe("updating a promotion", () => {
     expect(updated?.code).toMatch(/^WEEKE\d{4}$/);
   });
 
+  test.each(["", "  ", null])("generates a code when an update sends %j and the promotion has none", async (code) => {
+    const { _id } = await Promotion.create(savedPromotion);
+    await Promotion.collection.updateOne({ _id }, { $set: { code: "" } });
+    expect((await update(_id, { code }))?.code).toMatch(/^WEEKE\d{4}$/);
+  });
+
+  test("leaves a promotion without a code as it is when an update does not send one", async () => {
+    const { _id } = await Promotion.create(savedPromotion);
+    await Promotion.collection.updateOne({ _id }, { $set: { code: "" } });
+    expect((await update(_id, { priority: 2 }))?.code).toBe("");
+  });
+
   test("keeps the code when an update does not send it", async () => {
     const { _id } = await Promotion.create(savedPromotion);
     expect(await update(_id, { name: "Holidays" })).toMatchObject({ name: "Holidays", code: "WEEKEND20" });
