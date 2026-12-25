@@ -15,6 +15,8 @@ const Autocomplete = ({
   disabled = false,
   required = false,
   noOptionsText = "No options found",
+  inputProps = {},
+  inputRef,
 }) => {
   const [inputValue, setInputValue] = useState("");
   const [isOpen, setIsOpen] = useState(false);
@@ -121,9 +123,15 @@ const Autocomplete = ({
 
   return (
     <div ref={containerRef} className="relative">
-      <div className="flex items-center rounded-lg p-3 px-4 bg-surface-raised border border-line focus-within:border-brand">
+      <div
+        className={`flex items-center rounded-lg p-3 px-4 bg-surface-raised border focus-within:border-brand ${
+          inputProps["aria-invalid"] ? "border-red-500" : "border-line"
+        }`}
+      >
         <MdSearch className="text-content-muted mr-2 shrink-0" size={18} />
         <input
+          {...inputProps}
+          ref={inputRef}
           type="text"
           value={inputValue}
           onChange={handleInputChange}
@@ -196,6 +204,9 @@ Autocomplete.propTypes = {
   disabled: PropTypes.bool,
   required: PropTypes.bool,
   noOptionsText: PropTypes.string,
+  /** Props that link the input to a form field: `id`, `onBlur` and `aria-*`. */
+  inputProps: PropTypes.object,
+  inputRef: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
 };
 
 export default Autocomplete;
