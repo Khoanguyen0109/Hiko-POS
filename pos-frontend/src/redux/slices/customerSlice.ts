@@ -1,6 +1,22 @@
 import { createSlice } from "@reduxjs/toolkit";
+import type { PayloadAction } from "@reduxjs/toolkit";
+import type { SelectedTable } from "@/types/table";
 
-const initialState = {
+interface CustomerState {
+    orderId: string;
+    customerName: string;
+    customerPhone: string;
+    guests: number;
+    table: SelectedTable | null;
+}
+
+interface CustomerDetails {
+    name: string;
+    phone: string;
+    guests: number;
+}
+
+const initialState: CustomerState = {
     orderId: "",
     customerName: "",
     customerPhone: "",
@@ -13,7 +29,7 @@ const customerSlice = createSlice({
     name : "customer",
     initialState,
     reducers : {
-        setCustomer: (state, action) => {
+        setCustomer: (state, action: PayloadAction<CustomerDetails>) => {
             const { name, phone, guests } = action.payload;
             state.orderId = `${Date.now()}`;
             state.customerName = name;
@@ -28,7 +44,7 @@ const customerSlice = createSlice({
             state.table = null;
         },
 
-        updateTable: (state, action) => {
+        updateTable: (state, action: PayloadAction<{ table: SelectedTable }>) => {
             state.table = action.payload.table;
         }
 

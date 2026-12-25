@@ -1,25 +1,34 @@
 import { createSlice } from "@reduxjs/toolkit";
+import type { PayloadAction } from "@reduxjs/toolkit";
+import type { SessionStore } from "@/types/store";
 
-const getStoredActiveStore = () => {
+interface StoreState {
+  stores: SessionStore[];
+  activeStore: SessionStore | null;
+}
+
+const getStoredActiveStore = (): SessionStore | null => {
   try {
     const stored = localStorage.getItem("activeStore");
-    return stored ? JSON.parse(stored) : null;
+    return stored ? (JSON.parse(stored) as SessionStore) : null;
   } catch {
     return null;
   }
 };
 
+const initialState: StoreState = {
+  stores: [],
+  activeStore: getStoredActiveStore(),
+};
+
 const storeSlice = createSlice({
   name: "store",
-  initialState: {
-    stores: [],
-    activeStore: getStoredActiveStore(),
-  },
+  initialState,
   reducers: {
-    setStores: (state, action) => {
+    setStores: (state, action: PayloadAction<SessionStore[]>) => {
       state.stores = action.payload;
     },
-    setActiveStore: (state, action) => {
+    setActiveStore: (state, action: PayloadAction<SessionStore | null>) => {
       state.activeStore = action.payload;
       if (action.payload) {
         localStorage.setItem("activeStore", JSON.stringify(action.payload));

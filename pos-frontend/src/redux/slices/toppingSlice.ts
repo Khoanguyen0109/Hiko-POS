@@ -1,12 +1,26 @@
 import { createSlice } from "@reduxjs/toolkit";
+import type { PayloadAction } from "@reduxjs/toolkit";
+import type { SelectedTopping } from "@/types/topping";
+
+interface ToppingState {
+  /** Keyed by dish id. */
+  selectedToppings: Record<string, SelectedTopping[]>;
+}
+
+interface DishToppingRef {
+  dishId: string;
+  toppingId: string;
+}
+
+const initialState: ToppingState = {
+  selectedToppings: {},
+};
 
 const toppingSlice = createSlice({
   name: "toppings",
-  initialState: {
-    selectedToppings: {},
-  },
+  initialState,
   reducers: {
-    addToppingToItem: (state, action) => {
+    addToppingToItem: (state, action: PayloadAction<DishToppingRef & { quantity?: number }>) => {
       const { dishId, toppingId, quantity = 1 } = action.payload;
       if (!state.selectedToppings[dishId]) {
         state.selectedToppings[dishId] = [];
@@ -22,7 +36,7 @@ const toppingSlice = createSlice({
         state.selectedToppings[dishId].push({ toppingId, quantity });
       }
     },
-    removeToppingFromItem: (state, action) => {
+    removeToppingFromItem: (state, action: PayloadAction<DishToppingRef>) => {
       const { dishId, toppingId } = action.payload;
       if (state.selectedToppings[dishId]) {
         state.selectedToppings[dishId] = state.selectedToppings[dishId].filter(
@@ -37,7 +51,7 @@ const toppingSlice = createSlice({
     clearSelectedToppings: (state) => {
       state.selectedToppings = {};
     },
-    clearItemToppings: (state, action) => {
+    clearItemToppings: (state, action: PayloadAction<{ dishId: string }>) => {
       delete state.selectedToppings[action.payload.dishId];
     },
   },

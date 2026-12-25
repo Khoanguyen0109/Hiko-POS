@@ -1,29 +1,38 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import type { PayloadAction } from "@reduxjs/toolkit";
+import type { AvailableReward, CustomerRewards } from "@/types/reward";
 import { getCustomerRewards } from "../../https";
+import { getApiErrorMessage } from "../../https/apiError";
 
-export const fetchCustomerRewards = createAsyncThunk(
+interface RewardState {
+  customerRewards: CustomerRewards | null;
+  rewardsLoading: boolean;
+  appliedReward: AvailableReward | null;
+}
+
+export const fetchCustomerRewards = createAsyncThunk<CustomerRewards, string, { rejectValue: string }>(
   "rewards/fetchCustomerRewards",
   async (customerId, thunkAPI) => {
     try {
       const { data } = await getCustomerRewards(customerId);
       return data.data;
-    } catch (error) {
-      return thunkAPI.rejectWithValue(
-        error.response?.data?.message || "Failed to fetch customer rewards"
-      );
+    } catch (error: unknown) {
+      return thunkAPI.rejectWithValue(getApiErrorMessage(error, "Failed to fetch customer rewards"));
     }
   }
 );
 
+const initialState: RewardState = {
+  customerRewards: null,
+  rewardsLoading: false,
+  appliedReward: null,
+};
+
 const rewardSlice = createSlice({
   name: "rewards",
-  initialState: {
-    customerRewards: null,
-    rewardsLoading: false,
-    appliedReward: null,
-  },
+  initialState,
   reducers: {
-    applyReward: (state, action) => {
+    applyReward: (state, action: PayloadAction<AvailableReward>) => {
       state.appliedReward = action.payload;
     },
     removeAppliedReward: (state) => {

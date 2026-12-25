@@ -1,45 +1,61 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import type { PayloadAction } from "@reduxjs/toolkit";
+import type { CurrentSession, LoginCredentials, LoginSession, RegisterPayload } from "@/types/auth";
+import type { SessionUser, User, UserRole } from "@/types/user";
 import { login, register, logout, getUserData } from "../../https";
+import { getApiErrorMessage } from "../../https/apiError";
 import { setAuthToken, clearAuthData } from "../../utils/auth";
 
+interface UserState extends Pick<SessionUser, "_id" | "name" | "phone" | "email"> {
+    /** Empty until the user is signed in. */
+    role: UserRole | "";
+    isAuth: boolean;
+    loading: boolean;
+    error: string | null;
+}
+
+interface ThunkConfig {
+    rejectValue: string;
+}
+
 // Auth async thunks
-export const loginUser = createAsyncThunk("user/login", async (credentials, thunkAPI) => {
+export const loginUser = createAsyncThunk<LoginSession, LoginCredentials, ThunkConfig>("user/login", async (credentials, thunkAPI) => {
     try {
         const { data } = await login(credentials);
         return data.data;
-    } catch (error) {
-        return thunkAPI.rejectWithValue(error.response?.data?.message || "Login failed");
+    } catch (error: unknown) {
+        return thunkAPI.rejectWithValue(getApiErrorMessage(error, "Login failed"));
     }
 });
 
-export const registerUser = createAsyncThunk("user/register", async (userData, thunkAPI) => {
+export const registerUser = createAsyncThunk<User, RegisterPayload, ThunkConfig>("user/register", async (userData, thunkAPI) => {
     try {
         const { data } = await register(userData);
         return data.data;
-    } catch (error) {
-        return thunkAPI.rejectWithValue(error.response?.data?.message || "Registration failed");
+    } catch (error: unknown) {
+        return thunkAPI.rejectWithValue(getApiErrorMessage(error, "Registration failed"));
     }
 });
 
-export const logoutUser = createAsyncThunk("user/logout", async (_, thunkAPI) => {
+export const logoutUser = createAsyncThunk<true, void, ThunkConfig>("user/logout", async (_, thunkAPI) => {
     try {
         await logout();
         return true;
-    } catch (error) {
-        return thunkAPI.rejectWithValue(error.response?.data?.message || "Logout failed");
+    } catch (error: unknown) {
+        return thunkAPI.rejectWithValue(getApiErrorMessage(error, "Logout failed"));
     }
 });
 
-export const fetchUserData = createAsyncThunk("user/fetchUserData", async (_, thunkAPI) => {
+export const fetchUserData = createAsyncThunk<CurrentSession, void, ThunkConfig>("user/fetchUserData", async (_, thunkAPI) => {
     try {
         const { data } = await getUserData();
         return data.data;
-    } catch (error) {
-        return thunkAPI.rejectWithValue(error.response?.data?.message || "Failed to fetch user data");
+    } catch (error: unknown) {
+        return thunkAPI.rejectWithValue(getApiErrorMessage(error, "Failed to fetch user data"));
     }
 });
 
-const initialState = {
+const initialState: UserState = {
     _id: "",
     name: "",
     email : "",
@@ -54,7 +70,7 @@ const userSlice = createSlice({
     name: "user",
     initialState,
     reducers: {
-        setUser: (state, action) => {
+        setUser: (state, action: PayloadAction<SessionUser>) => {
             const { _id, name, phone, email, role  } = action.payload;
             state._id = _id;
             state.name = name;
