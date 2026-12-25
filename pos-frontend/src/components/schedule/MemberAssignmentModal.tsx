@@ -22,7 +22,9 @@ import { MemberCard } from "./MemberCard";
 import { hasSameMembers, memberAssignmentSchema, toFormValues, toNewSchedule } from "./memberAssignmentSchema";
 import type { MemberAssignmentFormValues } from "./memberAssignmentSchema";
 
-const EXISTING_SHIFT_MESSAGE = "This shift already existed. Close it and open it again.";
+/** The shift already existed, or a chosen member was deactivated meanwhile. */
+const OTHER_MEMBERS_MESSAGE =
+  "The shift was saved with different members than you chose. Close it and open it again to check.";
 
 type Conflicts = Partial<Record<string, ShiftConflict>>;
 
@@ -154,8 +156,8 @@ const MemberAssignmentModal = ({
         const created = (await createSchedule({ ...newSchedule, storeId: targetStore?._id }).unwrap()) as PlannedShift;
         // For a shift that exists by now, the backend returns the stored one and ignores the members.
         if (!hasSameMembers(toFormValues(created).memberIds, values.memberIds)) {
-          sheet.showError(EXISTING_SHIFT_MESSAGE);
-          notify.error(EXISTING_SHIFT_MESSAGE);
+          sheet.showError(OTHER_MEMBERS_MESSAGE);
+          notify.error(OTHER_MEMBERS_MESSAGE);
           return;
         }
       }

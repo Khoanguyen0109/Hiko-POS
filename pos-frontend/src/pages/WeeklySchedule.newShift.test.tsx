@@ -10,13 +10,16 @@ import WeeklySchedule from "./WeeklySchedule";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
 
-const EXISTS = "This shift already existed. Close it and open it again.";
+const OTHER_MEMBERS =
+  "The shift was saved with different members than you chose. Close it and open it again to check.";
 const SUCCESS = "Member assignments updated";
 const template = { _id: "t1", name: "Evening", startTime: "17:00", endTime: "22:00", store: "s1", isActive: true };
 const people = ["Lan", "Minh", "Vy"].map((name) => ({ _id: name, name, isActive: true, assignedStores: [] }));
 
 /** The members of the stored shift, or null without one. Like the backend, a second creation changes nothing. */
 let stored: string[] | null = null;
+/** Members that the backend leaves out of a new shift, because they are not active any more. */
+let deactivated: string[] = [];
 let saved: ApiRequest[] = [];
 /** What happens to the answer of the first save, which is applied at once. */
 let answerFirst: () => Promise<void>;
@@ -49,11 +52,12 @@ beforeEach(async () => {
   vi.mocked(enqueueSnackbar).mockReset();
   vi.useFakeTimers({ now: new Date("2026-12-23T01:00:00.000Z"), toFake: ["Date"] });
   stored = null;
+  deactivated = [];
   saved = [];
   answerRequests(async ({ method, url, body, ...request }) => {
     if (url === "/api/schedule" && method === "post") {
       saved.push({ method, url, body, ...request });
-      stored ??= (body as { memberIds: string[] }).memberIds;
+      stored ??= (body as { memberIds: string[] }).memberIds.filter((id) => !deactivated.includes(id));
       if (saved.length === 1) await answerFirst();
       return getShift();
     }
@@ -76,8 +80,8 @@ afterEach(() => {
 
 /** The form says that nothing was saved, and the next opening shows and changes the stored shift. */
 const expectRefusal = async (): Promise<void> => {
-  await waitFor(() => expect(dialog().getByRole("alert").textContent).toBe(EXISTS));
-  expect(messages()).toContain(EXISTS);
+  await waitFor(() => expect(dialog().getByRole("alert").textContent).toBe(OTHER_MEMBERS));
+  expect(messages()).toContain(OTHER_MEMBERS);
   expect(stored).toEqual(["Lan"]);
   expect(saved.map(({ method }) => method)).toEqual(["post", "post"]);
 
@@ -129,4 +133,16 @@ test("saving the same members again after a timeout succeeds", async () => {
   await submit();
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(messages()).toContain(SUCCESS);
+});
+
+test("a new shift without a member who was deactivated meanwhile says that the members differ", async () => {
+  answerFirst = () => Promise.resolve();
+  deactivated = ["Minh"];
+  await openCell();
+  await toggle("Lan");
+  await toggle("Minh");
+  await submit();
+  await waitFor(() => expect(dialog().getByRole("alert").textContent).toBe(OTHER_MEMBERS));
+  expect(stored).toEqual(["Lan"]);
+  expect(messages()).not.toContain(SUCCESS);
 });
