@@ -52,7 +52,9 @@ export const optionalDate = (): z.ZodType<string, string> => pickedValue("Enter 
 export const requiredDate = (message: string): z.ZodType<string, string> =>
   pickedValue("Enter a valid date", message);
 
-/** The time in a `TimeField`. */
+/** The time in a `TimeField`, or "" when it is empty. */
+export const optionalTime = (): z.ZodType<string, string> => pickedValue("Enter a valid time");
+
 export const requiredTime = (message: string): z.ZodType<string, string> =>
   pickedValue("Enter a valid time", message);
 

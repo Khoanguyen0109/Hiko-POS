@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { z } from "zod";
-import { INVALID_INPUT, checkField, hasMoreThanTwoDecimals, omitEmpty, optionalDate, optionalNumber, requiredDate, requiredNumber, requiredText, requiredTime } from "./formValues";
+import { INVALID_INPUT, checkField, hasMoreThanTwoDecimals, omitEmpty, optionalDate, optionalNumber, optionalTime, requiredDate, requiredNumber, requiredText, requiredTime } from "./formValues";
 
 const messages = (schema: z.ZodType, value: unknown): string[] =>
   schema.safeParse(value).error?.issues.map((issue) => issue.message) ?? [];
@@ -33,6 +33,8 @@ test("dates and times tell empty and incomplete apart", () => {
   expect(messages(optionalDate(), INVALID_INPUT)).toEqual(["Enter a valid date"]);
   expect(messages(requiredDate("Enter a date"), "")).toEqual(["Enter a date"]);
   expect(messages(requiredDate("Enter a date"), INVALID_INPUT)).toEqual(["Enter a valid date"]);
+  expect(optionalTime().parse("")).toBe("");
+  expect(messages(optionalTime(), INVALID_INPUT)).toEqual(["Enter a valid time"]);
   expect(messages(requiredTime("Enter a time"), "")).toEqual(["Enter a time"]);
   expect(messages(requiredTime("Enter a time"), INVALID_INPUT)).toEqual(["Enter a valid time"]);
 });
