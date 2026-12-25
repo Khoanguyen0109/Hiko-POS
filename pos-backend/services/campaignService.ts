@@ -13,6 +13,7 @@ import type {
   PublicCampaignDTO,
   WheelSlot,
 } from "../types/campaign.js";
+import { parseCampaignDate } from "../utils/campaignDates.js";
 import {
   generateQrToken,
   generateVoucherCode,
@@ -104,15 +105,6 @@ function freeDishToString(freeDish: unknown): string | undefined {
   return String(freeDish);
 }
 
-function parseOptionalDate(value: Date | string | null | undefined): Date | undefined {
-  if (value == null || value === "") return undefined;
-  const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    throw createHttpError(400, "Invalid date value");
-  }
-  return date;
-}
-
 function normalizeSlug(slug: string): string {
   return slug.trim().toLowerCase();
 }
@@ -172,8 +164,8 @@ export class CampaignService {
     this.validateWheelSlots(data.wheelSlots);
     await this.validateFreeDishes(data.wheelSlots);
 
-    const startDate = parseOptionalDate(data.startDate);
-    const endDate = parseOptionalDate(data.endDate);
+    const startDate = parseCampaignDate(data.startDate, "start");
+    const endDate = parseCampaignDate(data.endDate, "end");
     this.validateDateRange(startDate, endDate);
 
     const existing = await Campaign.findOne({ slug });
@@ -257,11 +249,11 @@ export class CampaignService {
 
     const startDate =
       data.startDate !== undefined
-        ? parseOptionalDate(data.startDate)
+        ? parseCampaignDate(data.startDate, "start")
         : existing.startDate ?? undefined;
     const endDate =
       data.endDate !== undefined
-        ? parseOptionalDate(data.endDate)
+        ? parseCampaignDate(data.endDate, "end")
         : existing.endDate ?? undefined;
 
     if (data.startDate !== undefined) {
