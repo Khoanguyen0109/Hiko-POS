@@ -4,9 +4,10 @@ import { useSelector } from "react-redux";
 import { ROUTES } from "../../constants";
 import { useSecretTap } from "../../hooks/useSecretTap";
 import { useV2Ui } from "../../hooks/useV2Ui";
+import { getVietnamHour } from "@/shared/lib/date";
 
 function getGreeting() {
-  const hour = new Date().getHours();
+  const hour = getVietnamHour(new Date());
   if (hour < 12) return "Good morning";
   if (hour < 17) return "Good afternoon";
   return "Good evening";

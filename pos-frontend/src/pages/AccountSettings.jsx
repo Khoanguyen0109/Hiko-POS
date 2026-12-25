@@ -8,24 +8,26 @@ import BackButton from "../components/shared/BackButton";
 import { PasswordForm } from "../components/account/PasswordForm";
 import { ProfileForm } from "../components/account/ProfileForm";
 import { EXTRA_WORK_TYPE } from "@/constants/schedule";
-import { formatInstant, formatInstantLocal } from "@/shared/lib/date";
+import { formatInstant, formatInstantLocal, getVietnamToday } from "@/shared/lib/date";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const AccountSettings = () => {
   const notify = useNotify();
   const { data: profile, isLoading: profileLoading, error: profileError } = useGetOwnProfileQuery();
 
+  const [currentYear, currentMonth] = getVietnamToday().split("-").map(Number);
+
   // Salary calculator state
-  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
-  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+  const [selectedMonth, setSelectedMonth] = useState(currentMonth);
+  const [selectedYear, setSelectedYear] = useState(currentYear);
   const [salaryData, setSalaryData] = useState(null);
   const [salaryLoading, setSalaryLoading] = useState(false);
   const [showShiftDetails, setShowShiftDetails] = useState(false);
   const [showExtraWorkDetails, setShowExtraWorkDetails] = useState(false);
 
   // My Tickets state
-  const [ticketMonth, setTicketMonth] = useState(new Date().getMonth() + 1);
-  const [ticketYear, setTicketYear] = useState(new Date().getFullYear());
+  const [ticketMonth, setTicketMonth] = useState(currentMonth);
+  const [ticketYear, setTicketYear] = useState(currentYear);
   const [ticketData, setTicketData] = useState(null);
   const [ticketLoading, setTicketLoading] = useState(false);
   const [showTicketList, setShowTicketList] = useState(false);
@@ -143,7 +145,7 @@ const AccountSettings = () => {
                     className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-surface-raised text-content text-sm border border-line-strong rounded-lg focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all cursor-pointer hover:border-accent/50"
                   >
                     {Array.from({ length: 5 }, (_, i) => {
-                      const year = new Date().getFullYear() - 2 + i;
+                      const year = currentYear - 2 + i;
                       return (
                         <option key={year} value={year}>
                           {year}
@@ -566,7 +568,7 @@ const AccountSettings = () => {
                 onChange={(e) => setTicketYear(Number(e.target.value))}
                 className="bg-surface-input border border-line rounded-lg px-3 py-2 text-content text-sm focus:outline-none focus:border-brand"
               >
-                {Array.from({ length: 3 }, (_, i) => new Date().getFullYear() - i).map((y) => (
+                {Array.from({ length: 3 }, (_, i) => currentYear - i).map((y) => (
                   <option key={y} value={y}>{y}</option>
                 ))}
               </select>

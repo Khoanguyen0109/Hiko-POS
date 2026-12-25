@@ -23,15 +23,12 @@ import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
 import { useNotify } from "@/shared/hooks/useNotify";
-import { formatInstantLocal } from "@/shared/lib/date";
+import { formatInstantLocal, getVietnamToday } from "@/shared/lib/date";
 
 const MONTHS = [
   "January","February","March","April","May","June",
   "July","August","September","October","November","December"
 ];
-
-const currentYear = new Date().getFullYear();
-const YEARS = Array.from({ length: 3 }, (_, i) => currentYear - i);
 
 const Tickets = () => {
   const notify = useNotify();
@@ -39,9 +36,10 @@ const Tickets = () => {
   const { role, storeRole } = useAuthRole();
   const activeStore = useSelector((s) => s.store.activeStore);
 
-  const now = new Date();
-  const [month, setMonth] = useState(now.getMonth() + 1);
-  const [year, setYear]   = useState(now.getFullYear());
+  const [currentYear, currentMonth] = getVietnamToday().split("-").map(Number);
+  const years = Array.from({ length: 3 }, (_, i) => currentYear - i);
+  const [month, setMonth] = useState(currentMonth);
+  const [year, setYear]   = useState(currentYear);
   const [activeTab, setActiveTab] = useState("leaderboard"); // "leaderboard" | "tickets"
 
   const [modalOpen,    setModalOpen]    = useState(false);
@@ -140,7 +138,7 @@ const Tickets = () => {
           onChange={(e) => setYear(Number(e.target.value))}
           className="bg-surface-raised border border-line rounded-lg px-3 py-2 text-content text-sm focus:outline-none focus:border-brand"
         >
-          {YEARS.map((y) => (
+          {years.map((y) => (
             <option key={y} value={y}>{y}</option>
           ))}
         </select>

@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import type { ComponentType } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import ThermalReceiptTemplate from "@/components/print/ThermalReceiptTemplate";
+import HomeHeader from "@/components/v2/HomeHeader";
 import AccountSettings from "./AccountSettings";
 import Categories from "./Categories";
 import OrderDetail from "./OrderDetail";
@@ -123,6 +124,41 @@ describe.each(["America/Los_Angeles", "Asia/Ho_Chi_Minh", "Pacific/Kiritimati"])
     await renderPage(<OrderDetail />, { path: "/orders/:orderId", address: "/orders/o1" });
     const expected = VIETNAM_CLOCK.toLocaleString(undefined, { dateStyle: "short", timeStyle: "short", timeZone: "UTC" });
     expect(await screen.findByText((text) => text === expected.replace(/\s/g, " "))).toBeTruthy();
+  });
+
+  // Late on December 31 or early on January 1 in Vietnam, while it is another day elsewhere.
+  describe.each([
+    ["2026-12-31T12:00:00.000Z", "December", "2026"],
+    ["2026-12-31T18:30:00.000Z", "January", "2027"],
+  ])("at %s", (now, month, year) => {
+    const chosen = (): (string | undefined)[] =>
+      screen.getAllByRole<HTMLSelectElement>("combobox").map((select) => select.selectedOptions[0]?.text);
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(now));
+    });
+
+    test("the tickets are those of this month", async () => {
+      await renderPage(<Tickets />);
+      expect(chosen()).toEqual([month, year]);
+      expect(screen.getAllByRole("option", { name: /^20/ }).map(({ textContent }) => Number(textContent))).toEqual(
+        [0, 1, 2].map((ago) => Number(year) - ago)
+      );
+    });
+
+    test("the salary and the own tickets are those of this month", async () => {
+      await renderPage(<AccountSettings />);
+      await screen.findByText(/1 ticket this month/);
+      expect(chosen()).toEqual([month, year, month, year]);
+    });
+  });
+
+  test("the greeting", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-26T05:30:00.000Z"));
+    await renderPage(<HomeHeader />);
+    expect(screen.getByText("Good afternoon")).toBeTruthy();
   });
 
   test("the receipt", () => {
