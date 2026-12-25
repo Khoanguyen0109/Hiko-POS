@@ -235,6 +235,7 @@ const Docs = () => {
 
   const getCreateParentTitle = () => selectedFolderTitle || "Root";
 
+  // RenameNodeModal closes itself, and shows the error when this fails.
   const handleRename = async (newTitle) => {
     if (!renameNode?._id) return;
     setRenameLoading(true);
@@ -244,13 +245,10 @@ const Docs = () => {
         data: { title: newTitle },
       }).unwrap();
       notify.success("Renamed successfully");
-      setRenameNode(null);
 
       if (renameNode._id === selectedFolderId) {
         setSelectedFolderTitle(newTitle);
       }
-    } catch (err) {
-      notify.error(err, "Failed to rename");
     } finally {
       setRenameLoading(false);
     }
@@ -709,7 +707,6 @@ const Docs = () => {
         onClose={() => setRenameNode(null)}
         onSubmit={handleRename}
         node={renameNode}
-        loading={renameLoading}
       />
     </section>
   );
