@@ -2,38 +2,39 @@ import { useDispatch, useSelector } from "react-redux";
 import { MdStore, MdStorefront } from "react-icons/md";
 import { setThirdPartyVendor } from "../../redux/slices/cartSlice";
 import { useCreateOrderMutation, PLACE_ORDER_CACHE_KEY } from "../../redux/api/endpoints";
+import { VENDOR } from "@/constants/order";
 
 const VENDOR_OPTIONS = [
   {
-    value: "None",
+    value: VENDOR.NONE,
     label: "None",
     icon: MdStore,
     activeClass: "bg-blue-600 text-white border-blue-400 shadow-lg",
     hoverClass: "hover:border-blue-500",
   },
   {
-    value: "Grab",
+    value: VENDOR.GRAB,
     label: "Grab",
     icon: MdStore,
     activeClass: "bg-blue-600 text-white border-blue-400 shadow-lg",
     hoverClass: "hover:border-blue-500",
   },
   {
-    value: "Shopee",
+    value: VENDOR.SHOPEE,
     label: "Shopee",
     icon: MdStorefront,
     activeClass: "bg-orange-600 text-white border-orange-400 shadow-lg",
     hoverClass: "hover:border-orange-500",
   },
   {
-    value: "BeFood",
+    value: VENDOR.BE_FOOD,
     label: "BeFood",
     icon: MdStore,
     activeClass: "bg-purple-600 text-white border-purple-400 shadow-lg",
     hoverClass: "hover:border-purple-500",
   },
   {
-    value: "XanhSM",
+    value: VENDOR.XANH_SM,
     label: "XanhSM",
     icon: MdStore,
     activeClass: "bg-teal-600 text-white border-teal-400 shadow-lg",

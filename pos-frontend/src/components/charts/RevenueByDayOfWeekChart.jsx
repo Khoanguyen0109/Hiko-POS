@@ -14,6 +14,7 @@ import { Bar } from 'react-chartjs-2';
 import PropTypes from 'prop-types';
 import { formatVND } from '../../utils';
 import { MdTrendingUp, MdTrendingDown, MdRemove } from 'react-icons/md';
+import { ORDER_STATUS } from '@/constants/order';
 
 ChartJS.register(
   CategoryScale,
@@ -53,7 +54,7 @@ const RevenueByDayOfWeekChart = ({ orders, dateRange }) => {
     }
 
     // Filter completed orders
-    const completedOrders = orders.filter(order => order.orderStatus === 'completed');
+    const completedOrders = orders.filter(order => order.orderStatus === ORDER_STATUS.COMPLETED);
     
     // Initialize revenue by day of week (0 = Monday, 6 = Sunday)
     const revenueByDayIndex = [0, 0, 0, 0, 0, 0, 0];

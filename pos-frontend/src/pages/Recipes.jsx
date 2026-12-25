@@ -26,6 +26,7 @@ import { unwrapList } from "../redux/api/queryResult";
 import { enqueueSnackbar } from "notistack";
 import { formatVND } from "../utils";
 import { getRecipeTotalCost } from "../utils/recipeCost";
+import { DISH_SIZE } from "@/constants/order";
 
 const thClass = "px-4 py-3 text-left text-xs font-medium text-[#ababab] uppercase tracking-wider";
 const tdClass = "px-4 py-3 text-sm text-[#f5f5f5] whitespace-nowrap";
@@ -248,7 +249,7 @@ const Recipes = () => {
   const mediumTotalCost = useMemo(
     () =>
       activeTab === "dishes"
-        ? getSizeTotalCostSummary(filteredDishRecipes, "Medium")
+        ? getSizeTotalCostSummary(filteredDishRecipes, DISH_SIZE.MEDIUM)
         : { total: null, recipeCount: 0 },
     [activeTab, filteredDishRecipes]
   );
@@ -256,7 +257,7 @@ const Recipes = () => {
   const largeTotalCost = useMemo(
     () =>
       activeTab === "dishes"
-        ? getSizeTotalCostSummary(filteredDishRecipes, "Large")
+        ? getSizeTotalCostSummary(filteredDishRecipes, DISH_SIZE.LARGE)
         : { total: null, recipeCount: 0 },
     [activeTab, filteredDishRecipes]
   );

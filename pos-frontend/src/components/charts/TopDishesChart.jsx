@@ -11,6 +11,7 @@ import {
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 import PropTypes from 'prop-types';
+import { ORDER_STATUS } from '@/constants/order';
 
 ChartJS.register(
   CategoryScale,
@@ -38,7 +39,7 @@ const TopDishesChart = ({ orders, limit }) => {
 
     // Calculate dish sales
     const dishSales = {};
-    const completedOrders = orders.filter(order => order.orderStatus === 'completed');
+    const completedOrders = orders.filter(order => order.orderStatus === ORDER_STATUS.COMPLETED);
     
     completedOrders.forEach(order => {
       if (order.items && Array.isArray(order.items)) {

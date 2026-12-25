@@ -5,6 +5,7 @@ import { ROUTES } from "../../constants";
 import { useGetOrdersQuery } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
 import { getTodayDate } from "../../utils";
+import { ORDER_STATUS } from "@/constants/order";
 
 const RecentOrders = () => {
   const today = getTodayDate();
@@ -15,7 +16,7 @@ const RecentOrders = () => {
   const items = unwrapList(ordersResult);
 
   const ordersInProgress = useMemo(() => {
-    return items?.filter(order => order.orderStatus === 'progress') || [];
+    return items?.filter(order => order.orderStatus === ORDER_STATUS.PROGRESS) || [];
   }, [items]);
 
   return (

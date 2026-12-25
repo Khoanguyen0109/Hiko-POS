@@ -26,6 +26,7 @@ import { calculateFreeToppingDiscount, isItemEligibleForPromotion, itemPromotion
 import { logger } from "../../utils/logger";
 import { useV2Ui } from "../../hooks/useV2Ui";
 import PropTypes from "prop-types";
+import { ORDER_STATUS } from "@/constants/order";
 
 const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange }, ref) => {
   const dispatch = useDispatch();
@@ -122,7 +123,7 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
     handlePlaceOrder,
     handlePrintReceipt,
     handlePayWithMethod: (method) =>
-      handlePlaceOrder({ paymentMethod: method, orderStatus: "completed" }),
+      handlePlaceOrder({ paymentMethod: method, orderStatus: ORDER_STATUS.COMPLETED }),
     handleShowQr: openBankingQr,
     loading,
     cartEmpty: !cartData.items?.length,
@@ -151,7 +152,7 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
   };
 
   const handlePlaceOrder = async (options = {}) => {
-    const { paymentMethod, orderStatus = "progress" } = options;
+    const { paymentMethod, orderStatus = ORDER_STATUS.PROGRESS } = options;
     // Enhanced order data with Happy Hour support
     const enhancedItems = cartData.items.map((item) => ({
       ...item,
@@ -394,7 +395,7 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
           <OrderTypePicker />
           <PaymentButtons
             onPay={(method) =>
-              handlePlaceOrder({ paymentMethod: method, orderStatus: "completed" })
+              handlePlaceOrder({ paymentMethod: method, orderStatus: ORDER_STATUS.COMPLETED })
             }
             onNotPay={() => handlePlaceOrder()}
             onShowQr={openBankingQr}

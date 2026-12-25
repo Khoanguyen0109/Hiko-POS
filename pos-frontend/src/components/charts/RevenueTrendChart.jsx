@@ -14,6 +14,7 @@ import {
 import { Line } from 'react-chartjs-2';
 import PropTypes from 'prop-types';
 import { formatVND } from '../../utils';
+import { ORDER_STATUS } from '@/constants/order';
 
 ChartJS.register(
   CategoryScale,
@@ -54,7 +55,7 @@ const RevenueTrendChart = ({ orders, dateRange }) => {
 
     // Group orders by date and calculate daily revenue
     const revenueByDate = {};
-    const completedOrders = orders.filter(order => order.orderStatus === 'completed');
+    const completedOrders = orders.filter(order => order.orderStatus === ORDER_STATUS.COMPLETED);
     
     completedOrders.forEach(order => {
       // Try different date fields that might exist in the order object

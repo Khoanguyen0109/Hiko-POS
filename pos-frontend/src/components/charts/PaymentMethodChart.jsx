@@ -8,6 +8,7 @@ import {
 } from 'chart.js';
 import { Doughnut } from 'react-chartjs-2';
 import PropTypes from 'prop-types';
+import { ORDER_STATUS, PAYMENT_METHOD } from '@/constants/order';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -27,7 +28,7 @@ const PaymentMethodChart = ({ orders }) => {
 
     // Calculate payment method distribution
     const paymentMethods = {};
-    const completedOrders = orders.filter(order => order.orderStatus === 'completed');
+    const completedOrders = orders.filter(order => order.orderStatus === ORDER_STATUS.COMPLETED);
     
     completedOrders.forEach(order => {
       const method = order.paymentMethod || 'Unknown';
@@ -42,8 +43,8 @@ const PaymentMethodChart = ({ orders }) => {
 
     // Color mapping for payment methods
     const colorMap = {
-      'Cash': BRAND_PRIMARY,
-      'Card': '#025cca',
+      [PAYMENT_METHOD.CASH]: BRAND_PRIMARY,
+      [PAYMENT_METHOD.CARD]: '#025cca',
       'Digital': '#02ca3a',
       'Credit Card': '#be3e3f',
       'Debit Card': '#5b45b0',

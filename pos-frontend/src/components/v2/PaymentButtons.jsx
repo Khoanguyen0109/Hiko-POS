@@ -1,5 +1,6 @@
 import PropTypes from "prop-types";
 import { MdPayments, MdAccountBalance, MdMoneyOff, MdQrCode2 } from "react-icons/md";
+import { PAYMENT_METHOD } from "@/constants/order";
 
 const PaymentButtons = ({ onPay, onNotPay, onShowQr, disabled, loading }) => {
   return (
@@ -16,7 +17,7 @@ const PaymentButtons = ({ onPay, onNotPay, onShowQr, disabled, loading }) => {
       <div className="grid grid-cols-3 gap-2">
         <button
           type="button"
-          onClick={() => onPay("Cash")}
+          onClick={() => onPay(PAYMENT_METHOD.CASH)}
           disabled={disabled || loading}
           className="flex min-h-[32px] items-center justify-center gap-1.5 rounded-md bg-brand px-2 text-xs font-semibold text-[#f5f5f5] transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50 active:scale-[0.98]"
         >
@@ -25,7 +26,7 @@ const PaymentButtons = ({ onPay, onNotPay, onShowQr, disabled, loading }) => {
         </button>
         <button
           type="button"
-          onClick={() => onPay("Banking")}
+          onClick={() => onPay(PAYMENT_METHOD.BANKING)}
           disabled={disabled || loading}
           className="flex min-h-[32px] items-center justify-center gap-1.5 rounded-md bg-[#025cca] px-2 text-xs font-semibold text-[#f5f5f5] transition-colors hover:bg-[#0248a3] disabled:cursor-not-allowed disabled:opacity-50 active:scale-[0.98]"
         >

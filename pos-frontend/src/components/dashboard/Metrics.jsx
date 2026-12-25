@@ -21,6 +21,8 @@ import {
   VendorTrendChart,
   VendorPerformanceChart
 } from "../charts";
+import { ORDER_STATUS, ORDER_STATUS_LABEL, PAYMENT_METHOD, VENDOR } from "@/constants/order";
+import { toOptions } from "@/shared/lib/options";
 
 const CATEGORY_CARD_COLORS = [
   BRAND_PRIMARY,
@@ -111,7 +113,7 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
 
   // Calculate metrics data
   const metricsData = useMemo(() => {
-    const completedOrders = orders?.filter(order => order.orderStatus === "completed") || [];
+    const completedOrders = orders?.filter(order => order.orderStatus === ORDER_STATUS.COMPLETED) || [];
     const totalRevenue = completedOrders.reduce((sum, order) => sum + (order.bills?.totalWithTax || 0), 0);
     
     // Calculate average daily revenue
@@ -139,16 +141,16 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
 
     // Calculate revenue by payment method
     const cashRevenue = completedOrders
-      .filter(order => order.paymentMethod === "Cash")
+      .filter(order => order.paymentMethod === PAYMENT_METHOD.CASH)
       .reduce((sum, order) => sum + (order.bills?.totalWithTax || 0), 0);
     
     const bankingRevenue = completedOrders
-      .filter(order => order.paymentMethod === "Banking")
+      .filter(order => order.paymentMethod === PAYMENT_METHOD.BANKING)
       .reduce((sum, order) => sum + (order.bills?.totalWithTax || 0), 0);
 
     // Calculate revenue by third-party vendors
     const thirdPartyVendorRevenue = completedOrders
-      .filter(order => order.thirdPartyVendor && order.thirdPartyVendor !== "None")
+      .filter(order => order.thirdPartyVendor && order.thirdPartyVendor !== VENDOR.NONE)
       .reduce((sum, order) => sum + (order.bills?.totalWithTax || 0), 0);
 
     // Calculate percentages
@@ -272,7 +274,7 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
   }, [dishes, categories, spendingData]);
 
   const dishesSoldByCategory = useMemo(() => {
-    const completedOrders = orders?.filter((order) => order.orderStatus === "completed") || [];
+    const completedOrders = orders?.filter((order) => order.orderStatus === ORDER_STATUS.COMPLETED) || [];
     const categoryTotals = {};
 
     const resolveCategoryName = (item) => {
@@ -628,11 +630,9 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
                   className="w-full bg-[#1a1a1a] text-[#f5f5f5] px-3 py-2 rounded-lg border border-[#343434] focus:outline-none focus:border-brand transition-colors text-xs sm:text-sm"
                 >
                   <option value="all">All Statuses</option>
-                  <option value="completed">Completed</option>
-                  <option value="pending">Pending</option>
-                  <option value="progress">In Progress</option>
-                  <option value="ready">Ready</option>
-                  <option value="cancelled">Cancelled</option>
+                  {toOptions(ORDER_STATUS_LABEL).map(({ value, label }) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
                 </select>
               </div>
 
@@ -904,7 +904,13 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
                 };
               } else {
                 // Show order status distribution for selected dish
-                const statusCounts = { completed: 0, pending: 0, progress: 0, ready: 0, cancelled: 0 };
+                const statusCounts = {
+                  [ORDER_STATUS.COMPLETED]: 0,
+                  [ORDER_STATUS.PENDING]: 0,
+                  [ORDER_STATUS.PROGRESS]: 0,
+                  [ORDER_STATUS.READY]: 0,
+                  [ORDER_STATUS.CANCELLED]: 0,
+                };
                 filteredChartOrders?.forEach(order => {
                   const hasDish = order.items?.some(item => {
                     const dishId = typeof item.dishId === 'object' ? item.dishId._id : item.dishId;

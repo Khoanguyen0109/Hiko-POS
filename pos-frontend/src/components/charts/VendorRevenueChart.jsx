@@ -9,6 +9,7 @@ import {
 import { Doughnut } from 'react-chartjs-2';
 import PropTypes from 'prop-types';
 import { formatVND } from '../../utils';
+import { ORDER_STATUS, VENDOR, VENDOR_LABEL } from '@/constants/order';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -28,10 +29,10 @@ const VendorRevenueChart = ({ orders }) => {
 
     // Calculate revenue by third party vendor
     const vendorRevenue = {};
-    const completedOrders = orders.filter(order => order.orderStatus === 'completed');
+    const completedOrders = orders.filter(order => order.orderStatus === ORDER_STATUS.COMPLETED);
     
     completedOrders.forEach(order => {
-      const vendor = order.thirdPartyVendor || 'None';
+      const vendor = order.thirdPartyVendor || VENDOR.NONE;
       const revenue = order.bills?.totalWithTax || 0;
       
       if (!vendorRevenue[vendor]) {
@@ -45,16 +46,16 @@ const VendorRevenueChart = ({ orders }) => {
 
     // Color mapping for vendors
     const colorMap = {
-      'None': '#10B981', // Green for direct orders
-      'Shopee': '#F97316', // Orange for Shopee
-      'Grab': '#3B82F6', // Blue for Grab
+      [VENDOR.NONE]: '#10B981', // Green for direct orders
+      [VENDOR.SHOPEE]: '#F97316', // Orange for Shopee
+      [VENDOR.GRAB]: '#3B82F6', // Blue for Grab
     };
 
     const backgroundColors = vendors.map(vendor => colorMap[vendor] || '#6B7280');
     const borderColors = backgroundColors.map(color => color);
 
     return {
-      labels: vendors.map(vendor => vendor === 'None' ? 'Direct Orders' : vendor),
+      labels: vendors.map(vendor => VENDOR_LABEL[vendor] || vendor),
       datasets: [
         {
           data: revenues,

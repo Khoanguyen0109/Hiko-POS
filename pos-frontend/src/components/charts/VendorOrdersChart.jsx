@@ -11,6 +11,7 @@ import {
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 import PropTypes from 'prop-types';
+import { ORDER_STATUS, VENDOR } from '@/constants/order';
 
 ChartJS.register(
   CategoryScale,
@@ -39,16 +40,16 @@ const VendorOrdersChart = ({ orders }) => {
     const vendorStats = {};
     
     orders.forEach(order => {
-      const vendor = order.thirdPartyVendor || 'None';
+      const vendor = order.thirdPartyVendor || VENDOR.NONE;
       const status = order.orderStatus;
       
       if (!vendorStats[vendor]) {
         vendorStats[vendor] = {
-          completed: 0,
-          pending: 0,
-          progress: 0,
-          ready: 0,
-          cancelled: 0,
+          [ORDER_STATUS.COMPLETED]: 0,
+          [ORDER_STATUS.PENDING]: 0,
+          [ORDER_STATUS.PROGRESS]: 0,
+          [ORDER_STATUS.READY]: 0,
+          [ORDER_STATUS.CANCELLED]: 0,
           total: 0
         };
       }
@@ -57,11 +58,11 @@ const VendorOrdersChart = ({ orders }) => {
       vendorStats[vendor].total += 1;
     });
 
-    const vendors = Object.keys(vendorStats).map(vendor => vendor === 'None' ? 'Direct' : vendor);
-    const completedData = Object.values(vendorStats).map(stats => stats.completed);
-    const pendingData = Object.values(vendorStats).map(stats => stats.pending);
-    const progressData = Object.values(vendorStats).map(stats => stats.progress);
-    const cancelledData = Object.values(vendorStats).map(stats => stats.cancelled);
+    const vendors = Object.keys(vendorStats).map(vendor => vendor === VENDOR.NONE ? 'Direct' : vendor);
+    const completedData = Object.values(vendorStats).map(stats => stats[ORDER_STATUS.COMPLETED]);
+    const pendingData = Object.values(vendorStats).map(stats => stats[ORDER_STATUS.PENDING]);
+    const progressData = Object.values(vendorStats).map(stats => stats[ORDER_STATUS.PROGRESS]);
+    const cancelledData = Object.values(vendorStats).map(stats => stats[ORDER_STATUS.CANCELLED]);
 
     return {
       labels: vendors,

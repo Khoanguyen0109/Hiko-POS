@@ -1,34 +1,36 @@
+import { ORDER_STATUS, PAYMENT_METHOD, VENDOR } from "@/constants/order";
+
 const DEFAULT_PILL = "bg-gray-900/30 text-gray-400 border border-gray-700";
 
 export const STATUS_COLORS = {
-  completed: {
+  [ORDER_STATUS.COMPLETED]: {
     stripe: "bg-green-500",
     pill: "bg-green-900/30 text-green-400 border border-green-800",
   },
-  progress: {
+  [ORDER_STATUS.PROGRESS]: {
     stripe: "bg-blue-500",
     pill: "bg-blue-900/30 text-blue-400 border border-blue-800",
   },
-  pending: {
+  [ORDER_STATUS.PENDING]: {
     stripe: "bg-amber-500",
     pill: "bg-amber-900/30 text-amber-400 border border-amber-800",
   },
-  cancelled: {
+  [ORDER_STATUS.CANCELLED]: {
     stripe: "bg-red-500",
     pill: "bg-red-900/30 text-red-400 border border-red-800",
   },
 };
 
 export const PAYMENT_COLORS = {
-  Cash: {
+  [PAYMENT_METHOD.CASH]: {
     pill: "bg-green-900/30 text-green-400 border border-green-800",
     label: "Cash",
   },
-  Banking: {
+  [PAYMENT_METHOD.BANKING]: {
     pill: "bg-purple-900/30 text-purple-400 border border-purple-800",
     label: "Banking",
   },
-  Card: {
+  [PAYMENT_METHOD.CARD]: {
     pill: "bg-blue-900/30 text-blue-400 border border-blue-800",
     label: "Card",
   },
@@ -39,23 +41,23 @@ export const PAYMENT_COLORS = {
 };
 
 export const VENDOR_COLORS = {
-  Grab: {
+  [VENDOR.GRAB]: {
     pill: "bg-green-900/30 text-green-400 border border-green-800",
     label: "Grab",
   },
-  Shopee: {
+  [VENDOR.SHOPEE]: {
     pill: "bg-orange-900/30 text-orange-400 border border-orange-800",
     label: "Shopee",
   },
-  BeFood: {
+  [VENDOR.BE_FOOD]: {
     pill: "bg-purple-900/30 text-purple-400 border border-purple-800",
     label: "BeFood",
   },
-  XanhSM: {
+  [VENDOR.XANH_SM]: {
     pill: "bg-teal-900/30 text-teal-400 border border-teal-800",
     label: "XanhSM",
   },
-  None: {
+  [VENDOR.NONE]: {
     pill: "bg-slate-900/30 text-slate-300 border border-slate-700",
     label: "Walk-in",
   },
@@ -109,10 +111,10 @@ export function getPaymentTheme(paymentMethod) {
 }
 
 export function getVendorTheme(vendor) {
-  if (!vendor || vendor === "None") {
-    return VENDOR_COLORS.None;
+  if (!vendor || vendor === VENDOR.NONE) {
+    return VENDOR_COLORS[VENDOR.NONE];
   }
-  return VENDOR_COLORS[vendor] || VENDOR_COLORS.None;
+  return VENDOR_COLORS[vendor] || VENDOR_COLORS[VENDOR.NONE];
 }
 
 export function inferItemCategory(item) {

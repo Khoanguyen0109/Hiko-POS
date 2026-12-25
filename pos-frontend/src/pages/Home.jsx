@@ -13,13 +13,14 @@ import { unwrapList } from "../redux/api/queryResult";
 import { getTodayDate, formatVND } from "../utils";
 import { getDateRangeByPeriodVietnam } from "../utils/dateUtils";
 import { getOrderRewardDiscount } from "../utils/orderBills";
+import { ORDER_STATUS, PAYMENT_METHOD, VENDOR } from "@/constants/order";
 
 const EMPTY_VENDOR_BREAKDOWN = {
-  None: { earnings: 0, orders: 0 },
-  Shopee: { earnings: 0, orders: 0 },
-  Grab: { earnings: 0, orders: 0 },
-  BeFood: { earnings: 0, orders: 0 },
-  XanhSM: { earnings: 0, orders: 0 },
+  [VENDOR.NONE]: { earnings: 0, orders: 0 },
+  [VENDOR.SHOPEE]: { earnings: 0, orders: 0 },
+  [VENDOR.GRAB]: { earnings: 0, orders: 0 },
+  [VENDOR.BE_FOOD]: { earnings: 0, orders: 0 },
+  [VENDOR.XANH_SM]: { earnings: 0, orders: 0 },
 };
 
 const EMPTY_ORDER_STATS = {
@@ -44,10 +45,10 @@ const computeOrderStats = (orders) => {
   }
 
   const completedOrders = orders.filter(
-    (order) => order.orderStatus === "completed"
+    (order) => order.orderStatus === ORDER_STATUS.COMPLETED
   );
   const inProgressOrders = orders.filter(
-    (order) => order.orderStatus === "progress"
+    (order) => order.orderStatus === ORDER_STATUS.PROGRESS
   );
 
   const totalInProgressValue = inProgressOrders.reduce(
@@ -59,18 +60,18 @@ const computeOrderStats = (orders) => {
     0
   );
   const totalCash = completedOrders
-    .filter((order) => order.paymentMethod === "Cash")
+    .filter((order) => order.paymentMethod === PAYMENT_METHOD.CASH)
     .reduce((sum, order) => sum + (order.bills?.totalWithTax || 0), 0);
   const totalBanking = completedOrders
     .filter(
       (order) =>
-        order.paymentMethod === "Banking" &&
-        (order.thirdPartyVendor === "None" || !order.thirdPartyVendor)
+        order.paymentMethod === PAYMENT_METHOD.BANKING &&
+        (order.thirdPartyVendor === VENDOR.NONE || !order.thirdPartyVendor)
     )
     .reduce((sum, order) => sum + (order.bills?.totalWithTax || 0), 0);
 
   const totalDishesOrdered = orders.reduce((sum, order) => {
-    if (order.orderStatus === "cancelled") return sum;
+    if (order.orderStatus === ORDER_STATUS.CANCELLED) return sum;
     if (order.items && Array.isArray(order.items)) {
       return (
         sum +
@@ -81,15 +82,15 @@ const computeOrderStats = (orders) => {
   }, 0);
 
   const vendorBreakdown = {
-    None: { earnings: 0, orders: 0 },
-    Shopee: { earnings: 0, orders: 0 },
-    Grab: { earnings: 0, orders: 0 },
-    BeFood: { earnings: 0, orders: 0 },
-    XanhSM: { earnings: 0, orders: 0 },
+    [VENDOR.NONE]: { earnings: 0, orders: 0 },
+    [VENDOR.SHOPEE]: { earnings: 0, orders: 0 },
+    [VENDOR.GRAB]: { earnings: 0, orders: 0 },
+    [VENDOR.BE_FOOD]: { earnings: 0, orders: 0 },
+    [VENDOR.XANH_SM]: { earnings: 0, orders: 0 },
   };
 
   completedOrders.forEach((order) => {
-    const vendor = order.thirdPartyVendor || "None";
+    const vendor = order.thirdPartyVendor || VENDOR.NONE;
     const earnings = order.bills?.totalWithTax || 0;
     if (vendorBreakdown[vendor]) {
       vendorBreakdown[vendor].earnings += earnings;
@@ -97,7 +98,7 @@ const computeOrderStats = (orders) => {
     }
   });
 
-  const activeOrders = orders.filter((order) => order.orderStatus !== "cancelled");
+  const activeOrders = orders.filter((order) => order.orderStatus !== ORDER_STATUS.CANCELLED);
   const totalPromotionDiscount = activeOrders.reduce(
     (sum, order) => sum + (order.bills?.promotionDiscount || 0),
     0
@@ -305,11 +306,11 @@ const Home = () => {
                     <span className="text-[#f5f5f5] font-medium text-sm">Direct</span>
                   </div>
                   <span className="text-xs text-[#ababab] bg-[#343434] px-2 py-1 rounded-full">
-                    {loading ? "..." : `${todayStats.vendorBreakdown.None.orders} orders`}
+                    {loading ? "..." : `${todayStats.vendorBreakdown[VENDOR.NONE].orders} orders`}
                   </span>
                 </div>
                 <div className="text-green-400 font-bold text-lg">
-                  {loading ? "..." : formatVND(todayStats.vendorBreakdown.None.earnings)}
+                  {loading ? "..." : formatVND(todayStats.vendorBreakdown[VENDOR.NONE].earnings)}
                 </div>
                 <div className="text-xs text-[#ababab] mt-1">
                   Restaurant orders
@@ -324,11 +325,11 @@ const Home = () => {
                     <span className="text-[#f5f5f5] font-medium text-sm">Shopee</span>
                   </div>
                   <span className="text-xs text-[#ababab] bg-[#343434] px-2 py-1 rounded-full">
-                    {loading ? "..." : `${todayStats.vendorBreakdown.Shopee.orders} orders`}
+                    {loading ? "..." : `${todayStats.vendorBreakdown[VENDOR.SHOPEE].orders} orders`}
                   </span>
                 </div>
                 <div className="text-orange-400 font-bold text-lg">
-                  {loading ? "..." : formatVND(todayStats.vendorBreakdown.Shopee.earnings)}
+                  {loading ? "..." : formatVND(todayStats.vendorBreakdown[VENDOR.SHOPEE].earnings)}
                 </div>
                 <div className="text-xs text-[#ababab] mt-1">
                   Shopee Food delivery
@@ -343,11 +344,11 @@ const Home = () => {
                     <span className="text-[#f5f5f5] font-medium text-sm">Grab</span>
                   </div>
                   <span className="text-xs text-[#ababab] bg-[#343434] px-2 py-1 rounded-full">
-                    {loading ? "..." : `${todayStats.vendorBreakdown.Grab.orders} orders`}
+                    {loading ? "..." : `${todayStats.vendorBreakdown[VENDOR.GRAB].orders} orders`}
                   </span>
                 </div>
                 <div className="text-blue-400 font-bold text-lg">
-                  {loading ? "..." : formatVND(todayStats.vendorBreakdown.Grab.earnings)}
+                  {loading ? "..." : formatVND(todayStats.vendorBreakdown[VENDOR.GRAB].earnings)}
                 </div>
                 <div className="text-xs text-[#ababab] mt-1">
                   Grab Food delivery
@@ -362,11 +363,11 @@ const Home = () => {
                     <span className="text-[#f5f5f5] font-medium text-sm">BeFood</span>
                   </div>
                   <span className="text-xs text-[#ababab] bg-[#343434] px-2 py-1 rounded-full">
-                    {loading ? "..." : `${todayStats.vendorBreakdown.BeFood.orders} orders`}
+                    {loading ? "..." : `${todayStats.vendorBreakdown[VENDOR.BE_FOOD].orders} orders`}
                   </span>
                 </div>
                 <div className="text-purple-400 font-bold text-lg">
-                  {loading ? "..." : formatVND(todayStats.vendorBreakdown.BeFood.earnings)}
+                  {loading ? "..." : formatVND(todayStats.vendorBreakdown[VENDOR.BE_FOOD].earnings)}
                 </div>
                 <div className="text-xs text-[#ababab] mt-1">
                   BeFood delivery
@@ -381,11 +382,11 @@ const Home = () => {
                     <span className="text-[#f5f5f5] font-medium text-sm">XanhSM</span>
                   </div>
                   <span className="text-xs text-[#ababab] bg-[#343434] px-2 py-1 rounded-full">
-                    {loading ? "..." : `${todayStats.vendorBreakdown.XanhSM.orders} orders`}
+                    {loading ? "..." : `${todayStats.vendorBreakdown[VENDOR.XANH_SM].orders} orders`}
                   </span>
                 </div>
                 <div className="text-teal-400 font-bold text-lg">
-                  {loading ? "..." : formatVND(todayStats.vendorBreakdown.XanhSM.earnings)}
+                  {loading ? "..." : formatVND(todayStats.vendorBreakdown[VENDOR.XANH_SM].earnings)}
                 </div>
                 <div className="text-xs text-[#ababab] mt-1">
                   XanhSM delivery
@@ -399,19 +400,19 @@ const Home = () => {
                 <span className="text-[#ababab]">Platform Distribution:</span>
                 <div className="flex flex-wrap items-center gap-2 sm:gap-4">
                   <span className="text-green-400">
-                    Direct: {loading ? "..." : `${((todayStats.vendorBreakdown.None.earnings / todayStats.totalEarnings) * 100 || 0).toFixed(1)}%`}
+                    Direct: {loading ? "..." : `${((todayStats.vendorBreakdown[VENDOR.NONE].earnings / todayStats.totalEarnings) * 100 || 0).toFixed(1)}%`}
                   </span>
                   <span className="text-orange-400">
-                    Shopee: {loading ? "..." : `${((todayStats.vendorBreakdown.Shopee.earnings / todayStats.totalEarnings) * 100 || 0).toFixed(1)}%`}
+                    Shopee: {loading ? "..." : `${((todayStats.vendorBreakdown[VENDOR.SHOPEE].earnings / todayStats.totalEarnings) * 100 || 0).toFixed(1)}%`}
                   </span>
                   <span className="text-blue-400">
-                    Grab: {loading ? "..." : `${((todayStats.vendorBreakdown.Grab.earnings / todayStats.totalEarnings) * 100 || 0).toFixed(1)}%`}
+                    Grab: {loading ? "..." : `${((todayStats.vendorBreakdown[VENDOR.GRAB].earnings / todayStats.totalEarnings) * 100 || 0).toFixed(1)}%`}
                   </span>
                   <span className="text-purple-400">
-                    BeFood: {loading ? "..." : `${((todayStats.vendorBreakdown.BeFood.earnings / todayStats.totalEarnings) * 100 || 0).toFixed(1)}%`}
+                    BeFood: {loading ? "..." : `${((todayStats.vendorBreakdown[VENDOR.BE_FOOD].earnings / todayStats.totalEarnings) * 100 || 0).toFixed(1)}%`}
                   </span>
                   <span className="text-teal-400">
-                    XanhSM: {loading ? "..." : `${((todayStats.vendorBreakdown.XanhSM.earnings / todayStats.totalEarnings) * 100 || 0).toFixed(1)}%`}
+                    XanhSM: {loading ? "..." : `${((todayStats.vendorBreakdown[VENDOR.XANH_SM].earnings / todayStats.totalEarnings) * 100 || 0).toFixed(1)}%`}
                   </span>
                 </div>
               </div>

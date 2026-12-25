@@ -11,6 +11,7 @@ import {
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 import PropTypes from 'prop-types';
+import { ORDER_STATUS } from '@/constants/order';
 
 ChartJS.register(
   CategoryScale,
@@ -40,7 +41,7 @@ const SalesHeatmapChart = ({ orders }) => {
 
     // Initialize hourly sales data
     const hourlySales = new Array(24).fill(0);
-    const completedOrders = orders.filter(order => order.orderStatus === 'completed');
+    const completedOrders = orders.filter(order => order.orderStatus === ORDER_STATUS.COMPLETED);
     
     completedOrders.forEach(order => {
       const orderDate = new Date(order.createdAt);

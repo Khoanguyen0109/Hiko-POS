@@ -11,6 +11,7 @@ import {
 } from 'chart.js';
 import { Radar } from 'react-chartjs-2';
 import PropTypes from 'prop-types';
+import { ORDER_STATUS, VENDOR, VENDOR_LABEL } from '@/constants/order';
 
 ChartJS.register(
   RadialLinearScale,
@@ -34,7 +35,7 @@ const VendorPerformanceChart = ({ orders }) => {
     const vendorMetrics = {};
     
     orders.forEach(order => {
-      const vendor = order.thirdPartyVendor || 'None';
+      const vendor = order.thirdPartyVendor || VENDOR.NONE;
       
       if (!vendorMetrics[vendor]) {
         vendorMetrics[vendor] = {
@@ -49,12 +50,12 @@ const VendorPerformanceChart = ({ orders }) => {
       
       vendorMetrics[vendor].totalOrders += 1;
       
-      if (order.orderStatus === 'completed') {
+      if (order.orderStatus === ORDER_STATUS.COMPLETED) {
         vendorMetrics[vendor].completedOrders += 1;
         vendorMetrics[vendor].totalRevenue += order.bills?.totalWithTax || 0;
       }
       
-      if (order.orderStatus === 'cancelled') {
+      if (order.orderStatus === ORDER_STATUS.CANCELLED) {
         vendorMetrics[vendor].cancelledOrders += 1;
       }
     });
@@ -88,15 +89,15 @@ const VendorPerformanceChart = ({ orders }) => {
     const datasets = vendors.map(vendor => {
       const metrics = vendorMetrics[vendor];
       const colorMap = {
-        'None': { color: 'rgba(16, 185, 129, 0.8)', bgColor: 'rgba(16, 185, 129, 0.2)' },
-        'Shopee': { color: 'rgba(249, 115, 22, 0.8)', bgColor: 'rgba(249, 115, 22, 0.2)' },
-        'Grab': { color: 'rgba(59, 130, 246, 0.8)', bgColor: 'rgba(59, 130, 246, 0.2)' },
+        [VENDOR.NONE]: { color: 'rgba(16, 185, 129, 0.8)', bgColor: 'rgba(16, 185, 129, 0.2)' },
+        [VENDOR.SHOPEE]: { color: 'rgba(249, 115, 22, 0.8)', bgColor: 'rgba(249, 115, 22, 0.2)' },
+        [VENDOR.GRAB]: { color: 'rgba(59, 130, 246, 0.8)', bgColor: 'rgba(59, 130, 246, 0.2)' },
       };
       
       const colors = colorMap[vendor] || { color: 'rgba(107, 114, 128, 0.8)', bgColor: 'rgba(107, 114, 128, 0.2)' };
       
       return {
-        label: vendor === 'None' ? 'Direct Orders' : vendor,
+        label: VENDOR_LABEL[vendor] || vendor,
         data: [
           metrics.normalizedOrders,
           metrics.normalizedRevenue,

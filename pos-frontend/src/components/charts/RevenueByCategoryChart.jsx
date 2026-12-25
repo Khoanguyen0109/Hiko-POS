@@ -9,6 +9,7 @@ import {
 import { Pie } from 'react-chartjs-2';
 import PropTypes from 'prop-types';
 import { formatVND } from '../../utils';
+import { ORDER_STATUS } from '@/constants/order';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -28,7 +29,7 @@ const RevenueByCategoryChart = ({ orders }) => {
 
     // Calculate revenue by category
     const revenueByCategory = {};
-    const completedOrders = orders.filter(order => order.orderStatus === 'completed');
+    const completedOrders = orders.filter(order => order.orderStatus === ORDER_STATUS.COMPLETED);
     
     completedOrders.forEach(order => {
       if (order.items && Array.isArray(order.items)) {

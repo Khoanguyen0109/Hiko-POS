@@ -33,6 +33,7 @@ import { unwrapPaginated } from "../../redux/api/queryResult";
 import { useV2Ui } from "../../hooks/useV2Ui";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import Tooltip from "./Tooltip";
+import { ORDER_STATUS } from "@/constants/order";
 
 function playWebOrderSound() {
   try {
@@ -67,7 +68,7 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
   const previousWebCount = useRef(null);
 
   const { data: webOrderResult, isSuccess: webOrdersLoaded } = useGetOrdersQuery(
-    { source: "web", status: "pending", paginate: true, page: 1, limit: 1 },
+    { source: "web", status: ORDER_STATUS.PENDING, paginate: true, page: 1, limit: 1 },
     { skip: !activeStore?._id, pollingInterval: 15000 }
   );
   const webOrderCount = unwrapPaginated(webOrderResult).pagination?.total || 0;

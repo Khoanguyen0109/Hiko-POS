@@ -5,8 +5,10 @@ import PropTypes from 'prop-types';
 import { FormField, FormSelect, FormTextarea } from '../ui';
 import BottomSheet from '../shared/BottomSheet';
 import { formatDateForInputVietnam } from '../../utils/dateUtils';
+import { DISH_SIZE_LABEL } from '@/constants/order';
+import { toOptions } from '@/shared/lib/options';
 
-const DISH_SIZE_OPTIONS = ['Small', 'Medium', 'Large', 'Extra Large', 'Regular'];
+const DISH_SIZE_OPTIONS = toOptions(DISH_SIZE_LABEL);
 
 const toId = (value) => {
   if (value == null) return '';
@@ -550,15 +552,15 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
                 Leave empty to apply to every size. Select the dish variants this Happy Hour covers.
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {DISH_SIZE_OPTIONS.map((size) => (
-                  <label key={size} className="flex items-center space-x-2 p-2 bg-[#262626] border border-[#343434] rounded-md hover:bg-[#2a2a2a] cursor-pointer">
+                {DISH_SIZE_OPTIONS.map(({ value, label }) => (
+                  <label key={value} className="flex items-center space-x-2 p-2 bg-[#262626] border border-[#343434] rounded-md hover:bg-[#2a2a2a] cursor-pointer">
                     <input
                       type="checkbox"
-                      checked={(formData.applicableSizes || []).includes(size)}
-                      onChange={(e) => handleArrayChange('applicableSizes', size, e.target.checked)}
+                      checked={(formData.applicableSizes || []).includes(value)}
+                      onChange={(e) => handleArrayChange('applicableSizes', value, e.target.checked)}
                       className="rounded border-[#343434] bg-[#262626] text-brand focus:ring-brand focus:ring-2"
                     />
-                    <span className="text-sm text-[#f5f5f5]">{size}</span>
+                    <span className="text-sm text-[#f5f5f5]">{label}</span>
                   </label>
                 ))}
               </div>
@@ -680,15 +682,15 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
                 Leave empty to apply to every size. Select Large, Medium, etc. to limit the offer.
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {DISH_SIZE_OPTIONS.map((size) => (
-                  <label key={size} className="flex items-center space-x-2 p-2 bg-[#262626] border border-[#343434] rounded-md hover:bg-[#2a2a2a] cursor-pointer">
+                {DISH_SIZE_OPTIONS.map(({ value, label }) => (
+                  <label key={value} className="flex items-center space-x-2 p-2 bg-[#262626] border border-[#343434] rounded-md hover:bg-[#2a2a2a] cursor-pointer">
                     <input
                       type="checkbox"
-                      checked={(formData.applicableSizes || []).includes(size)}
-                      onChange={(e) => handleArrayChange('applicableSizes', size, e.target.checked)}
+                      checked={(formData.applicableSizes || []).includes(value)}
+                      onChange={(e) => handleArrayChange('applicableSizes', value, e.target.checked)}
                       className="rounded border-[#343434] bg-[#262626] text-brand focus:ring-brand focus:ring-2"
                     />
-                    <span className="text-sm text-[#f5f5f5]">{size}</span>
+                    <span className="text-sm text-[#f5f5f5]">{label}</span>
                   </label>
                 ))}
               </div>

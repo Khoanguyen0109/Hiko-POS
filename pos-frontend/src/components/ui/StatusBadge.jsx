@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import { FaCheckDouble, FaClock, FaTimes, FaExclamationTriangle } from 'react-icons/fa';
+import { ORDER_STATUS } from '@/constants/order';
 
 /**
  * Reusable Status Badge Component
@@ -27,27 +28,27 @@ const StatusBadge = ({
   // Status configuration for different types
   const statusConfig = {
     order: {
-      ready: { 
+      [ORDER_STATUS.READY]: { 
         color: "success", 
         icon: FaCheckDouble, 
         text: "Ready to serve" 
       },
-      completed: { 
+      [ORDER_STATUS.COMPLETED]: { 
         color: "success", 
         icon: FaCheckDouble, 
         text: "Order completed" 
       },
-      progress: { 
+      [ORDER_STATUS.PROGRESS]: { 
         color: "info", 
         icon: FaClock, 
         text: "Preparing your order" 
       },
-      pending: { 
+      [ORDER_STATUS.PENDING]: { 
         color: "warning", 
         icon: FaClock, 
         text: "Order received" 
       },
-      cancelled: { 
+      [ORDER_STATUS.CANCELLED]: { 
         color: "error", 
         icon: FaTimes, 
         text: "Order cancelled" 

@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import PropTypes from "prop-types";
 import { formatVND } from "../../utils";
 import BottomSheet from "../shared/BottomSheet";
+import { PAYMENT_METHOD, VENDOR } from "@/constants/order";
 const Invoice = ({ orderInfo, setShowInvoice }) => {
   console.log('orderInfo', orderInfo)
   const invoiceRef = useRef(null);
@@ -128,13 +129,13 @@ const Invoice = ({ orderInfo, setShowInvoice }) => {
           {/* Payment Details */}
 
           <div className="mb-2 mt-2 text-xs">
-            {orderInfo.paymentMethod === "Cash" ? (
+            {orderInfo.paymentMethod === PAYMENT_METHOD.CASH ? (
               <>
                 <p>
                   <strong>Payment Method:</strong> {orderInfo.paymentMethod}
                 </p>
                 <p>
-                  <strong>3rd Party Vendor:</strong> {orderInfo.thirdPartyVendor || 'None'}
+                  <strong>3rd Party Vendor:</strong> {orderInfo.thirdPartyVendor || VENDOR.NONE}
                 </p>
               </>
             ) : (
@@ -143,7 +144,7 @@ const Invoice = ({ orderInfo, setShowInvoice }) => {
                   <strong>Payment Method:</strong> {orderInfo.paymentMethod}
                 </p>
                 <p>
-                  <strong>3rd Party Vendor:</strong> {orderInfo.thirdPartyVendor || 'None'}
+                  <strong>3rd Party Vendor:</strong> {orderInfo.thirdPartyVendor || VENDOR.NONE}
                 </p>
                 <p>
                   <strong>Payment Status:</strong> Completed

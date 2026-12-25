@@ -1,6 +1,7 @@
 import { forwardRef } from "react";
 import PropTypes from "prop-types";
 import { formatVND } from "../../utils";
+import { VENDOR } from "@/constants/order";
 
 const ThermalReceiptTemplate = forwardRef(({ orderData }, ref) => {
   const currentTime = new Date().toLocaleString();
@@ -79,7 +80,7 @@ const ThermalReceiptTemplate = forwardRef(({ orderData }, ref) => {
           <span>Time:</span>
           <span>{currentTime}</span>
         </div>
-        {orderData.thirdPartyVendor && orderData.thirdPartyVendor !== 'None' && (
+        {orderData.thirdPartyVendor && orderData.thirdPartyVendor !== VENDOR.NONE && (
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <span>Vendor:</span>
             <span>{orderData.thirdPartyVendor}</span>

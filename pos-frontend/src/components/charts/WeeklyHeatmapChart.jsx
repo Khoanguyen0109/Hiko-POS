@@ -12,6 +12,7 @@ import {
 import { Chart } from 'react-chartjs-2';
 import { MatrixController, MatrixElement } from 'chartjs-chart-matrix';
 import PropTypes from 'prop-types';
+import { ORDER_STATUS } from '@/constants/order';
 
 ChartJS.register(
   CategoryScale,
@@ -40,7 +41,7 @@ const WeeklyHeatmapChart = ({ orders }) => {
     }
 
     // Filter completed orders
-    const completedOrders = orders.filter(order => order.orderStatus === 'completed');
+    const completedOrders = orders.filter(order => order.orderStatus === ORDER_STATUS.COMPLETED);
     
     // Initialize traffic matrix: [day][hour]
     // Days: 0=Monday, 1=Tuesday, ..., 6=Sunday

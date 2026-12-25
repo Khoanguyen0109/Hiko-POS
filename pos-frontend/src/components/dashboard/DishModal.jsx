@@ -17,8 +17,10 @@ import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { enqueueSnackbar } from "notistack"
 import PropTypes from "prop-types";
 import BottomSheet from "../shared/BottomSheet";
+import { DISH_SIZE, DISH_SIZE_LABEL } from "@/constants/order";
+import { toOptions } from "@/shared/lib/options";
 
-const SIZE_OPTIONS = ['Small', 'Medium', 'Large', 'Extra Large', 'Regular'];
+const SIZE_OPTIONS = toOptions(DISH_SIZE_LABEL);
 
 const storeIdOf = (store) => store?._id || store?.id;
 
@@ -76,7 +78,7 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
   });
 
   const [sizeVariants, setSizeVariants] = useState([
-    { size: 'Medium', price: '', isDefault: true }
+    { size: DISH_SIZE.MEDIUM, price: '', isDefault: true }
   ]);
   const [storeRows, setStoreRows] = useState([]);
 
@@ -101,7 +103,7 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
           isDefault: variant.isDefault || false
         })));
       } else {
-        setSizeVariants([{ size: 'Medium', price: '', isDefault: true }]);
+        setSizeVariants([{ size: DISH_SIZE.MEDIUM, price: '', isDefault: true }]);
       }
     } else if (!editingDish) {
       setDishData({
@@ -113,7 +115,7 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
         hasSizeVariants: false,
         isAvailable: true,
       });
-      setSizeVariants([{ size: 'Medium', price: '', isDefault: true }]);
+      setSizeVariants([{ size: DISH_SIZE.MEDIUM, price: '', isDefault: true }]);
       setStoreRows([]);
     }
   }, [editingDish, catalogDish]);
@@ -181,7 +183,7 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
 
   const addSizeVariant = () => {
     const usedSizes = sizeVariants.map(v => v.size);
-    const availableSize = SIZE_OPTIONS.find(size => !usedSizes.includes(size));
+    const availableSize = SIZE_OPTIONS.find(({ value }) => !usedSizes.includes(value))?.value;
     
     if (availableSize) {
       setSizeVariants(prev => [
@@ -316,7 +318,7 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
           name: "", price: "", category: "", note: "", 
           image: "", hasSizeVariants: false, isAvailable: true 
         });
-        setSizeVariants([{ size: 'Medium', price: '', isDefault: true }]);
+        setSizeVariants([{ size: DISH_SIZE.MEDIUM, price: '', isDefault: true }]);
         setStoreRows([]);
       }
     } catch (error) {
@@ -449,8 +451,8 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
                         onChange={(e) => handleSizeVariantChange(index, 'size', e.target.value)}
                         className="w-full bg-[#262626] text-white rounded p-2 text-sm focus:outline-none"
                       >
-                        {SIZE_OPTIONS.map(size => (
-                          <option key={size} value={size}>{size}</option>
+                        {SIZE_OPTIONS.map(({ value, label }) => (
+                          <option key={value} value={value}>{label}</option>
                         ))}
                       </select>
                     </div>

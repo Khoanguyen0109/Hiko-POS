@@ -1,5 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { calculateFreeToppingDiscount, happyHourDiscountForItem, isItemEligibleForPromotion, itemPromotionDiscountForItem } from "../../utils/promotionUtils";
+import { PAYMENT_METHOD, VENDOR } from "@/constants/order";
 
 const PRICE_ADJUSTED_COUPON_TYPES = new Set(["happy_hour", "item_percentage", "item_fixed"]);
 
@@ -24,7 +25,7 @@ const restoreOriginalPrices = (items) => {
 
 const initialState = {
     items: [],
-    thirdPartyVendor: "None", // Default vendor
+    thirdPartyVendor: VENDOR.NONE, // Default vendor
     appliedCoupon: null, // Applied coupon
     pricing: {
         subtotal: 0,
@@ -209,8 +210,8 @@ const cartSlice = createSlice({
 
         removeAllItems: (state) => {
             state.items = [];
-            state.paymentMethod = "Cash"; // Reset to default
-            state.thirdPartyVendor = "None"; // Reset to default
+            state.paymentMethod = PAYMENT_METHOD.CASH; // Reset to default
+            state.thirdPartyVendor = VENDOR.NONE; // Reset to default
             state.appliedCoupon = null; // Reset coupon
             state.pricing = { subtotal: 0, discount: 0, total: 0 }; // Reset pricing
         }

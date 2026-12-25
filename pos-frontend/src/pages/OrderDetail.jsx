@@ -51,6 +51,7 @@ import RewardCategoryCounts from "../components/menu/RewardCategoryCounts";
 import BankingQrModal from "../components/v2/BankingQrModal";
 import { resolveStoreBankQrSrc } from "../constants/storeBankQr";
 import PropTypes from "prop-types";
+import { ORDER_STATUS, PAYMENT_METHOD, VENDOR } from "@/constants/order";
 
 const OrderDetail = () => {
   const { orderId } = useParams();
@@ -105,7 +106,7 @@ const OrderDetail = () => {
 
   useEffect(() => {
     if (currentOrder) {
-      setSelectedVendor(currentOrder.thirdPartyVendor || "None");
+      setSelectedVendor(currentOrder.thirdPartyVendor || VENDOR.NONE);
       if (currentOrder.appliedPromotions && currentOrder.appliedPromotions.length > 0) {
         setSelectedPromotion(currentOrder.appliedPromotions[0]);
       } else {
@@ -168,7 +169,7 @@ const OrderDetail = () => {
       });
   };
 
-  const canEditOrder = currentOrder?.orderStatus === "progress";
+  const canEditOrder = currentOrder?.orderStatus === ORDER_STATUS.PROGRESS;
 
   const handleEnterEditMode = () => {
     setEditableItems(currentOrder?.items ? JSON.parse(JSON.stringify(currentOrder.items)) : []);
@@ -314,7 +315,7 @@ const OrderDetail = () => {
     if (!currentOrder) return;
 
     // Only allow deletion of pending or cancelled orders
-    if (!['pending', 'cancelled'].includes(currentOrder.orderStatus)) {
+    if (![ORDER_STATUS.PENDING, ORDER_STATUS.CANCELLED].includes(currentOrder.orderStatus)) {
       enqueueSnackbar("Only pending or cancelled orders can be deleted", { variant: "warning" });
       return;
     }
@@ -517,10 +518,10 @@ const OrderDetail = () => {
                 </label>
             <div className="flex flex-wrap gap-2">
               <button
-                onClick={() => setSelectedVendor("None")}
+                onClick={() => setSelectedVendor(VENDOR.NONE)}
                 disabled={loading}
                 className={`px-3 py-2 rounded-md font-medium transition-all text-xs flex items-center gap-1.5 ${
-                  selectedVendor === "None"
+                  selectedVendor === VENDOR.NONE
                     ? "bg-blue-600 text-white border-2 border-blue-400 shadow-lg"
                     : "bg-[#262626] text-[#f5f5f5] border border-[#343434] hover:border-blue-500"
                 }`}
@@ -529,10 +530,10 @@ const OrderDetail = () => {
                 Direct
               </button>
               <button
-                onClick={() => setSelectedVendor("Shopee")}
+                onClick={() => setSelectedVendor(VENDOR.SHOPEE)}
                 disabled={loading}
                 className={`px-3 py-2 rounded-md font-medium transition-all text-xs flex items-center gap-1.5 ${
-                  selectedVendor === "Shopee"
+                  selectedVendor === VENDOR.SHOPEE
                     ? "bg-orange-600 text-white border-2 border-orange-400 shadow-lg"
                     : "bg-[#262626] text-[#f5f5f5] border border-[#343434] hover:border-orange-500"
                 }`}
@@ -541,10 +542,10 @@ const OrderDetail = () => {
                 Shopee
               </button>
               <button
-                onClick={() => setSelectedVendor("Grab")}
+                onClick={() => setSelectedVendor(VENDOR.GRAB)}
                 disabled={loading}
                 className={`px-3 py-2 rounded-md font-medium transition-all text-xs flex items-center gap-1.5 ${
-                  selectedVendor === "Grab"
+                  selectedVendor === VENDOR.GRAB
                     ? "bg-blue-600 text-white border-2 border-blue-400 shadow-lg"
                     : "bg-[#262626] text-[#f5f5f5] border border-[#343434] hover:border-blue-500"
                 }`}
@@ -553,10 +554,10 @@ const OrderDetail = () => {
                 Grab
               </button>
               <button
-                onClick={() => setSelectedVendor("BeFood")}
+                onClick={() => setSelectedVendor(VENDOR.BE_FOOD)}
                 disabled={loading}
                 className={`px-3 py-2 rounded-md font-medium transition-all text-xs flex items-center gap-1.5 ${
-                  selectedVendor === "BeFood"
+                  selectedVendor === VENDOR.BE_FOOD
                     ? "bg-purple-600 text-white border-2 border-purple-400 shadow-lg"
                     : "bg-[#262626] text-[#f5f5f5] border border-[#343434] hover:border-purple-500"
                 }`}
@@ -565,10 +566,10 @@ const OrderDetail = () => {
                 BeFood
               </button>
               <button
-                onClick={() => setSelectedVendor("XanhSM")}
+                onClick={() => setSelectedVendor(VENDOR.XANH_SM)}
                 disabled={loading}
                 className={`px-3 py-2 rounded-md font-medium transition-all text-xs flex items-center gap-1.5 ${
-                  selectedVendor === "XanhSM"
+                  selectedVendor === VENDOR.XANH_SM
                     ? "bg-teal-600 text-white border-2 border-teal-400 shadow-lg"
                     : "bg-[#262626] text-[#f5f5f5] border border-[#343434] hover:border-teal-500"
                 }`}
@@ -933,10 +934,10 @@ const OrderDetail = () => {
             </label>
             <div className="flex flex-wrap gap-2">
               <button
-                onClick={() => handleStatusUpdate("completed", "Cash")}
+                onClick={() => handleStatusUpdate(ORDER_STATUS.COMPLETED, PAYMENT_METHOD.CASH)}
                 disabled={loading}
                 className={`px-3 py-2 rounded-md font-medium transition-all text-xs flex items-center gap-1.5 ${
-                  order.paymentMethod === "Cash" && order.orderStatus === "completed"
+                  order.paymentMethod === PAYMENT_METHOD.CASH && order.orderStatus === ORDER_STATUS.COMPLETED
                     ? "bg-green-600 text-white border-2 border-green-400 shadow-lg"
                     : "bg-[#262626] text-[#f5f5f5] border border-[#343434] hover:border-green-500"
                 }`}
@@ -945,10 +946,10 @@ const OrderDetail = () => {
                 Cash Payment
               </button>
               <button
-                onClick={() => handleStatusUpdate("completed", "Banking")}
+                onClick={() => handleStatusUpdate(ORDER_STATUS.COMPLETED, PAYMENT_METHOD.BANKING)}
                 disabled={loading}
                 className={`px-3 py-2 rounded-md font-medium transition-all text-xs flex items-center gap-1.5 ${
-                  order.paymentMethod === "Banking" && order.orderStatus === "completed"
+                  order.paymentMethod === PAYMENT_METHOD.BANKING && order.orderStatus === ORDER_STATUS.COMPLETED
                     ? "bg-blue-600 text-white border-2 border-blue-400 shadow-lg"
                     : "bg-[#262626] text-[#f5f5f5] border border-[#343434] hover:border-blue-500"
                 }`}
@@ -956,7 +957,7 @@ const OrderDetail = () => {
                 <MdAccountBalance size={14} />
                 Banking
               </button>
-              {order.orderStatus !== "cancelled" && (
+              {order.orderStatus !== ORDER_STATUS.CANCELLED && (
                 <button
                   type="button"
                   onClick={() => setShowBankingQr(true)}
@@ -968,10 +969,10 @@ const OrderDetail = () => {
                 </button>
               )}
               <button
-                onClick={() => handleStatusUpdate("cancelled", null)}
+                onClick={() => handleStatusUpdate(ORDER_STATUS.CANCELLED, null)}
                 disabled={loading}
                 className={`px-3 py-2 rounded-md font-medium transition-all text-xs flex items-center gap-1.5 ${
-                  order.orderStatus === "cancelled"
+                  order.orderStatus === ORDER_STATUS.CANCELLED
                     ? "bg-red-600 text-white border-2 border-red-400 shadow-lg"
                     : "bg-[#262626] text-[#f5f5f5] border border-[#343434] hover:border-red-500"
                 }`}
@@ -983,7 +984,7 @@ const OrderDetail = () => {
           </div>
 
           {/* Admin Delete Button - Only for pending or cancelled orders */}
-          {isAdmin && ['pending', 'cancelled'].includes(order.orderStatus) && (
+          {isAdmin && [ORDER_STATUS.PENDING, ORDER_STATUS.CANCELLED].includes(order.orderStatus) && (
             <div className="flex gap-3">
               <button
                 onClick={handleDelete}

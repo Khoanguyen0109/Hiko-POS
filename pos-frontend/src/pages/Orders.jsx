@@ -11,6 +11,14 @@ import { getTodayDate } from "../utils";
 import { useGetOrdersQuery, useGetAllMembersQuery } from "../redux/api/endpoints";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { unwrapList, unwrapPaginated } from "../redux/api/queryResult";
+import {
+  ORDER_STATUS,
+  ORDER_STATUS_LABEL,
+  PAYMENT_METHOD_LABEL,
+  VENDOR,
+  VENDOR_LABEL,
+} from "@/constants/order";
+import { toOptions } from "@/shared/lib/options";
 
 const Orders = () => {
   const { canManageStore: isAdmin } = useAuthRole();
@@ -34,7 +42,7 @@ const Orders = () => {
 
   const params = useMemo(() => {
     if (status === "web") {
-      return { status: "pending", source: "web", paginate: true, page, limit: LIMIT };
+      return { status: ORDER_STATUS.PENDING, source: "web", paginate: true, page, limit: LIMIT };
     }
     const next = { status, paginate: true, page, limit: LIMIT };
     if (isAdmin) {
@@ -178,25 +186,25 @@ const Orders = () => {
       count:
         status === "web"
           ? pagination?.total || orders.length
-          : orders?.filter((order) => order.source === "web" && order.orderStatus === "pending").length || 0,
+          : orders?.filter((order) => order.source === "web" && order.orderStatus === ORDER_STATUS.PENDING).length || 0,
     },
     {
-      key: "progress",
-      label: "In Progress",
+      key: ORDER_STATUS.PROGRESS,
+      label: ORDER_STATUS_LABEL[ORDER_STATUS.PROGRESS],
       shortLabel: "INP",
-      count: orders?.filter((o) => o.orderStatus === "progress").length || 0,
+      count: orders?.filter((o) => o.orderStatus === ORDER_STATUS.PROGRESS).length || 0,
     },
     {
-      key: "completed",
-      label: "Completed",
+      key: ORDER_STATUS.COMPLETED,
+      label: ORDER_STATUS_LABEL[ORDER_STATUS.COMPLETED],
       shortLabel: "COM",
-      count: orders?.filter((o) => o.orderStatus === "completed").length || 0,
+      count: orders?.filter((o) => o.orderStatus === ORDER_STATUS.COMPLETED).length || 0,
     },
     {
-      key: "cancelled",
-      label: "Cancelled",
+      key: ORDER_STATUS.CANCELLED,
+      label: ORDER_STATUS_LABEL[ORDER_STATUS.CANCELLED],
       shortLabel: "CAN",
-      count: orders?.filter((o) => o.orderStatus === "cancelled").length || 0,
+      count: orders?.filter((o) => o.orderStatus === ORDER_STATUS.CANCELLED).length || 0,
     },
   ];
 
@@ -221,7 +229,7 @@ const Orders = () => {
             ) : null}
             {isAdmin && thirdPartyVendor !== "all" ? (
               <span className="ml-1 hidden sm:inline">
-                • {thirdPartyVendor === "None" ? "Direct orders" : thirdPartyVendor}
+                • {thirdPartyVendor === VENDOR.NONE ? "Direct orders" : thirdPartyVendor}
               </span>
             ) : null}
             {isAdmin && startDate === endDate ? (
@@ -349,9 +357,9 @@ const Orders = () => {
                   className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-lg text-[#f5f5f5] text-sm focus:outline-none focus:border-brand transition-colors"
                 >
                   <option value="all">All Payment Methods</option>
-                  <option value="Cash">Cash</option>
-                  <option value="Banking">Banking</option>
-                  <option value="Card">Card</option>
+                  {toOptions(PAYMENT_METHOD_LABEL).map(({ value, label }) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -391,9 +399,9 @@ const Orders = () => {
                   className="w-full px-3 py-2 bg-[#262626] border border-[#343434] rounded-lg text-[#f5f5f5] text-sm focus:outline-none focus:border-brand transition-colors"
                 >
                   <option value="all">All Vendors</option>
-                  <option value="None">Direct Orders (No Vendor)</option>
-                  <option value="Shopee">Shopee</option>
-                  <option value="Grab">Grab</option>
+                  <option value={VENDOR.NONE}>Direct Orders (No Vendor)</option>
+                  <option value={VENDOR.SHOPEE}>Shopee</option>
+                  <option value={VENDOR.GRAB}>Grab</option>
                 </select>
               </div>
             </div>
@@ -405,9 +413,7 @@ const Orders = () => {
                 <span className="text-[#f5f5f5] font-medium">
                   {thirdPartyVendor === "all" 
                     ? "All Vendors" 
-                    : thirdPartyVendor === "None" 
-                    ? "Direct Orders" 
-                    : thirdPartyVendor
+                    : VENDOR_LABEL[thirdPartyVendor]
                   }
                 </span>
               </div>
@@ -430,10 +436,10 @@ const Orders = () => {
               }}
               className={`flex min-h-[40px] min-w-0 flex-1 items-center justify-center gap-1 rounded-lg px-2 py-2 text-xs font-semibold transition-all duration-200 sm:flex-none sm:justify-start sm:gap-1.5 sm:px-4 sm:text-sm sm:font-medium ${
                 status === key
-                  ? key === "cancelled"
+                  ? key === ORDER_STATUS.CANCELLED
                     ? "bg-red-600 text-white"
                     : "bg-brand text-[#f5f5f5]"
-                  : key === "cancelled"
+                  : key === ORDER_STATUS.CANCELLED
                   ? "bg-[#262626] text-red-400 hover:bg-red-900/30 hover:text-red-300 border border-red-800/50"
                   : "bg-[#262626] text-[#ababab] hover:bg-[#343434] hover:text-[#f5f5f5] border border-[#343434]"
               }`}
@@ -443,10 +449,10 @@ const Orders = () => {
               <span
                 className={`px-2 py-0.5 rounded-full text-xs ${
                   status === key
-                    ? key === "cancelled"
+                    ? key === ORDER_STATUS.CANCELLED
                       ? "bg-white/20 text-white"
                       : "bg-[#1f1f1f]/20 text-[#f5f5f5]"
-                    : key === "cancelled"
+                    : key === ORDER_STATUS.CANCELLED
                     ? "bg-red-800/50 text-red-300"
                     : "bg-[#343434] text-[#ababab]"
                 }`}

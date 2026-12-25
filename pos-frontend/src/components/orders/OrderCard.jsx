@@ -22,6 +22,7 @@ import {
   MdDelete,
   MdPerson,
 } from "react-icons/md";
+import { ORDER_STATUS, PAYMENT_METHOD, VENDOR } from "@/constants/order";
 
 const OrderCard = ({ order }) => {
   const navigate = useNavigate();
@@ -40,7 +41,7 @@ const OrderCard = ({ order }) => {
     e.stopPropagation(); // Prevent card click navigation
 
     // Only allow deletion of pending or cancelled orders
-    if (!["pending", "cancelled"].includes(order.orderStatus)) {
+    if (![ORDER_STATUS.PENDING, ORDER_STATUS.CANCELLED].includes(order.orderStatus)) {
       enqueueSnackbar("Only pending or cancelled orders can be deleted", {
         variant: "warning",
       });
@@ -72,11 +73,11 @@ const OrderCard = ({ order }) => {
   // Helper function to get payment method icon and display info
   const getPaymentMethodInfo = (paymentMethod) => {
     switch (paymentMethod) {
-      case "Cash":
+      case PAYMENT_METHOD.CASH:
         return { icon: MdMoney, text: "Cash", color: "text-green-500" };
-      case "Card":
+      case PAYMENT_METHOD.CARD:
         return { icon: MdCreditCard, text: "Card", color: "text-blue-500" };
-      case "Banking":
+      case PAYMENT_METHOD.BANKING:
         return {
           icon: MdAccountBalance,
           text: "Banking",
@@ -90,15 +91,15 @@ const OrderCard = ({ order }) => {
   // Helper function to get third-party vendor info
   const getVendorInfo = (vendor) => {
     switch (vendor) {
-      case "Shopee":
+      case VENDOR.SHOPEE:
         return { icon: MdStorefront, text: "Shopee", color: "text-orange-500" };
-      case "Grab":
+      case VENDOR.GRAB:
         return { icon: MdStore, text: "Grab", color: "text-green-600" };
-      case "BeFood":
+      case VENDOR.BE_FOOD:
         return { icon: MdStore, text: "BeFood", color: "text-purple-500" };
-      case "XanhSM":
+      case VENDOR.XANH_SM:
         return { icon: MdStore, text: "XanhSM", color: "text-teal-500" };
-      case "None":
+      case VENDOR.NONE:
       default:
         return null; // Don't show anything for direct orders
     }
@@ -197,7 +198,7 @@ const OrderCard = ({ order }) => {
 
             {/* Admin Delete Button - Only for pending or cancelled orders */}
             {isAdmin &&
-              ["pending", "cancelled"].includes(order.orderStatus) && (
+              [ORDER_STATUS.PENDING, ORDER_STATUS.CANCELLED].includes(order.orderStatus) && (
                 <button
                   onClick={handleDelete}
                   className="flex items-center gap-1 px-2 py-1 bg-red-600 hover:bg-red-700 text-white text-xs font-medium rounded transition-colors duration-200"
@@ -309,8 +310,8 @@ OrderCard.propTypes = {
       PropTypes.instanceOf(Date),
     ]),
     orderStatus: PropTypes.string.isRequired,
-    paymentMethod: PropTypes.oneOf(["Cash", "Card", "Banking"]),
-    thirdPartyVendor: PropTypes.oneOf(["None", "Shopee", "Grab", "BeFood", "XanhSM"]),
+    paymentMethod: PropTypes.oneOf(Object.values(PAYMENT_METHOD)),
+    thirdPartyVendor: PropTypes.oneOf(Object.values(VENDOR)),
     items: PropTypes.array,
     bills: PropTypes.shape({
       totalWithTax: PropTypes.number,

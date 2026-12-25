@@ -15,6 +15,7 @@ import { Line } from 'react-chartjs-2';
 import PropTypes from 'prop-types';
 import { formatVND } from '../../utils';
 import { toVietnamTime, formatVietnamTime } from '../../utils/dateUtils';
+import { ORDER_STATUS, VENDOR, VENDOR_LABEL } from '@/constants/order';
 
 ChartJS.register(
   CategoryScale,
@@ -38,7 +39,7 @@ const VendorTrendChart = ({ orders }) => {
 
     // Group orders by date and vendor (using Vietnam timezone)
     const dateVendorData = {};
-    const completedOrders = orders.filter(order => order.orderStatus === 'completed');
+    const completedOrders = orders.filter(order => order.orderStatus === ORDER_STATUS.COMPLETED);
     
     completedOrders.forEach(order => {
       try {
@@ -48,7 +49,7 @@ const VendorTrendChart = ({ orders }) => {
         
         // Group by date only (YYYY-MM-DD) in Vietnam timezone
         const dateKey = formatVietnamTime(dateObj, 'YYYY-MM-DD');
-        const vendor = order.thirdPartyVendor || 'None';
+        const vendor = order.thirdPartyVendor || VENDOR.NONE;
         const revenue = order.bills?.totalWithTax || 0;
         
         if (!dateVendorData[dateKey]) {
@@ -73,21 +74,21 @@ const VendorTrendChart = ({ orders }) => {
       return formatVietnamTime(new Date(dateKey), 'MMM DD');
     });
     
-    const vendors = ['None', 'Shopee', 'Grab'];
+    const vendors = [VENDOR.NONE, VENDOR.SHOPEE, VENDOR.GRAB];
     
     const datasets = vendors.map(vendor => {
       const data = sortedDates.map(date => dateVendorData[date][vendor] || 0);
       
       const colorMap = {
-        'None': { color: '#10B981', bgColor: 'rgba(16, 185, 129, 0.1)' },
-        'Shopee': { color: '#F97316', bgColor: 'rgba(249, 115, 22, 0.1)' },
-        'Grab': { color: '#3B82F6', bgColor: 'rgba(59, 130, 246, 0.1)' },
+        [VENDOR.NONE]: { color: '#10B981', bgColor: 'rgba(16, 185, 129, 0.1)' },
+        [VENDOR.SHOPEE]: { color: '#F97316', bgColor: 'rgba(249, 115, 22, 0.1)' },
+        [VENDOR.GRAB]: { color: '#3B82F6', bgColor: 'rgba(59, 130, 246, 0.1)' },
       };
       
       const colors = colorMap[vendor] || { color: '#6B7280', bgColor: 'rgba(107, 114, 128, 0.1)' };
       
       return {
-        label: vendor === 'None' ? 'Direct Orders' : vendor,
+        label: VENDOR_LABEL[vendor] || vendor,
         data: data,
         borderColor: colors.color,
         backgroundColor: colors.bgColor,
