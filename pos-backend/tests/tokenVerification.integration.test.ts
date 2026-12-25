@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, jest, test } from "@jest/globals";
+import { afterEach, beforeAll, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import StoreUser from "../models/storeUserModel.js";
@@ -24,6 +24,15 @@ const verify = async (accessToken?: string) => {
 
 const base64 = (text: string): string => Buffer.from(text).toString("base64url");
 const userId = (): string => String(new mongoose.Types.ObjectId());
+
+let logged: jest.SpiedFunction<typeof console.error>;
+
+beforeEach(() => {
+  logged = jest.spyOn(console, "error").mockImplementation(() => undefined);
+});
+afterEach(() => {
+  logged.mockRestore();
+});
 
 beforeAll(async () => {
   // The configuration reads the secret when it is loaded.
@@ -52,6 +61,7 @@ describe("isVerifiedUser", () => {
     ["a malformed user id", () => sign({ _id: "not-an-id" })],
   ])("refuses %s", async (_name, createToken) => {
     expect((await verify(createToken())).error).toMatchObject({ status: 401, message: "Invalid Token!" });
+    expect(logged).not.toHaveBeenCalled();
   });
 
   test("refuses a user that does not exist", async () => {
@@ -67,10 +77,13 @@ describe("isVerifiedUser", () => {
   });
 
   test("does not blame the token when the database fails", async () => {
-    jest.spyOn(User, "findById").mockRejectedValueOnce(new Error("connect ECONNREFUSED 10.0.0.1:27017"));
+    const cause = new Error("connect ECONNREFUSED 10.0.0.1:27017");
+    jest.spyOn(User, "findById").mockRejectedValueOnce(cause);
     const { req, error } = await verify(sign({ _id: userId() }));
     expect(error).toMatchObject({ status: 503, message: "Service temporarily unavailable. Please try again." });
     expect(req.user).toBeUndefined();
+    // Only the cause: no token and no headers.
+    expect(logged.mock.calls).toEqual([["Authentication check failed:", cause]]);
   });
 });
 
@@ -87,12 +100,14 @@ describe("isAdminOrStoreManager", () => {
   });
 
   test("does not deny access when the database fails", async () => {
+    const cause = new Error("connect ECONNREFUSED 10.0.0.1:27017");
     jest.spyOn(StoreUser, "exists").mockImplementationOnce(() => {
-      throw new Error("connect ECONNREFUSED 10.0.0.1:27017");
+      throw cause;
     });
     expect(await check()).toMatchObject({
       status: 503,
       message: "Service temporarily unavailable. Please try again.",
     });
+    expect(logged.mock.calls).toEqual([["Authentication check failed:", cause]]);
   });
 });

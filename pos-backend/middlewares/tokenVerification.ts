@@ -14,8 +14,11 @@ const isTokenError = (error) =>
     error instanceof mongoose.Error.CastError ||
     error?.name === "SyntaxError";
 
-const createUnavailableError = () =>
-    createHttpError(503, "Service temporarily unavailable. Please try again.");
+/** The answer hides the cause, so it goes to the log. */
+const createUnavailableError = (cause) => {
+    console.error("Authentication check failed:", cause);
+    return createHttpError(503, "Service temporarily unavailable. Please try again.");
+};
 
 const isVerifiedUser = async (req, res, next) => {
     try{
@@ -51,7 +54,7 @@ const isVerifiedUser = async (req, res, next) => {
         // Not a 401 for every error: the app signs the user out on that.
         const err = isTokenError(error)
             ? createHttpError(401, "Invalid Token!")
-            : createUnavailableError();
+            : createUnavailableError(error);
         next(err);
     }
 }
@@ -123,7 +126,7 @@ const isAdminOrStoreManager = async (req, res, next) => {
 
         return next();
     } catch (error) {
-        return next(createUnavailableError());
+        return next(createUnavailableError(error));
     }
 };
 
