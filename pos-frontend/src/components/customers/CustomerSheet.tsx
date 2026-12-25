@@ -22,13 +22,27 @@ interface CustomerSheetProps {
 const CustomerSheet = ({ customer, onClose, onSaved }: CustomerSheetProps): ReactElement => {
   const notify = useNotify();
   const [updateCustomer] = useUpdateCustomerMutation();
-  const form = useZodForm(customerSchema, { values: toFormValues(customer) });
+  const form = useZodForm(customerSchema, {
+    values: toFormValues(customer),
+    // For what is typed while a save runs.
+    resetOptions: { keepDirtyValues: true },
+  });
+
+  /** Shows the names as they were saved, except where the user typed on during the save. */
+  const showSaved = (submitted: CustomerFormValues, saved: CustomerFormInput): void => {
+    const current = form.getValues();
+    form.reset(saved, { keepDirtyValues: false });
+    for (const name of ["name", "nickname"] as const) {
+      if (current[name] !== submitted[name]) form.setValue(name, current[name], { shouldDirty: true });
+    }
+  };
 
   const handleSubmit = async (values: CustomerFormValues, sheet: SubmittedSheet): Promise<void> => {
     const names = toPayload(values);
     try {
       await updateCustomer({ customerId: customer._id, ...names }).unwrap();
       notify.success("Customer updated!");
+      showSaved(values, names);
       onSaved(customer._id, names);
     } catch (error) {
       const message = getErrorMessage(error, "Update failed");

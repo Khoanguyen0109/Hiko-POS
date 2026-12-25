@@ -88,3 +88,18 @@ test("does not open a customer again whose sheet was closed during the save", as
   expect(enqueueSnackbar).toHaveBeenCalledExactlyOnceWith("Customer updated!", { variant: "success" });
   expect(screen.queryByRole("dialog")).toBeNull();
 });
+
+test("keeps what is typed during a save, also when it is the old name again", async () => {
+  let finish = (): void => undefined;
+  updateCustomer.mockReturnValue({ unwrap: () => new Promise<void>((resolve) => (finish = resolve)) });
+  render(<Customers />);
+  open(0);
+  type("Name", " Mai ");
+  type("Nickname", " M ");
+  await save();
+  type("Name", "Lan Anh");
+  await act(async () => finish());
+  expect([field("Name").value, field("Nickname").value]).toEqual(["Lan Anh", "M"]);
+  await save();
+  expect(updateCustomer).toHaveBeenLastCalledWith({ customerId: "c1", name: "Lan Anh", nickname: "M" });
+});
