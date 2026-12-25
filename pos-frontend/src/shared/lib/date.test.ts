@@ -5,6 +5,7 @@ import {
   formatCalendarMonth,
   formatInstant,
   formatInstantDateTime,
+  formatInstantLocal,
   getCurrentWeekInfo,
   getDateRangeByPeriod,
   getMonthGridDays,
@@ -76,6 +77,17 @@ describe.each(DEVICE_TIMEZONES)("on a device set to %s", (timezone, winterOffset
       );
     });
 
+    test.each([
+      ["date", {}],
+      ["dateTime", { hour: "numeric", minute: "numeric", second: "numeric" }],
+    ] as const)("formatInstantLocal %s looks like the browser's own format", (style, time) => {
+      const clock = new Date("2027-01-06T01:04:09.000Z");
+      const day = { year: "numeric", month: "numeric", day: "numeric" } as const;
+      expect(formatInstantLocal(instant, style)).toBe(
+        clock.toLocaleString(undefined, { ...day, ...time, timeZone: "UTC" })
+      );
+    });
+
     test("a Vietnam time that the device clock skips is not moved", () => {
       // 02:30 on Mar 8 in Vietnam; New York jumps from 02:00 to 03:00 that day.
       const skipped = "2026-03-07T19:30:00.000Z";
@@ -101,6 +113,7 @@ describe.each(DEVICE_TIMEZONES)("on a device set to %s", (timezone, winterOffset
     expect(toCalendarDay(value)).toBe("");
     expect(formatInstant(value, "numeric")).toBe("");
     expect(formatInstantDateTime(value, "numeric")).toBe("");
+    expect(formatInstantLocal(value, "date")).toBe("");
     expect(formatCalendarDay(value, "numeric")).toBe("");
     expect(getVietnamHour(value)).toBeNaN();
     expect(getVietnamWeekdayIndex(value)).toBeNaN();

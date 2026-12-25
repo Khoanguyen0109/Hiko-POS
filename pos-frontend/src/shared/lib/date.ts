@@ -77,6 +77,21 @@ export type DateStyle = keyof typeof DATE_STYLES;
 
 export type DateTimeStyle = "numeric" | "long" | "timeFirst";
 
+const LOCAL_STYLES = {
+  date: { year: "numeric", month: "numeric", day: "numeric" }, // 1/6/2027 in American English
+  dateTime: {
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  }, // 1/6/2027, 1:04:09 AM
+  shortDateTime: { dateStyle: "short", timeStyle: "short" }, // 1/6/27, 1:04 AM
+} as const satisfies Record<string, Intl.DateTimeFormatOptions>;
+
+export type LocalStyle = keyof typeof LOCAL_STYLES;
+
 const parseInstant = (instant: Instant | null | undefined): Date | null => {
   if (instant === null || instant === undefined || instant === "") return null;
   const date = new Date(instant);
@@ -134,6 +149,10 @@ export const formatInstantDateTime = (
       return `${formatVietnamClock(date, "HH:mm:ss")} ${formatInstant(date, "numeric")}`;
   }
 };
+
+/** In the date format of the device's language. Like every instant, it is in Vietnam time. */
+export const formatInstantLocal = (instant: Instant | null | undefined, style: LocalStyle): string =>
+  parseInstant(instant)?.toLocaleString(undefined, { ...LOCAL_STYLES[style], timeZone: VIETNAM_TIMEZONE }) ?? "";
 
 /** Hour of the day in Vietnam, 0-23; NaN for invalid input. */
 export const getVietnamHour = (instant: Instant | null | undefined): number => {

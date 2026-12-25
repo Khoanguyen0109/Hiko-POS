@@ -53,6 +53,7 @@ import PropTypes from "prop-types";
 import { ORDER_STATUS, PAYMENT_METHOD, VENDOR } from "@/constants/order";
 import { PROMOTION_TYPE } from "@/constants/promotion";
 import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
+import { formatInstantLocal } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";
 import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
@@ -1379,12 +1380,7 @@ const OrderDetail = () => {
                           : "System"}
                       </span>
                       <span>
-                        {entry.timestamp
-                          ? new Date(entry.timestamp).toLocaleString(undefined, {
-                              dateStyle: "short",
-                              timeStyle: "short",
-                            })
-                          : ""}
+                        {formatInstantLocal(entry.timestamp, "shortDateTime")}
                       </span>
                     </div>
                   </div>

@@ -8,7 +8,7 @@ import BackButton from "../components/shared/BackButton";
 import { PasswordForm } from "../components/account/PasswordForm";
 import { ProfileForm } from "../components/account/ProfileForm";
 import { EXTRA_WORK_TYPE } from "@/constants/schedule";
-import { formatInstant } from "@/shared/lib/date";
+import { formatInstant, formatInstantLocal } from "@/shared/lib/date";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const AccountSettings = () => {
@@ -617,7 +617,7 @@ const AccountSettings = () => {
                               <p className="text-content text-sm font-medium truncate">{t.title}</p>
                               {t.note && <p className="text-content-subtle text-xs mt-0.5 truncate">{t.note}</p>}
                               <p className="text-content-muted text-xs mt-0.5">
-                                {new Date(t.createdAt).toLocaleDateString()}
+                                {formatInstantLocal(t.createdAt, "date")}
                                 {t.store?.name ? ` · ${t.store.name}` : ""}
                               </p>
                             </div>

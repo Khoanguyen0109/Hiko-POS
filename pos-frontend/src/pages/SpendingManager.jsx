@@ -37,7 +37,7 @@ import EmptyState from "../components/shared/EmptyState";
 import HeaderActionButton from "../components/shared/HeaderActionButton";
 import { SPENDING_PAYMENT_STATUS, SPENDING_PAYMENT_STATUS_LABEL } from "@/constants/spending";
 import { toOptions } from "@/shared/lib/options";
-import { formatCalendarMonth, getVietnamToday } from "@/shared/lib/date";
+import { formatCalendarMonth, formatInstantLocal, getVietnamToday } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";
 import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
@@ -570,7 +570,7 @@ const SpendingRecords = ({
                       </td>
                       <td className="p-4">
                         <p className="text-content">
-                          {item.paymentDate ? new Date(item.paymentDate).toLocaleDateString() : 'Not set'}
+                          {item.paymentDate ? formatInstantLocal(item.paymentDate, "date") : 'Not set'}
                         </p>
                       </td>
                       <td className="p-4">
@@ -649,7 +649,7 @@ const SpendingRecords = ({
                     <div>
                       <p className="text-content-muted text-xs">Payment Date</p>
                       <p className="text-content">
-                        {item.paymentDate ? new Date(item.paymentDate).toLocaleDateString() : 'Not set'}
+                        {item.paymentDate ? formatInstantLocal(item.paymentDate, "date") : 'Not set'}
                       </p>
                     </div>
                     <div>
@@ -806,7 +806,7 @@ const CategoriesTab = ({ categories, onEdit, onDelete }) => {
               {category.isActive ? 'Active' : 'Inactive'}
             </span>
             <span className="text-content-muted text-xs">
-              Created {new Date(category.createdAt).toLocaleDateString()}
+              Created {formatInstantLocal(category.createdAt, "date")}
             </span>
           </div>
         </div>

@@ -22,6 +22,7 @@ import { canManageTickets } from "@/constants/roles";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
+import { formatInstantLocal } from "@/shared/lib/date";
 
 const MONTHS = [
   "January","February","March","April","May","June",
@@ -251,7 +252,7 @@ const Tickets = () => {
                   <div className="flex-1 min-w-0">
                     <p className="text-content text-sm font-medium truncate">{t.title}</p>
                     <p className="text-content-muted text-xs mt-0.5">
-                      {t.member?.name || "—"} · {new Date(t.createdAt).toLocaleDateString()}
+                      {t.member?.name || "—"} · {formatInstantLocal(t.createdAt, "date")}
                     </p>
                     {t.note && <p className="text-content-subtle text-xs mt-0.5 truncate">{t.note}</p>}
                   </div>

@@ -1,10 +1,11 @@
 import { forwardRef } from "react";
 import PropTypes from "prop-types";
 import { VENDOR } from "@/constants/order";
+import { formatInstantLocal } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";
 
 const ThermalReceiptTemplate = forwardRef(({ orderData }, ref) => {
-  const currentTime = new Date().toLocaleString();
+  const currentTime = formatInstantLocal(new Date(), "dateTime");
   const itemCount = orderData.items?.length || 0;
   const isLargeOrder = itemCount > 20;
 

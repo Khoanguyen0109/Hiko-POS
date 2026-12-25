@@ -14,6 +14,7 @@ import PropTypes from "prop-types";
 import BackButton from "../components/shared/BackButton";
 import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
+import { formatInstantLocal } from "@/shared/lib/date";
 
 const CategoryCard = ({ category, onEdit, onDelete, onToggleStatus }) => {
   return (
@@ -91,7 +92,7 @@ const CategoryCard = ({ category, onEdit, onDelete, onToggleStatus }) => {
                 {category.isActive ? "Active" : "Inactive"}
               </span>
               <span className="text-content-muted text-xs">
-                Created: {new Date(category.createdAt).toLocaleDateString()}
+                Created: {formatInstantLocal(category.createdAt, "date")}
               </span>
             </div>
           </div>

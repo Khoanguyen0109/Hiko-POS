@@ -14,6 +14,7 @@ import { validateVoucher, redeemVoucher } from "../https";
 import { ROUTES } from "../constants";
 import { CAMPAIGN_REWARD_TYPE, VOUCHER_STATUS, VOUCHER_STATUS_LABEL } from "@/constants/campaign";
 import { getErrorMessage } from "@/shared/lib/apiError";
+import { formatInstantLocal } from "@/shared/lib/date";
 
 const SCANNER_ELEMENT_ID = "redeem-reward-qr-reader";
 
@@ -86,7 +87,7 @@ const PreviewCard = ({ preview, onConfirm, onCancel, isRedeeming }) => {
           <div className="flex justify-between gap-4">
             <dt className="text-content-muted">Expires</dt>
             <dd className="text-content">
-              {new Date(preview.expiresAt).toLocaleDateString()}
+              {formatInstantLocal(preview.expiresAt, "date")}
             </dd>
           </div>
         ) : null}
