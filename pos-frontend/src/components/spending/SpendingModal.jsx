@@ -6,6 +6,7 @@ import {
   useUpdateSpendingMutation,
 } from "../../redux/api/endpoints";
 import { formatVND } from "../../utils";
+import { formatDateForInputVietnam, getTodayDateVietnam } from "../../utils/dateUtils";
 import PropTypes from "prop-types";
 import BottomSheet from "../shared/BottomSheet";
 
@@ -29,7 +30,7 @@ const SpendingModal = ({
     vendorName: "",
     paymentStatus: "pending",
     paymentMethod: "cash",
-    paymentDate: new Date().toISOString().split('T')[0],
+    paymentDate: getTodayDateVietnam(),
     paymentReference: "",
     receiptNumber: "",
     invoiceNumber: ""
@@ -51,7 +52,7 @@ const SpendingModal = ({
         vendorName: spending.vendorName || "",
         paymentStatus: spending.paymentStatus || "pending",
         paymentMethod: spending.paymentMethod || "cash",
-        paymentDate: spending.paymentDate ? new Date(spending.paymentDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+        paymentDate: formatDateForInputVietnam(spending.paymentDate) || getTodayDateVietnam(),
         paymentReference: spending.paymentReference || "",
         receiptNumber: spending.receiptNumber || "",
         invoiceNumber: spending.invoiceNumber || ""
@@ -60,7 +61,7 @@ const SpendingModal = ({
       // Reset form for create mode
       setFormData({
         ...initialFormData,
-        paymentDate: new Date().toISOString().split('T')[0] // Always use current date
+        paymentDate: getTodayDateVietnam() // Always use current date
       });
     }
   }, [spending, mode, initialFormData]);
@@ -100,7 +101,7 @@ const SpendingModal = ({
       if (mode === "create") {
         setFormData({
           ...initialFormData,
-          paymentDate: new Date().toISOString().split('T')[0]
+          paymentDate: getTodayDateVietnam()
         });
         setError("");
         enqueueSnackbar("Spending record created!", { variant: "success" });

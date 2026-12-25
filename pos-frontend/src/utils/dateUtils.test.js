@@ -1,5 +1,5 @@
-import { describe, expect, test } from "vitest";
-import { getLocalDateString, getWeekDates, getWeekInfo, navigateWeek } from "./dateUtils";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { getLocalDateString, getTodayDateVietnam, getWeekDates, getWeekInfo, navigateWeek } from "./dateUtils";
 
 describe("getWeekInfo", () => {
   test("uses the ISO week year around New Year", () => {
@@ -26,5 +26,17 @@ describe("navigateWeek", () => {
     const dates = getWeekDates(2026, 53).map(getLocalDateString);
     expect(dates[0]).toBe("2026-12-28");
     expect(dates[6]).toBe("2027-01-03");
+  });
+});
+
+describe("getTodayDateVietnam", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  test("returns the Vietnam date before 7:00 AM", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-24T18:00:00.000Z")); // 01:00 on Dec 25 in Vietnam
+    expect(getTodayDateVietnam()).toBe("2026-12-25");
   });
 });
