@@ -578,3 +578,58 @@ test("says which sizes start with a copy of the base recipe", async () => {
   await save();
   expect(saveDish).toHaveBeenCalledOnce();
 });
+
+test("takes over a recipe that changes on the server, but not once the user has typed", async () => {
+  recipes.latte = loaded({ ingredients: [storedLine(straw, 1, "piece")], notes: "One" });
+  const { rerender } = render(editor("dish", latte));
+  recipes.latte = loaded({ ingredients: [storedLine(straw, 2, "piece")], notes: "Two" });
+  rerender(editor("dish", latte));
+  expect([quantityInput(0).value, fieldOf("Notes").value]).toEqual(["2", "Two"]);
+
+  addLine();
+  setLine(1, "oat", "50");
+  recipes.latte = loaded({ ingredients: [storedLine(matcha, 9, "kg")], notes: "Three" });
+  rerender(editor("dish", latte));
+  await save();
+  expect(saveDish).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ ingredients: [line("straw", 2, "piece"), line("oat", 50, "ml")], notes: "Two" })
+  );
+});
+
+const refetching = (result: object): object => ({ ...result, isFetching: true, isSuccess: false, isError: false });
+
+test.each([
+  ["a stored recipe", loaded({ ingredients: [storedLine(straw, 1, "piece")] })],
+  ["no recipe", failed(404)],
+])("keeps the fields while %s is fetched again, and when that fails", async (_name, known) => {
+  recipes.latte = known;
+  const { rerender } = render(editor("dish", latte));
+  setLine(0, "straw", "4");
+  recipes.latte = refetching(known);
+  rerender(editor("dish", latte));
+  expect(quantityInput(0).value).toBe("4");
+  recipes.latte = { ...known, ...failed(500) };
+  rerender(editor("dish", latte));
+  expect(quantityInput(0).value).toBe("4");
+  await save();
+  expect(saveDish).toHaveBeenCalledOnce();
+});
+
+test("loads the recipe of another record before it can be edited", () => {
+  recipes.tea = refetching(failed(404));
+  const { rerender } = render(editor("dish", null));
+  const select = screen.getByLabelText(/Select Dish/);
+  setValue(select, "latte");
+  setLine(0, "straw", "4");
+  setValue(select, "tea");
+  expect(screen.getByText("Loading recipe...")).toBeTruthy();
+  recipes.tea = loaded({ ingredients: [storedLine(oatMilk, 7, "ml")] });
+  rerender(editor("dish", null));
+  expect([itemInput(0).value, quantityInput(0).value]).toEqual(["Oat milk (OAT)", "7"]);
+});
+
+test("does not show an old recipe from the cache as the current one", () => {
+  recipes.latte = refetching(loaded({ ingredients: [storedLine(straw, 1, "piece")] }));
+  render(editor("dish", latte));
+  expect(screen.getByText("Loading recipe...")).toBeTruthy();
+});

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query/react";
 import {
   useCreateOrUpdateRecipeMutation,
@@ -17,11 +18,37 @@ import type { RecipePayload } from "./recipeSchema";
 interface RecipeQuery {
   /** Unlike `data`, never the recipe of the record that was chosen before. */
   currentData?: Recipe;
+  isFetching?: boolean;
   isError?: boolean;
   error?: unknown;
 }
 
 const isNotFound = (error: unknown): boolean => (error as { status?: unknown } | undefined)?.status === 404;
+
+/**
+ * The recipe of a record, null when it has none, or undefined while that is not known. Once known, it
+ * stays known while the recipe is fetched again, also when that fails.
+ */
+const useKnownRecipe = (query: RecipeQuery, recordId: string | undefined): Recipe | null | undefined => {
+  const [known, setKnown] = useState<{ recordId: string; recipe: Recipe | null }>();
+  const [startedId, setStartedId] = useState<string>();
+  // The first render of a record can have an old recipe from the cache, of which the refetch only
+  // starts in an effect. After this effect, `isFetching` tells whether there is one.
+  useEffect(() => setStartedId(recordId), [recordId]);
+  if (recordId === undefined) return undefined;
+
+  // A record without a recipe gives 404.
+  const isMissing = query.isError === true && isNotFound(query.error);
+  const isSettled = startedId === recordId && !query.isFetching && (!query.isError || isMissing);
+  const answer = isMissing ? null : query.currentData;
+  if (isSettled && answer !== undefined) {
+    if (known?.recordId !== recordId || known.recipe !== answer) setKnown({ recordId, recipe: answer });
+    return answer;
+  }
+  if (known?.recordId === recordId) return known.recipe;
+  // The refetch of a recipe from the cache failed.
+  return query.isError && !query.isFetching ? query.currentData : undefined;
+};
 
 interface RecipeQueries {
   items: StorageItem[];
@@ -43,15 +70,13 @@ export const useRecipeQueries = (kind: RecipeKind, recordId: string | undefined)
   const [saveToppingRecipe] = useCreateOrUpdateToppingRecipeMutation();
 
   const query = (kind === "dish" ? dishRecipeQuery : toppingRecipeQuery) as RecipeQuery;
-  // A record without a recipe gives 404.
-  const isMissing = query.isError === true && isNotFound(query.error);
-  const recipe = isMissing ? null : (query.currentData ?? null);
+  const recipe = useKnownRecipe(query, recordId);
   const unknownStatus = query.isError ? "failed" : "loading";
 
   return {
     items: unwrapList(itemsQuery.data) as StorageItem[],
-    recipe,
-    status: recipe || isMissing ? "ready" : unknownStatus,
+    recipe: recipe ?? null,
+    status: recipe === undefined ? unknownStatus : "ready",
     save: (payload) => (kind === "dish" ? saveDishRecipe(payload) : saveToppingRecipe(payload)).unwrap(),
   };
 };

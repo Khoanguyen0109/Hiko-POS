@@ -5,7 +5,7 @@ import { useNotify } from "@/shared/hooks/useNotify";
 import { getErrorMessage } from "@/shared/lib/apiError";
 import { FormError, FormSheet, NumberField, TextareaField, useZodForm } from "@/shared/ui/form";
 import type { FieldStyles, SubmittedSheet } from "@/shared/ui/form";
-import type { RecipeKind, RecipeRecord } from "@/types/recipe";
+import type { Recipe, RecipeKind, RecipeRecord } from "@/types/recipe";
 import type { StorageItem } from "@/types/storage";
 import { RecipeCostSummary } from "./RecipeCostSummary";
 import { RecipeLines } from "./RecipeLines";
@@ -128,16 +128,27 @@ interface RecipeEditorProps {
   record: RecipeRecord | null;
 }
 
+/** What the fields of the form start with. */
+interface FormSource {
+  record: RecipeRecord | null;
+  recipe: Recipe | null;
+}
+
 const RecipeEditorSheet = ({ isOpen, onClose, kind, record: givenRecord }: RecipeEditorProps): ReactElement => {
   const notify = useNotify();
   const [chosenRecord, setChosenRecord] = useState<RecipeRecord>();
-  const record = givenRecord ?? chosenRecord;
+  const record = givenRecord ?? chosenRecord ?? null;
   const records = useRecipeRecords(kind, givenRecord !== null);
   const { items, recipe, status, save } = useRecipeQueries(kind, record?._id);
   const texts = TEXTS[kind];
 
-  const schema = useMemo(() => createRecipeSchema(recipe), [recipe]);
-  const form = useZodForm(schema, { values: toFormValues(recipe, record ?? null) });
+  const [source, setSource] = useState<FormSource>({ record, recipe });
+  const schema = useMemo(() => createRecipeSchema(source.recipe), [source.recipe]);
+  const form = useZodForm(schema, { values: toFormValues(source.recipe, source.record) });
+  const isOtherRecord = source.record?._id !== record?._id;
+  const isChanged = source.record !== record || source.recipe !== recipe;
+  // A recipe that changes on the server does not replace what the user typed.
+  if (isOtherRecord || (isChanged && status === "ready" && !form.formState.isDirty)) setSource({ record, recipe });
   const hasSizes = useWatch({ control: form.control, name: "hasSizes" });
 
   const handleSubmit = async (values: RecipeFormValues, sheet: SubmittedSheet): Promise<void> => {
