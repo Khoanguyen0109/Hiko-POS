@@ -471,7 +471,7 @@ const Dashboard = () => {
       )}
 
       {isCategoryModalOpen && <CategoryModal setIsCategoryModalOpen={setIsCategoryModalOpen} />}
-      {isDishesModalOpen && <DishModal setIsDishesModalOpen={setIsDishesModalOpen} />}
+      {isDishesModalOpen && <DishModal onClose={() => setIsDishesModalOpen(false)} />}
     </div>
   );
 };

@@ -92,7 +92,7 @@ const Dishes = () => {
       </section>
       {isDishModalOpen && (
         <DishModal 
-          setIsDishModalOpen={handleCloseModal} 
+          onClose={handleCloseModal}
           editingDish={editingDish}
         />
       )}
