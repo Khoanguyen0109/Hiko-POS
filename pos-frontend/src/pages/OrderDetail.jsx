@@ -46,6 +46,13 @@ import BackButton from "../components/shared/BackButton";
 import OrderItemEditor from "../components/orders/OrderItemEditor";
 import OrderAddItemsModal from "../components/orders/OrderAddItemsModal";
 import RewardCategoryCounts from "../components/menu/RewardCategoryCounts";
+import { describeOrderChanges, getOrderChanges } from "../components/orders/detail/orderChanges";
+import {
+  estimateRewardDiscount,
+  formatPromotionDiscount,
+  isCouponForStoredOrder,
+} from "../components/orders/detail/orderDiscounts";
+import { toOrderItemPayload, withQuantity } from "../components/orders/detail/orderItems";
 import BankingQrModal from "../components/v2/BankingQrModal";
 import { resolveStoreBankQrSrc } from "../constants/storeBankQr";
 import PropTypes from "prop-types";
@@ -53,7 +60,7 @@ import { ORDER_STATUS, PAYMENT_METHOD, VENDOR } from "@/constants/order";
 import { PROMOTION_TYPE } from "@/constants/promotion";
 import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
 import { formatInstantLocal } from "@/shared/lib/date";
-import { formatVND } from "@/shared/lib/money";
+import { formatPriceK, formatVND } from "@/shared/lib/money";
 import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
 
@@ -199,19 +206,7 @@ const OrderDetail = () => {
 
   const handleQuantityChange = (index, newQuantity) => {
     if (newQuantity < 1) return;
-    setEditableItems((prev) => {
-      const item = prev[index];
-      const pricePerQty = item.pricePerQuantity ?? item.price / (item.quantity || 1);
-      const origPerQty = item.originalPricePerQuantity ?? pricePerQty;
-      const next = [...prev];
-      next[index] = {
-        ...item,
-        quantity: newQuantity,
-        price: pricePerQty * newQuantity,
-        originalPrice: origPerQty * newQuantity,
-      };
-      return next;
-    });
+    setEditableItems((prev) => prev.map((item, i) => (i === index ? withQuantity(item, newQuantity) : item)));
   };
 
   const handleRemoveItem = (index) => {
@@ -222,41 +217,12 @@ const OrderDetail = () => {
     setEditableItems((prev) => [...prev, orderItem]);
   };
 
-  const toApiItem = (item) => {
-    const isTopping = item.itemType === "topping";
-    const dishId = item.dishId?._id || item.dishId;
-    const toppingId = item.toppingId?._id || item.toppingId;
-    return {
-      ...(isTopping
-        ? { itemType: "topping", toppingId }
-        : { itemType: "dish", dishId }),
-      name: item.name,
-      pricePerQuantity: item.pricePerQuantity ?? item.price / (item.quantity || 1),
-      quantity: item.quantity,
-      price: item.price,
-      originalPricePerQuantity: item.originalPricePerQuantity ?? item.pricePerQuantity ?? item.price / (item.quantity || 1),
-      originalPrice: item.originalPrice ?? item.price,
-      category: item.category,
-      image: item.image,
-      note: item.note,
-      variant: item.variant,
-      toppings: isTopping
-        ? []
-        : (item.toppings || []).map((t) => ({
-            toppingId: t.toppingId?._id || t.toppingId,
-            name: t.name,
-            price: t.price,
-            quantity: t.quantity,
-          })),
-    };
-  };
-
   const handleSaveOrderItems = () => {
     if (editableItems.length === 0) {
       notify.warning("Order must have at least one item");
       return;
     }
-    const apiItems = editableItems.map(toApiItem);
+    const apiItems = editableItems.map(toOrderItemPayload);
     updateOrderItems({ orderId, items: apiItems })
       .unwrap()
       .then(() => {
@@ -276,51 +242,21 @@ const OrderDetail = () => {
   }, [error, notify]);
 
   const handleStatusUpdate = (status = null, paymentMethod = null) => {
-    const targetStatus = status;
-    const targetPayment = paymentMethod;
-    const targetVendor = selectedVendor;
-
-    const hasStatusChange =
-      targetStatus && targetStatus !== currentOrder?.orderStatus;
-    const hasPaymentChange =
-      targetPayment &&
-      targetPayment !== currentOrder?.paymentMethod;
-    const hasVendorChange =
-      targetVendor && targetVendor !== currentOrder?.thirdPartyVendor;
-
-    if (!hasStatusChange && !hasPaymentChange && !hasVendorChange) {
+    const changes = getOrderChanges(currentOrder, {
+      orderStatus: status,
+      paymentMethod,
+      thirdPartyVendor: selectedVendor,
+    });
+    const description = describeOrderChanges(changes);
+    if (!description) {
       notify.info("No changes to update");
       return;
     }
 
-    const updateData = { orderId };
-
-    if (hasStatusChange) {
-      updateData.orderStatus = targetStatus;
-    }
-
-    if (hasPaymentChange) {
-      updateData.paymentMethod = targetPayment;
-    }
-
-    if (hasVendorChange) {
-      updateData.thirdPartyVendor = targetVendor;
-    }
-
-    updateOrder(updateData)
+    updateOrder({ orderId, ...changes })
       .unwrap()
       .then(() => {
-        let message = "Order updated successfully!";
-        const changes = [];
-        if (hasStatusChange) changes.push("status");
-        if (hasPaymentChange) changes.push("payment method");
-        if (hasVendorChange) changes.push("vendor");
-        
-        if (changes.length > 0) {
-          message = `Order ${changes.join(", ")} updated successfully!`;
-        }
-
-        notify.success(message);
+        notify.success(`Order ${description} updated successfully!`);
       })
       .catch((error) => {
         notify.error(error);
@@ -397,21 +333,12 @@ const OrderDetail = () => {
 
   const handleApplyReward = (reward) => {
     setIsRewardAccordionOpen(false);
-    const subtotal = currentOrder?.bills?.subtotal || currentOrder?.bills?.total || 0;
-    let discountAmount = 0;
-    if (reward.type === REWARD_PROGRAM_TYPE.PERCENTAGE_DISCOUNT) {
-      discountAmount = Math.round(subtotal * (reward.discountPercent || 0) / 100);
-    } else if (reward.type === REWARD_PROGRAM_TYPE.FREE_DISH) {
-      const prices = (currentOrder?.items || []).map(i => i.pricePerQuantity || i.price / (i.quantity || 1));
-      discountAmount = prices.length > 0 ? Math.min(...prices) : 0;
-    }
-
     updateOrder({
       orderId,
       appliedReward: {
         rewardProgram: reward.rewardProgramId,
         type: reward.type,
-        discountAmount,
+        discountAmount: estimateRewardDiscount(currentOrder, reward),
       }
     })
       .unwrap()
@@ -443,51 +370,8 @@ const OrderDetail = () => {
       });
   };
 
-  const formatDiscount = (coupon) => {
-    if (!coupon) return '';
-    
-    if (coupon.type === PROMOTION_TYPE.FREE_TOPPING) {
-      const names = (coupon.freeToppings || [])
-        .map((topping) => topping?.name)
-        .filter(Boolean);
-      const sizes = coupon.applicableSizes || [];
-      const toppingLabel = names.length ? `Free topping: ${names.join(', ')}` : 'Free topping';
-      return sizes.length ? `${toppingLabel} (${sizes.join(', ')})` : toppingLabel;
-    }
-    if (coupon.type === PROMOTION_TYPE.HAPPY_HOUR) {
-      if (coupon.discount?.percentage) {
-        return `${coupon.discount.percentage}% off (Happy Hour)`;
-      }
-      if (coupon.discount?.fixedAmount) {
-        return `${formatVND(coupon.discount.fixedAmount)} off (Happy Hour)`;
-      }
-      if (coupon.discount?.uniformPrice) {
-        return `${formatVND(coupon.discount.uniformPrice)} each (Happy Hour)`;
-      }
-      return 'Happy Hour Special';
-    }
-    if (coupon.discount?.percentage) {
-      return `${coupon.discount.percentage}% off`;
-    }
-    if (coupon.discount?.fixedAmount) {
-      return `${formatVND(coupon.discount.fixedAmount)} off`;
-    }
-    return 'Discount';
-  };
-
-  // Filter active coupons that are currently valid
-  const activeCoupons = promotions.filter(promotion => {
-    const now = new Date();
-    const startDate = new Date(promotion.startDate);
-    const endDate = new Date(promotion.endDate);
-    
-    return promotion.isActive && 
-           now >= startDate && 
-           now <= endDate &&
-           (promotion.type === PROMOTION_TYPE.ORDER_PERCENTAGE || 
-            promotion.type === PROMOTION_TYPE.ORDER_FIXED ||
-            promotion.type === PROMOTION_TYPE.FREE_TOPPING);
-  });
+  const now = new Date();
+  const activeCoupons = promotions.filter((promotion) => isCouponForStoredOrder(promotion, now));
 
   if (isLoading && !currentOrder) return <FullScreenLoader />;
 
@@ -639,7 +523,7 @@ const OrderDetail = () => {
                       )}
                     </div>
                     <div className="text-xs text-[#ccc]">
-                      {formatDiscount(selectedPromotion)}
+                      {formatPromotionDiscount(selectedPromotion)}
                     </div>
                   </div>
                 </div>
@@ -707,7 +591,7 @@ const OrderDetail = () => {
                                     <span className="truncate">{coupon.name}</span>
                                   </div>
                                   <div className="text-xs text-[#ccc]">
-                                    {formatDiscount(coupon)}
+                                    {formatPromotionDiscount(coupon)}
                                     {coupon.conditions?.minOrderAmount && 
                                       ` • Min: ${formatVND(coupon.conditions.minOrderAmount)}`
                                     }
@@ -1421,12 +1305,6 @@ const OrderDetail = () => {
   );
 };
 
-const formatCompactPrice = (price) => {
-  if (!price && price !== 0) return "0k";
-  const k = Math.round(price / 1000);
-  return `${k}k`;
-};
-
 // Order Item Component
 const OrderItem = ({ item, onRemove }) => {
   const sizeLabel = item.variant?.size ? ` · ${item.variant.size}` : "";
@@ -1469,7 +1347,7 @@ const OrderItem = ({ item, onRemove }) => {
 
       {/* Price */}
       <span className="text-brand font-bold text-base whitespace-nowrap">
-        {formatCompactPrice(item.price)}
+        {formatPriceK(item.price)}
       </span>
 
       {/* Remove button */}
