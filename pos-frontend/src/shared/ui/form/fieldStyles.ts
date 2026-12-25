@@ -14,6 +14,8 @@ export interface FieldStyles {
   /** Element around the label, input and messages. */
   field?: string;
   label?: string;
+  /** The star of a required field; `hidden` leaves only `aria-required`. */
+  requiredMark?: string;
   /** Element around the input: the box of a boxed field, or the anchor of `start` and `end`. */
   box?: string;
   /** The input, select or textarea. */
@@ -25,7 +27,6 @@ export interface FieldStyles {
 type FieldPart = Exclude<keyof FieldStyles, "look">;
 
 interface LookStyles extends Record<FieldPart, string> {
-  requiredMark: string;
   /** Shown before the error. */
   errorIcon?: string;
   invalidBox: string;
@@ -90,6 +91,7 @@ export const useFieldStyles = (base?: FieldStyles, own?: FieldStyles): ResolvedF
     look,
     field: merge("field"),
     label: merge("label"),
+    requiredMark: merge("requiredMark"),
     box: merge("box"),
     control: merge("control"),
     error: merge("error"),

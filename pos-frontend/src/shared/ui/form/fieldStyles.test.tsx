@@ -38,6 +38,16 @@ test("a field overrides the form, and the form overrides the look", () => {
   expect(classes).not.toContain("px-3");
 });
 
+test("a form can hide the star of its required fields", () => {
+  render(
+    <TestForm styles={{ requiredMark: "hidden" }}>
+      <TextField name="name" label="Name" required />
+    </TestForm>
+  );
+  expect(screen.getByText("*").classList.contains("hidden")).toBe(true);
+  expect(screen.getByRole("textbox", { name: "Name" }).getAttribute("aria-required")).toBe("true");
+});
+
 test("a boxed input shares its box with an icon, and a boxed select fills its box", () => {
   render(
     <TestForm styles={{ look: "boxed" }}>
