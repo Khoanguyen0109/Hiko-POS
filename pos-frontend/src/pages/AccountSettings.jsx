@@ -1,14 +1,14 @@
 import { useState, useEffect, useCallback } from "react";
-import { MdPerson, MdEmail, MdPhone, MdLock, MdSave, MdVisibility, MdVisibilityOff, MdAttachMoney, MdCalendarToday, MdAccessTime, MdCheckCircle, MdCancel, MdStar } from "react-icons/md";
+import { MdPerson, MdLock, MdVisibility, MdVisibilityOff, MdAttachMoney, MdCalendarToday, MdAccessTime, MdCheckCircle, MdCancel, MdStar } from "react-icons/md";
 import {
   useGetOwnProfileQuery,
-  useUpdateOwnProfileMutation,
   useChangePasswordMutation,
 } from "../redux/api/endpoints";
 import { getMonthlySalary } from "../https/salaryApi";
 import { getMyTickets } from "../https/ticketApi";
 import FullScreenLoader from "../components/shared/FullScreenLoader";
 import BackButton from "../components/shared/BackButton";
+import { ProfileForm } from "../components/account/ProfileForm";
 import { EXTRA_WORK_TYPE } from "@/constants/schedule";
 import { formatInstant } from "@/shared/lib/date";
 import { useNotify } from "@/shared/hooks/useNotify";
@@ -16,14 +16,7 @@ import { useNotify } from "@/shared/hooks/useNotify";
 const AccountSettings = () => {
   const notify = useNotify();
   const { data: profile, isLoading: profileLoading, error: profileError } = useGetOwnProfileQuery();
-  const [updateOwnProfile, { isLoading: updateProfileLoading }] = useUpdateOwnProfileMutation();
   const [changePassword, { isLoading: passwordLoading }] = useChangePasswordMutation();
-  
-  const [profileData, setProfileData] = useState({
-    name: "",
-    email: "",
-    phone: ""
-  });
   
   const [passwordData, setPasswordData] = useState({
     currentPassword: "",
@@ -38,7 +31,6 @@ const AccountSettings = () => {
   });
   
   const [errors, setErrors] = useState({});
-  const [isEditing, setIsEditing] = useState(false);
   
   // Salary calculator state
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
@@ -101,32 +93,6 @@ const AccountSettings = () => {
     }
   }, [notify, profileError]);
 
-  useEffect(() => {
-    if (profile) {
-      setProfileData({
-        name: profile.name || "",
-        email: profile.email || "",
-        phone: profile.phone || ""
-      });
-    }
-  }, [profile]);
-
-  const handleProfileChange = (e) => {
-    const { name, value } = e.target;
-    setProfileData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-
-    // Clear error when user starts typing
-    if (errors[name]) {
-      setErrors(prev => ({
-        ...prev,
-        [name]: ""
-      }));
-    }
-  };
-
   const handlePasswordChange = (e) => {
     const { name, value } = e.target;
     setPasswordData(prev => ({
@@ -150,29 +116,6 @@ const AccountSettings = () => {
     }));
   };
 
-  const validateProfileForm = () => {
-    const newErrors = {};
-
-    if (!profileData.name.trim()) {
-      newErrors.name = "Name is required";
-    } else if (profileData.name.trim().length < 2) {
-      newErrors.name = "Name must be at least 2 characters long";
-    }
-
-    if (profileData.email.trim() && !/\S+@\S+\.\S+/.test(profileData.email)) {
-      newErrors.email = "Please enter a valid email address";
-    }
-
-    if (!profileData.phone.trim()) {
-      newErrors.phone = "Phone number is required";
-    } else if (!/^\d{10}$/.test(profileData.phone.replace(/\s/g, ""))) {
-      newErrors.phone = "Please enter a valid phone number (exactly 10 digits)";
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
   const validatePasswordForm = () => {
     const newErrors = {};
 
@@ -194,32 +137,6 @@ const AccountSettings = () => {
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-  };
-
-  const handleProfileSubmit = async (e) => {
-    e.preventDefault();
-    
-    if (!validateProfileForm()) {
-      return;
-    }
-
-    try {
-      const updateData = {};
-      if (profileData.name !== profile.name) updateData.name = profileData.name;
-      if (profileData.email !== profile.email) updateData.email = profileData.email;
-      if (profileData.phone !== profile.phone) updateData.phone = profileData.phone;
-
-      if (Object.keys(updateData).length === 0) {
-        notify.info("No changes detected");
-        return;
-      }
-
-      await updateOwnProfile(updateData).unwrap();
-      notify.success("Profile updated successfully!");
-      setIsEditing(false);
-    } catch (error) {
-      notify.error(error, "Failed to update profile");
-    }
   };
 
   const handlePasswordSubmit = async (e) => {
@@ -246,16 +163,6 @@ const AccountSettings = () => {
     } catch (error) {
       notify.error(error, "Failed to change password");
     }
-  };
-
-  const handleCancelEdit = () => {
-    setProfileData({
-      name: profile?.name || "",
-      email: profile?.email || "",
-      phone: profile?.phone || ""
-    });
-    setIsEditing(false);
-    setErrors({});
   };
 
   if (profileLoading) {
@@ -718,127 +625,7 @@ const AccountSettings = () => {
             </p>
           </div>
 
-          <form onSubmit={handleProfileSubmit} className="p-4 sm:p-6 space-y-4 sm:space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-              {/* Name Field */}
-              <div>
-                <label className="block text-content-muted mb-1.5 sm:mb-2 text-xs sm:text-sm font-medium">
-                  <MdPerson className="inline mr-1.5 sm:mr-2 w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                  Full Name
-                </label>
-                <input
-                  type="text"
-                  name="name"
-                  value={profileData.name}
-                  onChange={handleProfileChange}
-                  disabled={!isEditing}
-                  className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-surface-input border rounded-lg text-sm text-content placeholder-content-muted focus:outline-none focus:border-brand transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-                    errors.name ? "border-red-500" : "border-line"
-                  }`}
-                />
-                {errors.name && (
-                  <p className="mt-1 text-red-400 text-sm">{errors.name}</p>
-                )}
-              </div>
-
-              {/* Email Field */}
-              <div>
-                <label className="block text-content-muted mb-1.5 sm:mb-2 text-xs sm:text-sm font-medium">
-                  <MdEmail className="inline mr-1.5 sm:mr-2 w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                  Email Address (Optional)
-                </label>
-                <input
-                  type="email"
-                  name="email"
-                  value={profileData.email}
-                  onChange={handleProfileChange}
-                  disabled={!isEditing}
-                  className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-surface-input border rounded-lg text-sm text-content placeholder-content-muted focus:outline-none focus:border-brand transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-                    errors.email ? "border-red-500" : "border-line"
-                  }`}
-                />
-                {errors.email && (
-                  <p className="mt-1 text-red-400 text-sm">{errors.email}</p>
-                )}
-              </div>
-
-              {/* Phone Field */}
-              <div>
-                <label className="block text-content-muted mb-1.5 sm:mb-2 text-xs sm:text-sm font-medium">
-                  <MdPhone className="inline mr-1.5 sm:mr-2 w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                  Phone Number
-                </label>
-                <input
-                  type="text"
-                  name="phone"
-                  value={profileData.phone}
-                  onChange={handleProfileChange}
-                  disabled={!isEditing}
-                  className={`w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-surface-input border rounded-lg text-sm text-content placeholder-content-muted focus:outline-none focus:border-brand transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-                    errors.phone ? "border-red-500" : "border-line"
-                  }`}
-                />
-                {errors.phone && (
-                  <p className="mt-1 text-red-400 text-sm">{errors.phone}</p>
-                )}
-              </div>
-
-              {/* Role Field (Read-only) */}
-              <div>
-                <label className="block text-content-muted mb-1.5 sm:mb-2 text-xs sm:text-sm font-medium">
-                  Role
-                </label>
-                <input
-                  type="text"
-                  value={profile?.role || "N/A"}
-                  disabled
-                  className="w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-surface-input border border-line rounded-lg text-sm text-content-muted cursor-not-allowed"
-                />
-              </div>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 pt-4">
-              {!isEditing ? (
-                <button
-                  type="button"
-                  onClick={() => setIsEditing(true)}
-                  className="px-4 sm:px-6 py-2.5 sm:py-3 bg-brand text-content rounded-lg font-medium hover:bg-brand-hover transition-colors flex items-center justify-center gap-2 text-sm sm:text-base"
-                >
-                  <MdPerson size={14} className="sm:w-4 sm:h-4" />
-                  Edit Profile
-                </button>
-              ) : (
-                <>
-                  <button
-                    type="submit"
-                    disabled={updateProfileLoading}
-                    className="px-4 sm:px-6 py-2.5 sm:py-3 bg-brand text-content rounded-lg font-medium hover:bg-brand-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm sm:text-base"
-                  >
-                    {updateProfileLoading ? (
-                      <>
-                        <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 border-2 border-surface-raised border-t-transparent rounded-full animate-spin"></div>
-                        Saving...
-                      </>
-                    ) : (
-                      <>
-                        <MdSave size={14} className="sm:w-4 sm:h-4" />
-                        Save Changes
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleCancelEdit}
-                    disabled={updateProfileLoading}
-                    className="px-4 sm:px-6 py-2.5 sm:py-3 bg-surface-input text-content rounded-lg font-medium hover:bg-line transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base"
-                  >
-                    Cancel
-                  </button>
-                </>
-              )}
-            </div>
-          </form>
+          <ProfileForm profile={profile} />
         </div>
 
         {/* My Tickets */}
