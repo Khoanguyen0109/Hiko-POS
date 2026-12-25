@@ -1,5 +1,6 @@
 import { baseApi } from "../baseApi";
 import { providesList, invalidatesList } from "../tagHelpers";
+import { isTimeoutError, SLOW_REQUEST_TIMEOUT_MS } from "@/shared/lib/requestTimeout";
 
 const PEOPLE_CACHE = {
   keepUnusedDataFor: 300,
@@ -73,6 +74,10 @@ const patchWeekCacheOnScheduleWrite = async (
     // Leave existing week data on screen; the mutation error is handled by the caller.
   }
 };
+
+/** A success patches the week with the answer. After a timeout there is none, so fetch it again. */
+const scheduleTagsAfterTimeout = (_result, error) =>
+  isTimeoutError(error) ? ["Schedule"] : [];
 
 const filterEmptyParams = (params = {}) =>
   Object.fromEntries(
@@ -374,6 +379,7 @@ export const peopleApi = baseApi.injectEndpoints({
         ...withOptionalStoreHeader(storeId),
       }),
       onQueryStarted: (_arg, api) => patchWeekCacheOnScheduleWrite(api),
+      invalidatesTags: scheduleTagsAfterTimeout,
     }),
     bulkCreateSchedules: build.mutation({
       query: (schedules) => ({
@@ -406,6 +412,7 @@ export const peopleApi = baseApi.injectEndpoints({
         data: { memberId },
       }),
       onQueryStarted: (_arg, api) => patchWeekCacheOnScheduleWrite(api),
+      invalidatesTags: scheduleTagsAfterTimeout,
     }),
     batchAssignMembers: build.mutation({
       query: ({ scheduleId, memberIds, storeId }) => ({
@@ -415,6 +422,7 @@ export const peopleApi = baseApi.injectEndpoints({
         ...withOptionalStoreHeader(storeId),
       }),
       onQueryStarted: (_arg, api) => patchWeekCacheOnScheduleWrite(api),
+      invalidatesTags: scheduleTagsAfterTimeout,
     }),
     unassignMemberFromShift: build.mutation({
       query: ({ scheduleId, memberId }) => ({
@@ -423,6 +431,7 @@ export const peopleApi = baseApi.injectEndpoints({
         data: { memberId },
       }),
       onQueryStarted: (_arg, api) => patchWeekCacheOnScheduleWrite(api),
+      invalidatesTags: scheduleTagsAfterTimeout,
     }),
     updateMemberStatus: build.mutation({
       query: ({ scheduleId, memberId, status }) => ({
@@ -431,6 +440,7 @@ export const peopleApi = baseApi.injectEndpoints({
         data: { memberId, status },
       }),
       onQueryStarted: (_arg, api) => patchWeekCacheOnScheduleWrite(api),
+      invalidatesTags: scheduleTagsAfterTimeout,
     }),
     getMySchedules: build.query({
       query: (params) => ({
@@ -460,6 +470,7 @@ export const peopleApi = baseApi.injectEndpoints({
         url: "/api/schedule/check-conflicts",
         method: "POST",
         data,
+        isSave: false,
       }),
     }),
 
@@ -639,6 +650,7 @@ export const peopleApi = baseApi.injectEndpoints({
     getAllMembersSalarySummary: build.query({
       query: (params = {}) => ({
         url: "/api/salary/summary/all",
+        timeout: SLOW_REQUEST_TIMEOUT_MS,
         params: filterEmptyParams(params),
       }),
       providesTags: (result) => providesList("Salary", result),

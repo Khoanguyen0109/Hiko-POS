@@ -38,6 +38,20 @@ test("error shows the server message, or the fallback", () => {
   expect(enqueueSnackbar).toHaveBeenLastCalledWith("Name is required", { variant: "error" });
 });
 
+test("the text after a timeout stays longer, unless the caller sets a duration", () => {
+  const notify = getNotify();
+  const timeout = { status: "TIMEOUT", data: "It may have been saved" };
+
+  notify.error(timeout, "Failed to save");
+  expect(enqueueSnackbar).toHaveBeenLastCalledWith("It may have been saved", {
+    autoHideDuration: 10_000,
+    variant: "error",
+  });
+
+  notify.error(timeout, "Failed to save", { autoHideDuration: 5000 });
+  expect(enqueueSnackbar).toHaveBeenLastCalledWith("It may have been saved", { autoHideDuration: 5000, variant: "error" });
+});
+
 test("returns the same object on every render", () => {
   const { result, rerender } = renderHook(() => useNotify());
   const first = result.current;

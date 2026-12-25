@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import { configureStore } from "@reduxjs/toolkit";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { AxiosError } from "axios";
 import { Provider } from "react-redux";
 import { Link, MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { V2UiProvider } from "@/context/V2UiProvider";
 import { axiosWrapper } from "@/https/axiosWrapper";
+import { baseApi } from "@/redux/api/baseApi";
 import Copilot from "./Copilot";
 
 vi.mock("@/https/axiosWrapper", () => ({ axiosWrapper: { get: vi.fn(), post: vi.fn() } }));
@@ -68,6 +70,23 @@ test("opening another page closes the panel and keeps the conversation", async (
   await openPanel();
   expect(screen.queryByText("Rice?")).not.toBeNull();
   expect(screen.queryByText("3 kg")).not.toBeNull();
+});
+
+test("an action that timed out may be saved, so the changed data is fetched again", async () => {
+  const slip = { draftId: "d1", title: "Import", confirm: "Import 5 kg", blocked: "", rows: [] };
+  renderCopilot();
+  await openPanel();
+  vi.mocked(axiosWrapper.post).mockResolvedValueOnce({ data: { success: true, data: { reply: null, slip, choices: null } } });
+  fireEvent.change(screen.getByPlaceholderText("Ask about stock or the week"), { target: { value: "Import 5 kg rice" } });
+  fireEvent.click(screen.getByRole("button", { name: "Send" }));
+  const confirm = await screen.findByRole("button", { name: "Import 5 kg" });
+
+  const invalidate = vi.spyOn(baseApi.util, "invalidateTags");
+  vi.mocked(axiosWrapper.post).mockRejectedValueOnce(new AxiosError("It may have been saved", "ETIMEDOUT"));
+  fireEvent.click(confirm);
+
+  await screen.findByText("It may have been saved");
+  expect(invalidate).toHaveBeenCalledWith(["StorageItem", "StorageImport", "StorageExport", "Schedule"]);
 });
 
 test("is hidden while an order is entered", () => {

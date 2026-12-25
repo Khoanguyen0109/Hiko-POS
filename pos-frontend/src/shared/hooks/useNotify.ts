@@ -1,8 +1,12 @@
 import { enqueueSnackbar } from "notistack";
 import type { OptionsObject } from "notistack";
 import { getErrorMessage } from "@/shared/lib/apiError";
+import { isTimeoutError } from "@/shared/lib/requestTimeout";
 
 type NotifyOptions = Omit<OptionsObject, "variant">;
+
+/** The text after a timeout asks the user to check something, so it stays longer than others. */
+const TIMEOUT_DURATION_MS = 10_000;
 
 export interface Notify {
   success: (message: string, options?: NotifyOptions) => void;
@@ -23,7 +27,11 @@ const notify: Notify = {
     enqueueSnackbar(message, { ...options, variant: "warning" });
   },
   error: (error, fallback, options) => {
-    enqueueSnackbar(getErrorMessage(error, fallback), { ...options, variant: "error" });
+    enqueueSnackbar(getErrorMessage(error, fallback), {
+      ...(isTimeoutError(error) && { autoHideDuration: TIMEOUT_DURATION_MS }),
+      ...options,
+      variant: "error",
+    });
   },
 };
 

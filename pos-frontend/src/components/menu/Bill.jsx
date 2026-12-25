@@ -17,6 +17,7 @@ import OrderTypePicker from "../v2/OrderTypePicker";
 import PaymentButtons from "../v2/PaymentButtons";
 import BankingQrModal from "../v2/BankingQrModal";
 import { useState, useRef, useEffect, useCallback, forwardRef, useImperativeHandle } from "react";
+import { useNavigate } from "react-router-dom";
 import { useReactToPrint } from "react-to-print";
 import ThermalReceiptTemplate from "../print/ThermalReceiptTemplate";
 import { resolveStoreBankQrSrc } from "../../constants/storeBankQr";
@@ -27,11 +28,16 @@ import PropTypes from "prop-types";
 import { ORDER_STATUS } from "@/constants/order";
 import { PROMOTION_TYPE } from "@/constants/promotion";
 import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
+import { ROUTES } from "../../constants";
 import { formatVND } from "@/shared/lib/money";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
+import { isTimeoutError } from "@/shared/lib/requestTimeout";
 
 const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange }, ref) => {
   const notify = useNotify();
+  const confirm = useConfirm();
+  const navigate = useNavigate();
   const dispatch = useDispatch();
   const { v2UiEnabled } = useV2Ui();
   const thermalReceiptRef = useRef();
@@ -154,6 +160,19 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
     handleThermalPrint();
   };
 
+  // The server may have created the order. Placing it again would make a second one, and maybe a
+  // second payment, so this asks for a look at the orders and keeps the cart.
+  const askToCheckOrders = async () => {
+    const openOrders = await confirm({
+      title: "Was the order placed?",
+      message:
+        "The server took too long to answer. The order may have been placed.\n\nCheck Orders before you place it again. If it is there, remove the items from the cart.",
+      confirmText: "Open Orders",
+      cancelText: "Stay here",
+    });
+    if (openOrders) navigate(ROUTES.ORDERS);
+  };
+
   const handlePlaceOrder = async (options = {}) => {
     const { paymentMethod, orderStatus = ORDER_STATUS.PROGRESS } = options;
     // Enhanced order data with Happy Hour support
@@ -271,6 +290,10 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
       })
       .catch((error) => {
         logger.error("Order creation failed:", error);
+        if (isTimeoutError(error)) {
+          void askToCheckOrders();
+          return;
+        }
         notify.error(error, "Failed to place order");
       });
   };

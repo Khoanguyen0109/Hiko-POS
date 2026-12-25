@@ -1,5 +1,6 @@
 import { baseApi } from "../baseApi";
 import { providesList, invalidatesList } from "../tagHelpers";
+import { isTimeoutError, SLOW_REQUEST_TIMEOUT_MS } from "@/shared/lib/requestTimeout";
 
 const TABLE_CACHE = {
   keepUnusedDataFor: 60,
@@ -78,6 +79,8 @@ export const floorApi = baseApi.injectEndpoints({
         url: "/api/order",
         method: "GET",
         params: buildOrderQueryParams(params),
+        // Without pages the answer holds every order of the period.
+        timeout: params.paginate ? undefined : SLOW_REQUEST_TIMEOUT_MS,
       }),
       providesTags: (result) => providesList("Order", result),
       ...ORDER_CACHE,
@@ -118,9 +121,11 @@ export const floorApi = baseApi.injectEndpoints({
           customer,
         }),
       }),
-      invalidatesTags: (_result, _error, { orderId }) => [
+      invalidatesTags: (_result, error, { orderId, appliedReward }) => [
         ...invalidatesList("Order", orderId),
         { type: "Table", id: "LIST" },
+        // The page fetches the rewards of the customer again only after a success.
+        ...(appliedReward !== undefined && isTimeoutError(error) ? ["Customer"] : []),
       ],
     }),
 

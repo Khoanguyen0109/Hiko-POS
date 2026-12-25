@@ -154,7 +154,7 @@ const MemberAssignmentModal = ({
       if (message.includes("conflict")) {
         notify.warning(message);
       } else {
-        notify.error(message);
+        notify.error(error, "Failed to update assignments");
       }
     }
   };

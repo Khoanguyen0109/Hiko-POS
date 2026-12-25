@@ -7,6 +7,7 @@ import { axiosWrapper } from "@/https/axiosWrapper";
 import { baseApi } from "@/redux/api/baseApi";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { getErrorMessage } from "@/shared/lib/apiError";
+import { isTimeoutError, SLOW_REQUEST_TIMEOUT_MS } from "@/shared/lib/requestTimeout";
 import type { ApiResponse } from "@/types/api";
 import type { AssistantPrompt, AssistantReply } from "@/types/assistant";
 import { CopilotSlip } from "./CopilotSlip";
@@ -106,7 +107,11 @@ const CopilotPanel = ({ isOpen, onClose }: CopilotPanelProps): ReactElement | nu
       { id: `${Date.now()}-user`, role: "user", text: shown || trimmed },
     ]);
     try {
-      const response = await axiosWrapper.post<ApiResponse<AssistantReply>>("/api/assistant/chat", { text: trimmed });
+      const response = await axiosWrapper.post<ApiResponse<AssistantReply>>(
+        "/api/assistant/chat",
+        { text: trimmed },
+        { timeout: SLOW_REQUEST_TIMEOUT_MS, isSave: false }
+      );
       const { reply, slip, choices } = response.data.data;
       setMessages((current) => [
         ...current,
@@ -136,6 +141,12 @@ const CopilotPanel = ({ isOpen, onClose }: CopilotPanelProps): ReactElement | nu
     );
   };
 
+  const refreshChangedData = (): void => {
+    dispatch(
+      baseApi.util.invalidateTags(["StorageItem", "StorageImport", "StorageExport", "Schedule"])
+    );
+  };
+
   const confirmSlip = async (message: AssistantMessage): Promise<void> => {
     if (!message.slip?.draftId || message.slip.blocked || busy) return;
     setBusy(true);
@@ -144,15 +155,9 @@ const CopilotPanel = ({ isOpen, onClose }: CopilotPanelProps): ReactElement | nu
         draftId: message.slip.draftId,
       });
       finishSlip(message.id, response.data.message || "Saved");
-      dispatch(
-        baseApi.util.invalidateTags([
-          "StorageItem",
-          "StorageImport",
-          "StorageExport",
-          "Schedule",
-        ])
-      );
+      refreshChangedData();
     } catch (error) {
+      if (isTimeoutError(error)) refreshChangedData();
       finishSlip(message.id, getErrorMessage(error, ERROR_FALLBACK));
     } finally {
       setBusy(false);
@@ -164,7 +169,11 @@ const CopilotPanel = ({ isOpen, onClose }: CopilotPanelProps): ReactElement | nu
     setBusy(true);
     try {
       if (message.slip?.draftId) {
-        await axiosWrapper.post("/api/assistant/cancel", { draftId: message.slip.draftId });
+        await axiosWrapper.post(
+          "/api/assistant/cancel",
+          { draftId: message.slip.draftId },
+          { isSave: false }
+        );
       }
       finishSlip(message.id, "Canceled. Nothing was saved.");
     } catch (error) {

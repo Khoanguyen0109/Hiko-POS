@@ -1,4 +1,5 @@
 import { baseApi } from "../baseApi";
+import { isTimeoutError } from "@/shared/lib/requestTimeout";
 
 const CONTEXT_TAG = { type: "Training", id: "CONTEXT" };
 const CHECKLISTS_TAG = { type: "Training", id: "CHECKLISTS" };
@@ -9,6 +10,10 @@ const TRAINEES_TAG = { type: "Training", id: "TRAINEES" };
 const memberTag = (userId) => ({ type: "Training", id: `MEMBER-${userId}` });
 
 const summaryTags = [TEAM_TAG, TRAINEES_TAG];
+
+/** A success replaces the detail with the answer. After a timeout there is none, so fetch all. */
+const tagsAfterSave = (tags) => (_result, error) =>
+  isTimeoutError(error) ? ["Training"] : tags;
 
 const selectMyTraining = (getState) =>
   baseApi.endpoints.getMyTraining.select()(getState())?.data;
@@ -110,7 +115,7 @@ export const trainingApi = baseApi.injectEndpoints({
         );
         await replaceDetailOnSuccess(myUserId, api, patches);
       },
-      invalidatesTags: summaryTags,
+      invalidatesTags: tagsAfterSave(summaryTags),
     }),
     getTeamTraining: build.query({
       query: () => ({ url: "/api/training/team", method: "GET" }),
@@ -133,7 +138,7 @@ export const trainingApi = baseApi.injectEndpoints({
       async onQueryStarted({ userId }, api) {
         await replaceDetailOnSuccess(userId, api);
       },
-      invalidatesTags: [...summaryTags, CONTEXT_TAG],
+      invalidatesTags: tagsAfterSave([...summaryTags, CONTEXT_TAG]),
     }),
     toggleMemberTrainingItem: build.mutation({
       query: ({ userId, itemId, checked }) => ({
@@ -150,7 +155,7 @@ export const trainingApi = baseApi.injectEndpoints({
         );
         await replaceDetailOnSuccess(userId, api, patches);
       },
-      invalidatesTags: summaryTags,
+      invalidatesTags: tagsAfterSave(summaryTags),
     }),
   }),
 });

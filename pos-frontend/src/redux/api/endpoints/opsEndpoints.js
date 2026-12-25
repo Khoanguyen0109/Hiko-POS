@@ -1,5 +1,6 @@
 import { baseApi } from "../baseApi";
 import { providesList, invalidatesList } from "../tagHelpers";
+import { SLOW_REQUEST_TIMEOUT_MS } from "@/shared/lib/requestTimeout";
 
 const CATALOG_CACHE = {
   keepUnusedDataFor: 300,
@@ -241,6 +242,7 @@ export const opsApi = baseApi.injectEndpoints({
       query: (params = {}) => ({
         url: "/api/promotion/analytics",
         method: "GET",
+        timeout: SLOW_REQUEST_TIMEOUT_MS,
         params: cleanParams({
           startDate: params.startDate,
           endDate: params.endDate,
@@ -254,6 +256,7 @@ export const opsApi = baseApi.injectEndpoints({
         url: "/api/promotion/validate-coupon",
         method: "POST",
         data: { code },
+        isSave: false,
       }),
     }),
 
@@ -318,6 +321,7 @@ export const opsApi = baseApi.injectEndpoints({
       query: (params = {}) => ({
         url: "/api/campaign/analytics/dashboard",
         method: "GET",
+        timeout: SLOW_REQUEST_TIMEOUT_MS,
         params: cleanParams(params),
       }),
       providesTags: [{ type: "Campaign", id: "ANALYTICS" }],
@@ -390,6 +394,7 @@ export const opsApi = baseApi.injectEndpoints({
       query: (params = {}) => ({
         url: "/api/reward-program/analytics",
         method: "GET",
+        timeout: SLOW_REQUEST_TIMEOUT_MS,
         params: cleanParams(params),
       }),
       providesTags: [{ type: "Reward", id: "ANALYTICS" }],
@@ -520,6 +525,7 @@ export const opsApi = baseApi.injectEndpoints({
       query: () => ({
         url: "/api/spending/analytics/dashboard",
         method: "GET",
+        timeout: SLOW_REQUEST_TIMEOUT_MS,
       }),
       providesTags: [{ type: "Spending", id: "DASHBOARD" }],
       ...ANALYTICS_CACHE,
@@ -528,6 +534,7 @@ export const opsApi = baseApi.injectEndpoints({
       query: (params = {}) => ({
         url: "/api/spending/analytics/reports",
         method: "GET",
+        timeout: SLOW_REQUEST_TIMEOUT_MS,
         params: cleanParams(params),
       }),
       providesTags: [{ type: "Spending", id: "ANALYTICS" }],
@@ -780,6 +787,7 @@ export const opsApi = baseApi.injectEndpoints({
       query: (params) => ({
         url: "/api/storage/analytics",
         method: "GET",
+        timeout: SLOW_REQUEST_TIMEOUT_MS,
         params: cleanParams(params),
       }),
       providesTags: [{ type: "StorageItem", id: "ANALYTICS" }],
@@ -789,6 +797,7 @@ export const opsApi = baseApi.injectEndpoints({
       query: (params) => ({
         url: "/api/storage/variance",
         method: "GET",
+        timeout: SLOW_REQUEST_TIMEOUT_MS,
         params: cleanParams(params),
       }),
       providesTags: [{ type: "StorageItem", id: "VARIANCE" }],
@@ -798,13 +807,18 @@ export const opsApi = baseApi.injectEndpoints({
       query: (params) => ({
         url: "/api/storage/variance/movements",
         method: "GET",
+        timeout: SLOW_REQUEST_TIMEOUT_MS,
         params: cleanParams(params),
       }),
       providesTags: [{ type: "StorageItem", id: "VARIANCE" }],
       ...ANALYTICS_CACHE,
     }),
     getStorageOverview: build.query({
-      query: () => ({ url: "/api/storage/overview", method: "GET" }),
+      query: () => ({
+        url: "/api/storage/overview",
+        method: "GET",
+        timeout: SLOW_REQUEST_TIMEOUT_MS,
+      }),
       providesTags: [{ type: "StorageItem", id: "OVERVIEW" }],
     }),
     patchStorageOverviewItem: build.mutation({
@@ -819,6 +833,7 @@ export const opsApi = baseApi.injectEndpoints({
       query: (params = {}) => ({
         url: "/api/storage/transfer-mismatches",
         method: "GET",
+        timeout: SLOW_REQUEST_TIMEOUT_MS,
         params: cleanParams(params),
       }),
       providesTags: [
@@ -856,7 +871,11 @@ export const opsApi = baseApi.injectEndpoints({
       invalidatesTags: (_result, _error, dishId) => invalidateRecipe(dishId),
     }),
     recalculateAllCosts: build.mutation({
-      query: () => ({ url: "/api/recipe/recalculate-all", method: "POST" }),
+      query: () => ({
+        url: "/api/recipe/recalculate-all",
+        method: "POST",
+        timeout: SLOW_REQUEST_TIMEOUT_MS,
+      }),
       invalidatesTags: [
         { type: "Recipe", id: "LIST" },
         { type: "Dish", id: "LIST" },
@@ -906,6 +925,7 @@ export const opsApi = baseApi.injectEndpoints({
       query: () => ({
         url: "/api/topping-recipe/recalculate-all",
         method: "POST",
+        timeout: SLOW_REQUEST_TIMEOUT_MS,
       }),
       invalidatesTags: [
         { type: "Recipe", id: "TOPPING-LIST" },
@@ -946,6 +966,7 @@ export const opsApi = baseApi.injectEndpoints({
       query: (params = {}) => ({
         url: "/api/ticket/summary",
         method: "GET",
+        timeout: SLOW_REQUEST_TIMEOUT_MS,
         params: cleanParams({ month: params.month, year: params.year }),
       }),
       providesTags: [{ type: "Ticket", id: "SUMMARY" }],

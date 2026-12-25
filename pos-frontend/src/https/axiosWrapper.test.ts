@@ -2,6 +2,7 @@
 import { AxiosError, AxiosHeaders } from "axios";
 import type { InternalAxiosRequestConfig } from "axios";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { READ_TIMEOUT_MESSAGE, REQUEST_TIMEOUT_MS, SAVE_TIMEOUT_MESSAGE } from "@/shared/lib/requestTimeout";
 import { axiosWrapper } from "./axiosWrapper";
 
 type ScopedConfig = Parameters<typeof axiosWrapper.request>[0] & { skipStoreHeader?: boolean };
@@ -85,5 +86,54 @@ describe("failed responses", () => {
     await expect(request()).rejects.toMatchObject({ response: { status: 401 } });
     expect(localStorage.getItem("accessToken")).toBeNull();
     expect(location.href).toBe("/auth");
+  });
+});
+
+describe("timeout", () => {
+  const timeOut = (): void => {
+    axiosWrapper.defaults.adapter = (config) => Promise.reject(new AxiosError("timeout", "ETIMEDOUT", config));
+  };
+
+  test("every request has one, and a slow request can have a longer one", async () => {
+    await request();
+    expect(sent?.timeout).toBe(REQUEST_TIMEOUT_MS);
+
+    // The base query passes `undefined` for most endpoints.
+    await request({ timeout: undefined });
+    expect(sent?.timeout).toBe(REQUEST_TIMEOUT_MS);
+
+    await request({ timeout: 90_000 });
+    expect(sent?.timeout).toBe(90_000);
+  });
+
+  test("a server that does not answer gives the code of a timeout, not of an aborted request", async () => {
+    /** A request of the browser that runs into its timeout. */
+    class SilentRequest {
+      timeout = 0;
+      ontimeout: (() => void) | null = null;
+      open = vi.fn();
+      setRequestHeader = vi.fn();
+      send(): void {
+        setTimeout(() => this.ontimeout?.(), this.timeout);
+      }
+    }
+    vi.stubGlobal("XMLHttpRequest", SilentRequest);
+    axiosWrapper.defaults.adapter = originalAdapter;
+
+    await expect(request({ timeout: 5 })).rejects.toMatchObject({ code: "ETIMEDOUT", message: READ_TIMEOUT_MESSAGE });
+  });
+
+  test("a save says that it may have been saved, a request that only reads does not", async () => {
+    timeOut();
+    await expect(request({ method: "POST" })).rejects.toMatchObject({ message: SAVE_TIMEOUT_MESSAGE });
+    await expect(request({ method: "GET" })).rejects.toMatchObject({ message: READ_TIMEOUT_MESSAGE });
+    await expect(request({ method: "POST", isSave: false })).rejects.toMatchObject({ message: READ_TIMEOUT_MESSAGE });
+  });
+
+  test("keeps the session", async () => {
+    localStorage.setItem("accessToken", "token-1");
+    timeOut();
+    await expect(request()).rejects.toThrow();
+    expect(localStorage.getItem("accessToken")).toBe("token-1");
   });
 });

@@ -41,6 +41,11 @@ describe("getErrorMessage", () => {
     expect(getErrorMessage(error, "Failed")).toBe("Failed");
   });
 
+  it("shows the text of a timeout, which is written for users", () => {
+    const error = new AxiosError("The server took too long to answer.", "ETIMEDOUT");
+    expect(getErrorMessage(error, "Failed")).toBe("The server took too long to answer.");
+  });
+
   it("has a general message when no fallback is given", () => {
     expect(getErrorMessage({})).toBe("Something went wrong");
   });
