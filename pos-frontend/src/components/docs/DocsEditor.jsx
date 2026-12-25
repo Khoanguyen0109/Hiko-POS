@@ -72,6 +72,11 @@ const DocsEditor = ({ content, onChange, editable = true }) => {
     const currentContent = editor.getHTML();
     if (nextContent !== currentContent) {
       editor.commands.setContent(nextContent, { emitUpdate: false });
+      // Undo must not bring back what was there before a version from the server, so its history
+      // starts again. The meta "addToHistory" is not enough: older steps would still be undone.
+      const history = editor.state.plugins.find((plugin) => plugin.key.startsWith("history$"));
+      editor.unregisterPlugin("history");
+      editor.registerPlugin(history);
     }
   }, [editor, content]);
 

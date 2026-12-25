@@ -467,3 +467,24 @@ test("unsaved text does not stay for the next user", async () => {
   act(() => void store.dispatch(removeUser()));
   expect(store.getState().docDrafts.drafts).toEqual({});
 });
+
+test.each([
+  ["replaced everything", type],
+  ["added at the end", add],
+])("undo does not go back past a version from the server, after the user %s", async (_name, enter) => {
+  await openDoc();
+  enter(" Mine");
+  await click(saveButton());
+  change("d1", { content: "<p>From elsewhere</p>" });
+  await refetchAll();
+  await settle();
+  expect(content()).toBe("From elsewhere");
+
+  act(() => void editor().commands.undo());
+  expect(content()).toBe("From elsewhere");
+  add(" and mine");
+  act(() => void editor().commands.undo());
+  expect(content()).toBe("From elsewhere");
+  act(() => void editor().commands.redo());
+  expect(content()).toBe("From elsewhere and mine");
+});
