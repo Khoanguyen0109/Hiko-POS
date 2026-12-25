@@ -359,6 +359,7 @@ const getOwnProfile = async (req, res, next) => {
 const updateOwnProfile = async (req, res, next) => {
     try {
         const { name, email, phone } = req.body;
+        const normalizedPhone = normalizePhone(phone);
         const userId = req.user._id;
 
         // Validate required fields
@@ -377,8 +378,8 @@ const updateOwnProfile = async (req, res, next) => {
         }
 
         // Check if new phone already exists
-        if (phone && phone !== req.user.phone) {
-            const existingPhone = await User.findOne({ phone: phone.trim(), _id: { $ne: userId } });
+        if (normalizedPhone && normalizedPhone !== req.user.phone) {
+            const existingPhone = await User.findOne({ phone: normalizedPhone, _id: { $ne: userId } });
             if (existingPhone) {
                 const error = createHttpError(400, "Phone number already in use by another user!");
                 return next(error);
@@ -389,7 +390,7 @@ const updateOwnProfile = async (req, res, next) => {
         const updateData: MongoFilter = {};
         if (name) updateData.name = name.trim();
         if (email) updateData.email = email.trim().toLowerCase();
-        if (phone) updateData.phone = phone.trim();
+        if (phone) updateData.phone = normalizedPhone;
 
         const updatedUser = await User.findByIdAndUpdate(
             userId,
