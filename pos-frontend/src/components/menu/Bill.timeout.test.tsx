@@ -12,11 +12,11 @@ import { V2UiProvider } from "@/context/V2UiProvider";
 import { axiosWrapper } from "@/https/axiosWrapper";
 import { addItems, removeAllItems } from "@/redux/slices/cartSlice";
 import { removeCustomer, setCustomer } from "@/redux/slices/customerSlice";
-import { applyReward, clearCustomerRewards, fetchCustomerRewards } from "@/redux/slices/rewardSlice";
+import { applyReward, clearCustomerRewards, selectCustomer } from "@/redux/slices/rewardSlice";
 import store from "@/redux/store";
 import { ConfirmProvider } from "@/shared/ui/ConfirmProvider";
 import type { CartItem } from "@/types/order";
-import type { AvailableReward, CustomerRewards } from "@/types/reward";
+import type { AvailableReward } from "@/types/reward";
 import { V2_UI_STORAGE_KEY } from "@/utils/featureFlags";
 import UntypedBill from "./Bill";
 
@@ -39,10 +39,8 @@ const reward = {
 
 /** Attaches a customer with a reward, as CustomerLookup and RewardSelector do. */
 const attachCustomer = (): void => {
-  const rewards = { customer: { _id: "c1", name: "Lan", phone: "0900000000" }, rewards: [reward], progress: [] };
   store.dispatch(setCustomer({ name: "Lan", phone: "0900000000", guests: 0 }));
-  store.dispatch(fetchCustomerRewards.pending("r1", "c1"));
-  store.dispatch(fetchCustomerRewards.fulfilled(rewards as unknown as CustomerRewards, "r1", "c1"));
+  store.dispatch(selectCustomer("c1"));
   store.dispatch(applyReward(reward));
 };
 
@@ -138,7 +136,7 @@ test("a paid order that timed out keeps its customer and reward, until the user 
 
   await waitFor(() => expect(store.getState().cart.items).toEqual([]));
   expect(store.getState().customer).toMatchObject({ customerName: "", customerPhone: "", table: null });
-  expect(store.getState().rewards).toMatchObject({ customerId: null, customerRewards: null, appliedReward: null });
+  expect(store.getState().rewards).toMatchObject({ customerId: null, appliedReward: null });
   expect(ordersSent).toHaveLength(2);
   // Closes the cart drawer, as after an order that succeeded.
   expect(onOrderComplete).toHaveBeenCalledTimes(1);
@@ -172,13 +170,9 @@ test("an order that the server refused shows its message and no question", async
   expect(screen.queryByText("Was the order placed?")).toBeNull();
 });
 
-test.each([
-  ["are still loading", () => undefined],
-  ["did not load", () => store.dispatch(fetchCustomerRewards.rejected(new Error("offline"), "r1", "c1"))],
-])("an order keeps the customer whose rewards %s", async (_name, answerRewards) => {
+test("an order has its customer without waiting for the rewards", async () => {
   store.dispatch(setCustomer({ name: "Lan", phone: "0900000000", guests: 0 }));
-  store.dispatch(fetchCustomerRewards.pending("r1", "c1"));
-  answerRewards();
+  store.dispatch(selectCustomer("c1"));
   renderBill();
   click("Place Order");
   await screen.findByText("Was the order placed?");

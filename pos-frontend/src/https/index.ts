@@ -1,7 +1,6 @@
 import type { AxiosResponse } from "axios";
 import type { ApiResponse } from "../types/api";
 import type { CurrentSession, LoginCredentials, LoginSession, RegisterPayload } from "../types/auth";
-import type { CustomerRewards } from "../types/reward";
 import type { User } from "../types/user";
 import type { VoucherPreview, VoucherRedemption } from "../types/voucher";
 import { SLOW_REQUEST_TIMEOUT_MS } from "../shared/lib/requestTimeout";
@@ -25,7 +24,3 @@ export const validateVoucher = (qrToken: string): Promise<AxiosResponse<ApiRespo
   axiosWrapper.get(`/api/voucher/validate/${encodeURIComponent(qrToken)}`);
 export const redeemVoucher = (qrToken: string): Promise<AxiosResponse<ApiResponse<VoucherRedemption>>> =>
   axiosWrapper.post("/api/voucher/redeem", { qrToken });
-
-// Customer Rewards Endpoints
-export const getCustomerRewards = (customerId: string): Promise<AxiosResponse<ApiResponse<CustomerRewards>>> =>
-  axiosWrapper.get(`/api/customer/${customerId}/rewards`);

@@ -8,7 +8,7 @@ import {
 } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
 import {
-  fetchCustomerRewards,
+  selectCustomer,
   clearCustomerRewards,
 } from "../../redux/slices/rewardSlice";
 import { setCustomer, removeCustomer } from "../../redux/slices/customerSlice";
@@ -18,7 +18,6 @@ import RewardCategoryCounts from "./RewardCategoryCounts";
 
 const CustomerLookup = () => {
   const dispatch = useDispatch();
-  const sliceCustomerRewards = useSelector((state) => state.rewards.customerRewards);
   // From the store, because the order keeps its customer while the user visits another page.
   const selectedCustomerId = useSelector((state) => state.rewards.customerId);
   const { customerName, customerPhone } = useSelector((state) => state.customer);
@@ -40,10 +39,11 @@ const CustomerLookup = () => {
   );
   const searchResults = unwrapList(searchResult);
   // `data` would still hold the rewards of the previous customer while the new ones load.
-  const { currentData: queriedRewards } = useGetCustomerRewardsQuery(
-    selectedCustomerId ?? skipToken
+  // Always fetched again, because the customer may just have used a reward elsewhere.
+  const { currentData: customerRewards } = useGetCustomerRewardsQuery(
+    selectedCustomerId ?? skipToken,
+    { refetchOnMountOrArgChange: true }
   );
-  const customerRewards = queriedRewards || sliceCustomerRewards;
   const [addCustomer] = useAddCustomerMutation();
 
   useEffect(() => {
@@ -78,8 +78,7 @@ const CustomerLookup = () => {
         guests: 0,
       })
     );
-    // Keep reward slice populated for RewardSelector/Bill (client session).
-    dispatch(fetchCustomerRewards(customer._id));
+    dispatch(selectCustomer(customer._id));
   };
 
   const handleCreateAndSelect = async () => {

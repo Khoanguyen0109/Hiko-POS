@@ -94,9 +94,11 @@ export const floorApi = baseApi.injectEndpoints({
 
     createOrder: build.mutation({
       query: (data) => ({ url: "/api/order/", method: "POST", data }),
-      invalidatesTags: [
+      invalidatesTags: (_result, _error, { customer }) => [
         { type: "Order", id: "LIST" },
         { type: "Table", id: "LIST" },
+        // The order earned points, and may have used a reward.
+        ...(customer ? [{ type: "Customer", id: customer }] : []),
       ],
     }),
 

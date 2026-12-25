@@ -57,8 +57,6 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
   });
   const promotions = unwrapList(promotionsResult);
   const appliedReward = useSelector((state) => state.rewards.appliedReward);
-  const customerRewards = useSelector((state) => state.rewards.customerRewards);
-  // Also there while the rewards load, or when they could not be loaded.
   const customerId = useSelector((state) => state.rewards.customerId);
   const activeStore = useSelector((state) => state.store.activeStore);
   const bankQrSrc = resolveStoreBankQrSrc(activeStore);
@@ -224,12 +222,10 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
     }));
 
     const orderData = {
-      customer: customerRewards?.customer?._id || customerId,
+      customer: customerId,
       customerDetails: {
-        name:
-          customerRewards?.customer?.name || customerData.customerName || "",
-        phone:
-          customerRewards?.customer?.phone || customerData.customerPhone || "",
+        name: customerData.customerName || "",
+        phone: customerData.customerPhone || "",
         guests: customerData.guests,
       },
       orderStatus,
@@ -314,10 +310,8 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
   // Prepare thermal receipt data
   const thermalReceiptData = {
     orderId: customerData.orderId || Date.now(),
-    customerName:
-      customerRewards?.customer?.name || customerData.customerName || "",
-    customerPhone:
-      customerRewards?.customer?.phone || customerData.customerPhone || "",
+    customerName: customerData.customerName || "",
+    customerPhone: customerData.customerPhone || "",
     guests: customerData.guests,
     items: cartData.items,
     subtotal: total,

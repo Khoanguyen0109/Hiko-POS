@@ -1,20 +1,25 @@
 import { useDispatch, useSelector } from "react-redux";
+import { skipToken } from "@reduxjs/toolkit/query/react";
+import { useGetCustomerRewardsQuery } from "../../redux/api/endpoints";
 import { applyReward, removeAppliedReward } from "../../redux/slices/rewardSlice";
 import RewardCategoryCounts from "./RewardCategoryCounts";
 import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
 
 const RewardSelector = () => {
   const dispatch = useDispatch();
-  const { customerRewards, appliedReward } = useSelector((state) => state.rewards);
-
-  if (!customerRewards) return null;
-
-  const { rewards = [], progress = [] } = customerRewards;
-  if (rewards.length === 0 && progress.length === 0) return null;
+  const { customerId, appliedReward } = useSelector((state) => state.rewards);
+  // `data` would still hold the rewards of the previous customer while the new ones load.
+  const { currentData: customerRewards } = useGetCustomerRewardsQuery(customerId ?? skipToken);
 
   const isApplied = (reward) =>
     appliedReward?.rewardProgramId === reward.rewardProgramId &&
     appliedReward?.type === reward.type;
+
+  const { rewards: offeredRewards = [], progress = [] } = customerRewards ?? {};
+  // The order still has the applied reward when it is not offered any more, or while the rewards load.
+  const rewards =
+    appliedReward && !offeredRewards.some(isApplied) ? [appliedReward, ...offeredRewards] : offeredRewards;
+  if (rewards.length === 0 && progress.length === 0) return null;
 
   return (
     <div className="px-3 py-2">
