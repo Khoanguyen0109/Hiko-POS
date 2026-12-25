@@ -8,7 +8,6 @@ export interface LoginCredentials {
 
 export interface RegisterPayload extends LoginCredentials {
   name: string;
-  /** Optional; the form sends "" when it is left blank. */
   email?: string;
   role: UserRole;
 }
