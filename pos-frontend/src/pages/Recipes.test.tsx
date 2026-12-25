@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, screen, within } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { formatVND } from "@/shared/lib/money";
 import Recipes from "./Recipes";
 import { answerRequests, renderPage } from "./renderPage.testUtils";
@@ -28,8 +28,20 @@ const SIZES_COST = `${formatVND(10_000)} - ${formatVND(20_000)}`;
 
 afterEach(cleanup);
 
+type RecipeChanges = Partial<typeof recipe>;
+
+/** The totals of the cards for the sizes M and L. */
+const showTotals = async (...recipes: RecipeChanges[]): Promise<(string | null | undefined)[]> => {
+  answerRequests(({ url }) =>
+    url === "/api/recipe" ? recipes.map((changes, index) => ({ ...recipe, _id: `r${index}`, ...changes })) : []
+  );
+  await renderPage(<Recipes />);
+  await screen.findAllByRole("button", { name: /edit/i });
+  return ["M", "L"].map((size) => screen.getByText(`Total recipe cost (${size})`).parentElement?.textContent);
+};
+
 /** The texts of the only row: the lines and the cost. */
-const showRecipe = async (changes: Partial<typeof recipe>): Promise<(string | null)[]> => {
+const showRecipe = async (changes: RecipeChanges): Promise<(string | null)[]> => {
   answerRequests(({ url }) => (url === "/api/recipe" ? [{ ...recipe, ...changes }] : []));
   await renderPage(<Recipes />);
   const row = (await screen.findByRole("button", { name: /edit/i })).closest("tr") as HTMLElement;
@@ -38,6 +50,38 @@ const showRecipe = async (changes: Partial<typeof recipe>): Promise<(string | nu
     .slice(1, 3)
     .map(({ textContent }) => textContent);
 };
+
+describe("the total costs per size", () => {
+  const total = (size: "M" | "L", cost: string, count = ""): string =>
+    `${size === "M" ? "Medium" : "Large"}${cost}Total recipe cost (${size})${count}`;
+
+  test("add up the dishes that have the size", async () => {
+    expect(await showTotals({}, {})).toEqual([
+      total("M", formatVND(20_000), "2 recipes"),
+      total("L", formatVND(40_000), "2 recipes"),
+    ]);
+  });
+
+  test("leave out the old sizes of a dish without sizes", async () => {
+    expect(
+      await showTotals({}, { dishId: { ...dish, hasSizeVariants: false } }, { dishId: { ...dish, sizeVariants: [] } })
+    ).toEqual([total("M", formatVND(10_000), "1 recipe"), total("L", formatVND(20_000), "1 recipe")]);
+  });
+
+  test("leave out a size that the dish no longer has", async () => {
+    expect(await showTotals({ dishId: { ...dish, sizeVariants: [sizes[0]] } })).toEqual([
+      total("M", formatVND(10_000), "1 recipe"),
+      total("L", "—"),
+    ]);
+  });
+
+  test("keep what is stored for a deleted dish", async () => {
+    expect(await showTotals({ dishId: null })).toEqual([
+      total("M", formatVND(10_000), "1 recipe"),
+      total("L", formatVND(20_000), "1 recipe"),
+    ]);
+  });
+});
 
 test("a dish with sizes shows the lines and costs of its sizes", async () => {
   expect(await showRecipe({})).toEqual(["3", SIZES_COST]);

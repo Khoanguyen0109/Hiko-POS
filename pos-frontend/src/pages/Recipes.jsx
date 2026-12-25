@@ -119,7 +119,9 @@ const getAverageValue = (values) => {
 const getAverageFoodCostPercent = (percents) => getAverageValue(percents);
 
 const getVariantTotalCost = (recipe, size) => {
-  const variant = recipe.sizeVariantRecipes?.find((entry) => entry.size === size);
+  const dish = getDishFromRecipe(recipe);
+  if (dish && !dish.sizeVariants?.some((entry) => entry.size === size)) return null;
+  const variant = getSizeRecipes(recipe).find((entry) => entry.size === size);
   if (!variant) return null;
   return getRecipeTotalCost(variant.totalIngredientCost || 0, variant.otherCost);
 };
