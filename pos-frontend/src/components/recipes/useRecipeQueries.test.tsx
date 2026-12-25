@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { configureStore } from "@reduxjs/toolkit";
+import type { EnhancedStore } from "@reduxjs/toolkit";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import type { PropsWithChildren, ReactElement } from "react";
 import { Provider } from "react-redux";
@@ -16,13 +17,13 @@ vi.mock("@/redux/api/axiosBaseQuery", () => ({
   },
 }));
 
-const createStore = () =>
+const createStore = (): EnhancedStore =>
   configureStore({
     reducer: { [baseApi.reducerPath]: baseApi.reducer },
     middleware: (getDefault) => getDefault().concat(baseApi.middleware),
   });
 
-let store: ReturnType<typeof createStore>;
+let store: EnhancedStore;
 /** What the hook returned in each render, without repeats. */
 let seen: string[];
 
