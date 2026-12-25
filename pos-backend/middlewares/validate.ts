@@ -7,7 +7,7 @@ import createHttpError from "http-errors";
 const validate = (schema) => (req, res, next) => {
     const result = schema.safeParse(req.body);
     if (!result.success) {
-        const messages = result.error.errors
+        const messages = result.error.issues
             .map((e) => e.message)
             .join(", ");
         return next(createHttpError(400, messages));
