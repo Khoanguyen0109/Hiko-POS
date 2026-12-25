@@ -54,6 +54,12 @@ describe("the dates of a campaign", () => {
     expect(saved).not.toHaveProperty("endDate");
   });
 
+  test("can end later without changing the start", async () => {
+    const { _id } = await CampaignService.createCampaign(input, userId);
+    await CampaignService.updateCampaign(String(_id), { endDate: "2026-12-31" });
+    expect(await savedDates()).toEqual({ start: DAY_START, end: "2026-12-31T16:59:59.999Z" });
+  });
+
   test("that are not sent do not undo a change made during the update", async () => {
     const { _id } = await CampaignService.createCampaign(input, userId);
     const earlier = await Campaign.findById(_id);
