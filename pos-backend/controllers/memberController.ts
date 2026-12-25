@@ -124,10 +124,11 @@ const getMemberById = async (req, res, next) => {
 const createMember = async (req, res, next) => {
     try {
         const { name, email, phone, password, role, salary } = req.body;
+        const normalizedEmail = email?.trim().toLowerCase();
 
-        // Validate required fields
-        if (!name || !email || !phone || !password || !role) {
-            const error = createHttpError(400, "All fields are required!");
+        // Validate required fields; the email is optional, as in the user model
+        if (!name || !phone || !password || !role) {
+            const error = createHttpError(400, "Name, phone, password and role are required!");
             return next(error);
         }
 
@@ -143,8 +144,8 @@ const createMember = async (req, res, next) => {
         //     return next(error);
         // }
 
-        // Check if user already exists
-        const existingUser = await User.findOne({ email });
+        // Check if email already exists
+        const existingUser = normalizedEmail && await User.findOne({ email: normalizedEmail });
         if (existingUser) {
             const error = createHttpError(400, "User with this email already exists!");
             return next(error);
@@ -160,7 +161,7 @@ const createMember = async (req, res, next) => {
         // Create new member
         const newMember = new User({
             name: name.trim(),
-            email: email.trim().toLowerCase(),
+            email: normalizedEmail || undefined,
             phone: phone.trim(),
             password,
             role,
@@ -240,7 +241,8 @@ const updateMember = async (req, res, next) => {
         // Update fields
         const updateData: MongoFilter = {};
         if (name) updateData.name = name.trim();
-        if (email) updateData.email = email.trim().toLowerCase();
+        if (email?.trim()) updateData.email = email.trim().toLowerCase();
+        else if (email !== undefined) updateData.$unset = { email: 1 };
         if (phone) updateData.phone = phone.trim();
         if (role) updateData.role = role;
         if (salary !== undefined) updateData.salary = salary;
