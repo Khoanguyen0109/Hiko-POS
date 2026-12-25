@@ -14,10 +14,16 @@ interface RecipeSizeProps {
 
 const RecipeSize = ({ index, items }: RecipeSizeProps): ReactElement => {
   const { control } = useFormContext<RecipeFormInput>();
-  const { size, ingredients, otherCost } = useWatch({ control, name: `sizes.${index}` });
+  const { size, ingredients, otherCost, isCopied } = useWatch({ control, name: `sizes.${index}` });
   return (
     <div className="bg-surface-input rounded-lg p-4 border border-line">
       <h3 className="text-content font-semibold text-lg mb-4">{size} Size</h3>
+      {isCopied ? (
+        <p className="text-content-muted text-sm mb-3">
+          This size had no recipe. Its storage items and other cost were copied from the base recipe, and are saved
+          with this recipe.
+        </p>
+      ) : null}
       <RecipeLines path={`sizes.${index}.ingredients`} size={size} items={items} />
       <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <NumberField<RecipeFormInput>

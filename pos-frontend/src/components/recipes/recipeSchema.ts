@@ -74,6 +74,8 @@ export const createRecipeSchema = (recipe: Recipe | null) => {
           totalIngredientCost: z.number(),
           otherCost: z.string(),
           ingredients: z.array(lineSchema),
+          /** Whether these lines are not stored yet, but copied from the base recipe. */
+          isCopied: z.boolean(),
         })
       ),
       servings: wholeNumber("Servings", 1),
@@ -127,29 +129,39 @@ const toLineInputs = (lines: RecipeLine[]): RecipeLineInput[] =>
     notes: notes || "",
   }));
 
-/** `recipe` is null for a record without one. The sizes of a stored recipe count, not those of its dish. */
+/**
+ * `recipe` is null for a record without one. A size that the dish got after its recipe was made
+ * starts with a copy of the base recipe, which it used until now. Stored sizes stay, also those that
+ * the dish no longer has.
+ */
 export const toFormValues = (recipe: Recipe | null, record: RecipeRecord | null): RecipeFormInput => {
   const recordSizes = record?.hasSizeVariants ? (record.sizeVariants ?? []) : [];
   const storedSizes = recipe?.sizeVariantRecipes ?? [];
+  const newSizes = recordSizes.filter(({ size }) => !storedSizes.some((stored) => stored.size === size));
+  const baseLines = recipe?.ingredients ?? [];
   const hasSizes = storedSizes.length > 0 || recordSizes.length > 0;
   return {
     recordId: record?._id ?? "",
     hasSizes,
     ingredients: recipe ? toLineInputs(recipe.ingredients) : hasSizes ? [] : [EMPTY_LINE],
     otherCost: toNumberText(recipe?.otherCost),
-    sizes: recipe
-      ? storedSizes.map(({ size, totalIngredientCost, otherCost, ingredients }) => ({
-          size,
-          totalIngredientCost: totalIngredientCost || 0,
-          otherCost: toNumberText(otherCost),
-          ingredients: toLineInputs(ingredients),
-        }))
-      : recordSizes.map(({ size }) => ({
-          size,
-          totalIngredientCost: 0,
-          otherCost: "",
-          ingredients: [EMPTY_LINE],
-        })),
+    sizes: [
+      ...storedSizes.map(({ size, totalIngredientCost, otherCost, ingredients }) => ({
+        size,
+        totalIngredientCost: totalIngredientCost || 0,
+        otherCost: toNumberText(otherCost),
+        ingredients: toLineInputs(ingredients),
+        isCopied: false,
+      })),
+      ...newSizes.map(({ size }) => ({
+        size,
+        totalIngredientCost: 0,
+        otherCost: toNumberText(recipe?.otherCost),
+        // An empty line in a stored recipe would block the save of another change.
+        ingredients: recipe ? toLineInputs(baseLines) : [EMPTY_LINE],
+        isCopied: baseLines.length > 0,
+      })),
+    ],
     servings: String(recipe?.servings || 1),
     prepTime: String(recipe?.prepTime || 0),
     instructions: recipe?.instructions || "",
@@ -200,7 +212,8 @@ export const toPayload = (values: RecipeFormValues, kind: RecipeKind): RecipePay
     ...payload,
     dishId: recordId,
     sizeVariantRecipes: sizes.map((part) => ({
-      ...part,
+      size: part.size,
+      totalIngredientCost: part.totalIngredientCost,
       otherCost: Number(part.otherCost),
       ingredients: toLinePayloads(part.ingredients),
     })),

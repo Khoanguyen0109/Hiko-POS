@@ -565,3 +565,16 @@ test("starts empty again after it was closed", () => {
   rerender(editor("dish", latte));
   expect([itemInput(0).value, quantityInput(0).value]).toEqual(["", ""]);
 });
+
+test("says which sizes start with a copy of the base recipe", async () => {
+  recipes.tea = loaded({
+    ingredients: [storedLine(straw, 2, "piece")],
+    sizeVariantRecipes: [{ size: "Medium", ingredients: [storedLine(oatMilk, 100, "ml")] }],
+  });
+  render(editor("dish", sizedTea));
+  expect(screen.getAllByText(/were copied from the base recipe/)).toHaveLength(1);
+  expect([itemInput(1).value, quantityInput(1).value]).toEqual(["Straw (STRAW)", "2"]);
+  expect(shownText()).toContain("Total for Large1.001 ₫");
+  await save();
+  expect(saveDish).toHaveBeenCalledOnce();
+});

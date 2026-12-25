@@ -1,7 +1,7 @@
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import type { Recipe, RecipeRecord } from "@/types/recipe";
 import { createRecipeSchema, EMPTY_LINE, toFormValues, toPayload } from "./recipeSchema";
-import type { RecipeFormInput } from "./recipeSchema";
+import type { RecipeFormInput, RecipePayload } from "./recipeSchema";
 
 const record: RecipeRecord = { _id: "latte", name: "Latte" };
 const sizedRecord: RecipeRecord = { ...record, hasSizeVariants: true, sizeVariants: [{ size: "Medium" }] };
@@ -70,4 +70,43 @@ test("sends sizes only for a dish", () => {
   const values = createRecipeSchema(recipe).parse(toFormValues(recipe, record));
   expect(toPayload(values, "dish")).toMatchObject({ dishId: "latte", sizeVariantRecipes: [] });
   expect(Object.keys(toPayload(values, "topping"))).not.toContain("sizeVariantRecipes");
+});
+
+describe("sizes that the dish got after its recipe was made", () => {
+  const base: Recipe = { ...recipe, ingredients: [{ ...straw, quantity: 2, notes: "bent" }], otherCost: 1500 };
+  const mediumAndLarge: RecipeRecord = { ...sizedRecord, sizeVariants: [{ size: "Medium" }, { size: "Large" }] };
+  const parse = (stored: Recipe): RecipePayload =>
+    toPayload(createRecipeSchema(stored).parse(toFormValues(stored, mediumAndLarge)), "dish");
+
+  test("each start with a copy of the base recipe, which is kept", () => {
+    const copy = { totalIngredientCost: 0, otherCost: 1500, ingredients: base.ingredients };
+    expect(toFormValues(base, mediumAndLarge).sizes.map(({ isCopied }) => isCopied)).toEqual([true, true]);
+    expect(parse(base)).toMatchObject({ ingredients: base.ingredients, otherCost: 1500 });
+    expect(parse(base).sizeVariantRecipes).toEqual([
+      { size: "Medium", ...copy },
+      { size: "Large", ...copy },
+    ]);
+  });
+
+  test("follow the stored sizes, which stay as they are, also those that the dish no longer has", () => {
+    const small = { size: "Small", totalIngredientCost: 1, otherCost: 0, ingredients: [straw] };
+    const medium = { size: "Medium", totalIngredientCost: 2, otherCost: 1000, ingredients: [] };
+    const stored = { ...base, sizeVariantRecipes: [small, medium] };
+    expect(toFormValues(stored, mediumAndLarge).sizes.map(({ isCopied }) => isCopied)).toEqual([false, false, true]);
+    expect(parse(stored).sizeVariantRecipes).toEqual([
+      small,
+      medium,
+      { size: "Large", totalIngredientCost: 0, otherCost: 1500, ingredients: base.ingredients },
+    ]);
+  });
+
+  test("have no lines when the base recipe has none, so they do not block a save", () => {
+    const medium = { size: "Medium", totalIngredientCost: 2, otherCost: 1000, ingredients: [straw] };
+    const stored = { ...recipe, ingredients: [], sizeVariantRecipes: [medium] };
+    expect(toFormValues(stored, mediumAndLarge).sizes[1].isCopied).toBe(false);
+    expect(parse(stored).sizeVariantRecipes).toEqual([
+      medium,
+      { size: "Large", totalIngredientCost: 0, otherCost: 0, ingredients: [] },
+    ]);
+  });
 });
