@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, jest, test } from "@jest/globals";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
+import StoreUser from "../models/storeUserModel.js";
 import User from "../models/userModel.js";
 
 const SECRET = "test-secret";
@@ -8,7 +9,9 @@ const member = { name: "Lan", phone: "0900000001", password: "secret1", role: "U
 
 const sign = (payload: object, options: jwt.SignOptions = {}): string => jwt.sign(payload, SECRET, options);
 
-let isVerifiedUser: (req: object, res: object, next: jest.Mock) => Promise<void>;
+type Middleware = (req: object, res: object, next: jest.Mock) => Promise<void>;
+let isVerifiedUser: Middleware;
+let isAdminOrStoreManager: Middleware;
 
 /** Runs the middleware with a token, and returns the request and what `next` got. */
 const verify = async (accessToken?: string) => {
@@ -22,13 +25,13 @@ const verify = async (accessToken?: string) => {
 const base64 = (text: string): string => Buffer.from(text).toString("base64url");
 const userId = (): string => String(new mongoose.Types.ObjectId());
 
-describe("isVerifiedUser", () => {
-  beforeAll(async () => {
-    // The configuration reads the secret when it is loaded.
-    process.env.JWT_SECRET = SECRET;
-    ({ isVerifiedUser } = await import("../middlewares/tokenVerification.js"));
-  });
+beforeAll(async () => {
+  // The configuration reads the secret when it is loaded.
+  process.env.JWT_SECRET = SECRET;
+  ({ isVerifiedUser, isAdminOrStoreManager } = await import("../middlewares/tokenVerification.js"));
+});
 
+describe("isVerifiedUser", () => {
   test("lets an active user through", async () => {
     const user = await User.create(member);
     const { req, error } = await verify(sign({ _id: user._id }));
@@ -68,5 +71,28 @@ describe("isVerifiedUser", () => {
     const { req, error } = await verify(sign({ _id: userId() }));
     expect(error).toMatchObject({ status: 503, message: "Service temporarily unavailable. Please try again." });
     expect(req.user).toBeUndefined();
+  });
+});
+
+describe("isAdminOrStoreManager", () => {
+  const check = async () => {
+    const next = jest.fn();
+    await isAdminOrStoreManager({ user: { _id: userId(), role: "Store manager" } }, {}, next);
+    expect(next).toHaveBeenCalledTimes(1);
+    return next.mock.calls[0][0];
+  };
+
+  test("refuses a store manager without a store", async () => {
+    expect(await check()).toMatchObject({ status: 403, message: "No store assigned." });
+  });
+
+  test("does not deny access when the database fails", async () => {
+    jest.spyOn(StoreUser, "exists").mockImplementationOnce(() => {
+      throw new Error("connect ECONNREFUSED 10.0.0.1:27017");
+    });
+    expect(await check()).toMatchObject({
+      status: 503,
+      message: "Service temporarily unavailable. Please try again.",
+    });
   });
 });
