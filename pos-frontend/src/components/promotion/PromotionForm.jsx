@@ -2,8 +2,10 @@ import { useState, useEffect } from 'react';
 import { useGetDishesQuery, useGetCategoriesQuery, useGetToppingsQuery } from '../../redux/api/endpoints';
 import { unwrapList } from '../../redux/api/queryResult';
 import PropTypes from 'prop-types';
-import { FormField, FormSelect, FormTextarea } from '../ui';
-import BottomSheet from '../shared/BottomSheet';
+import { FormField } from '@/shared/ui/FormField';
+import { FormSelect } from '@/shared/ui/FormSelect';
+import { FormTextarea } from '@/shared/ui/FormTextarea';
+import { BottomSheet } from '@/shared/ui/BottomSheet';
 import { DISH_SIZE_LABEL } from '@/constants/order';
 import { toOptions } from '@/shared/lib/options';
 import {

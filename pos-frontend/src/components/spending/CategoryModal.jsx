@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { MdSave, MdCancel, MdColorLens } from "react-icons/md";
-import BottomSheet from "../shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import {
   useAddSpendingCategoryMutation,
   useUpdateSpendingCategoryMutation,

@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo, memo } from "react";
 import { useSelector } from "react-redux";
 import PropTypes from "prop-types";
 import { MdPerson, MdCheck, MdAccessTime, MdWarning, MdBlock, MdStore } from "react-icons/md";
-import BottomSheet from "../shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import {
   useGetAllMembersQuery,
   useBatchAssignMembersMutation,

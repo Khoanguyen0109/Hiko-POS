@@ -14,7 +14,7 @@ import {
   useGetCategoriesQuery,
 } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
-import BottomSheet from "../components/shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import { REWARD_PROGRAM_TYPE, REWARD_PROGRAM_TYPE_LABEL } from "@/constants/campaign";
 import { toOptions } from "@/shared/lib/options";
 import { useConfirm } from "@/shared/hooks/useConfirm";

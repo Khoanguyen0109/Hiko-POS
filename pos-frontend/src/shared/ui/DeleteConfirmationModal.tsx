@@ -1,9 +1,20 @@
+import type { ReactElement } from "react";
 import { MdWarning } from "react-icons/md";
-import PropTypes from "prop-types";
-import { Button } from "../ui";
-import BottomSheet from "./BottomSheet";
+import { BottomSheet } from "./BottomSheet";
+import { Button } from "./Button";
 
-const DeleteConfirmationModal = ({
+interface DeleteConfirmationModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  title: string;
+  message: string;
+  confirmText?: string;
+  cancelText?: string;
+  loading?: boolean;
+}
+
+export const DeleteConfirmationModal = ({
   isOpen,
   onClose,
   onConfirm,
@@ -12,7 +23,7 @@ const DeleteConfirmationModal = ({
   confirmText = "Delete",
   cancelText = "Cancel",
   loading = false,
-}) => {
+}: DeleteConfirmationModalProps): ReactElement => {
   const headerTitle = (
     <div className="flex items-center gap-3">
       <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-900/20">
@@ -46,16 +57,3 @@ const DeleteConfirmationModal = ({
     </BottomSheet>
   );
 };
-
-DeleteConfirmationModal.propTypes = {
-  isOpen: PropTypes.bool.isRequired,
-  onClose: PropTypes.func.isRequired,
-  onConfirm: PropTypes.func.isRequired,
-  title: PropTypes.string.isRequired,
-  message: PropTypes.string.isRequired,
-  confirmText: PropTypes.string,
-  cancelText: PropTypes.string,
-  loading: PropTypes.bool,
-};
-
-export default DeleteConfirmationModal;

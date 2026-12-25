@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { MdStore, MdCheck, MdLocationOn } from "react-icons/md";
-import { Modal } from "../ui";
+import { Modal } from "@/shared/ui/Modal";
 import PropTypes from "prop-types";
 import {
   useGetAllStoresQuery,

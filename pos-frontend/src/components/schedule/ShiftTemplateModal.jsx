@@ -1,7 +1,7 @@
 import { BRAND_PRIMARY } from "../../constants/colors.js";
 import { useState, useEffect } from "react";
 import { MdSave, MdAccessTime, MdColorLens } from "react-icons/md";
-import BottomSheet from "../shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import PropTypes from "prop-types";
 import {
   useCreateShiftTemplateMutation,

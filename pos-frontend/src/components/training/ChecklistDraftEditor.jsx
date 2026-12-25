@@ -2,7 +2,7 @@ import { useState } from "react";
 import PropTypes from "prop-types";
 import { MdInfoOutline } from "react-icons/md";
 import { useSaveTrainingChecklistMutation } from "../../redux/api/endpoints";
-import Button from "../ui/Button";
+import { Button } from "@/shared/ui/Button";
 import TrainingSegmentedControl from "./TrainingSegmentedControl";
 import SelfChecklistEditor from "./SelfChecklistEditor";
 import DayChecklistEditor from "./DayChecklistEditor";

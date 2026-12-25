@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import PropTypes from "prop-types";
-import Modal from "../ui/Modal";
-import FormField from "../ui/FormField";
+import { Modal } from "@/shared/ui/Modal";
+import { FormField } from "@/shared/ui/FormField";
 
 const CreateNodeModal = ({
   isOpen,

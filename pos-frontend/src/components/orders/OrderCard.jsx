@@ -1,7 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import { useDeleteOrderMutation } from "../../redux/api/endpoints";
 import PropTypes from "prop-types";
-import { Card, StatusBadge } from "../ui";
+import { Card } from "@/shared/ui/Card";
+import { StatusBadge } from "@/shared/ui/StatusBadge";
 import { useV2Ui } from "../../hooks/useV2Ui";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import {

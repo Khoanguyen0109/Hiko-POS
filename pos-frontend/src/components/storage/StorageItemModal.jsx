@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useSelector } from "react-redux";
 import { MdSave, MdCancel, MdInventory, MdCategory, MdScale, MdTrendingUp } from "react-icons/md";
-import BottomSheet from "../shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import {
   useCreateStorageItemMutation,
   useUpdateStorageItemMutation,

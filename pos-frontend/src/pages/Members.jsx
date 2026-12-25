@@ -12,7 +12,7 @@ import FullScreenLoader from "../components/shared/FullScreenLoader";
 import FeaturePageHeader from "../components/shared/FeaturePageHeader";
 import HeaderActionButton from "../components/shared/HeaderActionButton";
 import MemberModal from "../components/members/MemberModal";
-import DeleteConfirmationModal from "../components/shared/DeleteConfirmationModal";
+import { DeleteConfirmationModal } from "@/shared/ui/DeleteConfirmationModal";
 import StoreAssignmentModal from "../components/members/StoreAssignmentModal";
 import { STORE_ROLE } from "@/constants/roles";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";

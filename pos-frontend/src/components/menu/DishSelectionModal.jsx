@@ -2,7 +2,7 @@ import { useState } from "react";
 import { IoMdArrowDown, IoMdArrowUp } from "react-icons/io";
 import { MdAdd, MdRemove } from "react-icons/md";
 import { FaShoppingCart } from "react-icons/fa";
-import BottomSheet from "../shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import { useDispatch } from "react-redux";
 import { addItems } from "../../redux/slices/cartSlice";
 import { useGetToppingsByCategoryQuery } from "../../redux/api/endpoints/catalogEndpoints";

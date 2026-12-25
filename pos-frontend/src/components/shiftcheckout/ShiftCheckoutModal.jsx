@@ -7,7 +7,7 @@ import {
   MdEdit,
   MdLogin,
 } from "react-icons/md";
-import BottomSheet from "../shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import {
   useGetShiftCheckoutPreviewQuery,
   useSubmitShiftCheckoutMutation,

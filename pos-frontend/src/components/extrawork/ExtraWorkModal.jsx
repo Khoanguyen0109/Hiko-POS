@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useSelector } from "react-redux";
 import PropTypes from "prop-types";
 import { MdAccessTime, MdAttachMoney, MdStore } from "react-icons/md";
-import BottomSheet from "../shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import Autocomplete from "../shared/Autocomplete";
 import {
   buildMemberOptions,

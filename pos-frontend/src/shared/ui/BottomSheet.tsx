@@ -1,9 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { motion } from "framer-motion";
-import PropTypes from "prop-types";
 import { MdClose } from "react-icons/md";
 
-const maxWidthClasses = {
+const MAX_WIDTH_CLASSES = {
   sm: "max-w-md",
   md: "max-w-lg",
   lg: "max-w-2xl",
@@ -11,7 +11,25 @@ const maxWidthClasses = {
   full: "max-w-[100vw]",
 };
 
-const BottomSheet = ({
+interface BottomSheetProps {
+  isOpen: boolean;
+  onClose: () => void;
+  /** Also names the dialog for screen readers. */
+  title?: ReactNode;
+  children?: ReactNode;
+  footer?: ReactNode;
+  size?: keyof typeof MAX_WIDTH_CLASSES;
+  maxHeight?: string;
+  showDragHandle?: boolean;
+  showCloseButton?: boolean;
+  closeOnBackdrop?: boolean;
+  className?: string;
+  bodyClassName?: string;
+  headerClassName?: string;
+  zIndexClass?: string;
+}
+
+export const BottomSheet = ({
   isOpen,
   onClose,
   title,
@@ -26,8 +44,9 @@ const BottomSheet = ({
   bodyClassName = "",
   headerClassName = "",
   zIndexClass = "z-50",
-  ariaLabelledBy,
-}) => {
+}: BottomSheetProps): ReactElement | null => {
+  const titleId = useId();
+
   useEffect(() => {
     if (!isOpen) {
       return undefined;
@@ -44,8 +63,6 @@ const BottomSheet = ({
     return null;
   }
 
-  const maxWidthClass = maxWidthClasses[size] || maxWidthClasses.lg;
-
   return (
     <div className={`fixed inset-0 ${zIndexClass}`}>
       <button
@@ -58,8 +75,8 @@ const BottomSheet = ({
       <motion.div
         role="dialog"
         aria-modal="true"
-        aria-labelledby={ariaLabelledBy}
-        className={`absolute inset-x-0 bottom-0 mx-auto flex w-full ${maxWidthClass} flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-2xl ${className}`}
+        aria-labelledby={title ? titleId : undefined}
+        className={`absolute inset-x-0 bottom-0 mx-auto flex w-full ${MAX_WIDTH_CLASSES[size]} flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-2xl ${className}`}
         style={{
           maxHeight,
           paddingBottom: "env(safe-area-inset-bottom, 0px)",
@@ -92,7 +109,7 @@ const BottomSheet = ({
           <div
             className={`flex shrink-0 items-center border-b border-line px-4 py-3 ${headerClassName}`}
           >
-            <div className="min-w-0 flex-1 pr-2">
+            <div id={titleId} className="min-w-0 flex-1 pr-2">
               {typeof title === "string" ? (
                 <h2 className="truncate text-lg font-semibold text-content">{title}</h2>
               ) : (
@@ -115,23 +132,3 @@ const BottomSheet = ({
     </div>
   );
 };
-
-BottomSheet.propTypes = {
-  isOpen: PropTypes.bool.isRequired,
-  onClose: PropTypes.func.isRequired,
-  title: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
-  children: PropTypes.node,
-  footer: PropTypes.node,
-  size: PropTypes.oneOf(["sm", "md", "lg", "xl", "full"]),
-  maxHeight: PropTypes.string,
-  showDragHandle: PropTypes.bool,
-  showCloseButton: PropTypes.bool,
-  closeOnBackdrop: PropTypes.bool,
-  className: PropTypes.string,
-  bodyClassName: PropTypes.string,
-  headerClassName: PropTypes.string,
-  zIndexClass: PropTypes.string,
-  ariaLabelledBy: PropTypes.string,
-};
-
-export default BottomSheet;

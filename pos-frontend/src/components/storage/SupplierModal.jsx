@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { MdSave, MdCancel, MdBusiness, MdEmail, MdPhone, MdLocationOn, MdDescription } from "react-icons/md";
-import BottomSheet from "../shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import {
   useCreateSupplierMutation,
   useUpdateSupplierMutation,

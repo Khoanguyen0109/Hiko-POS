@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useSelector } from "react-redux";
 import { MdSave, MdCancel, MdInventory, MdInfo, MdStore } from "react-icons/md";
-import BottomSheet from "../shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import Autocomplete from "../shared/Autocomplete";
 import {
   buildStorageItemOptions,

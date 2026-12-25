@@ -11,7 +11,7 @@ import {
 import { unwrapList } from "../../redux/api/queryResult";
 import RelatedStoreSelect from "./RelatedStoreSelect";
 import PropTypes from "prop-types";
-import BottomSheet from "../shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import Autocomplete from "../shared/Autocomplete";
 import {
   buildStorageItemOptions,

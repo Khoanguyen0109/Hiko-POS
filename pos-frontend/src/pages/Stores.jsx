@@ -25,7 +25,7 @@ import FullScreenLoader from "../components/shared/FullScreenLoader";
 import FeaturePageHeader from "../components/shared/FeaturePageHeader";
 import HeaderActionButton from "../components/shared/HeaderActionButton";
 import StoreModal from "../components/stores/StoreModal";
-import DeleteConfirmationModal from "../components/shared/DeleteConfirmationModal";
+import { DeleteConfirmationModal } from "@/shared/ui/DeleteConfirmationModal";
 import { formatInstant } from "@/shared/lib/date";
 import { useNotify } from "@/shared/hooks/useNotify";
 

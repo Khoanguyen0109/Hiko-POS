@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { FaCheck } from "react-icons/fa6";
 import { useNavigate } from "react-router-dom";
 import PropTypes from "prop-types";
-import BottomSheet from "../shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import { PAYMENT_METHOD, VENDOR } from "@/constants/order";
 import { formatVND } from "@/shared/lib/money";
 const Invoice = ({ orderInfo, setShowInvoice }) => {

@@ -1,26 +1,15 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { MdWarning } from "react-icons/md";
-import BottomSheet from "@/components/shared/BottomSheet";
-import { Button } from "@/components/ui";
 import { ConfirmContext } from "@/shared/hooks/useConfirm";
 import type { Confirm, ConfirmOptions } from "@/shared/hooks/useConfirm";
 import { cn } from "@/shared/lib/cn";
+import { BottomSheet } from "./BottomSheet";
+import { Button } from "./Button";
 
 interface ConfirmProviderProps {
   children: ReactNode;
 }
-
-interface DialogButtonProps {
-  variant: "primary" | "secondary" | "danger";
-  className: string;
-  autoFocus: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}
-
-// `Button` is still JavaScript, and its JSDoc makes TypeScript read the props as a string.
-const DialogButton = Button as unknown as (props: DialogButtonProps) => ReactElement;
 
 /** Holds the one confirmation dialog of the app; open it with `useConfirm`. */
 export const ConfirmProvider = ({ children }: ConfirmProviderProps): ReactElement => {
@@ -28,7 +17,6 @@ export const ConfirmProvider = ({ children }: ConfirmProviderProps): ReactElemen
   const resolveRef = useRef<((confirmed: boolean) => void) | null>(null);
   const returnFocusRef = useRef<Element | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const titleId = useId();
   const isOpen = options !== null;
   const isDanger = options?.tone === "danger";
 
@@ -99,7 +87,6 @@ export const ConfirmProvider = ({ children }: ConfirmProviderProps): ReactElemen
             bodyClassName="p-6"
             // Above every sheet and modal (up to 1080), below the notifications (1400).
             zIndexClass="z-[1100]"
-            ariaLabelledBy={titleId}
             title={
               <div className="flex items-center gap-3">
                 <div
@@ -110,29 +97,27 @@ export const ConfirmProvider = ({ children }: ConfirmProviderProps): ReactElemen
                 >
                   <MdWarning size={20} className={isDanger ? "text-red-400" : "text-content-muted"} />
                 </div>
-                <h2 id={titleId} className="text-xl font-semibold text-content">
-                  {options.title}
-                </h2>
+                <h2 className="text-xl font-semibold text-content">{options.title}</h2>
               </div>
             }
             footer={
               <div className="flex items-center gap-3">
-                <DialogButton
+                <Button
                   variant="secondary"
                   onClick={() => settle(false)}
                   className="flex-1"
                   autoFocus={isDanger}
                 >
                   {options.cancelText ?? "Cancel"}
-                </DialogButton>
-                <DialogButton
+                </Button>
+                <Button
                   variant={isDanger ? "danger" : "primary"}
                   onClick={() => settle(true)}
                   className="flex-1"
                   autoFocus={!isDanger}
                 >
                   {options.confirmText ?? "Confirm"}
-                </DialogButton>
+                </Button>
               </div>
             }
           >

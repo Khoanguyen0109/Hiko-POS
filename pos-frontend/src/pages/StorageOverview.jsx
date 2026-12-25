@@ -11,7 +11,7 @@ import FeaturePageHeader from "../components/shared/FeaturePageHeader";
 import FullScreenLoader from "../components/shared/FullScreenLoader";
 import ErrorBanner from "../components/shared/ErrorBanner";
 import EmptyState from "../components/shared/EmptyState";
-import BottomSheet from "../components/shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import ImportModal from "../components/storage/ImportModal";
 import ExportModal from "../components/storage/ExportModal";
 import { cn } from "@/shared/lib/cn";

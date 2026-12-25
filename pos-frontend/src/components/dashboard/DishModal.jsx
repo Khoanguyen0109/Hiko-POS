@@ -15,7 +15,7 @@ import { useGetAllStoresQuery } from "../../redux/api/endpoints/peopleEndpoints"
 import { unwrapList } from "../../redux/api/queryResult";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import PropTypes from "prop-types";
-import BottomSheet from "../shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import { DISH_SIZE, DISH_SIZE_LABEL } from "@/constants/order";
 import { toOptions } from "@/shared/lib/options";
 import { useNotify } from "@/shared/hooks/useNotify";

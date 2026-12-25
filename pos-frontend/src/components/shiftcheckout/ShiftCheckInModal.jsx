@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query/react";
 import PropTypes from "prop-types";
 import { MdLogin } from "react-icons/md";
-import BottomSheet from "../shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import {
   useSubmitShiftCheckInMutation,
   useGetMyShiftCheckoutsTodayQuery,

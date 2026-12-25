@@ -13,7 +13,7 @@ import {
 } from "react-icons/md";
 import BackButton from "../components/shared/BackButton";
 import FullScreenLoader from "../components/shared/FullScreenLoader";
-import Button from "../components/ui/Button";
+import { Button } from "@/shared/ui/Button";
 import DocsTree from "../components/docs/DocsTree";
 import DocsEditor from "../components/docs/DocsEditor";
 import DocsViewer from "../components/docs/DocsViewer";

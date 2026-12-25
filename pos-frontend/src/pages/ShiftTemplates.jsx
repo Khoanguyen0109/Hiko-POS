@@ -12,7 +12,7 @@ import {
 import PropTypes from "prop-types";
 import BackButton from "../components/shared/BackButton";
 import ShiftTemplateModal from "../components/schedule/ShiftTemplateModal";
-import DeleteConfirmationModal from "../components/shared/DeleteConfirmationModal";
+import { DeleteConfirmationModal } from "@/shared/ui/DeleteConfirmationModal";
 import FullScreenLoader from "../components/shared/FullScreenLoader";
 import {
   useGetAllShiftTemplatesQuery,

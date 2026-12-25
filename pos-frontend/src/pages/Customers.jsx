@@ -5,7 +5,7 @@ import {
   useUpdateCustomerMutation,
 } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
-import BottomSheet from "../components/shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const Customers = () => {

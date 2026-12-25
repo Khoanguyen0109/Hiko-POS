@@ -4,7 +4,7 @@ import {
   useGetMemberTrainingQuery,
   useToggleMemberTrainingItemMutation,
 } from "../../redux/api/endpoints";
-import BottomSheet from "../shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import LoadingState from "../shared/LoadingState";
 import ErrorBanner from "../shared/ErrorBanner";
 import MemberTrainingView from "./MemberTrainingView";

@@ -7,8 +7,10 @@ import {
   MdLock,
   MdAttachMoney,
 } from "react-icons/md";
-import { FormField, FormSelect, Button } from "../ui";
-import BottomSheet from "../shared/BottomSheet";
+import { FormField } from "@/shared/ui/FormField";
+import { FormSelect } from "@/shared/ui/FormSelect";
+import { Button } from "@/shared/ui/Button";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import {
   useCreateMemberMutation,
   useUpdateMemberMutation,

@@ -5,7 +5,7 @@ import {
   useUpdateTrainingAssignmentMutation,
 } from "../../redux/api/endpoints";
 import Autocomplete from "../shared/Autocomplete";
-import Button from "../ui/Button";
+import { Button } from "@/shared/ui/Button";
 import PersonChips from "./PersonChips";
 import { useNotify } from "@/shared/hooks/useNotify";
 

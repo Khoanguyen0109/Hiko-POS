@@ -9,8 +9,8 @@ import {
   useUpdateToppingCategoryMutation,
 } from "../../redux/api/endpoints/catalogEndpoints";
 import { unwrapList } from "../../redux/api/queryResult";
-import Modal from "../shared/Modal";
-import DeleteConfirmationModal from "../shared/DeleteConfirmationModal";
+import { Modal } from "@/shared/ui/Modal";
+import { DeleteConfirmationModal } from "@/shared/ui/DeleteConfirmationModal";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const ToppingCategoryModal = ({ isOpen, onClose }) => {

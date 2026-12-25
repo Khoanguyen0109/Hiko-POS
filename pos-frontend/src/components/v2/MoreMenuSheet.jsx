@@ -24,7 +24,7 @@ import PropTypes from "prop-types";
 import { ROUTES } from "../../constants";
 import { canManageTickets } from "@/constants/roles";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
-import BottomSheet from "../shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 
 function buildMoreMenuSections({ isAdmin, canManage, showTickets }) {
   return [

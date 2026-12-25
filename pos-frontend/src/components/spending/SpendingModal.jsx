@@ -5,7 +5,7 @@ import {
   useUpdateSpendingMutation,
 } from "../../redux/api/endpoints";
 import PropTypes from "prop-types";
-import BottomSheet from "../shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import {
   SPENDING_PAYMENT_STATUS,
   SPENDING_PAYMENT_STATUS_LABEL,

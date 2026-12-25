@@ -6,7 +6,7 @@ import {
   useUpdateCategoryMutation,
 } from "../../redux/api/endpoints/catalogEndpoints";
 import PropTypes from "prop-types";
-import BottomSheet from "../shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 // Predefined color options for categories

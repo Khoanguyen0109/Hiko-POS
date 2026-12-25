@@ -8,8 +8,9 @@ import {
   MdCode,
   MdAccessTime,
 } from "react-icons/md";
-import { FormField, Button } from "../ui";
-import BottomSheet from "../shared/BottomSheet";
+import { FormField } from "@/shared/ui/FormField";
+import { Button } from "@/shared/ui/Button";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import {
   useCreateStoreMutation,
   useUpdateStoreMutation,

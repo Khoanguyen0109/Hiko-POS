@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import PropTypes from "prop-types";
-import BottomSheet from "../shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import WheelSlotEditor from "./WheelSlotEditor";
 import { useGetDishesQuery } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";

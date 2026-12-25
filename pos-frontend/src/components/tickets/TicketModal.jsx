@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { MdStar, MdPerson } from "react-icons/md";
-import BottomSheet from "../shared/BottomSheet";
+import { BottomSheet } from "@/shared/ui/BottomSheet";
 import PropTypes from "prop-types";
 import {
   useCreateTicketMutation,
