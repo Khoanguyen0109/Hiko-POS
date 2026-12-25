@@ -14,6 +14,7 @@ import FeaturePageHeader from "../components/shared/FeaturePageHeader";
 import ErrorBanner from "../components/shared/ErrorBanner";
 import EmptyState from "../components/shared/EmptyState";
 import HeaderActionButton from "../components/shared/HeaderActionButton";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const thClass = "px-4 py-3 text-left text-xs font-medium text-content-muted uppercase tracking-wider";
@@ -57,6 +58,7 @@ const STATUS_OPTIONS = [
 
 const StorageItems = () => {
   const notify = useNotify();
+  const confirm = useConfirm();
   const { data: itemsResult, isLoading: loading, error } = useGetStorageItemsQuery({ isActive: "all" });
   const storageItems = unwrapList(itemsResult);
   const [deleteStorageItem] = useDeleteStorageItemMutation();
@@ -79,14 +81,20 @@ const StorageItems = () => {
   }, []);
 
   const handleDeleteItem = useCallback(async (item) => {
-    if (!window.confirm(`Are you sure you want to delete "${item.name}"? This action cannot be undone.`)) return;
+    const confirmed = await confirm({
+      title: "Delete storage item",
+      message: `Are you sure you want to delete "${item.name}"? This action cannot be undone.`,
+      confirmText: "Delete",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     try {
       await deleteStorageItem(item._id).unwrap();
       notify.success("Storage item deleted successfully!");
     } catch (err) {
       notify.error(err, "Failed to delete storage item");
     }
-  }, [deleteStorageItem, notify]);
+  }, [confirm, deleteStorageItem, notify]);
 
   const handleToggleStatus = useCallback(async (item) => {
     try {

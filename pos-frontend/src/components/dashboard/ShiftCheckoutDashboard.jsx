@@ -17,6 +17,7 @@ import { unwrapList } from "../../redux/api/queryResult";
 import LoadingState from "../shared/LoadingState";
 import { getDateRangeByPeriod, getVietnamToday, toCalendarDay } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const statusBadge = (status) => {
@@ -39,6 +40,7 @@ const statusBadge = (status) => {
 
 const ShiftCheckoutDashboard = ({ dateFilter, customDateRange }) => {
   const notify = useNotify();
+  const confirm = useConfirm();
   const [statusFilter, setStatusFilter] = useState("all");
   const [memberFilter, setMemberFilter] = useState("all");
   const { data: membersResult } = useGetAllMembersQuery({ isActive: true });
@@ -104,13 +106,13 @@ const ShiftCheckoutDashboard = ({ dateFilter, customDateRange }) => {
   const handleDelete = async (checkout) => {
     const memberName = checkout.member?.name || "this member";
     const shiftName = checkout.shiftTemplate?.name || "shift";
-    if (
-      !window.confirm(
-        `Delete checkout for ${memberName} (${shiftName})? They can submit again after deletion.`
-      )
-    ) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: "Delete checkout",
+      message: `Delete checkout for ${memberName} (${shiftName})? They can submit again after deletion.`,
+      confirmText: "Delete",
+      tone: "danger",
+    });
+    if (!confirmed) return;
 
     try {
       await deleteCheckout(checkout._id).unwrap();

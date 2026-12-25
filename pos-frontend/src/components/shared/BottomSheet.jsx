@@ -26,6 +26,7 @@ const BottomSheet = ({
   bodyClassName = "",
   headerClassName = "",
   zIndexClass = "z-50",
+  ariaLabelledBy,
 }) => {
   useEffect(() => {
     if (!isOpen) {
@@ -57,6 +58,7 @@ const BottomSheet = ({
       <motion.div
         role="dialog"
         aria-modal="true"
+        aria-labelledby={ariaLabelledBy}
         className={`absolute inset-x-0 bottom-0 mx-auto flex w-full ${maxWidthClass} flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-2xl ${className}`}
         style={{
           maxHeight,
@@ -129,6 +131,7 @@ BottomSheet.propTypes = {
   bodyClassName: PropTypes.string,
   headerClassName: PropTypes.string,
   zIndexClass: PropTypes.string,
+  ariaLabelledBy: PropTypes.string,
 };
 
 export default BottomSheet;

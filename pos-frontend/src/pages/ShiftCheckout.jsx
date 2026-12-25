@@ -28,6 +28,7 @@ import { STORE_ROLE } from "@/constants/roles";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { getVietnamToday } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const TABS = {
@@ -202,6 +203,7 @@ DayCheckoutRow.propTypes = {
 
 const ShiftCheckout = () => {
   const notify = useNotify();
+  const confirm = useConfirm();
   const location = useLocation();
   const { _id: userId } = useSelector((state) => state.user);
   const { storeRole, canManageStore: canManage } = useAuthRole();
@@ -313,13 +315,13 @@ const ShiftCheckout = () => {
 
   const handleDeleteCheckout = async (checkout) => {
     const memberName = checkout.member?.name || "this member";
-    if (
-      !window.confirm(
-        `Delete checkout for ${memberName}? They can submit again after deletion.`
-      )
-    ) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: "Delete checkout",
+      message: `Delete checkout for ${memberName}? They can submit again after deletion.`,
+      confirmText: "Delete",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     try {
       await deleteCheckout(checkout._id).unwrap();
       notify.success("Shift checkout deleted");

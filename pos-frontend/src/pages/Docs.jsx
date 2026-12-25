@@ -40,6 +40,7 @@ import {
   isDocNode,
   isFolderNode,
 } from "../constants/docs";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const findNodeById = (nodes, id) => {
@@ -55,6 +56,7 @@ const findNodeById = (nodes, id) => {
 
 const Docs = () => {
   const notify = useNotify();
+  const confirm = useConfirm();
   const navigate = useNavigate();
   const { docId } = useParams();
   const { isAdmin } = useAuthRole();
@@ -333,7 +335,13 @@ const Docs = () => {
       : "";
     const message = `Delete this ${label} "${target.title}"?${cascadeNote} This can be restored by an administrator later.`;
 
-    if (!window.confirm(message)) return;
+    const confirmed = await confirm({
+      title: `Delete ${label}`,
+      message,
+      confirmText: "Delete",
+      tone: "danger",
+    });
+    if (!confirmed) return;
 
     try {
       await deleteDocNode(target._id).unwrap();

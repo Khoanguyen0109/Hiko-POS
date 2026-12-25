@@ -12,6 +12,7 @@ import CategoryModal from "../components/dashboard/CategoryModal";
 import FullScreenLoader from "../components/shared/FullScreenLoader";
 import PropTypes from "prop-types";
 import BackButton from "../components/shared/BackButton";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const CategoryCard = ({ category, onEdit, onDelete, onToggleStatus }) => {
@@ -136,6 +137,7 @@ CategoryCard.propTypes = {
 
 const Categories = () => {
   const notify = useNotify();
+  const confirm = useConfirm();
   const {
     data: categoriesResult,
     isLoading,
@@ -161,11 +163,13 @@ const Categories = () => {
   };
 
   const handleDeleteCategory = async (category) => {
-    if (
-      window.confirm(
-        `Are you sure you want to delete "${category.name}"? This action cannot be undone.`
-      )
-    ) {
+    const confirmed = await confirm({
+      title: "Delete category",
+      message: `Are you sure you want to delete "${category.name}"? This action cannot be undone.`,
+      confirmText: "Delete",
+      tone: "danger",
+    });
+    if (confirmed) {
       try {
         await deleteCategory(category._id).unwrap();
         notify.success("Category deleted successfully!");

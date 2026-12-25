@@ -54,10 +54,12 @@ import { ORDER_STATUS, PAYMENT_METHOD, VENDOR } from "@/constants/order";
 import { PROMOTION_TYPE } from "@/constants/promotion";
 import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
 import { formatVND } from "@/shared/lib/money";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const OrderDetail = () => {
   const notify = useNotify();
+  const confirm = useConfirm();
   const { orderId } = useParams();
   const navigate = useNavigate();
   const { data: currentOrder, isLoading, error } = useGetOrderByIdQuery(orderId ?? skipToken);
@@ -324,9 +326,12 @@ const OrderDetail = () => {
       return;
     }
 
-    const confirmDelete = window.confirm(
-      `Are you sure you want to delete this order?\n\nOrder ID: ${currentOrder._id?.slice(-8)}\nCustomer: ${currentOrder.customerDetails?.name || 'Walk-in Customer'}\nTotal: ${formatVND(currentOrder.bills?.totalWithTax || 0)}\n\nThis action cannot be undone.`
-    );
+    const confirmDelete = await confirm({
+      title: "Delete order",
+      message: `Are you sure you want to delete this order?\n\nOrder ID: ${currentOrder._id?.slice(-8)}\nCustomer: ${currentOrder.customerDetails?.name || 'Walk-in Customer'}\nTotal: ${formatVND(currentOrder.bills?.totalWithTax || 0)}\n\nThis action cannot be undone.`,
+      confirmText: "Delete",
+      tone: "danger",
+    });
 
     if (confirmDelete) {
       try {

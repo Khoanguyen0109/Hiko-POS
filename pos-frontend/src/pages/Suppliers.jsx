@@ -14,6 +14,7 @@ import FeaturePageHeader from "../components/shared/FeaturePageHeader";
 import ErrorBanner from "../components/shared/ErrorBanner";
 import HeaderActionButton from "../components/shared/HeaderActionButton";
 import PropTypes from "prop-types";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const SupplierCard = ({ supplier, onEdit, onDelete, onToggleStatus }) => {
@@ -155,6 +156,7 @@ SupplierCard.propTypes = {
 
 const Suppliers = () => {
   const notify = useNotify();
+  const confirm = useConfirm();
   const [isSupplierModalOpen, setIsSupplierModalOpen] = useState(false);
   const [editingSupplier, setEditingSupplier] = useState(null);
   const [filterStatus, setFilterStatus] = useState("all"); // all, active, inactive
@@ -178,11 +180,13 @@ const Suppliers = () => {
   };
 
   const handleDeleteSupplier = async (supplier) => {
-    if (
-      window.confirm(
-        `Are you sure you want to delete "${supplier.name}"? This action cannot be undone.`
-      )
-    ) {
+    const confirmed = await confirm({
+      title: "Delete supplier",
+      message: `Are you sure you want to delete "${supplier.name}"? This action cannot be undone.`,
+      confirmText: "Delete",
+      tone: "danger",
+    });
+    if (confirmed) {
       try {
         await deleteSupplier(supplier._id).unwrap();
         notify.success("Supplier deleted successfully!");

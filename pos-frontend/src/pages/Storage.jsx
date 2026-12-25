@@ -46,6 +46,7 @@ import {
 } from "@/constants/storage";
 import { cn } from "@/shared/lib/cn";
 import { formatCalendarDay, formatInstant, getDateRangeByPeriod } from "@/shared/lib/date";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const XLS_PAGE_SIZE = 200;
@@ -392,6 +393,7 @@ StorageMobileFab.propTypes = {
 
 const Storage = () => {
   const notify = useNotify();
+  const confirm = useConfirm();
   const navigate = useNavigate();
   const { v2UiEnabled } = useV2Ui();
   const user = getStoredUser();
@@ -546,7 +548,14 @@ const Storage = () => {
   }, []);
 
   const handleCancelImport = useCallback(async (id) => {
-    if (!window.confirm("Are you sure you want to cancel this import?")) return;
+    const confirmed = await confirm({
+      title: "Cancel import",
+      message: "Are you sure you want to cancel this import?",
+      confirmText: "Cancel import",
+      cancelText: "Keep import",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     try {
       await cancelStorageImport(id).unwrap();
       notify.success("Import cancelled successfully!");
@@ -554,10 +563,17 @@ const Storage = () => {
       logger.error("Error cancelling import:", err);
       notify.error(err, "Failed to cancel import");
     }
-  }, [cancelStorageImport, notify]);
+  }, [cancelStorageImport, confirm, notify]);
 
   const handleCancelExport = useCallback(async (id) => {
-    if (!window.confirm("Are you sure you want to cancel this export?")) return;
+    const confirmed = await confirm({
+      title: "Cancel export",
+      message: "Are you sure you want to cancel this export?",
+      confirmText: "Cancel export",
+      cancelText: "Keep export",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     try {
       await cancelStorageExport(id).unwrap();
       notify.success("Export cancelled successfully!");
@@ -565,7 +581,7 @@ const Storage = () => {
       logger.error("Error cancelling export:", err);
       notify.error(err, "Failed to cancel export");
     }
-  }, [cancelStorageExport, notify]);
+  }, [cancelStorageExport, confirm, notify]);
 
   const handleModalSuccess = useCallback(() => {}, []);
 

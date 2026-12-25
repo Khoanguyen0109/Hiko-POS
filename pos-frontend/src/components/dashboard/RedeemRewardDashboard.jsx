@@ -24,6 +24,7 @@ import LoadingState from "../shared/LoadingState";
 import EmptyState from "../shared/EmptyState";
 import StoreSummariesTable from "./StoreSummariesTable";
 import { VIETNAM_TIMEZONE, getDateRangeByPeriod, getVietnamToday } from "@/shared/lib/date";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const REWARD_STATUS = {
@@ -101,6 +102,7 @@ RewardStatusCell.propTypes = {
 
 const RedeemRewardDashboard = ({ dateFilter, customDateRange }) => {
   const notify = useNotify();
+  const confirm = useConfirm();
   const [selectedCampaignId, setSelectedCampaignId] = useState("");
   const [clearingId, setClearingId] = useState("");
 
@@ -157,9 +159,13 @@ const RedeemRewardDashboard = ({ dateFilter, customDateRange }) => {
       ? `Clear ${participant.phone} for "${participant.campaignName}"? They can spin again. Any active voucher will be expired.`
       : `Clear ${participant.phone} for "${participant.campaignName}"? They can spin again.`;
 
-    if (!window.confirm(message)) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: "Clear phone",
+      message,
+      confirmText: "Clear",
+      tone: "danger",
+    });
+    if (!confirmed) return;
 
     setClearingId(participant.participationId);
     try {

@@ -7,6 +7,7 @@ import store from "@/redux/store";
 import { SnackbarProvider } from "notistack";
 import ErrorBoundary from "./components/shared/ErrorBoundary.jsx";
 import { V2UiProvider } from "./context/V2UiProvider.jsx";
+import { ConfirmProvider } from "@/shared/ui/ConfirmProvider";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -14,7 +15,9 @@ createRoot(document.getElementById("root")).render(
       <Provider store={store}>
         <V2UiProvider>
           <SnackbarProvider autoHideDuration={1000}>
-            <App />
+            <ConfirmProvider>
+              <App />
+            </ConfirmProvider>
           </SnackbarProvider>
         </V2UiProvider>
       </Provider>

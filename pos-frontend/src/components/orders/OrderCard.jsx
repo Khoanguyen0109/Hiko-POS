@@ -23,10 +23,12 @@ import {
 import { ORDER_STATUS, PAYMENT_METHOD, VENDOR } from "@/constants/order";
 import { formatInstantDateTime } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const OrderCard = ({ order }) => {
   const notify = useNotify();
+  const confirm = useConfirm();
   const navigate = useNavigate();
   const [deleteOrder] = useDeleteOrderMutation();
   const { v2UiEnabled } = useV2Ui();
@@ -48,15 +50,18 @@ const OrderCard = ({ order }) => {
       return;
     }
 
-    const confirmDelete = window.confirm(
-      `Are you sure you want to delete this order?\n\nOrder ID: ${order._id?.slice(
+    const confirmDelete = await confirm({
+      title: "Delete order",
+      message: `Are you sure you want to delete this order?\n\nOrder ID: ${order._id?.slice(
         -8
       )}\nCustomer: ${
         order.customerDetails?.name || "Walk-in Customer"
       }\nTotal: ${formatVND(
         order.bills?.totalWithTax || 0
-      )}\n\nThis action cannot be undone.`
-    );
+      )}\n\nThis action cannot be undone.`,
+      confirmText: "Delete",
+      tone: "danger",
+    });
 
     if (confirmDelete) {
       try {

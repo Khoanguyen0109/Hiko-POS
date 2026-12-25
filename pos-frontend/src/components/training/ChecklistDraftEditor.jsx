@@ -20,6 +20,7 @@ import {
   toPayloadItems,
   updateDraftNode,
 } from "./checklistDraft";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const TYPE_LABELS = {
@@ -34,6 +35,7 @@ const buildDrafts = (checklists) => ({
 
 const ChecklistDraftEditor = ({ checklists }) => {
   const notify = useNotify();
+  const confirm = useConfirm();
   const [segment, setSegment] = useState(CHECKLIST_TYPES.SELF);
   const [drafts, setDrafts] = useState(() => buildDrafts(checklists));
   const [saveChecklist, { isLoading: saving }] = useSaveTrainingChecklistMutation();
@@ -64,13 +66,14 @@ const ChecklistDraftEditor = ({ checklists }) => {
       (total, type) => total + countRemovedItems(drafts[type], checklists?.[type]),
       0
     );
-    if (
-      removedCount > 0 &&
-      !window.confirm(
-        `${removedCount} ${removedCount === 1 ? "item" : "items"} will be removed, along with every member's progress on ${removedCount === 1 ? "it" : "them"}. Continue?`
-      )
-    ) {
-      return;
+    if (removedCount > 0) {
+      const confirmed = await confirm({
+        title: "Remove items",
+        message: `${removedCount} ${removedCount === 1 ? "item" : "items"} will be removed, along with every member's progress on ${removedCount === 1 ? "it" : "them"}. Continue?`,
+        confirmText: "Continue",
+        tone: "danger",
+      });
+      if (!confirmed) return;
     }
 
     for (const type of changedTypes) {

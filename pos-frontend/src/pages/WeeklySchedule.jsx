@@ -47,6 +47,7 @@ import {
   isShiftOver,
   toCalendarDay,
 } from "@/shared/lib/date";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const TABS = {
@@ -70,6 +71,7 @@ const findScheduleForStore = (schedules, storeId, date, shiftTemplateId) => {
 
 const WeeklySchedule = () => {
   const notify = useNotify();
+  const confirm = useConfirm();
   const { v2UiEnabled } = useV2Ui();
   const { activeStore } = useSelector((state) => state.store);
   const assignedStores = useSelector((state) => state.store.stores);
@@ -248,7 +250,13 @@ const WeeklySchedule = () => {
   };
 
   const handleDeleteExtraWork = async (entry) => {
-    if (!window.confirm("Are you sure you want to delete this extra work entry?")) return;
+    const confirmed = await confirm({
+      title: "Delete extra work",
+      message: "Are you sure you want to delete this extra work entry?",
+      confirmText: "Delete",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     const storeId = typeof entry.store === "object" ? entry.store?._id : entry.store;
     try {
       await deleteExtraWork({ id: entry._id, storeId }).unwrap();

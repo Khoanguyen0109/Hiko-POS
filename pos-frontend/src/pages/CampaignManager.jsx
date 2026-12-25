@@ -15,10 +15,12 @@ import {
 } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
 import { downloadSpinQr } from "../utils/spinQr";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const CampaignManager = () => {
   const notify = useNotify();
+  const confirm = useConfirm();
 
   const { data: campaignsResult, isLoading: loading } = useGetCampaignsQuery();
   const campaigns = unwrapList(campaignsResult);
@@ -104,9 +106,13 @@ const CampaignManager = () => {
   };
 
   const handleDeactivate = async (campaignId) => {
-    if (!window.confirm("Deactivate this campaign? Customers will no longer be able to play.")) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: "Deactivate campaign",
+      message: "Deactivate this campaign? Customers will no longer be able to play.",
+      confirmText: "Deactivate",
+      tone: "danger",
+    });
+    if (!confirmed) return;
 
     try {
       await deactivateCampaign(campaignId).unwrap();

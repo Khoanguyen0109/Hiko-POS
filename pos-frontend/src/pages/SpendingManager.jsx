@@ -39,10 +39,12 @@ import { SPENDING_PAYMENT_STATUS, SPENDING_PAYMENT_STATUS_LABEL } from "@/consta
 import { toOptions } from "@/shared/lib/options";
 import { formatCalendarMonth, getVietnamToday } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const SpendingManager = () => {
   const notify = useNotify();
+  const confirm = useConfirm();
   const { canManageStore: isAdmin } = useAuthRole();
 
   const [activeTab, setActiveTab] = useState("spending");
@@ -157,7 +159,13 @@ const SpendingManager = () => {
       type === "category"
         ? "Delete this category? All spending records in this category will also be deleted."
         : "Are you sure you want to delete this item?";
-    if (!window.confirm(confirmMessage)) return;
+    const confirmed = await confirm({
+      title: `Delete ${type}`,
+      message: confirmMessage,
+      confirmText: "Delete",
+      tone: "danger",
+    });
+    if (!confirmed) return;
 
     try {
       if (type === "spending") {

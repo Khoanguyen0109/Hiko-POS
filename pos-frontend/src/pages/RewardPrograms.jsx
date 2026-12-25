@@ -17,6 +17,7 @@ import { unwrapList } from "../redux/api/queryResult";
 import BottomSheet from "../components/shared/BottomSheet";
 import { REWARD_PROGRAM_TYPE, REWARD_PROGRAM_TYPE_LABEL } from "@/constants/campaign";
 import { toOptions } from "@/shared/lib/options";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const EMPTY_FORM = {
@@ -33,6 +34,7 @@ const EMPTY_FORM = {
 
 const RewardPrograms = () => {
   const notify = useNotify();
+  const confirm = useConfirm();
   const { data: programsResult, isLoading: programsLoading } =
     useGetRewardProgramsQuery();
   const programs = unwrapList(programsResult);
@@ -128,14 +130,20 @@ const RewardPrograms = () => {
   }, [notify, toggleRewardProgramStatus]);
 
   const handleDelete = useCallback(async (id) => {
-    if (!window.confirm("Delete this reward program?")) return;
+    const confirmed = await confirm({
+      title: "Delete reward program",
+      message: "Delete this reward program?",
+      confirmText: "Delete",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     try {
       await deleteRewardProgram(id).unwrap();
       notify.success("Program deleted!");
     } catch (err) {
       notify.error(err, "Delete failed");
     }
-  }, [deleteRewardProgram, notify]);
+  }, [confirm, deleteRewardProgram, notify]);
 
   return (
     <div className="bg-surface-raised min-h-screen pb-20">

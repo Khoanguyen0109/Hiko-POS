@@ -10,6 +10,7 @@ import {
 import biryani from "../../assets/images/hyderabadibiryani.jpg";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { formatPriceK, formatVND } from "@/shared/lib/money";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const hasStorePriceOverride = (overlay) => {
@@ -20,6 +21,7 @@ const hasStorePriceOverride = (overlay) => {
 
 const Dish = ({ dish, onEdit, onRecipe }) => {
   const notify = useNotify();
+  const confirm = useConfirm();
   const { canManageStore: canManage } = useAuthRole();
   const [deleteDish] = useDeleteDishMutation();
   const [toggleDishAvailability] = useToggleDishAvailabilityMutation();
@@ -49,11 +51,13 @@ const Dish = ({ dish, onEdit, onRecipe }) => {
   const handleDeleteDish = async (e) => {
     e.stopPropagation();
 
-    if (
-      window.confirm(
-        `Are you sure you want to delete "${dish.name}"? This action cannot be undone.`
-      )
-    ) {
+    const confirmed = await confirm({
+      title: "Delete dish",
+      message: `Are you sure you want to delete "${dish.name}"? This action cannot be undone.`,
+      confirmText: "Delete",
+      tone: "danger",
+    });
+    if (confirmed) {
       try {
         await deleteDish(dish._id).unwrap();
         notify.success("Dish deleted successfully!");

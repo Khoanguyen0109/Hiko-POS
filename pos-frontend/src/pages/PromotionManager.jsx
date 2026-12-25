@@ -20,10 +20,12 @@ import {
 } from 'react-icons/md';
 import { PROMOTION_TYPE_LABEL } from '@/constants/promotion';
 import { toOptions } from '@/shared/lib/options';
+import { useConfirm } from '@/shared/hooks/useConfirm';
 import { useNotify } from '@/shared/hooks/useNotify';
 
 const PromotionManager = () => {
   const notify = useNotify();
+  const confirm = useConfirm();
 
   const [filters, setFilters] = useState({
     search: '',
@@ -64,9 +66,13 @@ const PromotionManager = () => {
   };
 
   const handleDeletePromotion = async (promotionId) => {
-    if (!window.confirm('Are you sure you want to delete this promotion?')) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: 'Delete promotion',
+      message: 'Are you sure you want to delete this promotion?',
+      confirmText: 'Delete',
+      tone: 'danger',
+    });
+    if (!confirmed) return;
 
     try {
       await deletePromotion(promotionId).unwrap();

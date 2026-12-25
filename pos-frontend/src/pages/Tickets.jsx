@@ -20,6 +20,7 @@ import {
 import { unwrapList, unwrapPaginated } from "../redux/api/queryResult";
 import { canManageTickets } from "@/constants/roles";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
+import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const MONTHS = [
@@ -32,6 +33,7 @@ const YEARS = Array.from({ length: 3 }, (_, i) => currentYear - i);
 
 const Tickets = () => {
   const notify = useNotify();
+  const confirm = useConfirm();
   const { role, storeRole } = useAuthRole();
   const activeStore = useSelector((s) => s.store.activeStore);
 
@@ -67,7 +69,13 @@ const Tickets = () => {
   const [deleteTicket] = useDeleteTicketMutation();
 
   const handleDelete = async (ticketId) => {
-    if (!window.confirm("Delete this ticket?")) return;
+    const confirmed = await confirm({
+      title: "Delete ticket",
+      message: "Delete this ticket?",
+      confirmText: "Delete",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     setDeletingId(ticketId);
     try {
       await deleteTicket(ticketId).unwrap();
