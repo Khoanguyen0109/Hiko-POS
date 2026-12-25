@@ -58,7 +58,7 @@ export interface OrderItem {
   /** Missing on a topping line, and null when the dish was deleted. */
   dishId?: Ref | null;
   /** Only set on a topping line. */
-  toppingId?: Ref;
+  toppingId?: Ref | null;
   name: string;
   /** Unit price including toppings, after any item discount. */
   pricePerQuantity?: number;
