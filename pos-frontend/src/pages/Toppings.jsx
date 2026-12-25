@@ -9,7 +9,7 @@ import {
 import { unwrapList } from "../redux/api/queryResult";
 import { DeleteConfirmationModal } from "@/shared/ui/DeleteConfirmationModal";
 import ToppingModal from "../components/toppings/ToppingModal";
-import ToppingRecipeModal from "../components/toppings/ToppingRecipeModal";
+import RecipeEditor from "../components/recipes/RecipeEditor";
 import ToppingCategoryModal from "../components/toppings/ToppingCategoryModal";
 import { formatVND } from "@/shared/lib/money";
 import { useNotify } from "@/shared/hooks/useNotify";
@@ -227,13 +227,14 @@ const Toppings = () => {
         onClose={() => setShowCategoryModal(false)}
       />
 
-      <ToppingRecipeModal
+      <RecipeEditor
         isOpen={showRecipeModal}
         onClose={() => {
           setShowRecipeModal(false);
           setSelectedTopping(null);
         }}
-        topping={showRecipeModal ? selectedTopping : null}
+        kind="topping"
+        record={showRecipeModal ? selectedTopping : null}
       />
 
     </section>

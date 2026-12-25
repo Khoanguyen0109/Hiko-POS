@@ -1,6 +1,6 @@
 import { useState } from "react";
 import DishModal from "../../components/dashboard/DishModal";
-import RecipeModal from "../../components/dishes/RecipeModal";
+import RecipeEditor from "../../components/recipes/RecipeEditor";
 import BackButton from "../../components/shared/BackButton";
 import HeaderActionButton from "../../components/shared/HeaderActionButton";
 import DishList from "./DishList";
@@ -97,10 +97,11 @@ const Dishes = () => {
         />
       )}
       {isRecipeModalOpen && (
-        <RecipeModal
+        <RecipeEditor
           isOpen={isRecipeModalOpen}
           onClose={handleCloseRecipeModal}
-          dish={recipeDish}
+          kind="dish"
+          record={recipeDish}
         />
       )}
     </>

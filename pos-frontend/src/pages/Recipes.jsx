@@ -13,8 +13,7 @@ import LoadingState from "../components/shared/LoadingState";
 import EmptyState from "../components/shared/EmptyState";
 import ErrorBanner from "../components/shared/ErrorBanner";
 import HeaderActionButton from "../components/shared/HeaderActionButton";
-import RecipeModal from "../components/dishes/RecipeModal";
-import ToppingRecipeModal from "../components/toppings/ToppingRecipeModal";
+import RecipeEditor from "../components/recipes/RecipeEditor";
 import {
   useGetAllRecipesQuery,
   useGetAllToppingRecipesQuery,
@@ -581,24 +580,24 @@ const Recipes = () => {
         )}
       </div>
 
-      <RecipeModal
+      <RecipeEditor
         isOpen={isDishModalOpen}
         onClose={() => {
           setIsDishModalOpen(false);
           setSelectedDish(null);
         }}
-        dish={selectedDish}
-        onSuccess={() => {}}
+        kind="dish"
+        record={selectedDish}
       />
 
-      <ToppingRecipeModal
+      <RecipeEditor
         isOpen={isToppingModalOpen}
         onClose={() => {
           setIsToppingModalOpen(false);
           setSelectedTopping(null);
         }}
-        topping={selectedTopping}
-        onSuccess={() => {}}
+        kind="topping"
+        record={selectedTopping}
       />
     </section>
   );

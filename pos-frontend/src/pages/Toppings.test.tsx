@@ -29,7 +29,7 @@ vi.mock("react-redux", () => ({
   useSelector: (select: (state: unknown) => unknown) => select({ store: { activeStore: stores[0] } }),
 }));
 vi.mock("@/shared/hooks/useAuthRole", () => ({ useAuthRole: () => role }));
-vi.mock("@/components/toppings/ToppingRecipeModal", () => ({ default: () => null }));
+vi.mock("@/components/recipes/RecipeEditor", () => ({ default: () => null }));
 vi.mock("@/components/toppings/ToppingCategoryModal", () => ({ default: () => null }));
 vi.mock("@/redux/api/endpoints/catalogEndpoints", () => ({
   useGetToppingsQuery: () => queries.toppings,
