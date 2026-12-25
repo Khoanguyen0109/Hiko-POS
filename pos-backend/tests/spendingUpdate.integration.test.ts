@@ -7,9 +7,10 @@ const store = new mongoose.Types.ObjectId();
 
 const createResponse = () => ({ status: jest.fn().mockReturnThis(), json: jest.fn() });
 
-beforeEach(async () => {
-  await Promise.all([Spending.deleteMany({}), SpendingCategory.deleteMany({}), Vendor.deleteMany({})]);
-});
+const clearAll = () =>
+  Promise.all([Spending.deleteMany({}), SpendingCategory.deleteMany({}), Vendor.deleteMany({})]);
+
+beforeEach(clearAll);
 
 describe("updating a spending record", () => {
   const createSpending = async () => {
@@ -46,6 +47,45 @@ describe("updating a spending record", () => {
     const { _id, vendor } = await createSpending();
     expect(await update(_id, { title: "Sencha" })).not.toHaveBeenCalled();
     expect(await Spending.findById(_id).lean()).toMatchObject({ title: "Sencha", vendor, receiptNumber: "R1" });
+  });
+
+  // On create, a typed name goes before the name of the vendor. An update must not lose it either.
+  describe("with another vendor", () => {
+    const vendorNameAfter = async (
+      saved: { vendor?: null; vendorName?: string },
+      body: { vendor?: "other" | null; vendorName?: string }
+    ) => {
+      await clearAll();
+      const { _id } = await createSpending();
+      await Spending.updateOne({ _id }, saved);
+      const other = await Vendor.create({ store, name: "Milk Farm" });
+      const next = await update(_id, { ...body, ...(body.vendor === "other" && { vendor: String(other._id) }) });
+      expect(next).not.toHaveBeenCalled();
+      return (await Spending.findById(_id).lean())?.vendorName;
+    };
+
+    test("replaces the copied name, also when the form sends it back", async () => {
+      expect(await vendorNameAfter({}, { vendor: "other" })).toBe("Milk Farm");
+      expect(await vendorNameAfter({}, { vendor: "other", vendorName: "Tea House" })).toBe("Milk Farm");
+      expect(await vendorNameAfter({ vendor: null, vendorName: "" }, { vendor: "other", vendorName: "" })).toBe("Milk Farm");
+    });
+
+    test("clears the copied name together with the vendor", async () => {
+      expect(await vendorNameAfter({}, { vendor: null })).toBe("");
+      expect(await vendorNameAfter({}, { vendor: null, vendorName: "Tea House" })).toBe("");
+    });
+
+    test("keeps a name that was typed", async () => {
+      expect(await vendorNameAfter({}, { vendor: "other", vendorName: "Market stall" })).toBe("Market stall");
+      expect(await vendorNameAfter({}, { vendor: null, vendorName: "Market stall" })).toBe("Market stall");
+      expect(await vendorNameAfter({ vendorName: "Market stall" }, { vendor: null })).toBe("Market stall");
+      expect(await vendorNameAfter({ vendorName: "Market stall" }, { vendor: "other" })).toBe("Market stall");
+    });
+
+    test("leaves the name alone when the vendor stays the same", async () => {
+      expect(await vendorNameAfter({}, { vendorName: "" })).toBe("");
+      expect(await vendorNameAfter({}, { vendorName: "Market stall" })).toBe("Market stall");
+    });
   });
 
   test("cannot remove the category", async () => {
