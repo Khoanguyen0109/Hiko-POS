@@ -1,3 +1,5 @@
+import type { ContentUnit, ExportReason, ImportSource, StorageRecordStatus, StorageUnit } from "@/constants/storage";
+
 /** Supplier of one store, as returned by `GET /api/storage/supplier`. */
 export interface Supplier {
   _id: string;
@@ -9,4 +11,51 @@ export interface Supplier {
   taxId?: string;
   notes?: string;
   isActive: boolean;
+}
+
+/** Item in the storage of one store, as returned by `GET /api/storage/item`. */
+export interface StorageItem {
+  _id: string;
+  name: string;
+  code: string;
+  description?: string;
+  category?: string;
+  unit: StorageUnit;
+  /** What one pack, box or bag contains; 0 and "" for other units. */
+  contentQuantity?: number;
+  contentUnit?: ContentUnit | "";
+  currentStock: number;
+  minStock: number;
+  maxStock: number;
+  /** Cost of one unit, weighted over the imports, so it can have many decimals. */
+  averageCost: number;
+  lastPurchaseCost: number;
+  isActive: boolean;
+}
+
+/** An id, or the document when the endpoint populates it. */
+export type StorageReference = string | { _id: string; name?: string } | null;
+
+interface StorageRecord {
+  _id: string;
+  storageItemId: StorageReference;
+  quantity: number;
+  unit: string;
+  status: StorageRecordStatus;
+}
+
+export interface StorageImport extends StorageRecord {
+  unitCost: number;
+  totalCost: number;
+  source: ImportSource;
+  sourceStore?: StorageReference;
+  supplierId?: StorageReference;
+  supplierInvoice?: string;
+  importDate: string;
+}
+
+export interface StorageExport extends StorageRecord {
+  reason: ExportReason;
+  destinationStore?: StorageReference;
+  exportDate: string;
 }

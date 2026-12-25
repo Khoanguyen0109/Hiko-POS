@@ -832,7 +832,6 @@ const Storage = () => {
           onClose={() => { setIsImportModalOpen(false); setEditingImport(null); }}
           mode={editingImport ? "edit" : "create"}
           importRecord={editingImport}
-          onSuccess={handleModalSuccess}
         />
         <ExportModal
           isOpen={isExportModalOpen}
