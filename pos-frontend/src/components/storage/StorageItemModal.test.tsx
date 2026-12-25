@@ -62,8 +62,6 @@ const savedItem = {
   contentUnit: "ml",
   minStock: 0.5,
   maxStock: 20,
-  averageCost: 35000.25,
-  lastPurchaseCost: 36000,
   isActive: true,
 };
 const copies = [
@@ -162,6 +160,16 @@ test("sends the fields of an unchanged item, and touches no other store", async 
   expect(createItem).not.toHaveBeenCalled();
   expect(patchItem).not.toHaveBeenCalled();
   expect(enqueueSnackbar).toHaveBeenCalledExactlyOnceWith("Storage item updated successfully!", { variant: "success" });
+});
+
+test("sends the costs only when the user changed them", async () => {
+  render(modal({ mode: "edit", item }));
+  type("name", "Oat drink");
+  await save("Update Item");
+  expect(updateItem).toHaveBeenLastCalledWith({ ...savedItem, name: "Oat drink" });
+  type("averageCost", "34000");
+  await save("Update Item");
+  expect(updateItem).toHaveBeenLastCalledWith({ ...savedItem, name: "Oat drink", averageCost: 34000 });
 });
 
 test("adds, activates and deactivates copies in the chosen stores", async () => {

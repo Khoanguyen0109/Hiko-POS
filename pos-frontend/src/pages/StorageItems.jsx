@@ -98,7 +98,7 @@ const StorageItems = () => {
 
   const handleToggleStatus = useCallback(async (item) => {
     try {
-      const result = await updateStorageItem({ id: item._id, ...item, isActive: !item.isActive }).unwrap();
+      const result = await updateStorageItem({ id: item._id, isActive: !item.isActive }).unwrap();
       notify.success(`Item ${result.isActive ? "activated" : "deactivated"}!`);
     } catch (err) {
       notify.error(err, "Failed to update status");

@@ -39,12 +39,17 @@ const saved = {
   contentUnit: "ml",
   minStock: 0,
   maxStock: 0,
-  averageCost: 33333.333333,
-  lastPurchaseCost: 36000,
 };
 
 test("an item goes through the form unchanged, also with a long average cost and a maximum of 0", () => {
-  expect(toPayload(schema.parse(input), "edit")).toEqual(saved);
+  expect(toPayload(schema.parse(input), item)).toEqual(saved);
+});
+
+test("an update sends a cost only when the user changed it, because an import may have changed it meanwhile", () => {
+  const payload = (values: Partial<StorageItemFormInput>): object => toPayload(schema.parse({ ...input, ...values }), item);
+  expect(payload({ name: "Oat drink" })).toEqual({ ...saved, name: "Oat drink" });
+  expect(payload({ averageCost: "33000" })).toEqual({ ...saved, averageCost: 33000 });
+  expect(payload({ lastPurchaseCost: "0" })).toEqual({ ...saved, lastPurchaseCost: 0 });
 });
 
 test("only a stored number may have more than two decimals", () => {
@@ -68,7 +73,7 @@ test("only packages need a content", () => {
     expect(errors({ contentQuantity })).toEqual([["contentQuantity", message]]);
     expect(errors({ contentQuantity, unit: "liter" })).toEqual([]);
   }
-  expect(toPayload(schema.parse({ ...input, unit: "liter" }), "edit")).not.toHaveProperty("contentQuantity");
+  expect(toPayload(schema.parse({ ...input, unit: "liter" }), item)).not.toHaveProperty("contentQuantity");
 });
 
 test("needs a store, unless the stores are unknown", () => {
@@ -89,8 +94,8 @@ test("an update clears fields with a value that the backend saves, and empty num
     lastPurchaseCost: "",
   });
   const cleared = { category: "Ingredient", minStock: 0, maxStock: 1000, averageCost: 0, lastPurchaseCost: 0 };
-  expect(toPayload(values, "edit")).toEqual({ ...saved, ...cleared, description: "" });
-  expect(toPayload(values, "create")).not.toHaveProperty("description");
+  expect(toPayload(values, item)).toEqual({ ...saved, ...cleared, description: "" });
+  expect(toPayload(values, null)).not.toHaveProperty("description");
 });
 
 test("a copy has no costs", () => {

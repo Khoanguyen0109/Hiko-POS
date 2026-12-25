@@ -48,7 +48,7 @@ const StorageItemModal = ({ isOpen, onClose, mode = "create", item = null }: Sto
 
   const createItem = async (values: StorageItemFormValues): Promise<void> => {
     const storeIds = rows.filter((row) => isChosen(row, values.storeChoices)).map(({ storeId }) => storeId);
-    await createStorageItem({ ...toPayload(values, "create"), isActive: true, storeIds }).unwrap();
+    await createStorageItem({ ...toPayload(values, null), isActive: true, storeIds }).unwrap();
     notify.success(
       storeIds.length > 1
         ? `Storage item created in ${storeIds.length} stores`
@@ -60,7 +60,7 @@ const StorageItemModal = ({ isOpen, onClose, mode = "create", item = null }: Sto
   const updateItem = async (editedItem: StorageItem, values: StorageItemFormValues): Promise<void> => {
     const ownRow = rows.find(({ storeId }) => storeId === activeStoreId);
     const isActive = ownRow ? isChosen(ownRow, values.storeChoices) : editedItem.isActive;
-    await updateStorageItem({ id: editedItem._id, ...toPayload(values, "edit"), isActive }).unwrap();
+    await updateStorageItem({ id: editedItem._id, ...toPayload(values, editedItem), isActive }).unwrap();
     await Promise.all(
       rows.map(async (row) => {
         const isWanted = isChosen(row, values.storeChoices);

@@ -103,15 +103,17 @@ interface StorageItemPayload {
   contentUnit?: ContentUnit;
   minStock: number;
   maxStock: number;
-  averageCost: number;
-  lastPurchaseCost: number;
+  averageCost?: number;
+  lastPurchaseCost?: number;
 }
 
 /**
- * The fields of the item itself, without its stores. An update clears the description with "", and
- * gives an empty category its default.
+ * The fields of the item itself, without its stores. `item` is the item with which the form was
+ * opened, or null for a new one. An update clears the description with "", gives an empty category
+ * its default, and leaves out a cost that the user did not change: an import made in the meantime
+ * may have changed it.
  */
-export const toPayload = (values: StorageItemFormValues, mode: "create" | "edit"): Partial<StorageItemPayload> => {
+export const toPayload = (values: StorageItemFormValues, item: StorageItem | null): Partial<StorageItemPayload> => {
   const { name, code, category, unit, description, contentQuantity, contentUnit } = values;
   const payload: StorageItemPayload = {
     name,
@@ -122,10 +124,15 @@ export const toPayload = (values: StorageItemFormValues, mode: "create" | "edit"
     ...(isPackagingUnit(unit) ? { contentQuantity: Number(contentQuantity), contentUnit } : {}),
     minStock: values.minStock ?? 0,
     maxStock: values.maxStock ?? DEFAULT_MAX_STOCK,
-    averageCost: values.averageCost ?? 0,
-    lastPurchaseCost: values.lastPurchaseCost ?? 0,
   };
-  return mode === "create" ? omitEmpty(payload) : payload;
+  const averageCost = values.averageCost ?? 0;
+  const lastPurchaseCost = values.lastPurchaseCost ?? 0;
+  if (!item) return omitEmpty({ ...payload, averageCost, lastPurchaseCost });
+  return {
+    ...payload,
+    ...(averageCost === (item.averageCost ?? 0) ? {} : { averageCost }),
+    ...(lastPurchaseCost === (item.lastPurchaseCost ?? 0) ? {} : { lastPurchaseCost }),
+  };
 };
 
 /** The request for a copy of an edited item in another store. It starts without the costs of this store. */
@@ -133,7 +140,7 @@ export const toCopyPayload = (
   values: StorageItemFormValues,
   storeId: string
 ): Partial<StorageItemPayload> & { isActive: boolean; storeIds: string[] } => ({
-  ...toPayload(values, "create"),
+  ...toPayload(values, null),
   // JSON leaves these out.
   averageCost: undefined,
   lastPurchaseCost: undefined,
