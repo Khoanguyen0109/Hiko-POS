@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { floorApi } from "@/redux/api/endpoints/floorEndpoints";
 import store from "@/redux/store";
+import { OUTDATED_MESSAGE } from "@/shared/ui/form/openSheets";
 import { activeStore, click, field, submit, type } from "./editedRecord.testUtils";
 import { answerRequests, refetchAll, renderPage } from "./renderPage.testUtils";
 import type { ApiRequest } from "./renderPage.testUtils";
@@ -63,6 +64,7 @@ beforeEach(async () => {
   await screen.findAllByTitle("Edit supplier");
 });
 afterEach(async () => {
+  vi.useRealTimers();
   for (const url of [...held.keys()]) await release(url);
   cleanup();
 });
@@ -85,6 +87,22 @@ test("a record stays locked while a save of another record holds back the refetc
     { name: "New farm", phone: "0909", isActive: true },
     { name: "Mill", isActive: false },
   ]);
+});
+
+test("a record warns about old values when a save of another record holds back the refetch for too long", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true });
+  hold(`${SUPPLIERS}/r2`);
+  await click(screen.getAllByTitle("Deactivate supplier")[1]);
+  await renameFirst();
+  await edit(0);
+  await act(async () => vi.advanceTimersByTimeAsync(9_000));
+  expect(isLocked()).toBe(true);
+  expect(warning()).toBeNull();
+
+  await act(async () => vi.advanceTimersByTimeAsync(1_000));
+  expect(isLocked()).toBe(false);
+  expect(field(NAME).value).toBe("Farm");
+  expect(warning()?.textContent).toBe(OUTDATED_MESSAGE);
 });
 
 /** Asks for the orders, as the sidebar does every 15 seconds. */
