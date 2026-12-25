@@ -89,6 +89,9 @@ const Docs = () => {
   const [editTitle, setEditTitle] = useState("");
   const [editContent, setEditContent] = useState("");
   const [isDirty, setIsDirty] = useState(false);
+  /** The document that `editTitle` and `editContent` belong to. Null until its version was taken over. */
+  const [loadedDocId, setLoadedDocId] = useState(null);
+  const isDocLoaded = Boolean(docId) && loadedDocId === docId;
   const editorRef = useRef(null);
   /** The latest version from the server that the editor took or, with unsaved changes, left out. */
   const seenDocRef = useRef(null);
@@ -98,7 +101,7 @@ const Docs = () => {
     editContent: "",
     isDirty: false,
     isAdmin: false,
-    selectedDocId: null,
+    loadedDocId: null,
   });
 
   const getCurrentEditorContent = () =>
@@ -111,7 +114,7 @@ const Docs = () => {
       editContent: getCurrentEditorContent(),
       isDirty,
       isAdmin,
-      selectedDocId: selectedDoc?._id ?? null,
+      loadedDocId,
     };
   });
 
@@ -121,6 +124,7 @@ const Docs = () => {
 
   useEffect(() => {
     seenDocRef.current = null;
+    setLoadedDocId(null);
     if (docId) {
       setEditTitle("");
       setEditContent("");
@@ -140,6 +144,7 @@ const Docs = () => {
 
     setEditTitle(selectedDoc.title || "");
     setEditContent(selectedDoc.content || "");
+    setLoadedDocId(docId);
     setIsDirty(false);
   }, [selectedDoc, docId, docFetching]);
 
@@ -150,7 +155,7 @@ const Docs = () => {
       const pending = pendingSaveRef.current;
       if (!pending.isAdmin || !pending.isDirty || !leavingDocId) return;
       if (String(pending.docId) !== String(leavingDocId)) return;
-      if (String(pending.selectedDocId) !== String(leavingDocId)) return;
+      if (pending.loadedDocId !== leavingDocId) return;
 
       updateDocRef.current({
         id: leavingDocId,
@@ -160,7 +165,7 @@ const Docs = () => {
   }, [docId]);
 
   const persistDocContent = async ({ force = false } = {}) => {
-    if (!isAdmin || !docId || !selectedDoc?._id) return false;
+    if (!isAdmin || !isDocLoaded || !selectedDoc?._id) return false;
     if (String(selectedDoc._id) !== String(docId)) return false;
     if (!isDocNode(selectedDoc)) return false;
 
@@ -348,7 +353,13 @@ const Docs = () => {
         handleSelectRoot();
       }
 
-      if (docId === target._id || isFolder) {
+      const isOpenDoc = String(pendingSaveRef.current.docId) === String(target._id);
+      if (isOpenDoc) {
+        // Leaving must not save the text of a deleted document.
+        setIsDirty(false);
+        pendingSaveRef.current = { ...pendingSaveRef.current, isDirty: false };
+      }
+      if (isOpenDoc || isFolder) {
         navigate(ROUTES.DOCS);
       }
     } catch (err) {
@@ -371,14 +382,14 @@ const Docs = () => {
 
   const isDocSelected = Boolean(selectedDoc && isDocNode(selectedDoc));
   const isPublished = selectedDoc?.status === "published";
-  const showEditor = isAdmin && isDocSelected;
+  // Not before its text is there: what is typed or published until then would replace the document.
+  const showEditor = isAdmin && isDocSelected && isDocLoaded;
   const showViewer = !isAdmin && isDocSelected && isPublished;
   const viewerContent = selectedDoc?.content ?? editContent;
-  const contentKey = `${docId || "none"}-${selectedDoc?.status || "unknown"}-${selectedDoc?.updatedAt || ""}`;
   const showBrowseView = !docId;
   const showDocView = !!docId;
 
-  const adminActionButtons = isAdmin && isDocSelected && (
+  const adminActionButtons = showEditor && (
     <>
       {!isPublished && (
         <span className="text-xs px-2 py-1 rounded bg-[#383838] text-content-muted">
@@ -499,7 +510,7 @@ const Docs = () => {
           <h2 className="text-base font-semibold text-content truncate flex-1 text-center px-2">
             {selectedDoc?.title || "Document"}
           </h2>
-          {isAdmin && isDocSelected ? (
+          {showEditor ? (
             <DocsActionsMenu
               isPublished={isPublished}
               isDirty={isDirty}
@@ -650,7 +661,7 @@ const Docs = () => {
               {showEditor && docId && (
                 <DocsEditor
                   ref={editorRef}
-                  key={contentKey}
+                  key={docId}
                   content={editContent}
                   onChange={(html) => {
                     setEditContent(html);
@@ -660,7 +671,7 @@ const Docs = () => {
               )}
 
               {showViewer && docId && (
-                <DocsViewer key={contentKey} content={viewerContent} />
+                <DocsViewer key={docId} content={viewerContent} />
               )}
 
               {isAdmin && isFolderNode(selectedDoc) && (

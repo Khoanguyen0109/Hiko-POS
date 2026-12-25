@@ -63,7 +63,8 @@ const DocsEditor = forwardRef(({ content, onChange, editable = true }, ref) => {
   useImperativeHandle(
     ref,
     () => ({
-      getHTML: () => editor?.getHTML() ?? "",
+      // Undefined, not "", without an editor: an empty text could be saved over the document.
+      getHTML: () => (editor && !editor.isDestroyed ? editor.getHTML() : undefined),
     }),
     [editor]
   );
