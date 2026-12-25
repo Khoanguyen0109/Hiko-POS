@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useFormContext, useFormState } from "react-hook-form";
 import { useAddPromotionMutation, useUpdatePromotionMutation } from "@/redux/api/endpoints";
 import { useNotify } from "@/shared/hooks/useNotify";
 import { getErrorMessage } from "@/shared/lib/apiError";
-import { FormSheet, TextareaField, TextField, useZodForm } from "@/shared/ui/form";
+import { FormSheet, TextareaField, TextField, useServerValues, useZodForm } from "@/shared/ui/form";
 import type { SubmittedSheet } from "@/shared/ui/form";
 import type { Promotion } from "@/types/promotion";
 import { PromotionConditionFields } from "./PromotionConditionFields";
@@ -57,8 +57,13 @@ const PromotionForm = ({ promotion, onClose }: PromotionFormProps): ReactElement
     resetOptions: { keepDirtyValues: true },
   });
   const { dirtyFields } = form.formState;
-  // `keepDirtyValues` undoes added and removed time slots, so a form with changed ones takes over nothing.
+  // `keepDirtyValues` undoes added and removed slots, so a form with changed slots only takes over
+  // the fields that nobody changed.
   if (source !== promotion && !dirtyFields.timeSlots) setSource(promotion);
+  useServerValues(
+    form,
+    useMemo(() => (source === promotion ? null : toFormValues(promotion)), [source, promotion])
+  );
 
   const handleSubmit = async (values: PromotionFormValues, sheet: SubmittedSheet): Promise<void> => {
     try {

@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { getCase } from "./editedRecord.cases";
-import { backend, click, openForm, setRecord, startBackend, submit } from "./editedRecord.testUtils";
+import { backend, click, field, openForm, setRecord, startBackend, submit, type } from "./editedRecord.testUtils";
 import { refetchAll } from "./renderPage.testUtils";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
@@ -59,5 +59,21 @@ describe("the wheel slots of a campaign", () => {
     expect(labels()).toEqual(["B", "C"]);
     await submit();
     expect((backend.saved[0].body as { wheelSlots: unknown[] }).wheelSlots).toHaveLength(2);
+  });
+
+  test("do not keep the other fields from the server out when they are changed", async () => {
+    await click(within(screen.getByRole("dialog")).getAllByRole("button", { name: /remove/i })[0]);
+    type(/^Description/, "Typed");
+    setRecord(url, { description: "From the server" });
+    await changeOnServer(["A", "B", "C"]);
+    await waitFor(() => expect(field(/^Name/).value).toBe("Summer spin"));
+    expect(field(/^Description/).value).toBe("Typed");
+    expect(labels()).toEqual(["B", "C"]);
+    await submit();
+    expect(backend.saved[0].body).toMatchObject({
+      name: "Summer spin",
+      description: "Typed",
+      wheelSlots: [{ label: "B" }, { label: "C" }],
+    });
   });
 });

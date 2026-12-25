@@ -152,9 +152,21 @@ test("a removed time slot of a promotion stays removed when the server changes t
   await show(PromotionManager);
   await click((await screen.findAllByTitle("Edit"))[0]);
   await click(dialog().getAllByRole("button", { name: "Remove" })[0]);
-  data["/api/promotion"] = [{ ...promotion, name: "Early" }];
+  type(/^Description/, "Typed");
+  const timeSlots = [...promotion.conditions.timeSlots, { start: "18:00", end: "19:00" }];
+  data["/api/promotion"] = [
+    { ...promotion, name: "Early", description: "From the server", conditions: { timeSlots, daysOfWeek: ["monday"] } },
+  ];
   await refetchAll();
   await screen.findAllByText("Early");
   const starts = dialog().getAllByLabelText<HTMLInputElement>(/^Start of time slot/);
   expect(starts.map(({ value }) => value)).toEqual(["14:00"]);
+  // The other fields still follow the server, except for the typed one.
+  await waitFor(() => expect(field(/^Promotion Name/).value).toBe("Early"));
+  await submit();
+  expect(saved[0].body).toMatchObject({
+    name: "Early",
+    description: "Typed",
+    conditions: { timeSlots: [{ start: "14:00", end: "16:00" }], daysOfWeek: ["monday"] },
+  });
 });

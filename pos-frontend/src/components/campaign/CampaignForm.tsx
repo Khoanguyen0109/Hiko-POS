@@ -1,11 +1,11 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { ChangeEvent, ReactElement } from "react";
 import { useFormContext, useFormState, useWatch } from "react-hook-form";
 import { useAddCampaignMutation, useGetDishesQuery, useUpdateCampaignMutation } from "@/redux/api/endpoints";
 import { unwrapList } from "@/redux/api/queryResult";
 import { useNotify } from "@/shared/hooks/useNotify";
 import { getErrorMessage } from "@/shared/lib/apiError";
-import { CheckboxField, DateField, FormSheet, NumberField, TextareaField, TextField, useZodForm } from "@/shared/ui/form";
+import { CheckboxField, DateField, FormSheet, NumberField, TextareaField, TextField, useServerValues, useZodForm } from "@/shared/ui/form";
 import type { FieldStyles, SubmittedSheet } from "@/shared/ui/form";
 import type { Campaign, FreeDish } from "@/types/campaign";
 import { getSpinUrl } from "@/utils/spinQr";
@@ -71,8 +71,13 @@ const CampaignForm = ({ campaign, onClose }: CampaignFormProps): ReactElement =>
   });
   // Read in every render: React Hook Form keeps `dirtyFields` up to date only after it was read once.
   const { isSubmitted, dirtyFields } = form.formState;
-  // `keepDirtyValues` undoes added and removed slots, so a form with changed slots takes over nothing.
+  // `keepDirtyValues` undoes added and removed slots, so a form with changed slots only takes over
+  // the fields that nobody changed.
   if (source !== campaign && !dirtyFields.wheelSlots) setSource(campaign);
+  useServerValues(
+    form,
+    useMemo(() => (source === campaign ? null : toFormValues(campaign)), [source, campaign])
+  );
   // The slug of a new campaign follows the name until someone types one.
   const isSlugFixedRef = useRef(campaign !== null);
 
