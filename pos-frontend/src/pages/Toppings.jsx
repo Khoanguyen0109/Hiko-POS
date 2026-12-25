@@ -1,63 +1,28 @@
 import { useState, useEffect } from "react";
-import { useSelector } from "react-redux";
 import { MdAdd, MdEdit, MdDelete, MdToggleOn, MdToggleOff, MdMenuBook } from "react-icons/md";
 import {
   useGetToppingsQuery,
-  useCreateToppingMutation,
-  useUpdateToppingMutation,
   useDeleteToppingMutation,
   useToggleToppingAvailabilityMutation,
-  useGetToppingStoreQuery,
-  useGetToppingStoresQuery,
-  useSaveToppingStoresMutation,
-  useUpsertToppingStoreMutation,
   useGetToppingCategoriesQuery,
 } from "../redux/api/endpoints/catalogEndpoints";
-import { useGetAllStoresQuery } from "../redux/api/endpoints/peopleEndpoints";
 import { unwrapList } from "../redux/api/queryResult";
-import { useAuthRole } from "@/shared/hooks/useAuthRole";
-import { Modal } from "@/shared/ui/Modal";
 import { DeleteConfirmationModal } from "@/shared/ui/DeleteConfirmationModal";
+import ToppingModal from "../components/toppings/ToppingModal";
 import ToppingRecipeModal from "../components/toppings/ToppingRecipeModal";
 import ToppingCategoryModal from "../components/toppings/ToppingCategoryModal";
 import { formatVND } from "@/shared/lib/money";
 import { useNotify } from "@/shared/hooks/useNotify";
 
-const storeIdOf = (store) => store?._id || store?.id;
-
-const buildStoreRows = (stores, overlays) =>
-  stores.map((store) => {
-    const storeId = String(storeIdOf(store));
-    const overlay = (overlays || []).find((row) => String(row.storeId) === storeId);
-    return {
-      storeId,
-      name: store.name,
-      code: store.code || "",
-      enabled: overlay ? overlay.isAvailable !== false : true,
-      price: typeof overlay?.price === "number" ? String(overlay.price) : "",
-    };
-  });
-
 const Toppings = () => {
   const notify = useNotify();
-  const { isAdmin, canManageStore: canManage } = useAuthRole();
-  const activeStore = useSelector((state) => state.store.activeStore);
   const [showModal, setShowModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showRecipeModal, setShowRecipeModal] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [selectedTopping, setSelectedTopping] = useState(null);
-  const [isEditing, setIsEditing] = useState(false);
   const [filterCategory, setFilterCategory] = useState("");
   const [filterAvailable, setFilterAvailable] = useState("");
-
-  const [formData, setFormData] = useState({
-    name: "",
-    description: "",
-    price: "",
-    category: ""
-  });
-  const [storeRows, setStoreRows] = useState([]);
 
   const { data: toppingCategoriesResult, error: categoryError } = useGetToppingCategoriesQuery();
   const loadedCategoryNames = unwrapList(toppingCategoriesResult).map((category) => category.name);
@@ -66,28 +31,14 @@ const Toppings = () => {
     : categoryError
       ? ["Kem", "Matcha"]
       : [];
-  const editingId = showModal && isEditing ? selectedTopping?._id : undefined;
 
   const { data: toppingsResult, isLoading, error } = useGetToppingsQuery({
     category: filterCategory || undefined,
     available: filterAvailable || undefined,
   });
   const toppings = unwrapList(toppingsResult);
-  const [createTopping] = useCreateToppingMutation();
-  const [updateTopping] = useUpdateToppingMutation();
   const [deleteTopping] = useDeleteToppingMutation();
   const [toggleToppingAvailability] = useToggleToppingAvailabilityMutation();
-  const { data: storesResult, isLoading: storesLoading } = useGetAllStoresQuery(undefined, {
-    skip: !isAdmin,
-  });
-  const { data: toppingStores, isLoading: toppingStoresLoading } = useGetToppingStoresQuery(editingId, {
-    skip: !editingId || !isAdmin,
-  });
-  const { data: toppingStore, isLoading: currentStoreLoading } = useGetToppingStoreQuery(editingId, {
-    skip: !editingId || isAdmin || !canManage,
-  });
-  const [saveToppingStores, { isLoading: isSavingStores }] = useSaveToppingStoresMutation();
-  const [upsertToppingStore, { isLoading: isSavingCurrentStore }] = useUpsertToppingStoreMutation();
 
   useEffect(() => {
     if (error) {
@@ -95,119 +46,14 @@ const Toppings = () => {
     }
   }, [error, notify]);
 
-  const firstCategoryName = categoryNames[0] || "";
-
-  useEffect(() => {
-    if (!showModal || isEditing || formData.category || !firstCategoryName) return;
-    setFormData((prev) => (
-      prev.category ? prev : { ...prev, category: firstCategoryName }
-    ));
-  }, [showModal, isEditing, formData.category, firstCategoryName]);
-
   const handleOpenModal = (topping = null) => {
-    if (topping) {
-      setSelectedTopping(topping);
-      setIsEditing(true);
-      setFormData({
-        name: topping.name,
-        description: topping.description || "",
-        price: String(topping.catalogPrice ?? topping.price),
-        category: topping.category
-      });
-    } else {
-      setSelectedTopping(null);
-      setIsEditing(false);
-      setFormData({
-        name: "",
-        description: "",
-        price: "",
-        category: categoryNames[0] || ""
-      });
-    }
-    setStoreRows([]);
+    setSelectedTopping(topping);
     setShowModal(true);
   };
 
   const handleCloseModal = () => {
     setShowModal(false);
     setSelectedTopping(null);
-    setIsEditing(false);
-  };
-
-  useEffect(() => {
-    if (!showModal || !isAdmin) return;
-    const list = unwrapList(storesResult).filter((store) => store.isActive !== false);
-    if (list.length === 0) return;
-    setStoreRows(buildStoreRows(list, Array.isArray(toppingStores) ? toppingStores : []));
-  }, [showModal, isAdmin, storesResult, toppingStores]);
-
-  useEffect(() => {
-    if (!showModal || !canManage || isAdmin || !activeStore?._id) return;
-    const overlay = toppingStore
-      ? [{
-          storeId: activeStore._id,
-          isAvailable: toppingStore.isAvailable !== false,
-          price: toppingStore.price,
-        }]
-      : [];
-    setStoreRows(buildStoreRows([activeStore], overlay));
-  }, [showModal, canManage, isAdmin, activeStore, toppingStore]);
-
-  const saveStoreSettings = async (toppingId) => {
-    if (!canManage || !toppingId) return;
-    const overlays = storeRows.map((row) => {
-      const hasPrice = row.price !== "" && row.price != null && !Number.isNaN(Number(row.price));
-      if (row.enabled && !hasPrice) {
-        return { storeId: row.storeId, inherit: true };
-      }
-      return {
-        storeId: row.storeId,
-        inherit: false,
-        isAvailable: row.enabled,
-        price: hasPrice ? Number(row.price) : null,
-      };
-    });
-    if (isAdmin && overlays.length > 0) {
-      await saveToppingStores({ toppingId, overlays }).unwrap();
-    } else if (overlays[0]) {
-      const overlay = { ...overlays[0] };
-      delete overlay.storeId;
-      await upsertToppingStore({ toppingId, ...overlay }).unwrap();
-    }
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (canManage && storeRows.some((row) => row.price !== "" && Number(row.price) < 0)) {
-      notify.error("Store prices must be non-negative");
-      return;
-    }
-    
-    const toppingData = {
-      name: formData.name.trim(),
-      description: formData.description.trim(),
-      price: parseFloat(formData.price),
-      category: formData.category
-    };
-
-    try {
-      if (isEditing) {
-        await updateTopping({
-          toppingId: selectedTopping._id,
-          ...toppingData,
-        }).unwrap();
-        await saveStoreSettings(selectedTopping._id);
-        notify.success("Topping updated successfully!");
-      } else {
-        const created = await createTopping(toppingData).unwrap();
-        await saveStoreSettings(created?._id);
-        notify.success("Topping created successfully!");
-      }
-      handleCloseModal();
-    } catch (error) {
-      notify.error(error, "Operation failed");
-    }
   };
 
   const handleDelete = async () => {
@@ -363,143 +209,9 @@ const Toppings = () => {
       )}
 
       {/* Create/Edit Modal */}
-      <Modal isOpen={showModal} onClose={handleCloseModal}>
-        <div className="bg-surface p-6 rounded-lg w-full max-w-md">
-          <h2 className="text-xl font-bold text-content mb-4">
-            {isEditing ? "Edit Topping" : "Add New Topping"}
-          </h2>
-          
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-content text-sm font-medium mb-1">Name *</label>
-              <input
-                type="text"
-                value={formData.name}
-                onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                className="w-full px-3 py-2 bg-surface-input border border-line rounded-lg text-content focus:outline-none focus:border-brand"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-content text-sm font-medium mb-1">Description</label>
-              <textarea
-                value={formData.description}
-                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                className="w-full px-3 py-2 bg-surface-input border border-line rounded-lg text-content focus:outline-none focus:border-brand"
-                rows="2"
-              />
-            </div>
-
-            <div>
-              <label className="block text-content text-sm font-medium mb-1">Price *</label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                value={formData.price}
-                onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))}
-                className="w-full px-3 py-2 bg-surface-input border border-line rounded-lg text-content focus:outline-none focus:border-brand"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-content text-sm font-medium mb-1">Category *</label>
-              <select
-                value={formData.category}
-                onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
-                className="w-full px-3 py-2 bg-surface-input border border-line rounded-lg text-content focus:outline-none focus:border-brand"
-                required
-              >
-                {(categoryNames.includes(formData.category) || !formData.category
-                  ? categoryNames
-                  : [formData.category, ...categoryNames]
-                ).map(category => (
-                  <option key={category} value={category}>{category}</option>
-                ))}
-              </select>
-            </div>
-
-            {canManage && (
-              <div className="space-y-3 rounded-lg border border-line p-3">
-                <p className="text-sm font-medium text-content">
-                  {isAdmin ? "Price by store" : "Price at this store"}
-                </p>
-                <p className="text-xs text-content-muted">
-                  Empty price uses the catalog price. Uncheck a store to hide the topping there.
-                </p>
-                {(isAdmin ? storesLoading || (Boolean(editingId) && toppingStoresLoading) : currentStoreLoading) ? (
-                  <p className="text-xs text-content-muted">Loading stores...</p>
-                ) : storeRows.length === 0 ? (
-                  <p className="text-xs text-content-muted">No active stores.</p>
-                ) : (
-                  <div className="space-y-2">
-                    {storeRows.map((row) => (
-                      <div key={row.storeId} className="rounded-lg bg-surface-input p-3 space-y-2">
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-medium text-content">{row.name}</p>
-                            {row.code ? <p className="text-xs text-content-muted">{row.code}</p> : null}
-                          </div>
-                          <label className="flex shrink-0 items-center gap-2 text-xs text-content-muted">
-                            <input
-                              type="checkbox"
-                              checked={row.enabled}
-                              onChange={(e) => {
-                                const enabled = e.target.checked;
-                                setStoreRows((prev) =>
-                                  prev.map((item) =>
-                                    item.storeId === row.storeId ? { ...item, enabled } : item
-                                  )
-                                );
-                              }}
-                            />
-                            Sell here
-                          </label>
-                        </div>
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={row.price}
-                          placeholder={formData.price || "Inherit"}
-                          onChange={(e) => {
-                            const value = e.target.value;
-                            setStoreRows((prev) =>
-                              prev.map((item) =>
-                                item.storeId === row.storeId ? { ...item, price: value } : item
-                              )
-                            );
-                          }}
-                          className="w-full px-3 py-2 bg-surface-raised border border-line rounded-lg text-content focus:outline-none focus:border-brand"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            <div className="flex gap-3 pt-4">
-              <button
-                type="button"
-                onClick={handleCloseModal}
-                className="flex-1 px-4 py-2 bg-surface-input border border-line rounded-lg text-content-muted hover:bg-line transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isSavingStores || isSavingCurrentStore}
-                className="flex-1 px-4 py-2 bg-brand text-content rounded-lg font-semibold hover:bg-brand-hover transition-colors disabled:opacity-50"
-              >
-                {isSavingStores || isSavingCurrentStore ? "Saving..." : isEditing ? "Update" : "Create"}
-              </button>
-            </div>
-          </form>
-        </div>
-      </Modal>
+      {showModal ? (
+        <ToppingModal topping={selectedTopping} categoryNames={categoryNames} onClose={handleCloseModal} />
+      ) : null}
 
       {/* Delete Confirmation Modal */}
       <DeleteConfirmationModal
