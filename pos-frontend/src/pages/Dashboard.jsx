@@ -24,6 +24,7 @@ import DateFilterBar from "../components/shared/DateFilterBar";
 import LoadingState from "../components/shared/LoadingState";
 import EmptyState from "../components/shared/EmptyState";
 import StoreSummariesTable from "../components/dashboard/StoreSummariesTable";
+import { SPENDING_PAYMENT_STATUS } from "@/constants/spending";
 
 // Spending Analytics Component
 const SpendingAnalytics = ({ dashboardData, loading, error, periodLabel = "This Month" }) => {
@@ -93,7 +94,7 @@ const SpendingAnalytics = ({ dashboardData, loading, error, periodLabel = "This 
               <span className="text-[#ababab] text-xs sm:text-sm">Pending</span>
             </div>
             <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-[#f5f5f5] mb-1">
-              {formatVND(paymentStatusBreakdown?.find(item => item._id === 'pending')?.totalAmount || 0)}
+              {formatVND(paymentStatusBreakdown?.find(item => item._id === SPENDING_PAYMENT_STATUS.PENDING)?.totalAmount || 0)}
             </h3>
             <p className="text-[#ababab] text-xs sm:text-sm">Pending Payments</p>
           </div>
@@ -126,8 +127,8 @@ const SpendingAnalytics = ({ dashboardData, loading, error, periodLabel = "This 
                       <p className="text-[#f5f5f5] font-semibold text-sm sm:text-base">{formatVND(item.totalAmount)}</p>
                     </div>
                     <div className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full flex-shrink-0 ${
-                      item._id === 'paid' ? 'bg-green-500' : 
-                      item._id === 'pending' ? 'bg-yellow-500' : 'bg-red-500'
+                      item._id === SPENDING_PAYMENT_STATUS.PAID ? 'bg-green-500' : 
+                      item._id === SPENDING_PAYMENT_STATUS.PENDING ? 'bg-yellow-500' : 'bg-red-500'
                     }`}></div>
                   </div>
                 </div>

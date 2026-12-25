@@ -9,6 +9,13 @@ import { formatVND } from "../../utils";
 import { formatDateForInputVietnam, getTodayDateVietnam } from "../../utils/dateUtils";
 import PropTypes from "prop-types";
 import BottomSheet from "../shared/BottomSheet";
+import {
+  SPENDING_PAYMENT_STATUS,
+  SPENDING_PAYMENT_STATUS_LABEL,
+  SPENDING_PAYMENT_METHOD,
+  SPENDING_PAYMENT_METHOD_LABEL,
+} from "@/constants/spending";
+import { toOptions } from "@/shared/lib/options";
 
 const SpendingModal = ({ 
   isOpen, 
@@ -28,8 +35,8 @@ const SpendingModal = ({
     category: "",
     vendor: "",
     vendorName: "",
-    paymentStatus: "pending",
-    paymentMethod: "cash",
+    paymentStatus: SPENDING_PAYMENT_STATUS.PENDING,
+    paymentMethod: SPENDING_PAYMENT_METHOD.CASH,
     paymentDate: getTodayDateVietnam(),
     paymentReference: "",
     receiptNumber: "",
@@ -50,8 +57,8 @@ const SpendingModal = ({
         category: spending.category?._id || "",
         vendor: spending.vendor?._id || "",
         vendorName: spending.vendorName || "",
-        paymentStatus: spending.paymentStatus || "pending",
-        paymentMethod: spending.paymentMethod || "cash",
+        paymentStatus: spending.paymentStatus || SPENDING_PAYMENT_STATUS.PENDING,
+        paymentMethod: spending.paymentMethod || SPENDING_PAYMENT_METHOD.CASH,
         paymentDate: formatDateForInputVietnam(spending.paymentDate) || getTodayDateVietnam(),
         paymentReference: spending.paymentReference || "",
         receiptNumber: spending.receiptNumber || "",
@@ -259,10 +266,9 @@ const SpendingModal = ({
                   disabled={isViewMode}
                   className="w-full bg-[#1a1a1a] text-[#f5f5f5] border border-[#343434] rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
                 >
-                  <option value="pending">Pending</option>
-                  <option value="paid">Paid</option>
-                  <option value="overdue">Overdue</option>
-                  <option value="cancelled">Cancelled</option>
+                  {toOptions(SPENDING_PAYMENT_STATUS_LABEL).map(({ value, label }) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
                 </select>
               </div>
 
@@ -275,12 +281,9 @@ const SpendingModal = ({
                   disabled={isViewMode}
                   className="w-full bg-[#1a1a1a] text-[#f5f5f5] border border-[#343434] rounded-lg px-4 py-2 focus:outline-none focus:border-brand disabled:opacity-50"
                 >
-                  <option value="cash">Cash</option>
-                  <option value="bank_transfer">Bank Transfer</option>
-                  <option value="credit_card">Credit Card</option>
-                  <option value="debit_card">Debit Card</option>
-                  <option value="check">Check</option>
-                  <option value="other">Other</option>
+                  {toOptions(SPENDING_PAYMENT_METHOD_LABEL).map(({ value, label }) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
                 </select>
               </div>
 

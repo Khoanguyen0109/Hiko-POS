@@ -23,6 +23,7 @@ import {
 } from "../charts";
 import { ORDER_STATUS, ORDER_STATUS_LABEL, PAYMENT_METHOD, VENDOR } from "@/constants/order";
 import { toOptions } from "@/shared/lib/options";
+import { SPENDING_PAYMENT_STATUS } from "@/constants/spending";
 
 const CATEGORY_CARD_COLORS = [
   BRAND_PRIMARY,
@@ -1022,7 +1023,7 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
                   <span className="text-[#ababab] text-xs sm:text-sm">Pending</span>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-bold text-[#f5f5f5] mb-1">
-                  {formatVND(spendingData.paymentStatusBreakdown?.find(item => item._id === 'pending')?.totalAmount || 0)}
+                  {formatVND(spendingData.paymentStatusBreakdown?.find(item => item._id === SPENDING_PAYMENT_STATUS.PENDING)?.totalAmount || 0)}
                 </h3>
                 <p className="text-[#ababab] text-xs sm:text-sm">Pending Payments</p>
               </div>
@@ -1087,8 +1088,8 @@ const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endD
                     <div key={status._id} className="flex items-center justify-between">
                       <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
                         <div className={`w-3 h-3 sm:w-4 sm:h-4 rounded-full flex-shrink-0 ${
-                          status._id === 'paid' ? 'bg-green-500' : 
-                          status._id === 'pending' ? 'bg-yellow-500' : 'bg-red-500'
+                          status._id === SPENDING_PAYMENT_STATUS.PAID ? 'bg-green-500' : 
+                          status._id === SPENDING_PAYMENT_STATUS.PENDING ? 'bg-yellow-500' : 'bg-red-500'
                         }`}></div>
                         <div className="min-w-0">
                           <p className="text-[#f5f5f5] font-medium capitalize text-sm sm:text-base">

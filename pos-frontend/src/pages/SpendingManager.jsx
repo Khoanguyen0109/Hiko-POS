@@ -37,6 +37,8 @@ import FeaturePageHeader from "../components/shared/FeaturePageHeader";
 import LoadingState from "../components/shared/LoadingState";
 import EmptyState from "../components/shared/EmptyState";
 import HeaderActionButton from "../components/shared/HeaderActionButton";
+import { SPENDING_PAYMENT_STATUS, SPENDING_PAYMENT_STATUS_LABEL } from "@/constants/spending";
+import { toOptions } from "@/shared/lib/options";
 
 const SpendingManager = () => {
   const { canManageStore: isAdmin } = useAuthRole();
@@ -171,11 +173,11 @@ const SpendingManager = () => {
 
   const handleTogglePaid = async (spending) => {
     try {
-      const newStatus = spending.paymentStatus === "paid" ? "pending" : "paid";
+      const newStatus = spending.paymentStatus === SPENDING_PAYMENT_STATUS.PAID ? SPENDING_PAYMENT_STATUS.PENDING : SPENDING_PAYMENT_STATUS.PAID;
       await updateSpending({
         spendingId: spending._id,
         paymentStatus: newStatus,
-        paymentDate: newStatus === "paid" ? new Date().toISOString() : spending.paymentDate
+        paymentDate: newStatus === SPENDING_PAYMENT_STATUS.PAID ? new Date().toISOString() : spending.paymentDate
       }).unwrap();
       enqueueSnackbar("Payment status updated", { variant: "success" });
     } catch (err) {
@@ -202,10 +204,10 @@ const SpendingManager = () => {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case "paid": return "bg-green-500";
-      case "pending": return "bg-yellow-500";
-      case "overdue": return "bg-red-500";
-      case "cancelled": return "bg-gray-500";
+      case SPENDING_PAYMENT_STATUS.PAID: return "bg-green-500";
+      case SPENDING_PAYMENT_STATUS.PENDING: return "bg-yellow-500";
+      case SPENDING_PAYMENT_STATUS.OVERDUE: return "bg-red-500";
+      case SPENDING_PAYMENT_STATUS.CANCELLED: return "bg-gray-500";
       default: return "bg-gray-500";
     }
   };
@@ -461,10 +463,9 @@ const SpendingRecords = ({
               className="w-full bg-[#1a1a1a] text-[#f5f5f5] border border-[#343434] rounded-lg px-4 py-2 focus:outline-none focus:border-brand"
             >
               <option value="all">All Status</option>
-              <option value="pending">Pending</option>
-              <option value="paid">Paid</option>
-              <option value="overdue">Overdue</option>
-              <option value="cancelled">Cancelled</option>
+              {toOptions(SPENDING_PAYMENT_STATUS_LABEL).map(({ value, label }) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
             </select>
           </div>
         </div>
@@ -589,13 +590,13 @@ const SpendingRecords = ({
                           <button
                             onClick={() => onTogglePaid(item)}
                             className={`transition-colors ${
-                              item.paymentStatus === "paid" 
+                              item.paymentStatus === SPENDING_PAYMENT_STATUS.PAID 
                                 ? "text-green-500 hover:text-green-600" 
                                 : "text-[#ababab] hover:text-green-500"
                             }`}
-                            title={item.paymentStatus === "paid" ? "Mark as Unpaid" : "Mark as Paid"}
+                            title={item.paymentStatus === SPENDING_PAYMENT_STATUS.PAID ? "Mark as Unpaid" : "Mark as Paid"}
                           >
-                            {item.paymentStatus === "paid" ? <MdCheckCircle size={20} /> : <MdRadioButtonUnchecked size={20} />}
+                            {item.paymentStatus === SPENDING_PAYMENT_STATUS.PAID ? <MdCheckCircle size={20} /> : <MdRadioButtonUnchecked size={20} />}
                           </button>
                           <button
                             onClick={() => onView(item)}
@@ -678,13 +679,13 @@ const SpendingRecords = ({
                       <button
                         onClick={() => onTogglePaid(item)}
                         className={`transition-colors p-1 ${
-                          item.paymentStatus === "paid" 
+                          item.paymentStatus === SPENDING_PAYMENT_STATUS.PAID 
                             ? "text-green-500 hover:text-green-600" 
                             : "text-[#ababab] hover:text-green-500"
                         }`}
-                        title={item.paymentStatus === "paid" ? "Mark as Unpaid" : "Mark as Paid"}
+                        title={item.paymentStatus === SPENDING_PAYMENT_STATUS.PAID ? "Mark as Unpaid" : "Mark as Paid"}
                       >
-                        {item.paymentStatus === "paid" ? <MdCheckCircle size={20} /> : <MdRadioButtonUnchecked size={20} />}
+                        {item.paymentStatus === SPENDING_PAYMENT_STATUS.PAID ? <MdCheckCircle size={20} /> : <MdRadioButtonUnchecked size={20} />}
                       </button>
                       <button
                         onClick={() => onView(item)}
@@ -924,7 +925,7 @@ const AnalyticsTab = ({ dashboardData, loading }) => {
             <span className="text-[#ababab] text-sm">Pending</span>
           </div>
           <h3 className="text-2xl font-bold text-[#f5f5f5] mb-1">
-            {formatVND(paymentStatusBreakdown?.find(item => item._id === 'pending')?.totalAmount || 0)}
+            {formatVND(paymentStatusBreakdown?.find(item => item._id === SPENDING_PAYMENT_STATUS.PENDING)?.totalAmount || 0)}
           </h3>
           <p className="text-[#ababab] text-sm">Pending Payments</p>
         </div>
@@ -955,8 +956,8 @@ const AnalyticsTab = ({ dashboardData, loading }) => {
                 <div className="text-right">
                   <p className="text-[#f5f5f5] font-semibold">{formatVND(item.totalAmount)}</p>
                   <div className={`w-3 h-3 rounded-full inline-block ml-2 ${
-                    item._id === 'paid' ? 'bg-green-500' : 
-                    item._id === 'pending' ? 'bg-yellow-500' : 'bg-red-500'
+                    item._id === SPENDING_PAYMENT_STATUS.PAID ? 'bg-green-500' : 
+                    item._id === SPENDING_PAYMENT_STATUS.PENDING ? 'bg-yellow-500' : 'bg-red-500'
                   }`}></div>
                 </div>
               </div>
