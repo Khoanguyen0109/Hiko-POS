@@ -57,6 +57,11 @@ export const ConfirmProvider = ({ children }: ConfirmProviderProps): ReactElemen
     returnFocusRef.current = null;
   }, []);
 
+  const selectExtra = (choice: ConfirmOptions["extraChoice"]): void => {
+    settle(false);
+    choice?.onSelect();
+  };
+
   useEffect(() => {
     if (!request) return undefined;
     const timer = setTimeout(() => setIsBackdropActive(true), BACKDROP_DELAY_MS);
@@ -123,23 +128,30 @@ export const ConfirmProvider = ({ children }: ConfirmProviderProps): ReactElemen
               </div>
             }
             footer={
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="secondary"
-                  onClick={() => settle(false)}
-                  className="flex-1"
-                  autoFocus={isDanger}
-                >
-                  {options.cancelText ?? "Cancel"}
-                </Button>
-                <Button
-                  variant={isDanger ? "danger" : "primary"}
-                  onClick={() => settle(true)}
-                  className="flex-1"
-                  autoFocus={!isDanger}
-                >
-                  {options.confirmText ?? "Confirm"}
-                </Button>
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-3">
+                  <Button
+                    variant="secondary"
+                    onClick={() => settle(false)}
+                    className="flex-1"
+                    autoFocus={isDanger}
+                  >
+                    {options.cancelText ?? "Cancel"}
+                  </Button>
+                  <Button
+                    variant={isDanger ? "danger" : "primary"}
+                    onClick={() => settle(true)}
+                    className="flex-1"
+                    autoFocus={!isDanger}
+                  >
+                    {options.confirmText ?? "Confirm"}
+                  </Button>
+                </div>
+                {options.extraChoice && (
+                  <Button variant="secondary" onClick={() => selectExtra(options.extraChoice)}>
+                    {options.extraChoice.text}
+                  </Button>
+                )}
               </div>
             }
           >

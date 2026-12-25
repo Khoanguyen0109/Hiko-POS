@@ -7,6 +7,8 @@ export interface ConfirmOptions {
   confirmText?: string;
   cancelText?: string;
   tone?: "danger" | "default";
+  /** A third button. The dialog closes, resolves to `false`, and then `onSelect` runs. */
+  extraChoice?: { text: string; onSelect: () => void };
 }
 
 export type Confirm = (options: ConfirmOptions) => Promise<boolean>;

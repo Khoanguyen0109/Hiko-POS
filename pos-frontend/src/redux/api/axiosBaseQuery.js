@@ -1,5 +1,15 @@
 import { axiosWrapper } from "../../https/axiosWrapper";
-import { isTimeoutError, TIMEOUT_STATUS } from "@/shared/lib/requestTimeout";
+import {
+  isNoResponseError,
+  isTimeoutError,
+  NO_RESPONSE_STATUS,
+  TIMEOUT_STATUS,
+} from "@/shared/lib/requestTimeout";
+
+const statusOf = (error) => {
+  if (isTimeoutError(error)) return TIMEOUT_STATUS;
+  return isNoResponseError(error) ? NO_RESPONSE_STATUS : error.response?.status;
+};
 
 const unwrapResponse = (body) => {
   if (body && typeof body === "object" && "data" in body) {
@@ -33,7 +43,7 @@ export const axiosBaseQuery =
     } catch (axiosError) {
       return {
         error: {
-          status: isTimeoutError(axiosError) ? TIMEOUT_STATUS : axiosError.response?.status,
+          status: statusOf(axiosError),
           data:
             axiosError.response?.data?.message ||
             axiosError.response?.data ||

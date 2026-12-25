@@ -103,6 +103,16 @@ test("a second request moves the focus to its own safe button", () => {
   expect(document.activeElement).toBe(button("Trigger"));
 });
 
+test("a third choice runs its own action and is not a confirmation", async () => {
+  const onSelect = vi.fn();
+  const answer = ask({ extraChoice: { text: "Archive", onSelect } });
+  fireEvent.click(button("Archive"));
+
+  expect(onSelect).toHaveBeenCalledTimes(1);
+  await expect(answer).resolves.toBe(false);
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
 test("a second request resolves the first to false and takes over the dialog", async () => {
   const first = ask();
   const second = ask({ title: "Delete order" });
