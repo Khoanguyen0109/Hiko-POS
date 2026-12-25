@@ -67,3 +67,15 @@
 - [ ] Move `formatVND` and `formatPriceK` to `money.ts`.
 - [ ] Update every caller; leave no shim. Fix these known device-timezone bugs on the way: `CampaignList.jsx` dates, and `RevenueTrendChart.jsx`, which converts to Vietnam time twice (lines 33-34, 66, 77 and 95-96).
 - [ ] Commit: `refactor(frontend): merge date helpers into one module`.
+
+### Task 5: Typed slices
+
+Added after the Task 1 review: TypeScript callers cannot pass arguments to the untyped thunks, which would block the Login and Register forms in Phase 4.
+
+**Files:** convert `src/redux/slices/*.js` to `.ts`; modify `src/redux/store.ts`
+
+- [ ] Before converting, write tests for the cart reducers that calculate or change items (add, update quantity, remove, toppings, clear) and the user and store slices, pinning current behaviour.
+- [ ] Convert the six slices with explicit initial state types, `PayloadAction<T>`, and explicit `createAsyncThunk` generics.
+- [ ] Replace the hand-written state interfaces and casts in `store.ts` with types that come from the slices.
+- [ ] Remove the dead `state.paymentMethod = "Cash"` assignment in `removeAllItems` after confirming that nothing reads it.
+- [ ] Commit: `refactor(frontend): type the Redux slices`.
