@@ -14,8 +14,8 @@ import {
 import { Line } from 'react-chartjs-2';
 import PropTypes from 'prop-types';
 import { formatVND } from '../../utils';
-import { toVietnamTime, formatVietnamTime } from '../../utils/dateUtils';
 import { ORDER_STATUS, VENDOR, VENDOR_LABEL } from '@/constants/order';
+import { formatCalendarDay, getVietnamToday, toCalendarDay } from '@/shared/lib/date';
 
 ChartJS.register(
   CategoryScale,
@@ -42,37 +42,27 @@ const VendorTrendChart = ({ orders }) => {
     const completedOrders = orders.filter(order => order.orderStatus === ORDER_STATUS.COMPLETED);
     
     completedOrders.forEach(order => {
-      try {
-        // Use Vietnam timezone for date grouping
-        const orderDate = order.createdAt || order.orderDate || order.date || new Date().toISOString();
-        const dateObj = toVietnamTime(orderDate);
-        
-        // Group by date only (YYYY-MM-DD) in Vietnam timezone
-        const dateKey = formatVietnamTime(dateObj, 'YYYY-MM-DD');
-        const vendor = order.thirdPartyVendor || VENDOR.NONE;
-        const revenue = order.bills?.totalWithTax || 0;
-        
-        if (!dateVendorData[dateKey]) {
-          dateVendorData[dateKey] = {};
-        }
-        
-        if (!dateVendorData[dateKey][vendor]) {
-          dateVendorData[dateKey][vendor] = 0;
-        }
-        
-        dateVendorData[dateKey][vendor] += revenue;
-      } catch (error) {
-        console.warn('Error processing order date in VendorTrendChart:', error);
+      // Group by Vietnam calendar day; orders without a valid date count as today
+      const orderDate = order.createdAt || order.orderDate || order.date;
+      const dateKey = toCalendarDay(orderDate) || getVietnamToday();
+      const vendor = order.thirdPartyVendor || VENDOR.NONE;
+      const revenue = order.bills?.totalWithTax || 0;
+      
+      if (!dateVendorData[dateKey]) {
+        dateVendorData[dateKey] = {};
       }
+      
+      if (!dateVendorData[dateKey][vendor]) {
+        dateVendorData[dateKey][vendor] = 0;
+      }
+      
+      dateVendorData[dateKey][vendor] += revenue;
     });
 
     // Sort dates chronologically (YYYY-MM-DD format sorts naturally)
     const sortedDates = Object.keys(dateVendorData).sort();
     
-    // Format dates for display using Vietnam timezone
-    const displayDates = sortedDates.map(dateKey => {
-      return formatVietnamTime(new Date(dateKey), 'MMM DD');
-    });
+    const displayDates = sortedDates.map(day => formatCalendarDay(day, 'monthDay'));
     
     const vendors = [VENDOR.NONE, VENDOR.SHOPEE, VENDOR.GRAB];
     

@@ -2,6 +2,7 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import RevenueTrendChart from "./RevenueTrendChart";
+import VendorTrendChart from "./VendorTrendChart";
 import { ORDER_STATUS, VENDOR } from "@/constants/order";
 
 const { lineProps } = vi.hoisted(() => ({ lineProps: { data: null } }));
@@ -65,6 +66,16 @@ describe.each(["Asia/Ho_Chi_Minh", "Asia/Tokyo", "America/New_York"])(
     test("RevenueTrendChart counts an order with an invalid date as today", () => {
       render(<RevenueTrendChart orders={[order("not a date", 5)]} dateRange="today" />);
       expect(lineProps.data.labels).toEqual(["Jan 6"]);
+    });
+
+    test("VendorTrendChart groups by Vietnam day", () => {
+      render(<VendorTrendChart orders={orders} />);
+      expect(lineProps.data.labels).toEqual(["Jan 5", "Jan 6"]);
+      expect(lineProps.data.datasets.map(({ data }) => data)).toEqual([
+        [10, 30],
+        [0, 20],
+        [0, 0],
+      ]);
     });
   }
 );
