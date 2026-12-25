@@ -8,6 +8,7 @@ import {
   requiredNumber,
   requiredText,
 } from "@/shared/ui/form";
+import type { StoreChoice } from "@/components/shared/useStoreChoices";
 import type { Dish, DishSize, DishSizeVariant, DishStoreSettings } from "@/types/dish";
 
 const DECIMALS_ERROR = "Price can have at most 2 decimals";
@@ -67,13 +68,7 @@ export type DishFormInput = z.input<typeof dishSchema>;
 export type DishFormValues = z.output<typeof dishSchema>;
 type StoreInput = DishFormInput["stores"][string];
 
-/** A store whose settings can be edited, with what is saved for it. */
-export interface DishStoreChoice {
-  storeId: string;
-  name: string;
-  code: string;
-  settings: DishStoreSettings | null;
-}
+export type DishStoreChoice = StoreChoice<DishStoreSettings>;
 
 export type DishPayload = Pick<Dish, "name" | "price" | "hasSizeVariants" | "isAvailable"> & {
   category: string;

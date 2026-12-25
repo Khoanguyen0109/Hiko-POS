@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { hasMoreThanTwoDecimals, optionalNumber, requiredNumber, requiredText } from "@/shared/ui/form";
+import type { StoreChoice } from "@/components/shared/useStoreChoices";
 import type { Topping, ToppingStoreSettings } from "@/types/topping";
 
 const DECIMALS_ERROR = "Price can have at most 2 decimals";
@@ -32,13 +33,7 @@ export const newToppingSchema = toppingSchema.extend({
 export type ToppingFormInput = z.input<typeof toppingSchema>;
 export type ToppingFormValues = z.output<typeof toppingSchema>;
 
-/** A store whose settings can be edited, with what is saved for it. */
-export interface ToppingStoreChoice {
-  storeId: string;
-  name: string;
-  code: string;
-  settings: ToppingStoreSettings | null;
-}
+export type ToppingStoreChoice = StoreChoice<ToppingStoreSettings>;
 
 export type ToppingPayload = Omit<ToppingFormValues, "stores">;
 

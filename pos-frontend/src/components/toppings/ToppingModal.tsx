@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import type { ReactElement } from "react";
+import { saveStoreSettings } from "@/components/shared/useStoreChoices";
 import {
   useCreateToppingMutation,
   useSaveToppingStoresMutation,
@@ -47,15 +48,14 @@ const ToppingModal = ({ topping, categoryNames, onClose }: ToppingModalProps): R
     resetOptions: { keepDirtyValues: true },
   });
 
-  const saveStores = async (toppingId: string, values: ToppingFormValues): Promise<void> => {
-    if (choices.length === 0) return;
-    if (isAdmin) {
-      const overlays = choices.map(({ storeId }) => ({ storeId, ...toStorePayload(values, storeId) }));
-      await saveToppingStores({ toppingId, overlays }).unwrap();
-    } else {
-      await upsertToppingStore({ toppingId, ...toStorePayload(values, choices[0].storeId) }).unwrap();
-    }
-  };
+  const saveStores = (toppingId: string, values: ToppingFormValues): Promise<void> =>
+    saveStoreSettings({
+      choices,
+      isAdmin,
+      toPayload: (storeId) => toStorePayload(values, storeId),
+      saveAll: (overlays) => saveToppingStores({ toppingId, overlays }).unwrap(),
+      saveActive: (settings) => upsertToppingStore({ toppingId, ...settings }).unwrap(),
+    });
 
   const handleSubmit = async (values: ToppingFormValues, sheet: SubmittedSheet): Promise<void> => {
     const payload = toToppingPayload(values);

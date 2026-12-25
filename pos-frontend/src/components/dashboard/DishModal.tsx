@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { ReactElement } from "react";
 import { useWatch } from "react-hook-form";
+import { saveStoreSettings } from "@/components/shared/useStoreChoices";
 import {
   useCreateDishMutation,
   useGetCategoriesQuery,
@@ -90,15 +91,14 @@ const DishModal = ({ editingDish = null, onClose }: DishModalProps): ReactElemen
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
-  const saveStores = async (dishId: string, values: DishFormValues): Promise<void> => {
-    if (choices.length === 0) return;
-    if (isAdmin) {
-      const overlays = choices.map(({ storeId }) => ({ storeId, ...toStorePayload(values, storeId) }));
-      await saveDishStores({ dishId, overlays }).unwrap();
-    } else {
-      await upsertDishStore({ dishId, ...toStorePayload(values, choices[0].storeId) }).unwrap();
-    }
-  };
+  const saveStores = (dishId: string, values: DishFormValues): Promise<void> =>
+    saveStoreSettings({
+      choices,
+      isAdmin,
+      toPayload: (storeId) => toStorePayload(values, storeId),
+      saveAll: (overlays) => saveDishStores({ dishId, overlays }).unwrap(),
+      saveActive: (settings) => upsertDishStore({ dishId, ...settings }).unwrap(),
+    });
 
   const handleSubmit = async (values: DishFormValues, sheet: SubmittedSheet): Promise<void> => {
     const payload = toDishPayload(values);
