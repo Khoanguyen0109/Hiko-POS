@@ -3,7 +3,7 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { afterEach, expect, test } from "vitest";
-import { FieldStylesContext, SelectField, TextField } from ".";
+import { CheckboxField, FieldStylesContext, SelectField, TextField } from ".";
 import type { FieldStyles } from ".";
 
 const NameForm = ({ look }: { look: FieldStyles["look"] }): ReactElement => {
@@ -62,6 +62,16 @@ test("a boxed input shares its box with an icon, and a boxed select fills its bo
   const select = screen.getByLabelText("Unit");
   expect(select.classList.contains("w-full")).toBe(true);
   expect(select.parentElement?.classList.contains("flex")).toBe(false);
+});
+
+test("a checkbox in a boxed form has no box", () => {
+  const { container } = render(
+    <TestForm styles={{ look: "boxed" }}>
+      <CheckboxField name="name" label="Active" />
+    </TestForm>
+  );
+  expect(screen.getByRole("checkbox", { name: "Active" })).toBeTruthy();
+  expect(container.querySelector(".border")).toBeNull();
 });
 
 test("only the inputField look has a warning icon before its error", async () => {
