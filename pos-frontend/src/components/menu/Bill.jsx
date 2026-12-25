@@ -8,11 +8,12 @@ import {
   calculatePricing,
 } from "../../redux/slices/cartSlice";
 import { removeCustomer } from "../../redux/slices/customerSlice";
-import { removeAppliedReward, clearCustomerRewards } from "../../redux/slices/rewardSlice";
+import { removeAppliedReward, orderPlaced, clearCustomerRewards } from "../../redux/slices/rewardSlice";
 import { useCreateOrderMutation, useGetPromotionsQuery, PLACE_ORDER_CACHE_KEY } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
 import Invoice from "../invoice/Invoice";
 import CouponSelector from "./CouponInput";
+import { useCustomerRewards } from "./useCustomerRewards";
 import OrderTypePicker from "../v2/OrderTypePicker";
 import PaymentButtons from "../v2/PaymentButtons";
 import BankingQrModal from "../v2/BankingQrModal";
@@ -56,7 +57,7 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
     limit: 50,
   });
   const promotions = unwrapList(promotionsResult);
-  const appliedReward = useSelector((state) => state.rewards.appliedReward);
+  const { appliedReward, isAppliedRewardGone } = useCustomerRewards();
   const customerId = useSelector((state) => state.rewards.customerId);
   const activeStore = useSelector((state) => state.store.activeStore);
   const bankQrSrc = resolveStoreBankQrSrc(activeStore);
@@ -104,9 +105,17 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
     dispatch(clearCustomerRewards());
   }, [dispatch]);
 
+  /** The backend would keep the lower total although the reward can not be redeemed. */
+  const isBlockedByReward = useCallback(() => {
+    if (!isAppliedRewardGone) return false;
+    notify.error(`The reward "${appliedReward.name}" is no longer available. Remove it to place the order.`);
+    return true;
+  }, [isAppliedRewardGone, appliedReward, notify]);
+
   const openBankingQr = useCallback(() => {
+    if (isBlockedByReward()) return;
     setBankingQr({ amount: totalWithReward });
-  }, [totalWithReward]);
+  }, [isBlockedByReward, totalWithReward]);
 
   const closeBankingQr = useCallback(() => {
     setBankingQr(null);
@@ -170,6 +179,7 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
   };
 
   const handlePlaceOrder = async (options = {}) => {
+    if (isBlockedByReward()) return;
     const { paymentMethod, orderStatus = ORDER_STATUS.PROGRESS } = options;
     // Enhanced order data with Happy Hour support
     const enhancedItems = cartData.items.map((item) => ({
@@ -266,6 +276,7 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
       .then((data) => {
         logger.debug("Order created:", data);
         setOrderInfo(data);
+        dispatch(orderPlaced());
 
         const successMessage = v2UiEnabled && paymentMethod
           ? `Order paid with ${paymentMethod}`

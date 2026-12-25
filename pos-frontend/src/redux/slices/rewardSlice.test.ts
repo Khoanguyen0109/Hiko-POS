@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
 import type { AvailableReward } from "@/types/reward";
-import rewardReducer, { applyReward, clearCustomerRewards, removeAppliedReward, selectCustomer } from "./rewardSlice";
+import rewardReducer, { applyReward, clearCustomerRewards, orderPlaced, removeAppliedReward, selectCustomer } from "./rewardSlice";
 
 const reward: AvailableReward = {
   rewardProgramId: "program-1",
@@ -21,17 +21,18 @@ test("applies, replaces and removes a reward", () => {
   const freeDish: AvailableReward = { ...reward, type: REWARD_PROGRAM_TYPE.FREE_DISH, discountPercent: null };
   const applied = rewardReducer(withReward, applyReward(freeDish));
 
-  expect(applied).toEqual({ customerId: "customer-1", appliedReward: freeDish });
-  expect(rewardReducer(applied, removeAppliedReward())).toEqual({ customerId: "customer-1", appliedReward: null });
+  expect(applied).toEqual({ customerId: "customer-1", appliedReward: freeDish, isOrderPlaced: false });
+  expect(rewardReducer(applied, removeAppliedReward())).toEqual({ customerId: "customer-1", appliedReward: null, isOrderPlaced: false });
 });
 
 test("another customer does not keep the applied reward", () => {
-  expect(rewardReducer(withReward, selectCustomer("customer-2"))).toEqual({
+  expect(rewardReducer(rewardReducer(withReward, orderPlaced()), selectCustomer("customer-2"))).toEqual({
     customerId: "customer-2",
     appliedReward: null,
+    isOrderPlaced: false,
   });
 });
 
 test("clears the customer with the applied reward", () => {
-  expect(rewardReducer(withReward, clearCustomerRewards())).toEqual({ customerId: null, appliedReward: null });
+  expect(rewardReducer(rewardReducer(withReward, orderPlaced()), clearCustomerRewards())).toEqual({ customerId: null, appliedReward: null, isOrderPlaced: false });
 });

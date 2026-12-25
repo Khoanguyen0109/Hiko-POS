@@ -5,7 +5,7 @@ import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
 import { axiosWrapper } from "@/https/axiosWrapper";
 import { answerRequests, renderPage } from "@/pages/renderPage.testUtils";
 import { floorApi } from "@/redux/api/endpoints";
-import { clearCustomerRewards } from "@/redux/slices/rewardSlice";
+import { clearCustomerRewards, orderPlaced } from "@/redux/slices/rewardSlice";
 import { removeCustomer } from "@/redux/slices/customerSlice";
 import store from "@/redux/store";
 import CustomerLookup from "./CustomerLookup";
@@ -90,9 +90,9 @@ test("after coming back to the page the points and the rewards are both the newe
 });
 
 test.each([
-  ["is no longer offered", () => (rewards = [])],
-  ["cannot be loaded", () => (failRewards = true)],
-])("an applied reward that %s stays visible, and can be removed", async (_name, change) => {
+  ["is no longer offered", () => (rewards = []), true],
+  ["cannot be loaded", () => (failRewards = true), false],
+])("an applied reward that %s stays visible, and can be removed", async (_name, change, isMarked) => {
   await openMenu();
   await attachLan();
   fireEvent.click(screen.getByRole("button", { name: "Use" }));
@@ -101,6 +101,7 @@ test.each([
   change();
   await openMenu();
   expect(screen.queryByText("10% off")).not.toBeNull();
+  expect(screen.queryByText("No longer available") !== null).toBe(isMarked);
   fireEvent.click(screen.getByRole("button", { name: "Remove" }));
   expect(screen.queryByText("10% off")).toBeNull();
 });
@@ -116,4 +117,18 @@ test("an order fetches the points and rewards of its customer again", async () =
   await settle();
   expect(rewardRequests).toBe(requestsBefore + 1);
   expect(points()).toEqual(["13/10", "13/10"]);
+});
+
+test("the reward of an order that was just placed is not marked before the cart is cleared", async () => {
+  await openMenu();
+  await attachLan();
+  fireEvent.click(screen.getByRole("button", { name: "Use" }));
+  rewards = [];
+  await act(async () => {
+    await store.dispatch(floorApi.endpoints.createOrder.initiate({ customer: "c1", items: [] }));
+    store.dispatch(orderPlaced());
+  });
+  await settle();
+  expect(screen.queryByText("10% off")).not.toBeNull();
+  expect(screen.queryByText("No longer available")).toBeNull();
 });
