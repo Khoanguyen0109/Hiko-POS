@@ -82,10 +82,16 @@ export const optionalImageUrl = (): z.ZodString =>
 /**
  * Checks one value of a form in a `superRefine`, for a field that only counts while another value
  * is chosen. Give that field a plain `z.string()`, so that what was typed is not checked while hidden.
+ * A field inside a list or an object needs its whole path, such as `["sizes", 0, "price"]`.
  */
-export const checkField = (context: z.RefinementCtx, name: string, schema: z.ZodType, value: unknown): void => {
+export const checkField = (
+  context: z.RefinementCtx,
+  path: string | (string | number)[],
+  schema: z.ZodType,
+  value: unknown
+): void => {
   for (const { message } of schema.safeParse(value).error?.issues ?? []) {
-    context.addIssue({ code: "custom", path: [name], message });
+    context.addIssue({ code: "custom", path: [path].flat(), message });
   }
 };
 

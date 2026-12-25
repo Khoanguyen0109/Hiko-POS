@@ -104,3 +104,12 @@ test("an optional URL is empty or complete, and only an image can be a path", ()
   expect(messages(optionalUrl(), "/bank-qr.png")).toEqual(["Enter a valid URL"]);
   expect(optionalImageUrl().parse("/bank-qr.png")).toBe("/bank-qr.png");
 });
+
+test("checkField reports a field in a list at its whole path", () => {
+  const schema = z.object({ sizes: z.array(z.string()) }).superRefine(({ sizes }, context) => {
+    sizes.forEach((size, index) => checkField(context, ["sizes", index], requiredNumber("Enter a price"), size));
+  });
+  expect(schema.safeParse({ sizes: ["1", ""] }).error?.issues).toMatchObject([
+    { path: ["sizes", 1], message: "Enter a price" },
+  ]);
+});
