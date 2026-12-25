@@ -12,7 +12,7 @@ interface Request {
   params?: { page: number; limit: number; search?: string; isActive?: string };
 }
 
-const { server } = vi.hoisted(() => ({ server: { names: [] as string[], pages: [] as unknown[] } }));
+const { server } = vi.hoisted(() => ({ server: { names: [] as string[], pages: [] as unknown[], isDown: false } }));
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
 vi.mock("@/shared/hooks/useConfirm", () => ({ useConfirm: () => () => Promise.resolve(true) }));
@@ -24,6 +24,7 @@ vi.mock("@/redux/api/axiosBaseQuery", () => ({
       server.names = server.names.filter((name) => !url.endsWith(`/${name}`));
       return { data: {} };
     }
+    if (server.isDown && params?.page === 1) return { error: { status: 500, data: { message: "Server is down" } } };
     const { page, search = "" } = params ?? { page: 1 };
     const limit = Number(params?.limit ?? 10);
     server.pages.push(page);
@@ -96,6 +97,7 @@ const isDisabled = (name: string): boolean => screen.getByRole<HTMLButtonElement
 
 beforeEach(() => {
   server.pages = [];
+  server.isDown = false;
 });
 
 afterEach(cleanup);
@@ -153,4 +155,27 @@ test("deleting the last promotion of all shows that there are none", async () =>
   await open(1);
   await click("Delete");
   expect(screen.getByText("No promotions found")).toBeTruthy();
+});
+
+test("shows an error with a retry when the last remaining page fails to load", async () => {
+  await open(11);
+  await click("Next");
+  server.isDown = true;
+  // Only the page that is shown now is in the cache.
+  await click("Delete");
+  expect(screen.queryByText("Loading promotions...")).toBeNull();
+  expect(screen.getByRole("alert").textContent).toContain("Server is down");
+
+  server.isDown = false;
+  await click("Try again");
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(names()[0]).toBe("promo-1");
+});
+
+test("shows an error instead of an empty list when the first load fails", async () => {
+  server.isDown = true;
+  await open(3);
+  expect(screen.queryByText("No promotions found")).toBeNull();
+  await click("Try again");
+  expect(screen.getByRole("alert").textContent).toContain("Server is down");
 });

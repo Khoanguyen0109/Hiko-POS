@@ -20,6 +20,7 @@ import { PROMOTION_TYPE_LABEL } from '@/constants/promotion';
 import { toOptions } from '@/shared/lib/options';
 import { useConfirm } from '@/shared/hooks/useConfirm';
 import { useNotify } from '@/shared/hooks/useNotify';
+import { getErrorMessage } from '@/shared/lib/apiError';
 
 const PromotionManager = () => {
   const notify = useNotify();
@@ -36,7 +37,7 @@ const PromotionManager = () => {
   const [showAnalytics, setShowAnalytics] = useState(false);
   const [editingPromotion, setEditingPromotion] = useState(null);
 
-  const { data: promotionsResult, isLoading, isFetching } = useGetPromotionsQuery(filters);
+  const { data: promotionsResult, isLoading, isFetching, isError, error, refetch } = useGetPromotionsQuery(filters);
   const promotions = unwrapList(promotionsResult);
   const pagination = promotionsResult?.pagination ?? null;
   const [deletePromotion] = useDeletePromotionMutation();
@@ -261,16 +262,29 @@ const PromotionManager = () => {
           </div>
 
           {/* Promotion List */}
-          <PromotionList
-            promotions={promotions}
-            loading={isLoading || isPageGone}
-            pagination={pagination}
-            onEdit={handleEditPromotion}
-            onDelete={handleDeletePromotion}
-            onToggleStatus={handleToggleStatus}
-            onPageChange={(page) => handleFilterChange('page', page)}
-            getTypeDisplayName={getTypeDisplayName}
-          />
+          {isError && promotions.length === 0 ? (
+            <div role="alert" className="text-center py-12 px-4">
+              <p className="text-red-400 mb-4">{getErrorMessage(error, 'Failed to load promotions')}</p>
+              <button
+                type="button"
+                onClick={refetch}
+                className="px-4 py-2 bg-surface-raised hover:bg-surface-input text-content rounded-lg border border-line transition-colors text-sm"
+              >
+                Try again
+              </button>
+            </div>
+          ) : (
+            <PromotionList
+              promotions={promotions}
+              loading={isLoading || isPageGone}
+              pagination={pagination}
+              onEdit={handleEditPromotion}
+              onDelete={handleDeletePromotion}
+              onToggleStatus={handleToggleStatus}
+              onPageChange={(page) => handleFilterChange('page', page)}
+              getTypeDisplayName={getTypeDisplayName}
+            />
+          )}
         </div>
 
         {/* Promotion Form Modal */}
