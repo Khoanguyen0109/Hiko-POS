@@ -11,7 +11,10 @@ interface RunningQuery extends PromiseLike<{ isError: boolean }> {
   refetch: () => unknown;
 }
 
-type Dispatch = (action: UnknownAction | ReturnType<typeof baseApi.util.getRunningQueriesThunk>) => unknown;
+type RunningThunk = ReturnType<
+  typeof baseApi.util.getRunningQueriesThunk | typeof baseApi.util.getRunningMutationsThunk
+>;
+type Dispatch = (action: UnknownAction | RunningThunk) => unknown;
 
 /**
  * Waits until the queries that a save made outdated have their new data. Resolves to null then, or
@@ -20,6 +23,8 @@ type Dispatch = (action: UnknownAction | ReturnType<typeof baseApi.util.getRunni
 export const createRefetch = (dispatch: Dispatch): Refetch => {
   const getRunning = (): RunningQuery[] =>
     dispatch(baseApi.util.getRunningQueriesThunk()) as RunningQuery[];
+  const getRunningMutations = (): PromiseLike<unknown>[] =>
+    dispatch(baseApi.util.getRunningMutationsThunk()) as PromiseLike<unknown>[];
 
   const waitForRefetch: Refetch = async () => {
     let isLate = false;
@@ -38,11 +43,13 @@ export const createRefetch = (dispatch: Dispatch): Refetch => {
       else failed.delete(query.queryCacheKey);
     };
 
-    // More than once: RTK Query starts the refetch only after the queries that already run.
+    // More than once: RTK Query starts the refetch only when no other query or mutation runs.
     let running = getRunning();
-    while (running.length > 0 && !isLate) {
-      await Promise.race([Promise.all(running.map(settle)), limit]);
+    let mutations = getRunningMutations();
+    while (running.length + mutations.length > 0 && !isLate) {
+      await Promise.race([Promise.all([...running.map(settle), ...mutations]), limit]);
       running = getRunning();
+      mutations = getRunningMutations();
     }
     clearTimeout(timer);
     // RTK Query tells the components about an answer up to a frame later. Any other action does it
@@ -50,7 +57,8 @@ export const createRefetch = (dispatch: Dispatch): Refetch => {
     dispatch({ type: "refetches/settled" });
 
     const missing = [...failed.values(), ...running];
-    if (missing.length === 0) return null;
+    // With a mutation still running, the refetch may not have started.
+    if (missing.length === 0 && mutations.length === 0) return null;
     return () => {
       missing.forEach((query) => query.refetch());
       return waitForRefetch();

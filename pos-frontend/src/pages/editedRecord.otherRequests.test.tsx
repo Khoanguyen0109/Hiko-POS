@@ -1,0 +1,85 @@
+// @vitest-environment jsdom
+import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
+import { createElement } from "react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { activeStore, click, field, submit, type } from "./editedRecord.testUtils";
+import { answerRequests, renderPage } from "./renderPage.testUtils";
+import type { ApiRequest } from "./renderPage.testUtils";
+import Suppliers from "./Suppliers";
+
+vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
+
+const SUPPLIERS = "/api/storage/supplier";
+const NAME = /^Supplier Name/;
+const PHONE = /Phone/;
+
+let suppliers: { _id: string; [key: string]: unknown }[] = [];
+/** Requests that wait, by address, with the functions that answer them. */
+let held: Map<string, ((error?: Error) => void)[]>;
+
+const hold = (url: string): void => {
+  held.set(url, []);
+};
+const release = async (url: string, error?: Error): Promise<void> => {
+  const waiting = held.get(url) ?? [];
+  held.delete(url);
+  await act(async () => {
+    waiting.forEach((answer) => answer(error));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+};
+const waitIfHeld = async (url: string): Promise<void> => {
+  const waiting = held.get(url);
+  if (!waiting) return;
+  const error = await new Promise<Error | undefined>((resolve) => waiting.push(resolve));
+  if (error) throw error;
+};
+
+const answer = async ({ method, url, body }: ApiRequest): Promise<unknown> => {
+  await waitIfHeld(url);
+  if (method === "get") return url === SUPPLIERS ? suppliers : [];
+  const id = url.split("/").at(-1);
+  suppliers = suppliers.map((supplier) => (supplier._id === id ? { ...supplier, ...(body as object) } : supplier));
+  return {};
+};
+
+const edit = async (index: number): Promise<void> => click(screen.getAllByTitle("Edit supplier")[index]);
+const isLocked = (): boolean => field(PHONE).matches(":disabled");
+const renameFirst = async (): Promise<void> => {
+  await edit(0);
+  type(NAME, "New farm");
+  await submit();
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+};
+
+beforeEach(async () => {
+  held = new Map();
+  suppliers = ["Farm", "Mill"].map((name, index) => ({ _id: `r${index + 1}`, name, phone: "0901", isActive: true }));
+  answerRequests(answer);
+  await renderPage(createElement(Suppliers), { activeStore });
+  await screen.findAllByTitle("Edit supplier");
+});
+afterEach(async () => {
+  for (const url of [...held.keys()]) await release(url);
+  cleanup();
+});
+
+test("a record stays locked while a save of another record holds back the refetch", async () => {
+  hold(`${SUPPLIERS}/r2`);
+  await click(screen.getAllByTitle("Deactivate supplier")[1]);
+  await renameFirst();
+  await edit(0);
+  expect(field(NAME).value).toBe("Farm");
+  expect(isLocked()).toBe(true);
+
+  await release(`${SUPPLIERS}/r2`);
+  await waitFor(() => expect(isLocked()).toBe(false));
+  expect(field(NAME).value).toBe("New farm");
+  expect(within(screen.getByRole("dialog")).queryByRole("alert")).toBeNull();
+  type(PHONE, "0909");
+  await submit();
+  expect(suppliers).toMatchObject([
+    { name: "New farm", phone: "0909", isActive: true },
+    { name: "Mill", isActive: false },
+  ]);
+});
