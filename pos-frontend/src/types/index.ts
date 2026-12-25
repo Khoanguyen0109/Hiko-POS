@@ -1,0 +1,25 @@
+/** Entry for the domain models. */
+export type * from "./api";
+export type * from "./assistant";
+export type * from "./auth";
+export type * from "./campaign";
+export type * from "./category";
+export type * from "./customer";
+export type * from "./dish";
+export type * from "./doc";
+export type * from "./member";
+export type * from "./order";
+export type * from "./promotion";
+export type * from "./recipe";
+export type * from "./reward";
+export type * from "./schedule";
+export type * from "./shiftCheckout";
+export type * from "./spending";
+export type * from "./storage";
+export type * from "./store";
+export type * from "./table";
+export type * from "./ticket";
+export type * from "./topping";
+export type * from "./training";
+export type * from "./user";
+export type * from "./voucher";
