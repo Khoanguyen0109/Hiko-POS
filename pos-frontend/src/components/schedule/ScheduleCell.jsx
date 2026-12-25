@@ -154,7 +154,7 @@ ScheduleCell.propTypes = {
     color: PropTypes.string
   }),
   store: PropTypes.object,
-  date: PropTypes.instanceOf(Date),
+  date: PropTypes.string,
   onCellClick: PropTypes.func,
   members: PropTypes.arrayOf(
     PropTypes.shape({ _id: PropTypes.string, name: PropTypes.string })

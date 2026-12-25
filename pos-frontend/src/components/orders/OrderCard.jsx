@@ -1,4 +1,3 @@
-import { formatDateAndTime, formatVND } from "../../utils/index";
 import { useNavigate } from "react-router-dom";
 import { useDeleteOrderMutation } from "../../redux/api/endpoints";
 import { enqueueSnackbar } from "notistack";
@@ -23,6 +22,8 @@ import {
   MdPerson,
 } from "react-icons/md";
 import { ORDER_STATUS, PAYMENT_METHOD, VENDOR } from "@/constants/order";
+import { formatInstantDateTime } from "@/shared/lib/date";
+import { formatVND } from "@/shared/lib/money";
 
 const OrderCard = ({ order }) => {
   const navigate = useNavigate();
@@ -214,7 +215,7 @@ const OrderCard = ({ order }) => {
       <div className="flex justify-between items-start mt-4 text-[#ababab] text-xs sm:text-sm">
         <div className="flex flex-col gap-0.5 flex-1 mr-2">
           <p className="truncate">
-            {formatDateAndTime(order.createdAt || order.orderDate)}
+            {formatInstantDateTime(order.createdAt || order.orderDate, "long")}
           </p>
           {order.source === "web" && (
             <div className="mt-1 space-y-0.5 text-[11px] text-[#ccc]">
@@ -226,7 +227,7 @@ const OrderCard = ({ order }) => {
           )}
           {order.updatedAt && order.updatedAt !== order.createdAt && (
             <p className="truncate text-[10px] sm:text-xs text-[#888]">
-              Updated: {formatDateAndTime(order.updatedAt)}
+              Updated: {formatInstantDateTime(order.updatedAt, "long")}
             </p>
           )}
         </div>

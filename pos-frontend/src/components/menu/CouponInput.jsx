@@ -6,8 +6,7 @@ import { useGetPromotionsQuery } from '../../redux/api/endpoints';
 import { unwrapList } from '../../redux/api/queryResult';
 import { MdLocalOffer as TagIcon, MdCheck as CheckIcon, MdClose as XIcon, MdPercent as PercentIcon, MdExpandMore as ExpandMoreIcon, MdExpandLess as ExpandLessIcon, MdAccessTime as ClockIcon } from 'react-icons/md';
 import { PROMOTION_TYPE } from '@/constants/promotion';
-
-const VIETNAM_TIMEZONE = 'Asia/Ho_Chi_Minh';
+import { VIETNAM_TIMEZONE } from '@/shared/lib/date';
 
 const getVietnamClock = (date) => {
   const parts = new Intl.DateTimeFormat('en-US', {

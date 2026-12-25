@@ -27,6 +27,7 @@ import FeaturePageHeader from "../components/shared/FeaturePageHeader";
 import HeaderActionButton from "../components/shared/HeaderActionButton";
 import StoreModal from "../components/stores/StoreModal";
 import DeleteConfirmationModal from "../components/shared/DeleteConfirmationModal";
+import { formatInstant } from "@/shared/lib/date";
 
 const Stores = () => {
   const { isAdmin } = useAuthRole();
@@ -389,11 +390,7 @@ const StoreCard = ({ store, onEdit, onDelete, onToggleActive, toggleLoading }) =
         <div className="pt-3 border-t border-[#343434] flex items-center justify-between">
           <p className="text-[#ababab] text-xs">
             Created:{" "}
-            {new Date(store.createdAt).toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "short",
-              day: "numeric",
-            })}
+            {formatInstant(store.createdAt, "monthDayYear")}
           </p>
           {store.settings?.currency && (
             <span className="text-xs text-[#ababab] bg-[#262626] px-2 py-0.5 rounded">

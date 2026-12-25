@@ -11,6 +11,7 @@ import { getMyTickets } from "../https/ticketApi";
 import FullScreenLoader from "../components/shared/FullScreenLoader";
 import BackButton from "../components/shared/BackButton";
 import { EXTRA_WORK_TYPE } from "@/constants/schedule";
+import { formatInstant } from "@/shared/lib/date";
 
 const AccountSettings = () => {
   const { data: profile, isLoading: profileLoading, error: profileError } = useGetOwnProfileQuery();
@@ -509,12 +510,7 @@ const AccountSettings = () => {
                               />
                               <div>
                                 <p className="text-[#f5f5f5] font-semibold text-xs sm:text-sm">
-                                  {new Date(shift.date).toLocaleDateString('en-US', {
-                                    month: 'short',
-                                    day: 'numeric',
-                                    weekday: 'short',
-                                    year: 'numeric'
-                                  })}
+                                  {formatInstant(shift.date, "weekdayMonthDayYear")}
                                 </p>
                                 <p className="text-[#ababab] text-[10px] sm:text-xs mt-0.5 flex items-center gap-1">
                                   <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full" style={{ backgroundColor: shift.color }}></span>
@@ -629,11 +625,7 @@ const AccountSettings = () => {
                                     className="border-b border-[#343434] hover:bg-[#262626] transition-colors"
                                   >
                                     <td className="px-2 sm:px-4 py-2 sm:py-3 text-[#f5f5f5] text-xs sm:text-sm">
-                                      {new Date(entry.date).toLocaleDateString('en-US', {
-                                        month: 'short',
-                                        day: 'numeric',
-                                        year: 'numeric'
-                                      })}
+                                      {formatInstant(entry.date, "monthDayYear")}
                                     </td>
                                     <td className="px-2 sm:px-4 py-2 sm:py-3 text-[#ababab] text-xs sm:text-sm">
                                       {entry.storeName || "-"}
@@ -1087,11 +1079,7 @@ const AccountSettings = () => {
                 <p className="text-[#ababab] text-sm">Member Since</p>
                 <p className="text-[#f5f5f5] text-sm">
                   {profile?.createdAt 
-                    ? new Date(profile.createdAt).toLocaleDateString('en-US', {
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric'
-                      })
+                    ? formatInstant(profile.createdAt, "longDate")
                     : "N/A"
                   }
                 </p>
@@ -1100,11 +1088,7 @@ const AccountSettings = () => {
                 <p className="text-[#ababab] text-sm">Last Updated</p>
                 <p className="text-[#f5f5f5] text-sm">
                   {profile?.updatedAt 
-                    ? new Date(profile.updatedAt).toLocaleDateString('en-US', {
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric'
-                      })
+                    ? formatInstant(profile.updatedAt, "longDate")
                     : "N/A"
                   }
                 </p>

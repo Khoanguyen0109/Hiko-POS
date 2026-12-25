@@ -6,10 +6,10 @@ import BottomSheet from "../shared/BottomSheet";
 import { useDispatch } from "react-redux";
 import { addItems } from "../../redux/slices/cartSlice";
 import { useGetToppingsByCategoryQuery } from "../../redux/api/endpoints/catalogEndpoints";
-import { formatVND } from "../../utils";
 import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import defaultDishImage from "../../assets/images/hyderabadibiryani.jpg";
+import { formatVND } from "@/shared/lib/money";
 
 const DishSelectionModal = ({ dish, selectedCategory, onClose, onAddToOrder }) => {
   const dispatch = useDispatch();

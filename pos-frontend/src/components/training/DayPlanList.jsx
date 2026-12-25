@@ -3,7 +3,7 @@ import { MdChecklist } from "react-icons/md";
 import EmptyState from "../shared/EmptyState";
 import TrainingProgressBar from "./TrainingProgressBar";
 import DayPlanGroup from "./DayPlanGroup";
-import { formatTrainingDate } from "./trainingUtils";
+import { formatCalendarDay } from "@/shared/lib/date";
 
 const DayPlanList = ({ day, startDate, canToggle, onToggle }) => {
   const days = day?.days || [];
@@ -23,7 +23,7 @@ const DayPlanList = ({ day, startDate, canToggle, onToggle }) => {
       <div className="space-y-3 rounded-xl border border-[#343434] bg-[#262626] p-4">
         <p className="text-xs text-[#ababab]">
           {startDate
-            ? `Started ${formatTrainingDate(startDate, { year: "numeric" })}${
+            ? `Started ${formatCalendarDay(startDate, "weekdayMonthDayYear")}${
                 day.currentDay ? ` · Day ${day.currentDay} today` : ""
               }`
             : "Check items as you complete them, including days you already trained."}

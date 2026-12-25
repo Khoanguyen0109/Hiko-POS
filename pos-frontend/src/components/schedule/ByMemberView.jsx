@@ -3,7 +3,7 @@ import { MdPerson, MdStore } from "react-icons/md";
 import PropTypes from "prop-types";
 import { useGetAllMembersWeekQuery } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
-import { getWeekDates, formatDate, getDayName, getLocalDateString } from "../../utils/dateUtils";
+import { formatCalendarDay, getWeekDays, toCalendarDay } from "@/shared/lib/date";
 
 const STORE_COLORS = [
   { bg: "bg-blue-500/15", text: "text-blue-400", dot: "bg-blue-400" },
@@ -18,7 +18,7 @@ const ByMemberView = ({ year, week }) => {
   const { data: weekResult, isLoading } = useGetAllMembersWeekQuery({ year, week });
   const allMembersSchedules = unwrapList(weekResult);
 
-  const weekDates = getWeekDates(year, week);
+  const weekDates = getWeekDays(year, week);
 
   // Build per-member per-day data
   const { memberRows, storeColorMap } = useMemo(() => {
@@ -26,7 +26,7 @@ const ByMemberView = ({ year, week }) => {
     const storeSet = new Set();
 
     for (const sched of allMembersSchedules || []) {
-      const dateStr = getLocalDateString(new Date(sched.date));
+      const dateStr = toCalendarDay(sched.date);
       const storeName = sched.store?.name || "Unknown";
       const storeId = sched.store?._id || "unknown";
       storeSet.add(storeId);
@@ -123,8 +123,8 @@ const ByMemberView = ({ year, week }) => {
                 </th>
                 {weekDates.map((date, i) => (
                   <th key={i} className="px-3 py-3 text-center text-[#ababab] text-sm font-medium">
-                    <div>{getDayName(date, "short")}</div>
-                    <div className="text-[#f5f5f5] font-semibold mt-1">{formatDate(date, "short")}</div>
+                    <div>{formatCalendarDay(date, "weekdayShort")}</div>
+                    <div className="text-[#f5f5f5] font-semibold mt-1">{formatCalendarDay(date, "monthDay")}</div>
                   </th>
                 ))}
                 <th className="px-4 py-3 text-center text-[#ababab] text-sm font-medium w-20">
@@ -139,8 +139,7 @@ const ByMemberView = ({ year, week }) => {
                     <p className="text-[#f5f5f5] font-medium text-sm">{row.name}</p>
                   </td>
                   {weekDates.map((date, i) => {
-                    const dateStr = getLocalDateString(date);
-                    const dayShifts = row.shifts[dateStr] || [];
+                    const dayShifts = row.shifts[date] || [];
 
                     return (
                       <td key={i} className="px-2 py-3 align-top">

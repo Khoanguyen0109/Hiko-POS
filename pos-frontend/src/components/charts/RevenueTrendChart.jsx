@@ -12,9 +12,9 @@ import {
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
 import PropTypes from 'prop-types';
-import { formatVND } from '../../utils';
 import { ORDER_STATUS } from '@/constants/order';
 import { formatCalendarDay, getVietnamToday, toCalendarDay } from '@/shared/lib/date';
+import { formatVND } from '@/shared/lib/money';
 
 ChartJS.register(
   CategoryScale,

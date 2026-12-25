@@ -7,7 +7,6 @@ import FilterToggleButton from "../components/shared/FilterToggleButton";
 import EmptyState from "../components/shared/EmptyState";
 import FullScreenLoader from "../components/shared/FullScreenLoader";
 import { enqueueSnackbar } from "notistack";
-import { getTodayDate } from "../utils";
 import { useGetOrdersQuery, useGetAllMembersQuery } from "../redux/api/endpoints";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { unwrapList, unwrapPaginated } from "../redux/api/queryResult";
@@ -19,6 +18,7 @@ import {
   VENDOR_LABEL,
 } from "@/constants/order";
 import { toOptions } from "@/shared/lib/options";
+import { formatCalendarDay, getVietnamToday } from "@/shared/lib/date";
 
 const Orders = () => {
   const { canManageStore: isAdmin } = useAuthRole();
@@ -28,8 +28,8 @@ const Orders = () => {
   const hasRestoredScroll = useRef(false);
 
   const [status, setStatus] = useState("all");
-  const [startDate, setStartDate] = useState(getTodayDate());
-  const [endDate, setEndDate] = useState(getTodayDate());
+  const [startDate, setStartDate] = useState(getVietnamToday());
+  const [endDate, setEndDate] = useState(getVietnamToday());
   const [showDateFilter, setShowDateFilter] = useState(false);
   const [createdBy, setCreatedBy] = useState("all");
   const [showCreatedByFilter, setShowCreatedByFilter] = useState(false);
@@ -52,7 +52,7 @@ const Orders = () => {
       next.paymentMethod = paymentMethod;
       next.thirdPartyVendor = thirdPartyVendor;
     } else {
-      const today = getTodayDate();
+      const today = getVietnamToday();
       next.startDate = today;
       next.endDate = today;
     }
@@ -234,13 +234,13 @@ const Orders = () => {
             ) : null}
             {isAdmin && startDate === endDate ? (
               <span className="ml-1 hidden sm:inline">
-                for {new Date(startDate).toLocaleDateString("vi-VN")}
+                for {formatCalendarDay(startDate, "numeric")}
               </span>
             ) : null}
             {isAdmin && startDate !== endDate ? (
               <span className="ml-1 hidden sm:inline">
-                from {new Date(startDate).toLocaleDateString("vi-VN")} to{" "}
-                {new Date(endDate).toLocaleDateString("vi-VN")}
+                from {formatCalendarDay(startDate, "numeric")} to{" "}
+                {formatCalendarDay(endDate, "numeric")}
               </span>
             ) : null}
           </span>
@@ -494,8 +494,8 @@ const Orders = () => {
               onClick: () => {
                 setStatus("all");
                 if (isAdmin) {
-                  setStartDate(getTodayDate());
-                  setEndDate(getTodayDate());
+                  setStartDate(getVietnamToday());
+                  setEndDate(getVietnamToday());
                   setCreatedBy("all");
                   setPaymentMethod("all");
                   setThirdPartyVendor("all");

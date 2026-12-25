@@ -11,7 +11,7 @@ import {
   useCreateScheduleMutation,
 } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
-import { getLocalDateString, getWeekInfo, isShiftOver } from "../../utils/dateUtils";
+import { formatInstant, getWeekInfo, isShiftOver, toCalendarDay } from "@/shared/lib/date";
 
 const MemberCard = memo(function MemberCard({
   member,
@@ -137,7 +137,7 @@ const MemberAssignmentModal = ({ isOpen, onClose, schedule, shiftTemplate, store
   const initialMembersRef = useRef([]);
 
   const shiftEnded = schedule && shiftTemplate
-    ? isShiftOver(schedule.date, shiftTemplate.endTime)
+    ? isShiftOver(toCalendarDay(schedule.date), shiftTemplate.endTime)
     : false;
 
   useEffect(() => {
@@ -246,9 +246,10 @@ const MemberAssignmentModal = ({ isOpen, onClose, schedule, shiftTemplate, store
           storeId: targetStore?._id,
         }).unwrap();
       } else {
-        const weekInfo = getWeekInfo(new Date(schedule.date));
+        const day = toCalendarDay(schedule.date);
+        const weekInfo = getWeekInfo(day);
         await createSchedule({
-          date: getLocalDateString(schedule.date),
+          date: day,
           shiftTemplateId: typeof shiftTemplate === "object" ? shiftTemplate._id : shiftTemplate,
           memberIds: selectedMembers,
           year: schedule.year || weekInfo.year,
@@ -275,13 +276,6 @@ const MemberAssignmentModal = ({ isOpen, onClose, schedule, shiftTemplate, store
     onClose();
   };
 
-  const formatDate = (date) => {
-    const d = new Date(date);
-    return d.toLocaleDateString("en-US", {
-      weekday: "short", month: "short", day: "numeric", year: "numeric"
-    });
-  };
-
   const title = (
     <div>
       <div className="flex flex-wrap items-center gap-2">
@@ -296,7 +290,7 @@ const MemberAssignmentModal = ({ isOpen, onClose, schedule, shiftTemplate, store
       </div>
       {schedule && shiftTemplate && (
         <p className="mt-1 text-sm text-[#ababab]">
-          {shiftTemplate.name} &bull; {formatDate(schedule.date)} &bull; {shiftTemplate.startTime} - {shiftTemplate.endTime}
+          {shiftTemplate.name} &bull; {formatInstant(schedule.date, "weekdayMonthDayYear")} &bull; {shiftTemplate.startTime} - {shiftTemplate.endTime}
         </p>
       )}
     </div>

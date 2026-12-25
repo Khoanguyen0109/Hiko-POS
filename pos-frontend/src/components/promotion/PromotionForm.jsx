@@ -4,7 +4,6 @@ import { unwrapList } from '../../redux/api/queryResult';
 import PropTypes from 'prop-types';
 import { FormField, FormSelect, FormTextarea } from '../ui';
 import BottomSheet from '../shared/BottomSheet';
-import { formatDateForInputVietnam } from '../../utils/dateUtils';
 import { DISH_SIZE_LABEL } from '@/constants/order';
 import { toOptions } from '@/shared/lib/options';
 import {
@@ -15,6 +14,7 @@ import {
   PROMOTION_SCOPE_LABEL,
   WEEKDAY_LABEL,
 } from '@/constants/promotion';
+import { toCalendarDay } from '@/shared/lib/date';
 
 const DISH_SIZE_OPTIONS = toOptions(DISH_SIZE_LABEL);
 
@@ -96,8 +96,8 @@ const PromotionForm = ({ promotion, onSubmit, onClose }) => {
           perCustomerLimit: promotion.conditions?.perCustomerLimit || ''
         },
         isActive: promotion.isActive !== undefined ? promotion.isActive : true,
-        startDate: formatDateForInputVietnam(promotion.startDate),
-        endDate: formatDateForInputVietnam(promotion.endDate),
+        startDate: toCalendarDay(promotion.startDate),
+        endDate: toCalendarDay(promotion.endDate),
         priority: promotion.priority || 0
       });
     }

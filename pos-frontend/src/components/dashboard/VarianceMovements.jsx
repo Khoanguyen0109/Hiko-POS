@@ -1,7 +1,5 @@
 import PropTypes from "prop-types";
 import { useGetStorageVarianceMovementsQuery } from "../../redux/api/endpoints";
-import { formatVND } from "../../utils";
-import { formatVietnamTime } from "../../utils/dateUtils";
 import RecordStatusBadge from "../shared/RecordStatusBadge";
 import {
   IMPORT_SOURCE,
@@ -9,6 +7,8 @@ import {
   EXPORT_REASON,
   EXPORT_REASON_LABEL,
 } from "@/constants/storage";
+import { formatInstantDateTime } from "@/shared/lib/date";
+import { formatVND } from "@/shared/lib/money";
 
 const formatQty = (qty) => Number(Number(qty || 0).toFixed(3));
 
@@ -104,7 +104,7 @@ const VarianceMovements = ({ storeId, storageItemId, startDate, endDate, scopeAl
                             <td className={tdClass}>{dash(row.supplierName)}</td>
                             <td className={tdClass}>{dash(row.supplierInvoice)}</td>
                             <td className={tdClass}>{dash(row.sourceStoreName)}</td>
-                            <td className={`${tdClass} whitespace-nowrap`}>{formatVietnamTime(row.importDate) || "—"}</td>
+                            <td className={`${tdClass} whitespace-nowrap`}>{formatInstantDateTime(row.importDate, "numeric") || "—"}</td>
                             <td className={tdClass}>{row.status ? <RecordStatusBadge status={row.status} /> : "—"}</td>
                             <td className={tdClass}>{dash(row.importedBy)}</td>
                             <td className={`${tdClass} max-w-[180px]`} title={row.notes || undefined}>{dash(row.notes)}</td>
@@ -132,7 +132,7 @@ const VarianceMovements = ({ storeId, storageItemId, startDate, endDate, scopeAl
                             <td className={`${tdClass} whitespace-nowrap`}>{formatQty(row.quantity)} {row.unit}</td>
                             <td className={tdClass}>{MOVEMENT_REASON_LABEL[row.reason] || row.reason || "—"}</td>
                             <td className={tdClass}>{dash(row.destinationStoreName)}</td>
-                            <td className={`${tdClass} whitespace-nowrap`}>{formatVietnamTime(row.exportDate) || "—"}</td>
+                            <td className={`${tdClass} whitespace-nowrap`}>{formatInstantDateTime(row.exportDate, "numeric") || "—"}</td>
                             <td className={tdClass}>{row.status ? <RecordStatusBadge status={row.status} /> : "—"}</td>
                             <td className={tdClass}>{dash(row.exportedBy)}</td>
                             <td className={`${tdClass} max-w-[180px]`} title={row.notes || undefined}>{dash(row.notes)}</td>

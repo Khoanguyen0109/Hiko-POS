@@ -17,14 +17,14 @@ import ShiftCheckoutDashboard from "../components/dashboard/ShiftCheckoutDashboa
 import CategoryModal from "../components/dashboard/CategoryModal";
 import DishModal from "../components/dashboard/DishModal";
 import { getStoredUser } from "../utils/auth";
-import { formatVND } from "../utils";
-import { getTodayDateVietnam, getDateRangeByPeriodVietnam } from "../utils/dateUtils";
 import { useGetSpendingAnalyticsQuery } from "../redux/api/endpoints";
 import DateFilterBar from "../components/shared/DateFilterBar";
 import LoadingState from "../components/shared/LoadingState";
 import EmptyState from "../components/shared/EmptyState";
 import StoreSummariesTable from "../components/dashboard/StoreSummariesTable";
 import { SPENDING_PAYMENT_STATUS } from "@/constants/spending";
+import { formatCalendarMonth, getDateRangeByPeriod, getVietnamToday } from "@/shared/lib/date";
+import { formatVND } from "@/shared/lib/money";
 
 // Spending Analytics Component
 const SpendingAnalytics = ({ dashboardData, loading, error, periodLabel = "This Month" }) => {
@@ -199,11 +199,7 @@ const SpendingAnalytics = ({ dashboardData, loading, error, periodLabel = "This 
                   <div className="flex-1 min-w-0 pr-2">
                     <p className="text-[#f5f5f5] font-medium text-sm sm:text-base">
                       {item._id
-                        ? new Date(item._id.year, item._id.month - 1).toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: window.innerWidth < 640 ? 'short' : 'long',
-                            timeZone: 'Asia/Ho_Chi_Minh'
-                          })
+                        ? formatCalendarMonth(item._id.year, item._id.month, window.innerWidth < 640 ? "short" : "long")
                         : "Unknown"}
                     </p>
                     <p className="text-[#ababab] text-xs sm:text-sm">{item.count} records</p>
@@ -283,7 +279,7 @@ const Dashboard = () => {
 
   const spendingParams = useMemo(() => {
     const next = isOrgAdmin ? { scope: "all" } : {};
-    const today = getTodayDateVietnam();
+    const today = getVietnamToday();
 
     if (dateFilter === "custom" && customDateRange.startDate && customDateRange.endDate) {
       next.startDate = customDateRange.startDate;
@@ -292,11 +288,11 @@ const Dashboard = () => {
       next.startDate = today;
       next.endDate = today;
     } else if (dateFilter === "week") {
-      const { start } = getDateRangeByPeriodVietnam("thisWeek");
+      const { start } = getDateRangeByPeriod("thisWeek");
       next.startDate = start;
       next.endDate = today;
     } else if (dateFilter === "month") {
-      const { start } = getDateRangeByPeriodVietnam("thisMonth");
+      const { start } = getDateRangeByPeriod("thisMonth");
       next.startDate = start;
       next.endDate = today;
     }

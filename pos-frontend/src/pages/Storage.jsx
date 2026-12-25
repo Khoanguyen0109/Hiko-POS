@@ -33,7 +33,6 @@ import { getStoredUser } from "../utils/auth";
 import { ROUTES } from "../constants";
 import { canManageStore } from "@/constants/roles";
 import { logger } from "../utils/logger";
-import { getDateRangeByPeriodVietnam } from "../utils/dateUtils";
 import {
   exportStorageExportsXls,
   exportStorageImportsXls,
@@ -46,6 +45,7 @@ import {
   EXPORT_REASON_LABEL,
   STORAGE_RECORD_STATUS,
 } from "@/constants/storage";
+import { formatCalendarDay, formatInstant, getDateRangeByPeriod } from "@/shared/lib/date";
 
 const XLS_PAGE_SIZE = 200;
 
@@ -127,7 +127,7 @@ const ImportList = memo(({ imports, loading, onCancel }) => {
               <td className={tdClass}>{IMPORT_SOURCE_LABEL[r.source] || r.source || "Supplier"}</td>
               <td className={tdClass}>{r.supplierName || "—"}</td>
               <td className={tdClass}>{r.importedBy?.userName || r.importedBy?.userId?.name || "N/A"}</td>
-              <td className={tdClass}>{new Date(r.importDate).toLocaleDateString("vi-VN")}</td>
+              <td className={tdClass}>{formatInstant(r.importDate, "numeric")}</td>
               <td className={tdClass}><RecordStatusBadge status={r.status} /></td>
               <td className={`${tdClass} text-right`}>
                 {r.status !== STORAGE_RECORD_STATUS.CANCELLED && <CancelButton onClick={() => onCancel(r._id)} />}
@@ -173,7 +173,7 @@ const ExportList = memo(({ exports, loading, onCancel, onEdit }) => {
               <td className={tdClass}>{r.quantity} {r.unit}</td>
               <td className={tdClass}>{EXPORT_REASON_LABEL[r.reason] || r.reason || "N/A"}</td>
               <td className={tdClass}>{r.exportedBy?.userName || "N/A"}</td>
-              <td className={tdClass}>{new Date(r.exportDate).toLocaleDateString("vi-VN")}</td>
+              <td className={tdClass}>{formatInstant(r.exportDate, "numeric")}</td>
               <td className={tdClass}><RecordStatusBadge status={r.status} /></td>
               <td className={`${tdClass} text-right`}>
                 {r.status !== STORAGE_RECORD_STATUS.CANCELLED && (
@@ -232,7 +232,7 @@ const TransferList = memo(({ rows, loading }) => {
               <td className={tdClass}>{r.fromStore}</td>
               <td className={tdClass}>{r.toStore}</td>
               <td className={tdClass}>{r.by}</td>
-              <td className={tdClass}>{new Date(r.date).toLocaleDateString("vi-VN")}</td>
+              <td className={tdClass}>{formatInstant(r.date, "numeric")}</td>
               <td className={tdClass}><RecordStatusBadge status={r.status} /></td>
             </tr>
           ))}
@@ -429,16 +429,16 @@ const Storage = () => {
       week: "thisWeek",
       month: "thisMonth",
     };
-    const { start, end } = getDateRangeByPeriodVietnam(periodMap[dateFilter] || "today");
+    const { start, end } = getDateRangeByPeriod(periodMap[dateFilter] || "today");
     return { startDate: start, endDate: end };
   }, [dateFilter, customDateRange]);
 
   const activeDateLabel = useMemo(() => {
     if (!dateParams) return "Select dates";
     if (dateParams.startDate === dateParams.endDate) {
-      return new Date(`${dateParams.startDate}T12:00:00`).toLocaleDateString("vi-VN");
+      return formatCalendarDay(dateParams.startDate, "numeric");
     }
-    return `${new Date(`${dateParams.startDate}T12:00:00`).toLocaleDateString("vi-VN")} – ${new Date(`${dateParams.endDate}T12:00:00`).toLocaleDateString("vi-VN")}`;
+    return `${formatCalendarDay(dateParams.startDate, "numeric")} – ${formatCalendarDay(dateParams.endDate, "numeric")}`;
   }, [dateParams]);
 
   const { data: itemsResult, isLoading: storageItemsLoading, error: storageItemsError } =

@@ -12,6 +12,7 @@ import {
 import { Bar } from 'react-chartjs-2';
 import PropTypes from 'prop-types';
 import { ORDER_STATUS } from '@/constants/order';
+import { getVietnamHour } from '@/shared/lib/date';
 
 ChartJS.register(
   CategoryScale,
@@ -44,8 +45,7 @@ const SalesHeatmapChart = ({ orders }) => {
     const completedOrders = orders.filter(order => order.orderStatus === ORDER_STATUS.COMPLETED);
     
     completedOrders.forEach(order => {
-      const orderDate = new Date(order.createdAt);
-      const hour = orderDate.getHours();
+      const hour = getVietnamHour(order.createdAt);
       hourlySales[hour] += 1;
     });
 

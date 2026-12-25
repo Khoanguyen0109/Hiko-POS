@@ -1,6 +1,5 @@
 import { BRAND_PRIMARY } from "../../constants/colors.js";
 import { useMemo } from 'react';
-import { toVietnamTime } from '../../utils/dateUtils';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -13,6 +12,7 @@ import { Chart } from 'react-chartjs-2';
 import { MatrixController, MatrixElement } from 'chartjs-chart-matrix';
 import PropTypes from 'prop-types';
 import { ORDER_STATUS } from '@/constants/order';
+import { getVietnamHour, getVietnamWeekdayIndex } from '@/shared/lib/date';
 
 ChartJS.register(
   CategoryScale,
@@ -60,16 +60,12 @@ const WeeklyHeatmapChart = ({ orders }) => {
     completedOrders.forEach(order => {
       try {
         const orderDate = order.createdAt || order.orderDate || order.date || new Date().toISOString();
-        const dateObj = toVietnamTime(orderDate);
         
-        // Get day of week (0 = Sunday, 1 = Monday, ..., 6 = Saturday)
-        const dayOfWeek = dateObj.getDay();
-        
-        // Convert to our format (0 = Monday, 6 = Sunday)
-        const dayIndex = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+        // 0 = Monday, 6 = Sunday
+        const dayIndex = getVietnamWeekdayIndex(orderDate);
         
         // Get hour (0-23)
-        const hour = dateObj.getHours();
+        const hour = getVietnamHour(orderDate);
         
         // Only count hours between 8am and 10pm
         if (hour >= 8 && hour <= 22) {

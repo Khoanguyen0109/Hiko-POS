@@ -9,7 +9,7 @@ import {
   MdCheckCircle
 } from "react-icons/md";
 import ScheduleCell from "./ScheduleCell";
-import { formatDate, getDayName, getLocalDateString, isShiftOver } from "../../utils/dateUtils";
+import { formatCalendarDay, isShiftOver, toCalendarDay } from "@/shared/lib/date";
 
 // Resolve a populated-or-raw store reference to its id string.
 const storeIdOf = (ref) => {
@@ -88,7 +88,7 @@ const AllStoresWeekGrid = ({
       const sId = storeIdOf(sched.store);
       if (!sId) continue;
 
-      const dateStr = getLocalDateString(new Date(sched.date));
+      const dateStr = toCalendarDay(sched.date);
       const tId = templateIdOf(sched.shiftTemplate);
 
       if (!map[sId]) map[sId] = {};
@@ -298,8 +298,8 @@ const AllStoresWeekGrid = ({
                       </th>
                       {weekDates.map((date, index) => (
                         <th key={index} className="px-4 py-3 text-center text-[#ababab] text-sm font-medium">
-                          <div>{getDayName(date, "short")}</div>
-                          <div className="text-[#f5f5f5] font-semibold mt-1">{formatDate(date, "short")}</div>
+                          <div>{formatCalendarDay(date, "weekdayShort")}</div>
+                          <div className="text-[#f5f5f5] font-semibold mt-1">{formatCalendarDay(date, "monthDay")}</div>
                         </th>
                       ))}
                     </tr>
@@ -323,8 +323,7 @@ const AllStoresWeekGrid = ({
                           </div>
                         </td>
                         {weekDates.map((date, dateIndex) => {
-                          const dateStr = getLocalDateString(date);
-                          const schedule = byStore[store._id]?.[dateStr]?.[template._id] || null;
+                          const schedule = byStore[store._id]?.[date]?.[template._id] || null;
                           const shiftEnded = isShiftOver(date, template.endTime);
                           return (
                             <td key={dateIndex} className="px-2 py-3 align-top bg-[#262626]/30">
@@ -366,7 +365,7 @@ AllStoresWeekGrid.propTypes = {
   schedules: PropTypes.array,
   shiftTemplates: PropTypes.array.isRequired,
   members: PropTypes.array,
-  weekDates: PropTypes.array.isRequired,
+  weekDates: PropTypes.arrayOf(PropTypes.string).isRequired,
   activeStoreId: PropTypes.string,
   onCellClick: PropTypes.func,
   readOnly: PropTypes.bool

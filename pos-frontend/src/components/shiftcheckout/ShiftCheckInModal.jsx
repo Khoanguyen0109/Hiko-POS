@@ -8,8 +8,8 @@ import {
   useSubmitShiftCheckInMutation,
   useGetMyShiftCheckoutsTodayQuery,
 } from "../../redux/api/endpoints";
-import { formatVND } from "../../utils";
 import FullScreenLoader from "../shared/FullScreenLoader";
+import { formatVND } from "@/shared/lib/money";
 
 const ShiftCheckInModal = ({
   isOpen,

@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types'
-import { formatVND } from '../../utils'
+import { formatVND } from '@/shared/lib/money';
 
 const CHANGE_COLOR = {
   up: "text-green-400",

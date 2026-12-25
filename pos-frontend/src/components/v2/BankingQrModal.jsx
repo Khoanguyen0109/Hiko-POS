@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import PropTypes from "prop-types";
 import { MdClose } from "react-icons/md";
-import { formatVND } from "../../utils";
+import { formatVND } from "@/shared/lib/money";
 
 const DEFAULT_QR_SRC = "/bank-qr.png";
 

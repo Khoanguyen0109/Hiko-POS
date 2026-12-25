@@ -6,9 +6,9 @@ import { unwrapList } from "../../redux/api/queryResult";
 import DishSelectionModal from "../menu/DishSelectionModal";
 import BottomSheet from "../shared/BottomSheet";
 import defaultDishImage from "../../assets/images/hyderabadibiryani.jpg";
-import { formatPriceK } from "../../utils";
 import { buildStandaloneToppingItem, POS_TOPPING_CATEGORY } from "../../utils/toppingOrderItem";
 import PropTypes from "prop-types";
+import { formatPriceK } from "@/shared/lib/money";
 
 const OrderAddItemsModal = ({ onClose, onAddItem }) => {
   const { data: categoriesResult } = useGetCategoriesQuery();

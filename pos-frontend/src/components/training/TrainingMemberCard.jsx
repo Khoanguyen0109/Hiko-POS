@@ -3,7 +3,8 @@ import { MdChevronRight } from "react-icons/md";
 import PersonChips from "./PersonChips";
 import TrainingProgressBar from "./TrainingProgressBar";
 import { STORE_ROLE } from "@/constants/roles";
-import { formatTrainingDate, STORE_ROLE_BADGE_CLASSES } from "./trainingUtils";
+import { STORE_ROLE_BADGE_CLASSES } from "./trainingUtils";
+import { formatCalendarDay } from "@/shared/lib/date";
 
 const TrainingMemberCard = ({ member, onSelect }) => {
   const roleClass = STORE_ROLE_BADGE_CLASSES[member.storeRole] || STORE_ROLE_BADGE_CLASSES[STORE_ROLE.STAFF];
@@ -26,7 +27,7 @@ const TrainingMemberCard = ({ member, onSelect }) => {
           </div>
           <p className="mt-1 text-xs text-[#ababab]">
             {member.startDate
-              ? `Started ${formatTrainingDate(member.startDate, { year: "numeric" })}`
+              ? `Started ${formatCalendarDay(member.startDate, "weekdayMonthDayYear")}`
               : "Not started"}
             {member.day?.currentDay ? ` · Day ${member.day.currentDay}` : ""}
           </p>

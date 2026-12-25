@@ -2,8 +2,6 @@ import { BRAND_PRIMARY } from "../../constants/colors.js";
 import { useMemo, useState } from "react";
 import { useGetOrdersQuery, useGetDishesQuery, useGetCategoriesQuery, useGetSpendingAnalyticsQuery } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
-import { getTodayDate, formatVND } from "../../utils";
-import { getDateRangeByPeriodVietnam } from "../../utils/dateUtils";
 import PropTypes from "prop-types";
 import LoadingState from "../shared/LoadingState";
 import { Pie } from "react-chartjs-2";
@@ -24,6 +22,8 @@ import {
 import { ORDER_STATUS, ORDER_STATUS_LABEL, PAYMENT_METHOD, VENDOR } from "@/constants/order";
 import { toOptions } from "@/shared/lib/options";
 import { SPENDING_PAYMENT_STATUS } from "@/constants/spending";
+import { getDateRangeByPeriod, getVietnamToday } from "@/shared/lib/date";
+import { formatVND } from "@/shared/lib/money";
 
 const CATEGORY_CARD_COLORS = [
   BRAND_PRIMARY,
@@ -40,14 +40,14 @@ const CATEGORY_CARD_COLORS = [
 
 const Metrics = ({ dateFilter = "today", customDateRange = { startDate: "", endDate: "" } }) => {
   const { startDate, endDate } = useMemo(() => {
-    const today = getTodayDate();
+    const today = getVietnamToday();
     switch (dateFilter) {
       case "week": {
-        const { start } = getDateRangeByPeriodVietnam('thisWeek');
+        const { start } = getDateRangeByPeriod('thisWeek');
         return { startDate: start, endDate: today };
       }
       case "month": {
-        const { start } = getDateRangeByPeriodVietnam('thisMonth');
+        const { start } = getDateRangeByPeriod('thisMonth');
         return { startDate: start, endDate: today };
       }
       case "custom": {

@@ -4,11 +4,11 @@ import { useMemo } from "react";
 import { ROUTES } from "../../constants";
 import { useGetOrdersQuery } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
-import { getTodayDate } from "../../utils";
 import { ORDER_STATUS } from "@/constants/order";
+import { getVietnamToday } from "@/shared/lib/date";
 
 const RecentOrders = () => {
-  const today = getTodayDate();
+  const today = getVietnamToday();
   const { data: ordersResult, isLoading: loading } = useGetOrdersQuery({
     startDate: today,
     endDate: today,

@@ -10,10 +10,10 @@ import { useV2Ui } from "../hooks/useV2Ui";
 import { ROUTES } from "../constants";
 import { useGetOrdersQuery, useGetLowStockItemsQuery } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
-import { getTodayDate, formatVND } from "../utils";
-import { getDateRangeByPeriodVietnam } from "../utils/dateUtils";
 import { getOrderRewardDiscount } from "../utils/orderBills";
 import { ORDER_STATUS, PAYMENT_METHOD, VENDOR } from "@/constants/order";
+import { getDateRangeByPeriod, getVietnamToday } from "@/shared/lib/date";
+import { formatVND } from "@/shared/lib/money";
 
 const EMPTY_VENDOR_BREAKDOWN = {
   [VENDOR.NONE]: { earnings: 0, orders: 0 },
@@ -149,8 +149,8 @@ const getDayChange = (current, previous) => {
 const Home = () => {
   const navigate = useNavigate();
   const { v2UiEnabled } = useV2Ui();
-  const today = getTodayDate();
-  const yesterday = getDateRangeByPeriodVietnam("yesterday").start;
+  const today = getVietnamToday();
+  const yesterday = getDateRangeByPeriod("yesterday").start;
   const { data: ordersResult, isLoading: loading } = useGetOrdersQuery({
     startDate: today,
     endDate: today,

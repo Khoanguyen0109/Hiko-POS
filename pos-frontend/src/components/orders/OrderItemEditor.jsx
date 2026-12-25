@@ -1,7 +1,7 @@
 import { MdAdd, MdRemove, MdDelete } from "react-icons/md";
 import { MdReceipt } from "react-icons/md";
-import { formatVND } from "../../utils";
 import PropTypes from "prop-types";
+import { formatVND } from "@/shared/lib/money";
 
 const OrderItemEditor = ({ item, index, onQuantityChange, onRemove }) => {
   const handleIncrement = () => {

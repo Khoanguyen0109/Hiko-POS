@@ -1,8 +1,8 @@
 import PropTypes from "prop-types";
 import { useSelector } from "react-redux";
 import { getTotalPrice, getSubtotal } from "../../redux/slices/cartSlice";
-import { formatVND } from "../../utils";
 import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
+import { formatVND } from "@/shared/lib/money";
 
 const CheckoutBar = ({ onOpenCart, hidden }) => {
   const cartItems = useSelector((state) => state.cart.items);

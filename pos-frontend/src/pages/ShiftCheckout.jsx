@@ -25,9 +25,10 @@ import {
 import { unwrapList } from "../redux/api/queryResult";
 import { CheckoutStatusBadge } from "../components/shiftcheckout/ShiftCheckoutUi";
 import { getTotalBill } from "../components/shiftcheckout/checkoutTotals";
-import { formatVND, getTodayDate } from "../utils";
 import { STORE_ROLE } from "@/constants/roles";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
+import { getVietnamToday } from "@/shared/lib/date";
+import { formatVND } from "@/shared/lib/money";
 
 const TABS = {
   MY_SHIFT: "my_shift",
@@ -208,8 +209,8 @@ const ShiftCheckout = () => {
   const canEditCheckout = canViewDay;
 
   const [activeTab, setActiveTab] = useState(TABS.MY_SHIFT);
-  const [selectedDate, setSelectedDate] = useState(getTodayDate());
-  const [dayDate, setDayDate] = useState(getTodayDate());
+  const [selectedDate, setSelectedDate] = useState(getVietnamToday());
+  const [dayDate, setDayDate] = useState(getVietnamToday());
   const [modalOpen, setModalOpen] = useState(false);
   const [checkInModalOpen, setCheckInModalOpen] = useState(false);
   const [selectedScheduleId, setSelectedScheduleId] = useState(null);

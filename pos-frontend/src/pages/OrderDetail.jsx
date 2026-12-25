@@ -40,7 +40,7 @@ import {
 } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
 import { enqueueSnackbar } from "notistack";
-import { formatVND, getAvatarName, getOrderDisplayTotal, getOrderRewardDiscount } from "../utils";
+import { getAvatarName, getOrderDisplayTotal, getOrderRewardDiscount } from "../utils";
 import { getStoredUser } from "../utils/auth";
 import { canManageStore } from "@/constants/roles";
 import FullScreenLoader from "../components/shared/FullScreenLoader";
@@ -54,6 +54,7 @@ import PropTypes from "prop-types";
 import { ORDER_STATUS, PAYMENT_METHOD, VENDOR } from "@/constants/order";
 import { PROMOTION_TYPE } from "@/constants/promotion";
 import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
+import { formatVND } from "@/shared/lib/money";
 
 const OrderDetail = () => {
   const { orderId } = useParams();

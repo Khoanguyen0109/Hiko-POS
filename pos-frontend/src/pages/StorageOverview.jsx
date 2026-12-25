@@ -8,7 +8,6 @@ import {
   useGetTransferMismatchesQuery,
   usePatchStorageOverviewItemMutation,
 } from "../redux/api/endpoints";
-import { getLocalDateString } from "../utils/dateUtils";
 import FeaturePageHeader from "../components/shared/FeaturePageHeader";
 import FullScreenLoader from "../components/shared/FullScreenLoader";
 import ErrorBanner from "../components/shared/ErrorBanner";
@@ -16,6 +15,7 @@ import EmptyState from "../components/shared/EmptyState";
 import BottomSheet from "../components/shared/BottomSheet";
 import ImportModal from "../components/storage/ImportModal";
 import ExportModal from "../components/storage/ExportModal";
+import { formatInstantDateTime, getDateRangeByPeriod, getVietnamToday } from "@/shared/lib/date";
 
 const thClass = "px-4 py-3 text-left text-xs font-medium text-[#ababab] uppercase tracking-wider";
 const tdClass = "px-4 py-3 text-sm text-[#f5f5f5] whitespace-nowrap";
@@ -32,9 +32,7 @@ function formatQty(value) {
 }
 
 function formatWhen(value) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleString("vi-VN");
+  return formatInstantDateTime(value, "timeFirst") || "—";
 }
 
 function formatAge(hours) {
@@ -52,7 +50,7 @@ function extremeLabel(extreme, unit) {
 }
 
 function defaultFromDate() {
-  return getLocalDateString(new Date(Date.now() - 29 * 24 * 60 * 60 * 1000));
+  return getDateRangeByPeriod("last30days").start;
 }
 
 function cellClass(cell) {
@@ -289,7 +287,7 @@ const StorageOverview = () => {
   const [lowOnly, setLowOnly] = useState(false);
   const [selection, setSelection] = useState(null);
   const [from, setFrom] = useState(defaultFromDate);
-  const [to, setTo] = useState(() => getLocalDateString(new Date()));
+  const [to, setTo] = useState(getVietnamToday);
   const [importOpen, setImportOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
 

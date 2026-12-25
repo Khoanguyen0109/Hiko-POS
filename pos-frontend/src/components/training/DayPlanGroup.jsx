@@ -1,11 +1,11 @@
 import PropTypes from "prop-types";
 import DayStatusChip from "./DayStatusChip";
 import TrainingCheckRow from "./TrainingCheckRow";
-import { formatTrainingDate } from "./trainingUtils";
+import { formatCalendarDay } from "@/shared/lib/date";
 
 const DayPlanGroup = ({ day, canToggle, onToggle }) => {
   const isToday = day.status === "today";
-  const formattedDate = formatTrainingDate(day.date);
+  const formattedDate = formatCalendarDay(day.date, "weekdayMonthDay");
 
   return (
     <section

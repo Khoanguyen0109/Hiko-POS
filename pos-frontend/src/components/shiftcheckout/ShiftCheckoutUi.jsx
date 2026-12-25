@@ -7,8 +7,8 @@ import {
   MdPayments,
   MdAccountBalance,
 } from "react-icons/md";
-import { formatVND } from "../../utils";
 import { getTotalBill } from "./checkoutTotals";
+import { formatVND } from "@/shared/lib/money";
 
 export const CheckoutStatusBadge = ({ status }) => {
   if (status === "balanced") {

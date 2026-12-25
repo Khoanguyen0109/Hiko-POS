@@ -1,16 +1,15 @@
 import { useState } from "react";
 import { MdCalendarToday, MdDateRange, MdToday } from "react-icons/md";
-import { getTodayDate, formatDateForDisplay } from "../../utils";
-import { getDateRangeByPeriodVietnam } from "../../utils/dateUtils";
 import PropTypes from "prop-types";
+import { formatCalendarDay, getDateRangeByPeriod, getVietnamToday } from "@/shared/lib/date";
 
 const DateFilter = ({ onDateChange, initialStartDate, initialEndDate }) => {
-  const [startDate, setStartDate] = useState(initialStartDate || getTodayDate());
-  const [endDate, setEndDate] = useState(initialEndDate || getTodayDate());
+  const [startDate, setStartDate] = useState(initialStartDate || getVietnamToday());
+  const [endDate, setEndDate] = useState(initialEndDate || getVietnamToday());
   const [showCustomRange, setShowCustomRange] = useState(false);
 
   const handlePresetClick = (preset) => {
-    const { start, end } = getDateRangeByPeriodVietnam(preset);
+    const { start, end } = getDateRangeByPeriod(preset);
 
     setStartDate(start);
     setEndDate(end);
@@ -116,8 +115,8 @@ const DateFilter = ({ onDateChange, initialStartDate, initialEndDate }) => {
           <span className="text-[#ababab]">Selected Range:</span>
           <span className="text-[#f5f5f5] font-medium">
             {startDate === endDate 
-              ? formatDateForDisplay(startDate)
-              : `${formatDateForDisplay(startDate)} - ${formatDateForDisplay(endDate)}`
+              ? formatCalendarDay(startDate, "numericPadded")
+              : `${formatCalendarDay(startDate, "numericPadded")} - ${formatCalendarDay(endDate, "numericPadded")}`
             }
           </span>
         </div>

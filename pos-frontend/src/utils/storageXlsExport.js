@@ -1,6 +1,6 @@
-import { formatDateForDisplayVietnam, getTodayDateVietnam } from "./dateUtils";
 import { downloadXls } from "./downloadXls";
 import { IMPORT_SOURCE_LABEL, EXPORT_REASON_LABEL } from "@/constants/storage";
+import { formatInstant, getVietnamToday } from "@/shared/lib/date";
 
 export const slugifyFilenamePart = (value) => {
   const slug = String(value || "store")
@@ -48,7 +48,7 @@ export const exportStorageStockXls = ({ items, storeName }) => {
   ]);
 
   downloadXls(
-    `storage-stock-${slugifyFilenamePart(storeName)}-${getTodayDateVietnam()}.xls`,
+    `storage-stock-${slugifyFilenamePart(storeName)}-${getVietnamToday()}.xls`,
     headers,
     rows,
     "Stock"
@@ -90,13 +90,13 @@ export const exportStorageImportsXls = ({
     record.supplierName || "",
     record.supplierInvoice || "",
     record.sourceStoreName || "",
-    formatDateForDisplayVietnam(record.importDate),
+    formatInstant(record.importDate, "numericPadded"),
     record.status || "",
     record.importedBy?.userName || "",
     record.notes || "",
   ]);
 
-  const range = startDate && endDate ? `${startDate}-to-${endDate}` : getTodayDateVietnam();
+  const range = startDate && endDate ? `${startDate}-to-${endDate}` : getVietnamToday();
   downloadXls(
     `storage-imports-${slugifyFilenamePart(storeName)}-${range}.xls`,
     headers,
@@ -133,12 +133,12 @@ export const exportStorageExportsXls = ({
     EXPORT_REASON_LABEL[record.reason] || record.reason || "",
     record.destinationStoreName || "",
     record.exportedBy?.userName || "",
-    formatDateForDisplayVietnam(record.exportDate),
+    formatInstant(record.exportDate, "numericPadded"),
     record.status || "",
     record.notes || "",
   ]);
 
-  const range = startDate && endDate ? `${startDate}-to-${endDate}` : getTodayDateVietnam();
+  const range = startDate && endDate ? `${startDate}-to-${endDate}` : getVietnamToday();
   downloadXls(
     `storage-exports-${slugifyFilenamePart(storeName)}-${range}.xls`,
     headers,

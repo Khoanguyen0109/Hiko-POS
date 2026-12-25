@@ -16,7 +16,6 @@ import {
 } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
 import { enqueueSnackbar } from "notistack";
-import { formatVND } from "../../utils";
 import {
   calculateRecipeLineCost,
   formatPackageLabel,
@@ -25,6 +24,7 @@ import {
   getRecipeUnitOptions,
 } from "../../utils/recipeCost";
 import { STORAGE_UNIT } from "@/constants/storage";
+import { formatVND } from "@/shared/lib/money";
 
 const emptyLine = () => ({ storageItemId: "", quantity: 0, unit: "", notes: "" });
 

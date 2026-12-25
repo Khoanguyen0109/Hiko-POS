@@ -1,6 +1,5 @@
 import { BRAND_PRIMARY } from "../../constants/colors.js";
 import { useMemo } from 'react';
-import { toVietnamTime } from '../../utils/dateUtils';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -12,9 +11,10 @@ import {
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 import PropTypes from 'prop-types';
-import { formatVND } from '../../utils';
 import { MdTrendingUp, MdTrendingDown, MdRemove } from 'react-icons/md';
 import { ORDER_STATUS } from '@/constants/order';
+import { getVietnamWeekdayIndex } from '@/shared/lib/date';
+import { formatVND } from '@/shared/lib/money';
 
 ChartJS.register(
   CategoryScale,
@@ -66,13 +66,9 @@ const RevenueByDayOfWeekChart = ({ orders, dateRange }) => {
     completedOrders.forEach(order => {
       try {
         const orderDate = order.createdAt || order.orderDate || order.date || new Date().toISOString();
-        const dateObj = toVietnamTime(orderDate);
         
-        // Get day of week (0 = Sunday, 1 = Monday, ..., 6 = Saturday)
-        const dayOfWeek = dateObj.getDay();
-        
-        // Convert to our format (0 = Monday, 6 = Sunday)
-        const dayIndex = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+        // 0 = Monday, 6 = Sunday
+        const dayIndex = getVietnamWeekdayIndex(orderDate);
         
         const revenue = order.bills?.totalWithTax || 0;
         revenueByDayIndex[dayIndex] += revenue;

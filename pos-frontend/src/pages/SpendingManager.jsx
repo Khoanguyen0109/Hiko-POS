@@ -28,7 +28,6 @@ import {
   useUpdateSpendingMutation,
 } from "../redux/api/endpoints";
 import { unwrapList, unwrapPaginated } from "../redux/api/queryResult";
-import { formatVND, getTodayDate } from "../utils";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import SpendingModal from "../components/spending/SpendingModal";
 import CategoryModal from "../components/spending/CategoryModal";
@@ -39,12 +38,14 @@ import EmptyState from "../components/shared/EmptyState";
 import HeaderActionButton from "../components/shared/HeaderActionButton";
 import { SPENDING_PAYMENT_STATUS, SPENDING_PAYMENT_STATUS_LABEL } from "@/constants/spending";
 import { toOptions } from "@/shared/lib/options";
+import { formatCalendarMonth, getVietnamToday } from "@/shared/lib/date";
+import { formatVND } from "@/shared/lib/money";
 
 const SpendingManager = () => {
   const { canManageStore: isAdmin } = useAuthRole();
 
   const [activeTab, setActiveTab] = useState("spending");
-  const today = getTodayDate();
+  const today = getVietnamToday();
   const [page, setPage] = useState(1);
   const itemsPerPage = 10;
 
@@ -972,10 +973,7 @@ const AnalyticsTab = ({ dashboardData, loading }) => {
               <div key={`${item._id.year}-${item._id.month}`} className="flex items-center justify-between py-2 border-b border-[#343434] last:border-b-0">
                 <div>
                   <p className="text-[#f5f5f5] font-medium">
-                    {new Date(item._id.year, item._id.month - 1).toLocaleDateString('en-US', { 
-                      year: 'numeric', 
-                      month: 'long' 
-                    })}
+                    {formatCalendarMonth(item._id.year, item._id.month, "long")}
                   </p>
                   <p className="text-[#ababab] text-sm">{item.count} records</p>
                 </div>

@@ -1,7 +1,7 @@
 import PropTypes from "prop-types";
 import { MdDelete } from "react-icons/md";
-import { formatDate } from "../../utils/dateUtils";
 import { EXTRA_WORK_TYPE } from "@/constants/schedule";
+import { formatInstant } from "@/shared/lib/date";
 
 const WORK_TYPE_COLORS = {
   [EXTRA_WORK_TYPE.OVERTIME]: "bg-orange-900/20 text-orange-400 border-orange-700",
@@ -27,7 +27,7 @@ const ExtraWorkEntryCard = ({ entry, onDelete }) => {
             {entry.member?.name || "Unknown"}
           </p>
           <p className="mt-0.5 text-xs text-[#ababab]">
-            {formatDate(new Date(entry.date), "short")}
+            {formatInstant(entry.date, "monthDay")}
             {entry.store?.name ? ` · ${entry.store.name}` : ""}
           </p>
         </div>

@@ -4,9 +4,9 @@ import BottomSheet from "../shared/BottomSheet";
 import WheelSlotEditor from "./WheelSlotEditor";
 import { useGetDishesQuery } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
-import { formatDateForInputVietnam } from "../../utils/dateUtils";
 import { getSpinUrl } from "../../utils/spinQr";
 import { CAMPAIGN_REWARD_TYPE } from "@/constants/campaign";
+import { toCalendarDay } from "@/shared/lib/date";
 
 const DEFAULT_SLOTS = [
   {
@@ -68,8 +68,8 @@ const CampaignForm = ({ campaign, onSubmit, onClose }) => {
         name: campaign.name || "",
         slug: campaign.slug || "",
         description: campaign.description || "",
-        startDate: formatDateForInputVietnam(campaign.startDate),
-        endDate: formatDateForInputVietnam(campaign.endDate),
+        startDate: toCalendarDay(campaign.startDate),
+        endDate: toCalendarDay(campaign.endDate),
         maxPlaysPerPhone: campaign.maxPlaysPerPhone ?? 1,
         isActive: campaign.isActive !== undefined ? campaign.isActive : true,
         wheelSlots: (campaign.wheelSlots || []).map((slot) => ({

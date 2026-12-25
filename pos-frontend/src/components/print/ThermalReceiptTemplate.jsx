@@ -1,7 +1,7 @@
 import { forwardRef } from "react";
 import PropTypes from "prop-types";
-import { formatVND } from "../../utils";
 import { VENDOR } from "@/constants/order";
+import { formatVND } from "@/shared/lib/money";
 
 const ThermalReceiptTemplate = forwardRef(({ orderData }, ref) => {
   const currentTime = new Date().toLocaleString();

@@ -9,12 +9,12 @@ import {
   MdAttachMoney as MoneyIcon,
   MdBarChart as ChartBarIcon
 } from 'react-icons/md';
-import { getTodayDateVietnam, getDateRangeByPeriodVietnam } from '../../utils/dateUtils';
 import { PROMOTION_TYPE, PROMOTION_TYPE_SHORT_LABEL } from '@/constants/promotion';
+import { getDateRangeByPeriod, getVietnamToday } from '@/shared/lib/date';
 
 const PromotionMetrics = ({ dateFilter, customDateRange }) => {
   const analyticsParams = useMemo(() => {
-    const today = getTodayDateVietnam();
+    const today = getVietnamToday();
     let startDate;
     let endDate;
 
@@ -23,13 +23,13 @@ const PromotionMetrics = ({ dateFilter, customDateRange }) => {
         startDate = endDate = today;
         break;
       case 'week': {
-        const { start } = getDateRangeByPeriodVietnam('thisWeek');
+        const { start } = getDateRangeByPeriod('thisWeek');
         startDate = start;
         endDate = today;
         break;
       }
       case 'month': {
-        const { start } = getDateRangeByPeriodVietnam('thisMonth');
+        const { start } = getDateRangeByPeriod('thisMonth');
         startDate = start;
         endDate = today;
         break;

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useGetPromotionAnalyticsQuery } from '../../redux/api/endpoints';
-import { getDateRangeByPeriodVietnam } from '../../utils/dateUtils';
 import { 
   MdBarChart as ChartBarIcon, 
   MdTrendingUp as TrendingUpIcon, 
@@ -8,10 +7,11 @@ import {
   MdLocalOffer as TagIcon 
 } from 'react-icons/md';
 import { PROMOTION_TYPE, PROMOTION_TYPE_SHORT_LABEL } from '@/constants/promotion';
+import { getDateRangeByPeriod } from '@/shared/lib/date';
 
 const PromotionAnalytics = () => {
   const [dateRange, setDateRange] = useState(() => {
-    const { start, end } = getDateRangeByPeriodVietnam('last30days');
+    const { start, end } = getDateRangeByPeriod('last30days');
     return { startDate: start, endDate: end };
   });
   const { data: analytics, isLoading: loading } = useGetPromotionAnalyticsQuery(dateRange);

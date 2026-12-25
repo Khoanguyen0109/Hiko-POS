@@ -4,8 +4,8 @@ import { useGetRewardAnalyticsQuery } from "../../redux/api/endpoints";
 import LoadingState from "../shared/LoadingState";
 import EmptyState from "../shared/EmptyState";
 import StoreSummariesTable from "./StoreSummariesTable";
-import { formatVND } from "../../utils";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
+import { formatVND } from "@/shared/lib/money";
 
 const PERIODS = [
   { label: "7D", value: "7d" },

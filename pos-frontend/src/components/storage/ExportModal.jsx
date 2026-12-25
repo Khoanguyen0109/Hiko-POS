@@ -20,23 +20,11 @@ import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import { EXPORT_REASON, EXPORT_REASON_LABEL } from "@/constants/storage";
 import { toOptions } from "@/shared/lib/options";
+import { calendarDayToInstant, toCalendarDay } from "@/shared/lib/date";
 
 const EXPORT_REASONS = toOptions(EXPORT_REASON_LABEL);
 
 const DEFAULT_EXPORT_REASON = EXPORT_REASON.PRODUCTION;
-
-const toDateInputValue = (value) => {
-  const date = value ? new Date(value) : new Date();
-  if (Number.isNaN(date.getTime())) return "";
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
-};
-
-const fromDateInputValue = (value) => {
-  const [year, month, day] = value.split("-").map(Number);
-  return new Date(year, month - 1, day, 12, 0, 0, 0).toISOString();
-};
 
 const ExportModal = ({ 
   isOpen, 
@@ -127,7 +115,7 @@ const ExportModal = ({
         quantity: exportRecord.quantity || 0,
         reason: validReason,
         destinationStore: exportRecord.destinationStore?._id || exportRecord.destinationStore || "",
-        exportDate: toDateInputValue(exportRecord.exportDate),
+        exportDate: toCalendarDay(exportRecord.exportDate || new Date()),
       });
     } else if (mode === "create") {
       setFormData(initialFormData);
@@ -205,7 +193,7 @@ const ExportModal = ({
         quantity: formData.quantity,
         reason: formData.reason,
         destinationStore: formData.reason === EXPORT_REASON.TO_STORE ? formData.destinationStore : undefined,
-        ...(formData.exportDate ? { exportDate: fromDateInputValue(formData.exportDate) } : {}),
+        ...(formData.exportDate ? { exportDate: calendarDayToInstant(formData.exportDate) } : {}),
       };
 
       const result = mode === "create"

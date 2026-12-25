@@ -8,6 +8,7 @@ import {
   MdLocalOffer as TagIcon
 } from 'react-icons/md';
 import { PROMOTION_TYPE, PROMOTION_SCOPE } from '@/constants/promotion';
+import { formatInstant } from '@/shared/lib/date';
 
 const PromotionList = ({ 
   promotions, 
@@ -19,15 +20,6 @@ const PromotionList = ({
   onPageChange,
   getTypeDisplayName 
 }) => {
-
-  // Format date for display
-  const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
-  };
 
   // Get status badge
   const getStatusBadge = (promotion) => {
@@ -265,10 +257,10 @@ const PromotionList = ({
                 
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="text-sm text-[#f5f5f5]">
-                    {formatDate(promotion.startDate)}
+                    {formatInstant(promotion.startDate, 'monthDayYear')}
                   </div>
                   <div className="text-sm text-[#ababab]">
-                    to {formatDate(promotion.endDate)}
+                    to {formatInstant(promotion.endDate, 'monthDayYear')}
                   </div>
                 </td>
                 
@@ -362,7 +354,7 @@ const PromotionList = ({
             </div>
             
             <div className="text-sm text-gray-600 mb-4">
-              <p>Valid: {formatDate(promotion.startDate)} - {formatDate(promotion.endDate)}</p>
+              <p>Valid: {formatInstant(promotion.startDate, 'monthDayYear')} - {formatInstant(promotion.endDate, 'monthDayYear')}</p>
             </div>
             
             {promotion.description && (

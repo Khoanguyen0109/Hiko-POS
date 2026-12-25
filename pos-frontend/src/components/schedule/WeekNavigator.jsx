@@ -1,6 +1,6 @@
 import PropTypes from "prop-types";
 import { MdChevronLeft, MdChevronRight, MdToday } from "react-icons/md";
-import { getWeekRangeString, getCurrentWeekInfo, navigateWeek } from "../../utils/dateUtils";
+import { getCurrentWeekInfo, getWeekRangeLabel, navigateWeek } from "@/shared/lib/date";
 
 const WeekNavigator = ({ year, week, onWeekChange }) => {
   const { year: currentYear, week: currentWeek } = getCurrentWeekInfo();
@@ -34,7 +34,7 @@ const WeekNavigator = ({ year, week, onWeekChange }) => {
             Week {week}, {year}
           </div>
           <div className="text-[#ababab] text-sm mt-1">
-            {getWeekRangeString(year, week)}
+            {getWeekRangeLabel(year, week)}
           </div>
         </div>
 

@@ -20,7 +20,6 @@ import BankingQrModal from "../v2/BankingQrModal";
 import { useState, useRef, useEffect, useCallback, forwardRef, useImperativeHandle } from "react";
 import { useReactToPrint } from "react-to-print";
 import ThermalReceiptTemplate from "../print/ThermalReceiptTemplate";
-import { formatVND } from "../../utils";
 import { resolveStoreBankQrSrc } from "../../constants/storeBankQr";
 import { calculateFreeToppingDiscount, isItemEligibleForPromotion, itemPromotionDiscountForItem, promotionsAppliedForItem } from "../../utils/promotionUtils";
 import { logger } from "../../utils/logger";
@@ -29,6 +28,7 @@ import PropTypes from "prop-types";
 import { ORDER_STATUS } from "@/constants/order";
 import { PROMOTION_TYPE } from "@/constants/promotion";
 import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
+import { formatVND } from "@/shared/lib/money";
 
 const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange }, ref) => {
   const dispatch = useDispatch();

@@ -23,7 +23,6 @@ import {
 } from "../utils/memberAutocompleteUtils";
 import ScheduleViewSwitcher from "../components/v2/ScheduleViewSwitcher";
 import { useV2Ui } from "../hooks/useV2Ui";
-import { getCurrentWeekInfo, getWeekDates, formatDate, getWeekInfo, getLocalDateString, isShiftOver } from "../utils/dateUtils";
 import {
   useGetActiveShiftTemplatesAllStoresQuery,
   useGetAllMembersWeekQuery,
@@ -38,6 +37,17 @@ import { ROUTES } from "../constants";
 import { isAdminRole } from "@/constants/roles";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { EXTRA_WORK_TYPE, SCHEDULE_VIEW_MODE } from "@/constants/schedule";
+import {
+  formatCalendarDay,
+  formatInstant,
+  getCurrentWeekInfo,
+  getMonthGridDays,
+  getVietnamToday,
+  getWeekDays,
+  getWeekInfo,
+  isShiftOver,
+  toCalendarDay,
+} from "@/shared/lib/date";
 
 const TABS = {
   BY_STORE: "by_store",
@@ -47,45 +57,16 @@ const TABS = {
 
 const findScheduleForStore = (schedules, storeId, date, shiftTemplateId) => {
   if (!schedules || schedules.length === 0) return null;
-  const targetDateStr = getLocalDateString(date);
   return schedules.find((schedule) => {
     const sId = typeof schedule.store === "object" ? schedule.store?._id : schedule.store;
     if (sId !== storeId) return false;
-    const scheduleDateStr = getLocalDateString(new Date(schedule.date));
+    const scheduleDay = toCalendarDay(schedule.date);
     const scheduleTemplateId = typeof schedule.shiftTemplate === "string"
       ? schedule.shiftTemplate
       : schedule.shiftTemplate?._id;
-    return scheduleDateStr === targetDateStr && scheduleTemplateId === shiftTemplateId;
+    return scheduleDay === date && scheduleTemplateId === shiftTemplateId;
   });
 };
-
-function getMonthGridDays(year, month) {
-  const firstOfMonth = new Date(year, month, 1);
-  const lastOfMonth = new Date(year, month + 1, 0);
-  const startOffset = (firstOfMonth.getDay() + 6) % 7;
-  const days = [];
-
-  for (let i = 0; i < startOffset; i += 1) {
-    days.push({
-      date: new Date(year, month, i - startOffset + 1, 12),
-      inMonth: false,
-    });
-  }
-
-  for (let day = 1; day <= lastOfMonth.getDate(); day += 1) {
-    days.push({ date: new Date(year, month, day, 12), inMonth: true });
-  }
-
-  while (days.length % 7 !== 0) {
-    const trailingDay = days.length - startOffset - lastOfMonth.getDate() + 1;
-    days.push({
-      date: new Date(year, month + 1, trailingDay, 12),
-      inMonth: false,
-    });
-  }
-
-  return days;
-}
 
 const WeeklySchedule = () => {
   const { v2UiEnabled } = useV2Ui();
@@ -219,9 +200,9 @@ const WeeklySchedule = () => {
     if (existingSchedule) {
       setSelectedSchedule(existingSchedule);
     } else {
-      const { year, week } = getWeekInfo(new Date(date));
+      const { year, week } = getWeekInfo(date);
       setSelectedSchedule({
-        date: formatDate(date, "iso"),
+        date,
         assignedMembers: [],
         year,
         weekNumber: week,
@@ -289,26 +270,16 @@ const WeeklySchedule = () => {
   };
 
   const weekDates = useMemo(
-    () => getWeekDates(currentWeek.year, currentWeek.week),
+    () => getWeekDays(currentWeek.year, currentWeek.week),
     [currentWeek.year, currentWeek.week]
   );
 
-  const calendarMonth = useMemo(() => {
-    const anchor = weekDates[0] || new Date();
-    return { year: anchor.getFullYear(), month: anchor.getMonth() };
-  }, [weekDates]);
-
-  const calendarDays = useMemo(
-    () => getMonthGridDays(calendarMonth.year, calendarMonth.month),
-    [calendarMonth.month, calendarMonth.year]
-  );
+  const calendarDays = useMemo(() => getMonthGridDays(weekDates[0]), [weekDates]);
 
   const getSchedulesForDate = (date) => {
-    const targetDateStr = getLocalDateString(date);
-
-    return (allMembersSchedules || []).filter((schedule) => {
-      return getLocalDateString(new Date(schedule.date)) === targetDateStr;
-    });
+    return (allMembersSchedules || []).filter(
+      (schedule) => toCalendarDay(schedule.date) === date
+    );
   };
 
   const getScheduleStoreName = (schedule) => {
@@ -333,10 +304,7 @@ const WeeklySchedule = () => {
   );
 
   const renderCalendarView = () => {
-    const monthLabel = new Date(calendarMonth.year, calendarMonth.month, 1).toLocaleDateString(
-      "en-US",
-      { month: "long", year: "numeric" }
-    );
+    const monthLabel = formatCalendarDay(weekDates[0], "monthYear");
     const selectedDaySchedules = selectedCalendarDay
       ? getSchedulesForDate(selectedCalendarDay)
       : [];
@@ -353,19 +321,16 @@ const WeeklySchedule = () => {
             ))}
           </div>
           <div className="grid grid-cols-7 gap-1">
-            {calendarDays.map(({ date, inMonth }) => {
-              const dateStr = getLocalDateString(date);
-              const daySchedules = getSchedulesForDate(date);
-              const isSelected =
-                selectedCalendarDay &&
-                getLocalDateString(selectedCalendarDay) === dateStr;
-              const isToday = getLocalDateString(new Date()) === dateStr;
+            {calendarDays.map(({ day, inMonth }) => {
+              const daySchedules = getSchedulesForDate(day);
+              const isSelected = selectedCalendarDay === day;
+              const isToday = getVietnamToday() === day;
 
               return (
                 <button
-                  key={dateStr}
+                  key={day}
                   type="button"
-                  onClick={() => setSelectedCalendarDay(date)}
+                  onClick={() => setSelectedCalendarDay(day)}
                   className={`min-h-[72px] rounded-lg border p-2 text-left transition-colors ${
                     isSelected
                       ? "border-brand bg-brand-10"
@@ -377,7 +342,7 @@ const WeeklySchedule = () => {
                       isToday ? "text-brand" : "text-[#f5f5f5]"
                     }`}
                   >
-                    {date.getDate()}
+                    {formatCalendarDay(day, "dayOfMonth")}
                   </span>
                   {daySchedules.length > 0 ? (
                     <span className="mt-2 block text-[10px] font-medium text-[#4ECDC4]">
@@ -393,7 +358,7 @@ const WeeklySchedule = () => {
         {selectedCalendarDay ? (
           <div className="rounded-xl border border-[#343434] bg-[#1f1f1f] p-4">
             <h4 className="mb-3 text-base font-semibold text-[#f5f5f5]">
-              {formatDate(selectedCalendarDay, "full")}
+              {formatCalendarDay(selectedCalendarDay, "full")}
             </h4>
             {selectedDaySchedules.length === 0 ? (
               <p className="text-sm text-[#ababab]">No shifts scheduled for this day.</p>
@@ -701,7 +666,7 @@ const WeeklySchedule = () => {
                           <tbody>
                             {extraWorkEntries.map((entry) => (
                               <tr key={entry._id} className="border-b border-[#343434] hover:bg-[#262626] transition-colors">
-                                <td className="px-4 py-3 text-[#f5f5f5] text-sm">{formatDate(new Date(entry.date), "short")}</td>
+                                <td className="px-4 py-3 text-[#f5f5f5] text-sm">{formatInstant(entry.date, "monthDay")}</td>
                                 <td className="px-4 py-3 text-[#f5f5f5] text-sm">{entry.store?.name || "—"}</td>
                                 <td className="px-4 py-3 text-[#f5f5f5] text-sm">{entry.member?.name || "Unknown"}</td>
                                 <td className={`px-4 py-3 text-sm font-medium ${entry.durationHours < 0 ? "text-red-400" : "text-[#4ECDC4]"}`}>

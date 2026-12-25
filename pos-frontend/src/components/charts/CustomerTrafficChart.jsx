@@ -12,6 +12,7 @@ import {
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
 import PropTypes from 'prop-types';
+import { getVietnamHour } from '@/shared/lib/date';
 
 ChartJS.register(
   CategoryScale,
@@ -46,8 +47,7 @@ const CustomerTrafficChart = ({ orders }) => {
     const hourlyTraffic = new Array(24).fill(0);
     
     orders.forEach(order => {
-      const orderDate = new Date(order.createdAt);
-      const hour = orderDate.getHours();
+      const hour = getVietnamHour(order.createdAt);
       // Count guests or default to 1 if no guest info
       const guests = order.customerDetails?.guests || 1;
       hourlyTraffic[hour] += guests;

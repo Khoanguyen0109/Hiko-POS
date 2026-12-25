@@ -20,11 +20,11 @@ import {
   useClearCampaignParticipationMutation,
 } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
-import { getTodayDateVietnam, getDateRangeByPeriodVietnam } from "../../utils/dateUtils";
 import { downloadTsv } from "../../utils/downloadTsv";
 import LoadingState from "../shared/LoadingState";
 import EmptyState from "../shared/EmptyState";
 import StoreSummariesTable from "./StoreSummariesTable";
+import { VIETNAM_TIMEZONE, getDateRangeByPeriod, getVietnamToday } from "@/shared/lib/date";
 
 const REWARD_STATUS = {
   redeemed: {
@@ -52,7 +52,7 @@ const REWARD_STATUS = {
 const formatTimestamp = (timestamp) => {
   if (!timestamp) return "—";
   return new Date(timestamp).toLocaleString("vi-VN", {
-    timeZone: "Asia/Ho_Chi_Minh",
+    timeZone: VIETNAM_TIMEZONE,
     month: "short",
     day: "numeric",
     hour: "2-digit",
@@ -108,7 +108,7 @@ const RedeemRewardDashboard = ({ dateFilter, customDateRange }) => {
   const campaigns = unwrapList(campaignsResult);
 
   const analyticsParams = useMemo(() => {
-    const today = getTodayDateVietnam();
+    const today = getVietnamToday();
     let startDate;
     let endDate;
 
@@ -118,13 +118,13 @@ const RedeemRewardDashboard = ({ dateFilter, customDateRange }) => {
         endDate = today;
         break;
       case "week": {
-        const { start } = getDateRangeByPeriodVietnam("thisWeek");
+        const { start } = getDateRangeByPeriod("thisWeek");
         startDate = start;
         endDate = today;
         break;
       }
       case "month": {
-        const { start } = getDateRangeByPeriodVietnam("thisMonth");
+        const { start } = getDateRangeByPeriod("thisMonth");
         startDate = start;
         endDate = today;
         break;

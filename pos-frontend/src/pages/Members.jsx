@@ -17,6 +17,7 @@ import DeleteConfirmationModal from "../components/shared/DeleteConfirmationModa
 import StoreAssignmentModal from "../components/members/StoreAssignmentModal";
 import { STORE_ROLE } from "@/constants/roles";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
+import { formatInstant } from "@/shared/lib/date";
 
 const Members = () => {
   const { isAdmin } = useAuthRole();
@@ -438,11 +439,7 @@ const MemberCard = ({ member, onEdit, onDelete, onToggleActive, onManageStores, 
         {/* Created Date */}
         <div className="pt-2">
           <p className="text-[#ababab] text-xs">
-            Created: {new Date(member.createdAt).toLocaleDateString('en-US', {
-              year: 'numeric',
-              month: 'short',
-              day: 'numeric'
-            })}
+            Created: {formatInstant(member.createdAt, "monthDayYear")}
           </p>
         </div>
       </div>

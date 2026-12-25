@@ -8,8 +8,8 @@ import {
 } from 'chart.js';
 import { Pie } from 'react-chartjs-2';
 import PropTypes from 'prop-types';
-import { formatVND } from '../../utils';
 import { ORDER_STATUS } from '@/constants/order';
+import { formatVND } from '@/shared/lib/money';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 

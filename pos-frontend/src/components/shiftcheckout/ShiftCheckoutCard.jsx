@@ -1,12 +1,12 @@
 import PropTypes from "prop-types";
 import { MdAccessTime } from "react-icons/md";
-import { formatVND } from "../../utils";
 import {
   CheckoutStatusBadge,
   CheckInStatusBadge,
   ShiftMetricsGrid,
 } from "./ShiftCheckoutUi";
 import { getTotalBill } from "./checkoutTotals";
+import { formatVND } from "@/shared/lib/money";
 
 const ShiftCheckoutCard = ({
   shiftName,

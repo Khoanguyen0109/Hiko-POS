@@ -17,11 +17,11 @@ import {
 import { useGetAllStoresQuery } from "../redux/api/endpoints/peopleEndpoints";
 import { unwrapList } from "../redux/api/queryResult";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
-import { formatVND } from "../utils";
 import Modal from "../components/shared/Modal";
 import DeleteConfirmationModal from "../components/shared/DeleteConfirmationModal";
 import ToppingRecipeModal from "../components/toppings/ToppingRecipeModal";
 import ToppingCategoryModal from "../components/toppings/ToppingCategoryModal";
+import { formatVND } from "@/shared/lib/money";
 
 const storeIdOf = (store) => store?._id || store?.id;
 

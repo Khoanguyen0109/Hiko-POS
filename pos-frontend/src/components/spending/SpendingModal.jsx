@@ -5,8 +5,6 @@ import {
   useAddSpendingMutation,
   useUpdateSpendingMutation,
 } from "../../redux/api/endpoints";
-import { formatVND } from "../../utils";
-import { formatDateForInputVietnam, getTodayDateVietnam } from "../../utils/dateUtils";
 import PropTypes from "prop-types";
 import BottomSheet from "../shared/BottomSheet";
 import {
@@ -16,6 +14,8 @@ import {
   SPENDING_PAYMENT_METHOD_LABEL,
 } from "@/constants/spending";
 import { toOptions } from "@/shared/lib/options";
+import { getVietnamToday, toCalendarDay } from "@/shared/lib/date";
+import { formatVND } from "@/shared/lib/money";
 
 const SpendingModal = ({ 
   isOpen, 
@@ -37,7 +37,7 @@ const SpendingModal = ({
     vendorName: "",
     paymentStatus: SPENDING_PAYMENT_STATUS.PENDING,
     paymentMethod: SPENDING_PAYMENT_METHOD.CASH,
-    paymentDate: getTodayDateVietnam(),
+    paymentDate: getVietnamToday(),
     paymentReference: "",
     receiptNumber: "",
     invoiceNumber: ""
@@ -59,7 +59,7 @@ const SpendingModal = ({
         vendorName: spending.vendorName || "",
         paymentStatus: spending.paymentStatus || SPENDING_PAYMENT_STATUS.PENDING,
         paymentMethod: spending.paymentMethod || SPENDING_PAYMENT_METHOD.CASH,
-        paymentDate: formatDateForInputVietnam(spending.paymentDate) || getTodayDateVietnam(),
+        paymentDate: toCalendarDay(spending.paymentDate) || getVietnamToday(),
         paymentReference: spending.paymentReference || "",
         receiptNumber: spending.receiptNumber || "",
         invoiceNumber: spending.invoiceNumber || ""
@@ -68,7 +68,7 @@ const SpendingModal = ({
       // Reset form for create mode
       setFormData({
         ...initialFormData,
-        paymentDate: getTodayDateVietnam() // Always use current date
+        paymentDate: getVietnamToday() // Always use current date
       });
     }
   }, [spending, mode, initialFormData]);
@@ -108,7 +108,7 @@ const SpendingModal = ({
       if (mode === "create") {
         setFormData({
           ...initialFormData,
-          paymentDate: getTodayDateVietnam()
+          paymentDate: getVietnamToday()
         });
         setError("");
         enqueueSnackbar("Spending record created!", { variant: "success" });

@@ -7,24 +7,6 @@ export const getErrorMessage = (error, fallback) => {
   return fallback;
 };
 
-const parseDateOnly = (value) => {
-  if (!value || typeof value !== "string") return null;
-  const [year, month, day] = value.slice(0, 10).split("-").map(Number);
-  if (!year || !month || !day) return null;
-  return new Date(year, month - 1, day);
-};
-
-export const formatTrainingDate = (value, options = {}) => {
-  const date = parseDateOnly(value);
-  if (!date) return "";
-  return date.toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    ...options,
-  });
-};
-
 export const toPercent = (value, total) => {
   if (!total) return 0;
   return Math.min(100, Math.max(0, Math.round((value / total) * 100)));

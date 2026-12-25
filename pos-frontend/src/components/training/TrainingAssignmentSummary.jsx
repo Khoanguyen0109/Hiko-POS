@@ -1,13 +1,13 @@
 import PropTypes from "prop-types";
 import PersonChips from "./PersonChips";
-import { formatTrainingDate } from "./trainingUtils";
+import { formatCalendarDay } from "@/shared/lib/date";
 
 const TrainingAssignmentSummary = ({ startDate, buddies }) => (
   <dl className="space-y-3 rounded-xl border border-[#343434] bg-[#262626] p-4">
     <div className="flex items-center justify-between gap-3">
       <dt className="text-sm text-[#ababab]">Start date</dt>
       <dd className="text-sm text-[#f5f5f5]">
-        {startDate ? formatTrainingDate(startDate, { year: "numeric" }) : "Not set"}
+        {startDate ? formatCalendarDay(startDate, "weekdayMonthDayYear") : "Not set"}
       </dd>
     </div>
     <div className="space-y-2">

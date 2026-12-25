@@ -6,9 +6,9 @@ import { MdStore, MdAccessTime, MdCalendarToday, MdAccountBalanceWallet } from "
 import PropTypes from "prop-types";
 import { useGetMySchedulesAllStoresQuery } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
-import { getWeekDates, getDayName, formatDate, getLocalDateString } from "../../utils/dateUtils";
 import { ROUTES } from "../../constants";
 import LoadingState from "../shared/LoadingState";
+import { formatCalendarDay, getVietnamToday, getWeekDays, toCalendarDay } from "@/shared/lib/date";
 
 const MyScheduleView = ({ year, week }) => {
   const navigate = useNavigate();
@@ -16,16 +16,16 @@ const MyScheduleView = ({ year, week }) => {
   const myAllStoresSchedules = unwrapList(schedulesResult);
   const activeStoreId = useSelector((state) => state.store.activeStore?._id || "");
 
-  const weekDates = getWeekDates(year, week);
+  const weekDates = getWeekDays(year, week);
 
   const daySchedules = useMemo(() => {
     const map = {};
     for (const date of weekDates) {
-      map[getLocalDateString(date)] = [];
+      map[date] = [];
     }
 
     for (const sched of myAllStoresSchedules || []) {
-      const dateStr = getLocalDateString(new Date(sched.date));
+      const dateStr = toCalendarDay(sched.date);
       if (!map[dateStr]) continue;
 
       const shift = sched.shiftTemplate;
@@ -67,16 +67,15 @@ const MyScheduleView = ({ year, week }) => {
   return (
     <div className="space-y-3 max-w-2xl mx-auto">
       {weekDates.map((date) => {
-        const dateStr = getLocalDateString(date);
-        const shifts = daySchedules[dateStr] || [];
-        const isToday = getLocalDateString(new Date()) === dateStr;
+        const shifts = daySchedules[date] || [];
+        const isToday = getVietnamToday() === date;
 
         return (
-          <div key={dateStr}>
+          <div key={date}>
             <div className={`flex items-center gap-2 mb-2 ${isToday ? "text-brand" : "text-[#ababab]"}`}>
               <MdCalendarToday size={14} />
               <span className="text-xs font-bold uppercase tracking-wider">
-                {getDayName(date, "long")} {formatDate(date, "short")}
+                {formatCalendarDay(date, "weekdayLong")} {formatCalendarDay(date, "monthDay")}
                 {isToday && (
                   <span className="ml-2 text-[10px] bg-brand-20 px-1.5 py-0.5 rounded">
                     Today

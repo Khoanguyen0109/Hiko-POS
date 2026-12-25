@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useSelector } from "react-redux";
-import { formatDate, getAvatarName } from "../../utils";
+import { getAvatarName } from "../../utils";
+import { formatInstant } from "@/shared/lib/date";
 
 const CustomerInfo = () => {
   const [dateTime] = useState(new Date());
@@ -16,7 +17,7 @@ const CustomerInfo = () => {
           #{customerData.orderId || "N/A"} / Dine in
         </p>
         <p className="text-xs text-[#ababab] font-medium mt-2">
-          {formatDate(dateTime)}
+          {formatInstant(dateTime, "longDatePadded")}
         </p>
       </div>
       <button className="bg-brand p-3 text-xl font-bold rounded-lg">

@@ -24,9 +24,10 @@ import {
 } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
 import { enqueueSnackbar } from "notistack";
-import { formatVND } from "../utils";
 import { getRecipeTotalCost } from "../utils/recipeCost";
 import { DISH_SIZE } from "@/constants/order";
+import { formatInstant } from "@/shared/lib/date";
+import { formatVND } from "@/shared/lib/money";
 
 const thClass = "px-4 py-3 text-left text-xs font-medium text-[#ababab] uppercase tracking-wider";
 const tdClass = "px-4 py-3 text-sm text-[#f5f5f5] whitespace-nowrap";
@@ -490,7 +491,7 @@ const Recipes = () => {
                         <td className={tdClass}>{getDishFoodCostPercent(recipe)}</td>
                         <td className={tdClass}>
                           {recipe.lastCostUpdate
-                            ? new Date(recipe.lastCostUpdate).toLocaleDateString("vi-VN")
+                            ? formatInstant(recipe.lastCostUpdate, "numeric")
                             : "—"}
                         </td>
                         <td className={`${tdClass} text-right`}>
@@ -551,7 +552,7 @@ const Recipes = () => {
                       <td className={tdClass}>{getToppingFoodCostPercent(recipe)}</td>
                       <td className={tdClass}>
                         {recipe.lastCostUpdate
-                          ? new Date(recipe.lastCostUpdate).toLocaleDateString("vi-VN")
+                          ? formatInstant(recipe.lastCostUpdate, "numeric")
                           : "—"}
                       </td>
                       <td className={`${tdClass} text-right`}>

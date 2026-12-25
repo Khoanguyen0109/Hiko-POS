@@ -15,9 +15,9 @@ import {
   useDeleteShiftCheckoutMutation,
 } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
-import { formatVND, getTodayDate } from "../../utils";
-import { getDateRangeByPeriodVietnam, getLocalDateString } from "../../utils/dateUtils";
 import LoadingState from "../shared/LoadingState";
+import { getDateRangeByPeriod, getVietnamToday, toCalendarDay } from "@/shared/lib/date";
+import { formatVND } from "@/shared/lib/money";
 
 const statusBadge = (status) => {
   if (status === "balanced") {
@@ -45,7 +45,7 @@ const ShiftCheckoutDashboard = ({ dateFilter, customDateRange }) => {
   const activeMembers = (members || []).filter((member) => member.isActive !== false);
 
   const dateRange = useMemo(() => {
-    const today = getTodayDate();
+    const today = getVietnamToday();
     let startDate;
     let endDate;
 
@@ -54,13 +54,13 @@ const ShiftCheckoutDashboard = ({ dateFilter, customDateRange }) => {
         startDate = endDate = today;
         break;
       case "week": {
-        const { start } = getDateRangeByPeriodVietnam("thisWeek");
+        const { start } = getDateRangeByPeriod("thisWeek");
         startDate = start;
         endDate = today;
         break;
       }
       case "month": {
-        const { start } = getDateRangeByPeriodVietnam("thisMonth");
+        const { start } = getDateRangeByPeriod("thisMonth");
         startDate = start;
         endDate = today;
         break;
@@ -242,9 +242,7 @@ const ShiftCheckoutDashboard = ({ dateFilter, customDateRange }) => {
                 {listCheckouts.map((c) => (
                   <tr key={c._id} className="bg-[#262626] text-[#f5f5f5]">
                     <td className="px-4 py-3 whitespace-nowrap text-[#ababab]">
-                      {c.shiftDate
-                        ? getLocalDateString(new Date(c.shiftDate))
-                        : "—"}
+                      {toCalendarDay(c.shiftDate) || "—"}
                     </td>
                     <td className="px-4 py-3">{c.member?.name || "—"}</td>
                     <td className="px-4 py-3">

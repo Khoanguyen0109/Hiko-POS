@@ -17,11 +17,11 @@ import {
 } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
 import FullScreenLoader from "../shared/FullScreenLoader";
-import { getLocalDateString } from "../../utils/dateUtils";
 import { isAdminRole } from "@/constants/roles";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { EXTRA_WORK_TYPE, EXTRA_WORK_TYPE_LABEL } from "@/constants/schedule";
 import { toOptions } from "@/shared/lib/options";
+import { getVietnamToday, toCalendarDay } from "@/shared/lib/date";
 
 const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
   const { isAdmin } = useAuthRole();
@@ -39,7 +39,7 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
   const [formData, setFormData] = useState({
     memberId: memberId || "",
     storeId: activeStoreId,
-    date: date ? getLocalDateString(new Date(date)) : getLocalDateString(new Date()),
+    date: toCalendarDay(date) || getVietnamToday(),
     durationHours: "",
     workType: EXTRA_WORK_TYPE.OVERTIME,
     description: "",
@@ -52,7 +52,7 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
       setFormData({
         memberId: memberId || "",
         storeId: activeStoreId,
-        date: date ? getLocalDateString(new Date(date)) : getLocalDateString(new Date()),
+        date: toCalendarDay(date) || getVietnamToday(),
         durationHours: "",
         workType: EXTRA_WORK_TYPE.OVERTIME,
         description: "",
@@ -63,7 +63,7 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
       setFormData({
         memberId: "",
         storeId: activeStoreId,
-        date: getLocalDateString(new Date()),
+        date: getVietnamToday(),
         durationHours: "",
         workType: EXTRA_WORK_TYPE.OVERTIME,
         description: "",
@@ -140,7 +140,7 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
     setFormData({
       memberId: "",
       storeId: activeStoreId,
-      date: getLocalDateString(new Date()),
+      date: getVietnamToday(),
       durationHours: "",
       workType: EXTRA_WORK_TYPE.OVERTIME,
       description: "",
@@ -411,7 +411,7 @@ ExtraWorkModal.propTypes = {
   isOpen: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,
   memberId: PropTypes.string,
-  date: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
+  date: PropTypes.string,
 };
 
 export default ExtraWorkModal;

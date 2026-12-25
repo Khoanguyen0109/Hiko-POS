@@ -2,12 +2,12 @@ import { Fragment, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { MdWarning, MdTrendingUp, MdTrendingDown, MdInventory, MdReceipt, MdStore, MdKeyboardArrowDown } from "react-icons/md";
 import { useGetStorageVarianceQuery } from "../../redux/api/endpoints";
-import { formatVND } from "../../utils";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
-import { getTodayDateVietnam, getDateRangeByPeriodVietnam } from "../../utils/dateUtils";
 import LoadingState from "../shared/LoadingState";
 import StoreSummariesTable from "./StoreSummariesTable";
 import VarianceMovements from "./VarianceMovements";
+import { getDateRangeByPeriod, getVietnamToday } from "@/shared/lib/date";
+import { formatVND } from "@/shared/lib/money";
 
 const formatQty = (qty) => Number(Number(qty || 0).toFixed(3));
 
@@ -28,7 +28,7 @@ const MaterialVariance = ({ dateFilter, customDateRange }) => {
     const [openRows, setOpenRows] = useState(() => new Set());
     const params = useMemo(() => {
         const next = isOrgAdmin ? { scope: "all" } : {};
-        const today = getTodayDateVietnam();
+        const today = getVietnamToday();
 
         if (dateFilter === "custom" && customDateRange.startDate && customDateRange.endDate) {
             next.startDate = customDateRange.startDate;
@@ -40,13 +40,13 @@ const MaterialVariance = ({ dateFilter, customDateRange }) => {
                     next.endDate = today;
                     break;
                 case "week": {
-                    const { start } = getDateRangeByPeriodVietnam("thisWeek");
+                    const { start } = getDateRangeByPeriod("thisWeek");
                     next.startDate = start;
                     next.endDate = today;
                     break;
                 }
                 case "month": {
-                    const { start } = getDateRangeByPeriodVietnam("thisMonth");
+                    const { start } = getDateRangeByPeriod("thisMonth");
                     next.startDate = start;
                     next.endDate = today;
                     break;

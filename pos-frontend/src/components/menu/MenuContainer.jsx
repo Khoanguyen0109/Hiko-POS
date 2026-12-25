@@ -4,7 +4,6 @@ import { enqueueSnackbar } from "notistack";
 import { MdSearch, MdClose, MdRestaurantMenu } from "react-icons/md";
 import defaultDishImage from "../../assets/images/hyderabadibiryani.jpg";
 import DishBottomSheet from "./DishBottomSheet";
-import { formatPriceK } from "../../utils";
 import { matchesFullTextSearch } from "../../utils/searchText";
 import { buildStandaloneToppingItem, POS_TOPPING_CATEGORY } from "../../utils/toppingOrderItem";
 import { addItems } from "../../redux/slices/cartSlice";
@@ -15,6 +14,7 @@ import {
   useGetToppingsQuery,
 } from "../../redux/api/endpoints/catalogEndpoints";
 import { unwrapList } from "../../redux/api/queryResult";
+import { formatPriceK } from "@/shared/lib/money";
 
 const CATEGORY_EMOJIS = {
   matcha: "🍵",

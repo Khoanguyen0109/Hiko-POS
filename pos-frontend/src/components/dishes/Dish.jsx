@@ -9,8 +9,8 @@ import {
 } from "../../redux/api/endpoints/catalogEndpoints";
 import { enqueueSnackbar } from "notistack";
 import biryani from "../../assets/images/hyderabadibiryani.jpg";
-import { formatPriceK, formatVND } from "../../utils";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
+import { formatPriceK, formatVND } from "@/shared/lib/money";
 
 const hasStorePriceOverride = (overlay) => {
   if (!overlay) return false;
