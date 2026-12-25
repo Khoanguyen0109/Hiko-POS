@@ -9,6 +9,7 @@ import {
   MdSchedule,
 } from "react-icons/md";
 import { getSpinUrl } from "../../utils/spinQr";
+import { formatInstant } from "@/shared/lib/date";
 
 const CampaignList = ({
   campaigns,
@@ -19,15 +20,6 @@ const CampaignList = ({
   onDeactivate,
   downloadingSlug,
 }) => {
-  const formatDate = (dateString) => {
-    if (!dateString) return "—";
-    return new Date(dateString).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
-
   const getStatusBadge = (campaign) => {
     const now = new Date();
     const startDate = campaign.startDate ? new Date(campaign.startDate) : null;
@@ -130,10 +122,10 @@ const CampaignList = ({
 
               <td className="px-6 py-4 whitespace-nowrap">
                 <div className="text-sm text-[#f5f5f5]">
-                  {formatDate(campaign.startDate)}
+                  {formatInstant(campaign.startDate, "monthDayYear") || "—"}
                 </div>
                 <div className="text-sm text-[#ababab]">
-                  to {formatDate(campaign.endDate)}
+                  to {formatInstant(campaign.endDate, "monthDayYear") || "—"}
                 </div>
               </td>
 

@@ -1,6 +1,5 @@
 import { BRAND_PRIMARY } from "../../constants/colors.js";
 import { useMemo } from 'react';
-import { getCurrentVietnamTime, toVietnamTime, formatDateForInputVietnam, formatVietnamDateOnly } from '../../utils/dateUtils';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -15,6 +14,7 @@ import { Line } from 'react-chartjs-2';
 import PropTypes from 'prop-types';
 import { formatVND } from '../../utils';
 import { ORDER_STATUS } from '@/constants/order';
+import { formatCalendarDay, getVietnamToday, toCalendarDay } from '@/shared/lib/date';
 
 ChartJS.register(
   CategoryScale,
@@ -31,8 +31,7 @@ const RevenueTrendChart = ({ orders, dateRange }) => {
   const chartData = useMemo(() => {
     if (!orders || orders.length === 0) {
       // Show current date with 0 revenue for empty data
-      const today = getCurrentVietnamTime();
-      const todayLabel = formatVietnamDateOnly(today);
+      const todayLabel = formatCalendarDay(getVietnamToday(), 'numericPadded');
       console.log('todayLabel', todayLabel);
       return {
         labels: [todayLabel],
@@ -59,23 +58,10 @@ const RevenueTrendChart = ({ orders, dateRange }) => {
     
     completedOrders.forEach(order => {
       // Try different date fields that might exist in the order object
-      const orderDate = order.createdAt || order.orderDate || order.date || new Date().toISOString();
-      
-      // Create a proper date object and format it consistently in Vietnam timezone
-      let dateObj;
-      try {
-        dateObj = toVietnamTime(orderDate);
-        // Check if date is valid
-        if (isNaN(dateObj.getTime())) {
-          dateObj = getCurrentVietnamTime(); // Fallback to current date in Vietnam timezone
-        }
-      } catch {
-        dateObj = getCurrentVietnamTime(); // Fallback to current date in Vietnam timezone
-      }
-      
-      // Use Vietnam timezone date string for consistent grouping (YYYY-MM-DD)
-      // This ensures all orders on the same date are grouped together
-      const dateKey = formatDateForInputVietnam(dateObj);
+      const orderDate = order.createdAt || order.orderDate || order.date;
+
+      // Group by Vietnam calendar day; orders without a valid date count as today
+      const dateKey = toCalendarDay(orderDate) || getVietnamToday();
       
       if (!revenueByDate[dateKey]) {
         revenueByDate[dateKey] = 0;
@@ -93,8 +79,7 @@ const RevenueTrendChart = ({ orders, dateRange }) => {
     
     // If no completed orders, show current date with 0 revenue
     if (sortedDates.length === 0) {
-      const today = getCurrentVietnamTime();
-      const todayLabel = formatVietnamDateOnly(today, 'MMM DD');
+      const todayLabel = formatCalendarDay(getVietnamToday(), 'numericPadded');
       return {
         labels: [todayLabel],
         datasets: [{
@@ -116,35 +101,8 @@ const RevenueTrendChart = ({ orders, dateRange }) => {
     
     const revenueData = sortedDates.map(date => revenueByDate[date]);
 
-    // Format labels based on date range
-    const formatLabel = (dateString) => {
-      // dateString is in YYYY-MM-DD format from Vietnam timezone
-      // Parse it as a local date (not UTC) to avoid timezone shifts
-      const [year, month, day] = dateString.split('-').map(Number);
-      const d = new Date(year, month - 1, day); // Create local date
-      
-      // Ensure we have a valid date
-      if (isNaN(d.getTime())) {
-        console.warn('Invalid date string:', dateString);
-        return 'Invalid Date';
-      }
-      
-      // Format based on date range
-      switch (dateRange) {
-        case 'today':
-          return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
-        case 'week':
-          return d.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
-        case 'month':
-          return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
-        case 'custom':
-          return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
-        default:
-          return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
-      }
-    };
-
-    const labels = sortedDates.map(formatLabel);
+    const labelStyle = dateRange === 'week' ? 'dayWeekday' : 'monthDay';
+    const labels = sortedDates.map(day => formatCalendarDay(day, labelStyle));
 
     return {
       labels,
