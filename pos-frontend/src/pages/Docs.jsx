@@ -83,7 +83,6 @@ const Docs = () => {
   const [createModal, setCreateModal] = useState(null);
   const [renameNode, setRenameNode] = useState(null);
   const [renameLoading, setRenameLoading] = useState(false);
-  const [createLoading, setCreateLoading] = useState(false);
   const [editTitle, setEditTitle] = useState("");
   const [editContent, setEditContent] = useState("");
   const [isDirty, setIsDirty] = useState(false);
@@ -267,23 +266,16 @@ const Docs = () => {
     }
   };
 
+  // CreateNodeModal closes itself, and shows the error when this fails.
   const handleCreate = async (title) => {
-    setCreateLoading(true);
-    try {
-      const parentId = getParentId();
-      if (createModal === "folder") {
-        await createFolder({ title, parentId }).unwrap();
-        notify.success("Folder created");
-      } else {
-        const result = await createDoc({ title, parentId, content: "" }).unwrap();
-        notify.success("Document created");
-        navigate(`${ROUTES.DOCS}/${getDocApiNode(result)._id}`);
-      }
-      setCreateModal(null);
-    } catch (err) {
-      notify.error(err, "Failed to create");
-    } finally {
-      setCreateLoading(false);
+    const parentId = getParentId();
+    if (createModal === "folder") {
+      await createFolder({ title, parentId }).unwrap();
+      notify.success("Folder created");
+    } else {
+      const result = await createDoc({ title, parentId, content: "" }).unwrap();
+      notify.success("Document created");
+      navigate(`${ROUTES.DOCS}/${getDocApiNode(result)._id}`);
     }
   };
 
@@ -709,7 +701,6 @@ const Docs = () => {
         onClose={() => setCreateModal(null)}
         onSubmit={handleCreate}
         type={createModal || "doc"}
-        loading={createLoading}
         parentTitle={getCreateParentTitle()}
       />
 
