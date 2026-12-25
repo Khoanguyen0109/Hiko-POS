@@ -1,22 +1,19 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { MdInventory, MdWarning, MdInput, MdOutput } from "react-icons/md";
 import {
-  useCreateStorageItemMutation,
   useGetStorageOverviewQuery,
   useGetTransferMismatchesQuery,
-  usePatchStorageOverviewItemMutation,
 } from "../redux/api/endpoints";
 import FeaturePageHeader from "../components/shared/FeaturePageHeader";
 import FullScreenLoader from "../components/shared/FullScreenLoader";
 import ErrorBanner from "../components/shared/ErrorBanner";
 import EmptyState from "../components/shared/EmptyState";
-import { BottomSheet } from "@/shared/ui/BottomSheet";
 import ImportModal from "../components/storage/ImportModal";
 import ExportModal from "../components/storage/ExportModal";
+import StoreItemSheet from "../components/storage/StoreItemSheet";
 import { cn } from "@/shared/lib/cn";
 import { formatInstantDateTime, getDateRangeByPeriod, getVietnamToday } from "@/shared/lib/date";
-import { useNotify } from "@/shared/hooks/useNotify";
 import { getErrorMessage } from "@/shared/lib/apiError";
 
 const thClass = "px-4 py-3 text-left text-xs font-medium text-content-muted uppercase tracking-wider";
@@ -64,164 +61,6 @@ function lowCountForStore(items, storeId) {
     return cell?.isActive && (cell.isOutOfStock || cell.isLowStock);
   }).length;
 }
-
-const ItemConfigSheet = ({ selection, onClose }) => {
-  const notify = useNotify();
-  const cell = selection?.cell ?? null;
-  const row = selection?.row ?? null;
-  const store = selection?.store ?? null;
-  const [minStock, setMinStock] = useState(0);
-  const [maxStock, setMaxStock] = useState(1000);
-  const [isActive, setIsActive] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [patchItem] = usePatchStorageOverviewItemMutation();
-  const [createItem] = useCreateStorageItemMutation();
-
-  useEffect(() => {
-    setMinStock(cell?.minStock ?? row?.minStock ?? 0);
-    setMaxStock(cell?.maxStock ?? row?.maxStock ?? 1000);
-    setIsActive(cell?.isActive ?? true);
-  }, [cell, row]);
-
-  const saveEdit = async () => {
-    const nextMin = Number(minStock);
-    const nextMax = Number(maxStock);
-    if (!Number.isFinite(nextMin) || nextMin < 0) {
-      notify.error("Min stock must be a non-negative number");
-      return;
-    }
-    if (!Number.isFinite(nextMax) || nextMax < nextMin) {
-      notify.error("Max stock must be greater than or equal to min stock");
-      return;
-    }
-    setSaving(true);
-    try {
-      await patchItem({
-        id: cell.itemId,
-        minStock: nextMin,
-        maxStock: nextMax,
-        isActive,
-      }).unwrap();
-      notify.success("Item updated for this store");
-      onClose();
-    } catch (err) {
-      notify.error(err, "Failed to update item");
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const addToStore = async () => {
-    setSaving(true);
-    try {
-      await createItem({
-        name: row.name,
-        code: row.code,
-        category: row.category || "Ingredient",
-        unit: row.unit,
-        description: row.description || undefined,
-        ...(row.contentQuantity > 0 && row.contentUnit
-          ? { contentQuantity: row.contentQuantity, contentUnit: row.contentUnit }
-          : {}),
-        minStock: row.minStock ?? 0,
-        maxStock: row.maxStock ?? 1000,
-        storeIds: [store._id],
-      }).unwrap();
-      notify.success(`${row.name} added to ${store.name}`);
-      onClose();
-    } catch (err) {
-      notify.error(err, "Failed to add item to this store");
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <BottomSheet
-      isOpen={Boolean(selection)}
-      onClose={onClose}
-      title={cell ? `Edit ${row?.name || "item"}` : `Add ${row?.name || "item"}`}
-      size="md"
-    >
-      {selection ? (
-        <div className="space-y-4 p-6">
-          <p className="text-sm text-content-muted">
-            {store?.name}
-            {store?.code ? ` (${store.code})` : ""} · {row?.code} · {row?.unit}
-          </p>
-          {cell ? (
-            <>
-              <p className="text-sm text-content">
-                On hand: {formatQty(cell.currentStock)} {cell.unit || row?.unit}
-              </p>
-              <label className="block text-sm text-content-muted">
-                Min stock
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={minStock}
-                  onChange={(event) => setMinStock(event.target.value)}
-                  className="mt-1 w-full rounded-lg border border-line bg-surface-raised px-3 py-2 text-content focus:border-brand focus:outline-none"
-                />
-              </label>
-              <label className="block text-sm text-content-muted">
-                Max stock
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={maxStock}
-                  onChange={(event) => setMaxStock(event.target.value)}
-                  className="mt-1 w-full rounded-lg border border-line bg-surface-raised px-3 py-2 text-content focus:border-brand focus:outline-none"
-                />
-              </label>
-              <label className="flex items-center gap-2 text-sm text-content">
-                <input
-                  type="checkbox"
-                  checked={isActive}
-                  onChange={(event) => setIsActive(event.target.checked)}
-                />
-                Active at this store
-              </label>
-              <button
-                type="button"
-                onClick={saveEdit}
-                disabled={saving}
-                className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-content disabled:opacity-50"
-              >
-                {saving ? "Saving..." : "Save"}
-              </button>
-            </>
-          ) : (
-            <>
-              <p className="text-sm text-content-muted">
-                This store has no copy of this item. Adding it starts stock at 0 and copies the name, code, and unit.
-              </p>
-              <button
-                type="button"
-                onClick={addToStore}
-                disabled={saving}
-                className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-content disabled:opacity-50"
-              >
-                {saving ? "Adding..." : "Add to this store"}
-              </button>
-            </>
-          )}
-        </div>
-      ) : null}
-    </BottomSheet>
-  );
-};
-
-ItemConfigSheet.propTypes = {
-  selection: PropTypes.shape({
-    row: PropTypes.object,
-    store: PropTypes.object,
-    cell: PropTypes.object,
-  }),
-  onClose: PropTypes.func.isRequired,
-};
 
 function MovementRow({ row, extra }) {
   return (
@@ -577,7 +416,7 @@ const StorageOverview = () => {
           </div>
         )}
 
-      <ItemConfigSheet selection={selection} onClose={() => setSelection(null)} />
+      <StoreItemSheet selection={selection} onClose={() => setSelection(null)} />
 
       <div className="fixed bottom-24 right-4 z-30 flex flex-col items-end gap-2">
         <button

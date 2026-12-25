@@ -69,3 +69,33 @@ export interface StorageItemCopy {
   isActive: boolean;
   itemId: string | null;
 }
+
+/** Store in `GET /api/storage/overview`. */
+export interface StorageOverviewStore {
+  _id: string;
+  name: string;
+  code?: string;
+}
+
+/** The copy of an item in one store of the overview. */
+export interface StorageOverviewCell {
+  itemId: string;
+  currentStock: number;
+  minStock: number;
+  maxStock: number;
+  unit?: string;
+  isActive: boolean;
+}
+
+/** One item of the overview, for all stores. Its limits are those of one of the copies. */
+export interface StorageOverviewRow {
+  name: string;
+  code: string;
+  category?: string;
+  unit: StorageUnit;
+  description?: string;
+  contentQuantity?: number;
+  contentUnit?: ContentUnit | "";
+  minStock?: number;
+  maxStock?: number;
+}
