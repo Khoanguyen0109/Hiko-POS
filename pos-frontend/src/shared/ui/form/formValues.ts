@@ -5,7 +5,8 @@ export const NOT_A_NUMBER = "NaN";
 
 /**
  * Reports an error, and gives NaN as the number. `continue` lets the rules of the whole form run
- * too, so that all errors show at once; NaN makes every comparison in those rules false.
+ * too, so that all errors show at once. There `<`, `<=`, `>`, `>=` and `===` are false for NaN, but
+ * `!==` and `!value` are true: rules that use those need a `Number.isNaN` guard.
  */
 const failNumber = (message: string, context: z.RefinementCtx): number => {
   context.addIssue({ code: "custom", message, continue: true });

@@ -29,7 +29,9 @@
  * - An error whose path has no field, such as a rule about a whole list, is only visible with
  *   `<FormError<FormInput> name="items" />`.
  * - While a number is empty or invalid, `superRefine` still runs and sees NaN. Write the rule as
- *   what is wrong (`if (max < min) addIssue`), because every comparison with NaN is false.
+ *   what is wrong, with `<`, `<=`, `>`, `>=` or `===` (`if (max < min) addIssue`): these are false
+ *   for NaN. But `value !== other` and `!value` are true for NaN, so such a rule needs a
+ *   `Number.isNaN(value)` guard, or it adds a second error.
  *   A failed `z.enum`, `z.literal` or type check does stop it. For a select that must have a
  *   choice, use `z.string().min(1, "...")`, or put the rule in a schema of its own.
  * - `isFooterPinned` keeps the buttons below the scrolling body. For other buttons, pass
