@@ -2,7 +2,7 @@
 
 **Goal:** Domain code lives in `features/<domain>`, routes load on demand, and no page exceeds about 400 lines.
 
-**Starting point:** one script of 2.57 MB holds every page, Chart.js, Tiptap and the QR scanner. Eighteen pages and components are above 400 lines; `OrderDetail.jsx` has 1511.
+**Starting point:** one script of 2.57 MB holds every page, Chart.js, Tiptap and the QR scanner. Twenty-one pages and components are above 400 lines; `OrderDetail.jsx` has 1511.
 
 ## Global Constraints
 
