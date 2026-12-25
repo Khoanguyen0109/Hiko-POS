@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import type { ComponentProps, ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { RecipeKind } from "@/types/recipe";
@@ -632,4 +632,17 @@ test("does not show an old recipe from the cache as the current one", () => {
   recipes.latte = refetching(loaded({ ingredients: [storedLine(straw, 1, "piece")] }));
   render(editor("dish", latte));
   expect(screen.getByText("Loading recipe...")).toBeTruthy();
+});
+
+test("cannot choose another record while saving", async () => {
+  let fail = (): void => undefined;
+  saveDish.mockReturnValue({ unwrap: () => new Promise((_resolve, reject) => (fail = () => reject(new Error("No")))) });
+  render(editor("dish", null));
+  const select = screen.getByLabelText<HTMLSelectElement>(/Select Dish/);
+  setValue(select, "latte");
+  setLine(0, "straw", "1");
+  await save();
+  expect(select.disabled).toBe(true);
+  await act(async () => fail());
+  expect(select.disabled).toBe(false);
 });

@@ -40,11 +40,18 @@ interface RecordSelectProps {
   kind: RecipeKind;
   records: RecipeRecord[];
   recordId: string | undefined;
+  isDisabled: boolean;
   onSelect: (record: RecipeRecord | undefined) => void;
 }
 
 /** Not a field of the form: another record means another form. */
-const RecordSelect = ({ kind, records, recordId = "", onSelect }: RecordSelectProps): ReactElement => {
+const RecordSelect = ({
+  kind,
+  records,
+  recordId = "",
+  isDisabled,
+  onSelect,
+}: RecordSelectProps): ReactElement => {
   const selectId = useId();
   return (
     <div>
@@ -54,8 +61,9 @@ const RecordSelect = ({ kind, records, recordId = "", onSelect }: RecordSelectPr
       <select
         id={selectId}
         value={recordId}
+        disabled={isDisabled}
         onChange={(event) => onSelect(records.find(({ _id }) => _id === event.target.value))}
-        className="w-full bg-surface-input border border-line rounded-lg px-4 py-3 text-content focus:outline-none focus:border-brand"
+        className="w-full bg-surface-input border border-line rounded-lg px-4 py-3 text-content focus:outline-none focus:border-brand disabled:opacity-50"
       >
         <option value="" disabled>
           Choose a {kind}...
@@ -151,7 +159,11 @@ const RecipeEditorSheet = ({ isOpen, onClose, kind, record: givenRecord }: Recip
   if (isOtherRecord || (isChanged && status === "ready" && !form.formState.isDirty)) setSource({ record, recipe });
   const hasSizes = useWatch({ control: form.control, name: "hasSizes" });
 
+  // Not the state of the form, which a reset clears.
+  const [isSaving, setIsSaving] = useState(false);
+
   const handleSubmit = async (values: RecipeFormValues, sheet: SubmittedSheet): Promise<void> => {
+    setIsSaving(true);
     try {
       await save(toPayload(values, kind));
       notify.success(texts.saved);
@@ -160,6 +172,8 @@ const RecipeEditorSheet = ({ isOpen, onClose, kind, record: givenRecord }: Recip
       const message = getErrorMessage(error, texts.failed);
       sheet.showError(message);
       notify.error(message);
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -196,7 +210,13 @@ const RecipeEditorSheet = ({ isOpen, onClose, kind, record: givenRecord }: Recip
       isSubmitDisabled={status !== "ready"}
     >
       {givenRecord ? null : (
-        <RecordSelect kind={kind} records={records} recordId={record?._id} onSelect={setChosenRecord} />
+        <RecordSelect
+          kind={kind}
+          records={records}
+          recordId={record?._id}
+          isDisabled={isSaving}
+          onSelect={setChosenRecord}
+        />
       )}
       {renderBody()}
     </FormSheet>
