@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import PropTypes from "prop-types";
-import { enqueueSnackbar } from "notistack";
 import {
   useGetTeamTrainingQuery,
   useUpdateTrainingAssignmentMutation,
@@ -8,11 +7,12 @@ import {
 import Autocomplete from "../shared/Autocomplete";
 import Button from "../ui/Button";
 import PersonChips from "./PersonChips";
-import { getErrorMessage } from "./trainingUtils";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const sortedIds = (people) => people.map((person) => person._id).sort().join(",");
 
 const TrainingAssignmentEditor = ({ detail }) => {
+  const notify = useNotify();
   const userId = detail.user._id;
   const initialStartDate = detail.startDate || "";
   const [startDate, setStartDate] = useState(initialStartDate);
@@ -53,9 +53,9 @@ const TrainingAssignmentEditor = ({ detail }) => {
         startDate: startDate || null,
         buddyIds: buddies.map((buddy) => buddy._id),
       }).unwrap();
-      enqueueSnackbar("Training assignment saved", { variant: "success" });
+      notify.success("Training assignment saved");
     } catch (err) {
-      enqueueSnackbar(getErrorMessage(err, "Could not save assignment"), { variant: "error" });
+      notify.error(err, "Could not save assignment");
     }
   };
 

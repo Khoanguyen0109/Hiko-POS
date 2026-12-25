@@ -7,7 +7,7 @@ import ErrorBanner from "../components/shared/ErrorBanner";
 import MyTrainingTab from "../components/training/MyTrainingTab";
 import TrainingRosterTab from "../components/training/TrainingRosterTab";
 import ChecklistEditor from "../components/training/ChecklistEditor";
-import { getErrorMessage } from "../components/training/trainingUtils";
+import { getErrorMessage } from "@/shared/lib/apiError";
 
 const TABS = {
   TEAM: "team",

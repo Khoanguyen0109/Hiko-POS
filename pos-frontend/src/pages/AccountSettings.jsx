@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
 import { MdPerson, MdEmail, MdPhone, MdLock, MdSave, MdVisibility, MdVisibilityOff, MdAttachMoney, MdCalendarToday, MdAccessTime, MdCheckCircle, MdCancel, MdStar } from "react-icons/md";
-import { enqueueSnackbar } from "notistack";
 import {
   useGetOwnProfileQuery,
   useUpdateOwnProfileMutation,
@@ -12,8 +11,10 @@ import FullScreenLoader from "../components/shared/FullScreenLoader";
 import BackButton from "../components/shared/BackButton";
 import { EXTRA_WORK_TYPE } from "@/constants/schedule";
 import { formatInstant } from "@/shared/lib/date";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const AccountSettings = () => {
+  const notify = useNotify();
   const { data: profile, isLoading: profileLoading, error: profileError } = useGetOwnProfileQuery();
   const [updateOwnProfile, { isLoading: updateProfileLoading }] = useUpdateOwnProfileMutation();
   const [changePassword, { isLoading: passwordLoading }] = useChangePasswordMutation();
@@ -65,12 +66,12 @@ const AccountSettings = () => {
       setSalaryData(response.data.data);
     } catch (error) {
       console.error('Error fetching salary:', error);
-      enqueueSnackbar(error.response?.data?.message || 'Failed to fetch salary data', { variant: 'error' });
+      notify.error(error, 'Failed to fetch salary data');
       setSalaryData(null);
     } finally {
       setSalaryLoading(false);
     }
-  }, [selectedYear, selectedMonth]);
+  }, [selectedYear, selectedMonth, notify]);
 
   // Fetch salary data when month/year changes
   useEffect(() => {
@@ -84,11 +85,11 @@ const AccountSettings = () => {
       setTicketData(res.data.data);
     } catch (error) {
       console.error('Error fetching ticket data:', error);
-      enqueueSnackbar(error.response?.data?.message || 'Failed to load tickets', { variant: 'error' });
+      notify.error(error, 'Failed to load tickets');
     } finally {
       setTicketLoading(false);
     }
-  }, [ticketMonth, ticketYear]);
+  }, [notify, ticketMonth, ticketYear]);
 
   useEffect(() => {
     fetchTicketData();
@@ -96,9 +97,9 @@ const AccountSettings = () => {
 
   useEffect(() => {
     if (profileError) {
-      enqueueSnackbar(profileError?.data || profileError, { variant: "error" });
+      notify.error(profileError);
     }
-  }, [profileError]);
+  }, [notify, profileError]);
 
   useEffect(() => {
     if (profile) {
@@ -209,15 +210,15 @@ const AccountSettings = () => {
       if (profileData.phone !== profile.phone) updateData.phone = profileData.phone;
 
       if (Object.keys(updateData).length === 0) {
-        enqueueSnackbar("No changes detected", { variant: "info" });
+        notify.info("No changes detected");
         return;
       }
 
       await updateOwnProfile(updateData).unwrap();
-      enqueueSnackbar("Profile updated successfully!", { variant: "success" });
+      notify.success("Profile updated successfully!");
       setIsEditing(false);
     } catch (error) {
-      enqueueSnackbar(error?.data || error || "Failed to update profile", { variant: "error" });
+      notify.error(error, "Failed to update profile");
     }
   };
 
@@ -234,7 +235,7 @@ const AccountSettings = () => {
         newPassword: passwordData.newPassword
       }).unwrap();
       
-      enqueueSnackbar("Password changed successfully!", { variant: "success" });
+      notify.success("Password changed successfully!");
       
       // Reset password form
       setPasswordData({
@@ -243,7 +244,7 @@ const AccountSettings = () => {
         confirmPassword: ""
       });
     } catch (error) {
-      enqueueSnackbar(error?.data || error || "Failed to change password", { variant: "error" });
+      notify.error(error, "Failed to change password");
     }
   };
 

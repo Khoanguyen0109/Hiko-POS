@@ -1,6 +1,5 @@
 import { useNavigate } from "react-router-dom";
 import { useDeleteOrderMutation } from "../../redux/api/endpoints";
-import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import { Card, StatusBadge } from "../ui";
 import { useV2Ui } from "../../hooks/useV2Ui";
@@ -24,8 +23,10 @@ import {
 import { ORDER_STATUS, PAYMENT_METHOD, VENDOR } from "@/constants/order";
 import { formatInstantDateTime } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const OrderCard = ({ order }) => {
+  const notify = useNotify();
   const navigate = useNavigate();
   const [deleteOrder] = useDeleteOrderMutation();
   const { v2UiEnabled } = useV2Ui();
@@ -43,9 +44,7 @@ const OrderCard = ({ order }) => {
 
     // Only allow deletion of pending or cancelled orders
     if (![ORDER_STATUS.PENDING, ORDER_STATUS.CANCELLED].includes(order.orderStatus)) {
-      enqueueSnackbar("Only pending or cancelled orders can be deleted", {
-        variant: "warning",
-      });
+      notify.warning("Only pending or cancelled orders can be deleted");
       return;
     }
 
@@ -62,11 +61,9 @@ const OrderCard = ({ order }) => {
     if (confirmDelete) {
       try {
         await deleteOrder(order._id).unwrap();
-        enqueueSnackbar("Order deleted successfully!", { variant: "success" });
+        notify.success("Order deleted successfully!");
       } catch (error) {
-        enqueueSnackbar(error?.data || error || "Failed to delete order", {
-          variant: "error",
-        });
+        notify.error(error, "Failed to delete order");
       }
     }
   };

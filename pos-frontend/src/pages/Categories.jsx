@@ -8,11 +8,11 @@ import {
   useDeleteCategoryMutation,
 } from "../redux/api/endpoints/catalogEndpoints";
 import { unwrapList } from "../redux/api/queryResult";
-import { enqueueSnackbar } from "notistack";
 import CategoryModal from "../components/dashboard/CategoryModal";
 import FullScreenLoader from "../components/shared/FullScreenLoader";
 import PropTypes from "prop-types";
 import BackButton from "../components/shared/BackButton";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const CategoryCard = ({ category, onEdit, onDelete, onToggleStatus }) => {
   return (
@@ -135,6 +135,7 @@ CategoryCard.propTypes = {
 };
 
 const Categories = () => {
+  const notify = useNotify();
   const {
     data: categoriesResult,
     isLoading,
@@ -167,14 +168,9 @@ const Categories = () => {
     ) {
       try {
         await deleteCategory(category._id).unwrap();
-        enqueueSnackbar("Category deleted successfully!", {
-          variant: "success",
-        });
+        notify.success("Category deleted successfully!");
       } catch (err) {
-        enqueueSnackbar(
-          err?.data || err || "Failed to delete category",
-          { variant: "error" }
-        );
+        notify.error(err, "Failed to delete category");
       }
     }
   };
@@ -189,15 +185,9 @@ const Categories = () => {
         isActive: !category.isActive,
       }).unwrap();
       const newStatus = result.isActive;
-      enqueueSnackbar(
-        `Category ${newStatus ? "activated" : "deactivated"} successfully!`,
-        { variant: "success" }
-      );
+      notify.success(`Category ${newStatus ? "activated" : "deactivated"} successfully!`);
     } catch (err) {
-      enqueueSnackbar(
-        err?.data || err || "Failed to toggle category status",
-        { variant: "error" }
-      );
+      notify.error(err, "Failed to toggle category status");
     }
   };
 

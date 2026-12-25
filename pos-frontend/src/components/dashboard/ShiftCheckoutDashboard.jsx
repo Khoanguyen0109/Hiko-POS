@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import {
   MdAnalytics,
@@ -18,6 +17,7 @@ import { unwrapList } from "../../redux/api/queryResult";
 import LoadingState from "../shared/LoadingState";
 import { getDateRangeByPeriod, getVietnamToday, toCalendarDay } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const statusBadge = (status) => {
   if (status === "balanced") {
@@ -38,6 +38,7 @@ const statusBadge = (status) => {
 };
 
 const ShiftCheckoutDashboard = ({ dateFilter, customDateRange }) => {
+  const notify = useNotify();
   const [statusFilter, setStatusFilter] = useState("all");
   const [memberFilter, setMemberFilter] = useState("all");
   const { data: membersResult } = useGetAllMembersQuery({ isActive: true });
@@ -113,9 +114,9 @@ const ShiftCheckoutDashboard = ({ dateFilter, customDateRange }) => {
 
     try {
       await deleteCheckout(checkout._id).unwrap();
-      enqueueSnackbar("Shift checkout deleted", { variant: "success" });
+      notify.success("Shift checkout deleted");
     } catch (err) {
-      enqueueSnackbar(err?.data || err || "Failed to delete checkout", { variant: "error" });
+      notify.error(err, "Failed to delete checkout");
     }
   };
 

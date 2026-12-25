@@ -1,14 +1,15 @@
 import { useState, useMemo } from "react";
 import { MdPeople, MdSearch, MdEdit } from "react-icons/md";
-import { enqueueSnackbar } from "notistack";
 import {
   useGetCustomersQuery,
   useUpdateCustomerMutation,
 } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
 import BottomSheet from "../components/shared/BottomSheet";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const Customers = () => {
+  const notify = useNotify();
   const { data: customersResult, isLoading: loading } = useGetCustomersQuery();
   const customers = unwrapList(customersResult);
   const [updateCustomer] = useUpdateCustomerMutation();
@@ -57,10 +58,10 @@ const Customers = () => {
         name: editForm.name.trim(),
         nickname: editForm.nickname.trim(),
       }).unwrap();
-      enqueueSnackbar("Customer updated!", { variant: "success" });
+      notify.success("Customer updated!");
       setSelectedCustomer({ ...selectedCustomer, ...editForm });
     } catch (err) {
-      enqueueSnackbar(err?.data || "Update failed", { variant: "error" });
+      notify.error(err, "Update failed");
     } finally {
       setSaving(false);
     }

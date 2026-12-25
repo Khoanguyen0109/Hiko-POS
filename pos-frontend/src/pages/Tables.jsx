@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import BackButton from "../components/shared/BackButton";
 import TableCard from "../components/tables/TableCard";
-import { enqueueSnackbar } from "notistack";
 import { useGetTablesQuery } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const Tables = () => {
+  const notify = useNotify();
   const { data: tablesResult, isLoading: loading, error } = useGetTablesQuery();
   const tables = unwrapList(tablesResult);
   const [status, setStatus] = useState("all");
@@ -16,9 +17,9 @@ const Tables = () => {
 
   useEffect(() => {
     if (error) {
-      enqueueSnackbar(error?.data || error, { variant: "error" });
+      notify.error(error);
     }
-  }, [error]);
+  }, [error, notify]);
 
   return (
     <section className="bg-surface-raised pb-20">

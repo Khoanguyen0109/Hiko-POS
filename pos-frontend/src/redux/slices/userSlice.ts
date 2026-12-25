@@ -3,7 +3,7 @@ import type { PayloadAction } from "@reduxjs/toolkit";
 import type { CurrentSession, LoginCredentials, LoginSession, RegisterPayload } from "@/types/auth";
 import type { SessionUser, User, UserRole } from "@/types/user";
 import { login, register, logout, getUserData } from "../../https";
-import { getApiErrorMessage } from "../../https/apiError";
+import { getErrorMessage } from "@/shared/lib/apiError";
 import { setAuthToken, clearAuthData } from "../../utils/auth";
 
 interface UserState extends Pick<SessionUser, "_id" | "name" | "phone" | "email"> {
@@ -24,7 +24,7 @@ export const loginUser = createAsyncThunk<LoginSession, LoginCredentials, ThunkC
         const { data } = await login(credentials);
         return data.data;
     } catch (error: unknown) {
-        return thunkAPI.rejectWithValue(getApiErrorMessage(error, "Login failed"));
+        return thunkAPI.rejectWithValue(getErrorMessage(error, "Login failed"));
     }
 });
 
@@ -33,7 +33,7 @@ export const registerUser = createAsyncThunk<User, RegisterPayload, ThunkConfig>
         const { data } = await register(userData);
         return data.data;
     } catch (error: unknown) {
-        return thunkAPI.rejectWithValue(getApiErrorMessage(error, "Registration failed"));
+        return thunkAPI.rejectWithValue(getErrorMessage(error, "Registration failed"));
     }
 });
 
@@ -42,7 +42,7 @@ export const logoutUser = createAsyncThunk<true, void, ThunkConfig>("user/logout
         await logout();
         return true;
     } catch (error: unknown) {
-        return thunkAPI.rejectWithValue(getApiErrorMessage(error, "Logout failed"));
+        return thunkAPI.rejectWithValue(getErrorMessage(error, "Logout failed"));
     }
 });
 
@@ -51,7 +51,7 @@ export const fetchUserData = createAsyncThunk<CurrentSession, void, ThunkConfig>
         const { data } = await getUserData();
         return data.data;
     } catch (error: unknown) {
-        return thunkAPI.rejectWithValue(getApiErrorMessage(error, "Failed to fetch user data"));
+        return thunkAPI.rejectWithValue(getErrorMessage(error, "Failed to fetch user data"));
     }
 });
 

@@ -39,7 +39,6 @@ import {
   useAddCustomerMutation,
 } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
-import { enqueueSnackbar } from "notistack";
 import { getAvatarName, getOrderDisplayTotal, getOrderRewardDiscount } from "../utils";
 import { getStoredUser } from "../utils/auth";
 import { canManageStore } from "@/constants/roles";
@@ -55,8 +54,10 @@ import { ORDER_STATUS, PAYMENT_METHOD, VENDOR } from "@/constants/order";
 import { PROMOTION_TYPE } from "@/constants/promotion";
 import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
 import { formatVND } from "@/shared/lib/money";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const OrderDetail = () => {
+  const notify = useNotify();
   const { orderId } = useParams();
   const navigate = useNavigate();
   const { data: currentOrder, isLoading, error } = useGetOrderByIdQuery(orderId ?? skipToken);
@@ -145,10 +146,10 @@ const OrderDetail = () => {
     updateOrder({ orderId, customer: customer._id })
       .unwrap()
       .then(() => {
-        enqueueSnackbar("Customer assigned!", { variant: "success" });
+        notify.success("Customer assigned!");
       })
       .catch((err) => {
-        enqueueSnackbar(err?.data || err || "Failed to assign customer", { variant: "error" });
+        notify.error(err, "Failed to assign customer");
       });
   };
 
@@ -157,7 +158,7 @@ const OrderDetail = () => {
       const result = await addCustomer({ phone: customerQuery }).unwrap();
       handleAssignCustomer(result);
     } catch (err) {
-      enqueueSnackbar(err?.data || err || "Failed to create customer", { variant: "error" });
+      notify.error(err, "Failed to create customer");
     }
   };
 
@@ -165,10 +166,10 @@ const OrderDetail = () => {
     updateOrder({ orderId, customer: null, appliedReward: null })
       .unwrap()
       .then(() => {
-        enqueueSnackbar("Customer removed!", { variant: "success" });
+        notify.success("Customer removed!");
       })
       .catch((err) => {
-        enqueueSnackbar(err?.data || err || "Failed to remove customer", { variant: "error" });
+        notify.error(err, "Failed to remove customer");
       });
   };
 
@@ -240,27 +241,27 @@ const OrderDetail = () => {
 
   const handleSaveOrderItems = () => {
     if (editableItems.length === 0) {
-      enqueueSnackbar("Order must have at least one item", { variant: "warning" });
+      notify.warning("Order must have at least one item");
       return;
     }
     const apiItems = editableItems.map(toApiItem);
     updateOrderItems({ orderId, items: apiItems })
       .unwrap()
       .then(() => {
-        enqueueSnackbar("Order updated successfully!", { variant: "success" });
+        notify.success("Order updated successfully!");
         setIsEditMode(false);
         setShowAddItemsModal(false);
       })
       .catch((err) => {
-        enqueueSnackbar(err?.data || err || "Failed to update order", { variant: "error" });
+        notify.error(err, "Failed to update order");
       });
   };
 
   useEffect(() => {
     if (error) {
-      enqueueSnackbar(error?.data || error, { variant: "error" });
+      notify.error(error);
     }
-  }, [error]);
+  }, [error, notify]);
 
   const handleStatusUpdate = (status = null, paymentMethod = null) => {
     const targetStatus = status;
@@ -276,7 +277,7 @@ const OrderDetail = () => {
       targetVendor && targetVendor !== currentOrder?.thirdPartyVendor;
 
     if (!hasStatusChange && !hasPaymentChange && !hasVendorChange) {
-      enqueueSnackbar("No changes to update", { variant: "info" });
+      notify.info("No changes to update");
       return;
     }
 
@@ -307,10 +308,10 @@ const OrderDetail = () => {
           message = `Order ${changes.join(", ")} updated successfully!`;
         }
 
-        enqueueSnackbar(message, { variant: "success" });
+        notify.success(message);
       })
       .catch((error) => {
-        enqueueSnackbar(error?.data || error, { variant: "error" });
+        notify.error(error);
       });
   };
 
@@ -319,7 +320,7 @@ const OrderDetail = () => {
 
     // Only allow deletion of pending or cancelled orders
     if (![ORDER_STATUS.PENDING, ORDER_STATUS.CANCELLED].includes(currentOrder.orderStatus)) {
-      enqueueSnackbar("Only pending or cancelled orders can be deleted", { variant: "warning" });
+      notify.warning("Only pending or cancelled orders can be deleted");
       return;
     }
 
@@ -330,10 +331,10 @@ const OrderDetail = () => {
     if (confirmDelete) {
       try {
         await deleteOrder(currentOrder._id).unwrap();
-        enqueueSnackbar("Order deleted successfully!", { variant: "success" });
+        notify.success("Order deleted successfully!");
         navigate("/orders"); // Navigate back to orders list
       } catch (error) {
-        enqueueSnackbar(error?.data || error || "Failed to delete order", { variant: "error" });
+        notify.error(error, "Failed to delete order");
       }
     }
   };
@@ -349,10 +350,10 @@ const OrderDetail = () => {
     })
       .unwrap()
       .then(() => {
-        enqueueSnackbar("Coupon applied successfully!", { variant: "success" });
+        notify.success("Coupon applied successfully!");
       })
       .catch((error) => {
-        enqueueSnackbar(error?.data || error, { variant: "error" });
+        notify.error(error);
         // Revert on error
         setSelectedPromotion(null);
       });
@@ -368,10 +369,10 @@ const OrderDetail = () => {
     })
       .unwrap()
       .then(() => {
-        enqueueSnackbar("Coupon removed successfully!", { variant: "success" });
+        notify.success("Coupon removed successfully!");
       })
       .catch((error) => {
-        enqueueSnackbar(error?.data || error, { variant: "error" });
+        notify.error(error);
         // Revert on error
         if (currentOrder?.appliedPromotions?.[0]) {
           setSelectedPromotion(currentOrder.appliedPromotions[0]);
@@ -400,13 +401,13 @@ const OrderDetail = () => {
     })
       .unwrap()
       .then(() => {
-        enqueueSnackbar("Reward applied!", { variant: "success" });
+        notify.success("Reward applied!");
         if (customerId) {
           refetchCustomerRewards();
         }
       })
       .catch((err) => {
-        enqueueSnackbar(err?.data || err || "Failed to apply reward", { variant: "error" });
+        notify.error(err, "Failed to apply reward");
       });
   };
 
@@ -417,13 +418,13 @@ const OrderDetail = () => {
     })
       .unwrap()
       .then(() => {
-        enqueueSnackbar("Reward removed!", { variant: "success" });
+        notify.success("Reward removed!");
         if (customerId) {
           refetchCustomerRewards();
         }
       })
       .catch((err) => {
-        enqueueSnackbar(err?.data || err || "Failed to remove reward", { variant: "error" });
+        notify.error(err, "Failed to remove reward");
       });
   };
 

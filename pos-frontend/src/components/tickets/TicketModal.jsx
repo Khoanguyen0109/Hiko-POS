@@ -1,14 +1,15 @@
 import { useState, useEffect } from "react";
 import { MdStar, MdPerson } from "react-icons/md";
 import BottomSheet from "../shared/BottomSheet";
-import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import {
   useCreateTicketMutation,
   useUpdateTicketMutation,
 } from "../../redux/api/endpoints";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const TicketModal = ({ isOpen, onClose, ticket, members }) => {
+  const notify = useNotify();
   const [createTicket, { isLoading: createLoading }] = useCreateTicketMutation();
   const [updateTicket, { isLoading: updateLoading }] = useUpdateTicketMutation();
   const isEdit = Boolean(ticket);
@@ -60,14 +61,14 @@ const TicketModal = ({ isOpen, onClose, ticket, members }) => {
     try {
       if (isEdit) {
         await updateTicket({ ticketId: ticket._id, ...payload }).unwrap();
-        enqueueSnackbar("Ticket updated!", { variant: "success" });
+        notify.success("Ticket updated!");
       } else {
         await createTicket({ memberId: form.memberId, ...payload }).unwrap();
-        enqueueSnackbar("Ticket created!", { variant: "success" });
+        notify.success("Ticket created!");
       }
       onClose();
     } catch (err) {
-      enqueueSnackbar(err?.data || "Failed to save ticket", { variant: "error" });
+      notify.error(err, "Failed to save ticket");
     }
   };
 

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { MdSettings, MdAccessTime, MdFilterList, MdPeople, MdPerson, MdStore, MdDelete } from "react-icons/md";
-import { enqueueSnackbar } from "notistack";
 import FeaturePageHeader from "../components/shared/FeaturePageHeader";
 import WeekNavigator from "../components/schedule/WeekNavigator";
 import MemberAssignmentModal from "../components/schedule/MemberAssignmentModal";
@@ -48,6 +47,7 @@ import {
   isShiftOver,
   toCalendarDay,
 } from "@/shared/lib/date";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const TABS = {
   BY_STORE: "by_store",
@@ -69,6 +69,7 @@ const findScheduleForStore = (schedules, storeId, date, shiftTemplateId) => {
 };
 
 const WeeklySchedule = () => {
+  const notify = useNotify();
   const { v2UiEnabled } = useV2Ui();
   const { activeStore } = useSelector((state) => state.store);
   const assignedStores = useSelector((state) => state.store.stores);
@@ -174,9 +175,9 @@ const WeeklySchedule = () => {
 
   useEffect(() => {
     if (queryError) {
-      enqueueSnackbar(queryError?.data || queryError, { variant: "error" });
+      notify.error(queryError);
     }
-  }, [queryError]);
+  }, [notify, queryError]);
 
   const handleWeekChange = (year, week) => {
     setCurrentWeek({ year, week });
@@ -186,7 +187,7 @@ const WeeklySchedule = () => {
     if (!canEditStore(store)) return;
 
     if (isShiftOver(date, shiftTemplate.endTime)) {
-      enqueueSnackbar("This shift has ended and can no longer be changed", { variant: "info" });
+      notify.info("This shift has ended and can no longer be changed");
       return;
     }
 
@@ -212,7 +213,7 @@ const WeeklySchedule = () => {
     setSelectedShiftTemplate(shiftTemplate);
     setSelectedStore(store);
     setShowAssignmentModal(true);
-  }, [canEditStore, allMembersSchedules]);
+  }, [canEditStore, allMembersSchedules, notify]);
 
   const handleCloseModal = () => {
     setShowAssignmentModal(false);
@@ -251,9 +252,9 @@ const WeeklySchedule = () => {
     const storeId = typeof entry.store === "object" ? entry.store?._id : entry.store;
     try {
       await deleteExtraWork({ id: entry._id, storeId }).unwrap();
-      enqueueSnackbar("Extra work entry deleted", { variant: "success" });
+      notify.success("Extra work entry deleted");
     } catch (err) {
-      enqueueSnackbar(err?.data || err || "Failed to delete extra work entry", { variant: "error" });
+      notify.error(err, "Failed to delete extra work entry");
     }
   };
 

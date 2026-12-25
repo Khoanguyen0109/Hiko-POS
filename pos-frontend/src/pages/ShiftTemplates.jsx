@@ -9,7 +9,6 @@ import {
   MdToggleOn,
   MdToggleOff
 } from "react-icons/md";
-import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import BackButton from "../components/shared/BackButton";
 import ShiftTemplateModal from "../components/schedule/ShiftTemplateModal";
@@ -22,8 +21,10 @@ import {
 } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const ShiftTemplates = () => {
+  const notify = useNotify();
   const { activeStore } = useSelector((state) => state.store);
   const { canManageStore: canManage } = useAuthRole();
   const canLoad = canManage && Boolean(activeStore?._id);
@@ -52,9 +53,9 @@ const ShiftTemplates = () => {
 
   useEffect(() => {
     if (error) {
-      enqueueSnackbar(error?.data || error, { variant: "error" });
+      notify.error(error);
     }
-  }, [error]);
+  }, [error, notify]);
 
   const handleCreateClick = () => {
     setSelectedTemplate(null);
@@ -75,15 +76,11 @@ const ShiftTemplates = () => {
     if (selectedTemplate) {
       try {
         await deleteShiftTemplate(selectedTemplate._id).unwrap();
-        enqueueSnackbar("Shift template deleted successfully!", {
-          variant: "success"
-        });
+        notify.success("Shift template deleted successfully!");
         setShowDeleteModal(false);
         setSelectedTemplate(null);
       } catch (err) {
-        enqueueSnackbar(err?.data || err || "Failed to delete shift template", {
-          variant: "error"
-        });
+        notify.error(err, "Failed to delete shift template");
       }
     }
   };
@@ -92,11 +89,9 @@ const ShiftTemplates = () => {
     try {
       await toggleShiftTemplateStatus(template._id).unwrap();
       const statusText = template.isActive ? "deactivated" : "activated";
-      enqueueSnackbar(`Shift template ${statusText} successfully!`, {
-        variant: "success"
-      });
+      notify.success(`Shift template ${statusText} successfully!`);
     } catch (err) {
-      enqueueSnackbar(err?.data || err || "Failed to toggle status", { variant: "error" });
+      notify.error(err, "Failed to toggle status");
     }
   };
 

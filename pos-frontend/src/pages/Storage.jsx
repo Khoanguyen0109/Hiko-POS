@@ -14,7 +14,6 @@ import {
   useCancelStorageExportMutation,
 } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
-import { enqueueSnackbar } from "notistack";
 import ImportModal from "../components/storage/ImportModal";
 import ExportModal from "../components/storage/ExportModal";
 import DateFilterBar from "../components/shared/DateFilterBar";
@@ -47,6 +46,7 @@ import {
 } from "@/constants/storage";
 import { cn } from "@/shared/lib/cn";
 import { formatCalendarDay, formatInstant, getDateRangeByPeriod } from "@/shared/lib/date";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const XLS_PAGE_SIZE = 200;
 
@@ -391,6 +391,7 @@ StorageMobileFab.propTypes = {
 };
 
 const Storage = () => {
+  const notify = useNotify();
   const navigate = useNavigate();
   const { v2UiEnabled } = useV2Ui();
   const user = getStoredUser();
@@ -548,23 +549,23 @@ const Storage = () => {
     if (!window.confirm("Are you sure you want to cancel this import?")) return;
     try {
       await cancelStorageImport(id).unwrap();
-      enqueueSnackbar("Import cancelled successfully!", { variant: "success" });
+      notify.success("Import cancelled successfully!");
     } catch (err) {
       logger.error("Error cancelling import:", err);
-      enqueueSnackbar(err?.data || "Failed to cancel import", { variant: "error" });
+      notify.error(err, "Failed to cancel import");
     }
-  }, [cancelStorageImport]);
+  }, [cancelStorageImport, notify]);
 
   const handleCancelExport = useCallback(async (id) => {
     if (!window.confirm("Are you sure you want to cancel this export?")) return;
     try {
       await cancelStorageExport(id).unwrap();
-      enqueueSnackbar("Export cancelled successfully!", { variant: "success" });
+      notify.success("Export cancelled successfully!");
     } catch (err) {
       logger.error("Error cancelling export:", err);
-      enqueueSnackbar(err?.data || "Failed to cancel export", { variant: "error" });
+      notify.error(err, "Failed to cancel export");
     }
-  }, [cancelStorageExport]);
+  }, [cancelStorageExport, notify]);
 
   const handleModalSuccess = useCallback(() => {}, []);
 
@@ -582,23 +583,23 @@ const Storage = () => {
       if (activeTab === "stock") {
         const items = filteredStockItems.filter((item) => item.isActive);
         if (items.length === 0) {
-          enqueueSnackbar("No stock items to export", { variant: "info" });
+          notify.info("No stock items to export");
           return;
         }
         exportStorageStockXls({ items, storeName });
-        enqueueSnackbar(`Exported ${items.length} stock items`, { variant: "success" });
+        notify.success(`Exported ${items.length} stock items`);
         return;
       }
 
       if (!dateParams) {
-        enqueueSnackbar("Select both start and end dates to export", { variant: "info" });
+        notify.info("Select both start and end dates to export");
         return;
       }
 
       if (activeTab === "imports") {
         const allImports = await fetchAllQueryPages(triggerGetStorageImports, dateParams);
         if (allImports.length === 0) {
-          enqueueSnackbar("No imports to export", { variant: "info" });
+          notify.info("No imports to export");
           return;
         }
         exportStorageImportsXls({
@@ -607,14 +608,14 @@ const Storage = () => {
           startDate: dateParams.startDate,
           endDate: dateParams.endDate,
         });
-        enqueueSnackbar(`Exported ${allImports.length} imports`, { variant: "success" });
+        notify.success(`Exported ${allImports.length} imports`);
         return;
       }
 
       if (activeTab === "exports") {
         const allExports = await fetchAllQueryPages(triggerGetStorageExports, dateParams);
         if (allExports.length === 0) {
-          enqueueSnackbar("No exports to export", { variant: "info" });
+          notify.info("No exports to export");
           return;
         }
         exportStorageExportsXls({
@@ -623,11 +624,11 @@ const Storage = () => {
           startDate: dateParams.startDate,
           endDate: dateParams.endDate,
         });
-        enqueueSnackbar(`Exported ${allExports.length} exports`, { variant: "success" });
+        notify.success(`Exported ${allExports.length} exports`);
       }
     } catch (err) {
       logger.error("Error exporting storage XLS:", err);
-      enqueueSnackbar(err?.data || "Failed to export XLS", { variant: "error" });
+      notify.error(err, "Failed to export XLS");
     } finally {
       setIsExportingXls(false);
     }
@@ -635,6 +636,7 @@ const Storage = () => {
     activeTab,
     dateParams,
     filteredStockItems,
+    notify,
     storeName,
     triggerGetStorageExports,
     triggerGetStorageImports,

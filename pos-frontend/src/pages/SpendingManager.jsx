@@ -1,6 +1,5 @@
 import { useState, useCallback, useMemo, useEffect } from "react";
 import PropTypes from "prop-types";
-import { enqueueSnackbar } from "notistack";
 import { 
   MdAdd, 
   MdSearch, 
@@ -40,8 +39,10 @@ import { SPENDING_PAYMENT_STATUS, SPENDING_PAYMENT_STATUS_LABEL } from "@/consta
 import { toOptions } from "@/shared/lib/options";
 import { formatCalendarMonth, getVietnamToday } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const SpendingManager = () => {
+  const notify = useNotify();
   const { canManageStore: isAdmin } = useAuthRole();
 
   const [activeTab, setActiveTab] = useState("spending");
@@ -166,9 +167,9 @@ const SpendingManager = () => {
       } else if (type === "vendor") {
         await deleteVendor(id).unwrap();
       }
-      enqueueSnackbar("Deleted successfully", { variant: "success" });
+      notify.success("Deleted successfully");
     } catch (err) {
-      enqueueSnackbar(err?.data || `Failed to delete ${type}`, { variant: "error" });
+      notify.error(err, `Failed to delete ${type}`);
     }
   };
 
@@ -180,9 +181,9 @@ const SpendingManager = () => {
         paymentStatus: newStatus,
         paymentDate: newStatus === SPENDING_PAYMENT_STATUS.PAID ? new Date().toISOString() : spending.paymentDate
       }).unwrap();
-      enqueueSnackbar("Payment status updated", { variant: "success" });
+      notify.success("Payment status updated");
     } catch (err) {
-      enqueueSnackbar(err?.data || "Failed to update payment status", { variant: "error" });
+      notify.error(err, "Failed to update payment status");
     }
   };
 

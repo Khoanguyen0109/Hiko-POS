@@ -11,7 +11,6 @@ import {
   usePatchStorageOverviewItemMutation,
 } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
-import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import { PACKAGING_UNITS } from "../../utils/recipeCost";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
@@ -22,6 +21,8 @@ import {
   CONTENT_UNIT_LABEL,
 } from "@/constants/storage";
 import { toOptions } from "@/shared/lib/options";
+import { useNotify } from "@/shared/hooks/useNotify";
+import { getErrorMessage } from "@/shared/lib/apiError";
 
 const UNIT_OPTIONS = toOptions(STORAGE_UNIT_LABEL);
 const CONTENT_UNIT_OPTIONS = toOptions(CONTENT_UNIT_LABEL);
@@ -33,6 +34,7 @@ const StorageItemModal = ({
   item = null, 
   onSuccess 
 }) => {
+  const notify = useNotify();
   const [createStorageItem] = useCreateStorageItemMutation();
   const [updateStorageItem] = useUpdateStorageItemMutation();
   const [patchStorageOverviewItem] = usePatchStorageOverviewItemMutation();
@@ -233,21 +235,20 @@ const StorageItemModal = ({
         setFormData(initialFormData);
         setError("");
         const storeCount = result?.meta?.storeCount || enabledStoreIds.length;
-        enqueueSnackbar(
+        notify.success(
           storeCount > 1
             ? `Storage item created in ${storeCount} stores`
-            : "Storage item created successfully!",
-          { variant: "success" }
+            : "Storage item created successfully!"
         );
       } else {
-        enqueueSnackbar("Storage item updated successfully!", { variant: "success" });
+        notify.success("Storage item updated successfully!");
       }
       onSuccess?.(result);
       onClose();
     } catch (err) {
-      const errorMsg = err?.data || err.message || `Failed to ${mode} storage item`;
+      const errorMsg = getErrorMessage(err, `Failed to ${mode} storage item`);
       setError(errorMsg);
-      enqueueSnackbar(errorMsg, { variant: "error" });
+      notify.error(errorMsg);
     } finally {
       setLoading(false);
     }

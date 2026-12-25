@@ -13,6 +13,7 @@ import FeaturePageHeader from "../components/shared/FeaturePageHeader";
 import { validateVoucher, redeemVoucher } from "../https";
 import { ROUTES } from "../constants";
 import { CAMPAIGN_REWARD_TYPE, VOUCHER_STATUS, VOUCHER_STATUS_LABEL } from "@/constants/campaign";
+import { getErrorMessage } from "@/shared/lib/apiError";
 
 const SCANNER_ELEMENT_ID = "redeem-reward-qr-reader";
 
@@ -31,9 +32,6 @@ const rewardTypeLabel = (rewardType, discountPercent, freeDish) => {
   }
   return rewardType;
 };
-
-const extractErrorMessage = (error) =>
-  error?.response?.data?.message || error?.message || "Something went wrong";
 
 const PreviewCard = ({ preview, onConfirm, onCancel, isRedeeming }) => {
   const canRedeem = preview.valid && preview.status === VOUCHER_STATUS.ACTIVE;
@@ -192,7 +190,7 @@ const RedeemReward = () => {
       setPreview(data.data);
       setViewState("preview");
     } catch (error) {
-      setErrorMessage(extractErrorMessage(error));
+      setErrorMessage(getErrorMessage(error, error?.message));
       setViewState("error");
     } finally {
       setIsValidating(false);
@@ -252,7 +250,7 @@ const RedeemReward = () => {
       setSuccessData(data.data);
       setViewState("success");
     } catch (error) {
-      setErrorMessage(extractErrorMessage(error));
+      setErrorMessage(getErrorMessage(error, error?.message));
       setViewState("error");
     } finally {
       setIsRedeeming(false);

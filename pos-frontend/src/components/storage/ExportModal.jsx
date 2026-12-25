@@ -16,11 +16,12 @@ import {
 } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
 import RelatedStoreSelect from "./RelatedStoreSelect";
-import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import { EXPORT_REASON, EXPORT_REASON_LABEL } from "@/constants/storage";
 import { toOptions } from "@/shared/lib/options";
 import { calendarDayToInstant, toCalendarDay } from "@/shared/lib/date";
+import { useNotify } from "@/shared/hooks/useNotify";
+import { getErrorMessage } from "@/shared/lib/apiError";
 
 const EXPORT_REASONS = toOptions(EXPORT_REASON_LABEL);
 
@@ -34,6 +35,7 @@ const ExportModal = ({
   onSuccess,
   storeOptions = null,
 }) => {
+  const notify = useNotify();
   const { activeStore } = useSelector((state) => state.store);
   const canPickStore = Array.isArray(storeOptions) && storeOptions.length > 0;
   const [pickedStoreId, setPickedStoreId] = useState("");
@@ -205,16 +207,16 @@ const ExportModal = ({
       if (mode === "create") {
         setFormData(initialFormData);
         setError("");
-        enqueueSnackbar("Export created successfully!", { variant: "success" });
+        notify.success("Export created successfully!");
       } else {
-        enqueueSnackbar("Export updated successfully!", { variant: "success" });
+        notify.success("Export updated successfully!");
       }
       onSuccess?.(result);
       onClose();
     } catch (err) {
-      const errorMsg = err?.data || err.message || `Failed to ${mode} export`;
+      const errorMsg = getErrorMessage(err, `Failed to ${mode} export`);
       setError(errorMsg);
-      enqueueSnackbar(errorMsg, { variant: "error" });
+      notify.error(errorMsg);
     } finally {
       setLoading(false);
     }

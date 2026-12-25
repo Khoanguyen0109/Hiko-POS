@@ -5,9 +5,9 @@ import {
   useCreateCategoryMutation,
   useUpdateCategoryMutation,
 } from "../../redux/api/endpoints/catalogEndpoints";
-import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import BottomSheet from "../shared/BottomSheet";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 // Predefined color options for categories
 const COLOR_OPTIONS = [
@@ -24,6 +24,7 @@ const COLOR_OPTIONS = [
 ];
 
 const CategoryModal = ({ setIsCategoryModalOpen, editingCategory }) => {
+  const notify = useNotify();
   const [createCategory, { isLoading: isCreating }] = useCreateCategoryMutation();
   const [updateCategory, { isLoading: isUpdating }] = useUpdateCategoryMutation();
   const categoryLoading = isCreating || isUpdating;
@@ -64,14 +65,12 @@ const CategoryModal = ({ setIsCategoryModalOpen, editingCategory }) => {
 
     // Basic validation
     if (!categoryData.name.trim()) {
-      enqueueSnackbar("Category name is required", { variant: "error" });
+      notify.error("Category name is required");
       return;
     }
 
     if (categoryData.name.trim().length < 2) {
-      enqueueSnackbar("Category name must be at least 2 characters", {
-        variant: "error",
-      });
+      notify.error("Category name must be at least 2 characters");
       return;
     }
 
@@ -90,15 +89,11 @@ const CategoryModal = ({ setIsCategoryModalOpen, editingCategory }) => {
           ...submitData,
         }).unwrap();
         setIsCategoryModalOpen(false);
-        enqueueSnackbar("Category updated successfully!", {
-          variant: "success",
-        });
+        notify.success("Category updated successfully!");
       } else {
         await createCategory(submitData).unwrap();
         setIsCategoryModalOpen(false);
-        enqueueSnackbar("Category created successfully!", {
-          variant: "success",
-        });
+        notify.success("Category created successfully!");
         setCategoryData({
           name: "",
           description: "",
@@ -107,9 +102,9 @@ const CategoryModal = ({ setIsCategoryModalOpen, editingCategory }) => {
         });
       }
     } catch (error) {
-      enqueueSnackbar(
-        error?.data || error || (editingCategory ? "Failed to update category" : "Failed to create category"),
-        { variant: "error" }
+      notify.error(
+        error,
+        editingCategory ? "Failed to update category" : "Failed to create category"
       );
     }
   };

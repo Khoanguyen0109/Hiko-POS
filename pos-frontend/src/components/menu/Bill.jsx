@@ -11,7 +11,6 @@ import { removeCustomer } from "../../redux/slices/customerSlice";
 import { removeAppliedReward, clearCustomerRewards } from "../../redux/slices/rewardSlice";
 import { useCreateOrderMutation, useGetPromotionsQuery, PLACE_ORDER_CACHE_KEY } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
-import { enqueueSnackbar } from "notistack";
 import Invoice from "../invoice/Invoice";
 import CouponSelector from "./CouponInput";
 import OrderTypePicker from "../v2/OrderTypePicker";
@@ -29,8 +28,10 @@ import { ORDER_STATUS } from "@/constants/order";
 import { PROMOTION_TYPE } from "@/constants/promotion";
 import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
 import { formatVND } from "@/shared/lib/money";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange }, ref) => {
+  const notify = useNotify();
   const dispatch = useDispatch();
   const { v2UiEnabled } = useV2Ui();
   const thermalReceiptRef = useRef();
@@ -147,7 +148,7 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
 
   const handlePrintReceipt = () => {
     if (cartData.items?.length === 0) {
-      enqueueSnackbar("No items in cart to print", { variant: "warning" });
+      notify.warning("No items in cart to print");
       return;
     }
     handleThermalPrint();
@@ -256,9 +257,7 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
         const successMessage = v2UiEnabled && paymentMethod
           ? `Order paid with ${paymentMethod}`
           : "Order Placed Successfully!";
-        enqueueSnackbar(successMessage, {
-          variant: "success",
-        });
+        notify.success(successMessage);
 
         if (!v2UiEnabled) {
           setShowInvoice(true);
@@ -272,10 +271,7 @@ const Bill = forwardRef(({ onOrderComplete, inDrawer = false, onBankingQrChange 
       })
       .catch((error) => {
         logger.error("Order creation failed:", error);
-        const errorMessage = error?.data || error || "Failed to place order";
-        enqueueSnackbar(errorMessage, {
-          variant: "error",
-        });
+        notify.error(error, "Failed to place order");
       });
   };
 

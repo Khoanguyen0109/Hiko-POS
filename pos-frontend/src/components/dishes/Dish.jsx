@@ -7,10 +7,10 @@ import {
   useToggleDishAvailabilityMutation,
   useUpsertDishStoreMutation,
 } from "../../redux/api/endpoints/catalogEndpoints";
-import { enqueueSnackbar } from "notistack";
 import biryani from "../../assets/images/hyderabadibiryani.jpg";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { formatPriceK, formatVND } from "@/shared/lib/money";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const hasStorePriceOverride = (overlay) => {
   if (!overlay) return false;
@@ -19,6 +19,7 @@ const hasStorePriceOverride = (overlay) => {
 };
 
 const Dish = ({ dish, onEdit, onRecipe }) => {
+  const notify = useNotify();
   const { canManageStore: canManage } = useAuthRole();
   const [deleteDish] = useDeleteDishMutation();
   const [toggleDishAvailability] = useToggleDishAvailabilityMutation();
@@ -55,12 +56,9 @@ const Dish = ({ dish, onEdit, onRecipe }) => {
     ) {
       try {
         await deleteDish(dish._id).unwrap();
-        enqueueSnackbar("Dish deleted successfully!", { variant: "success" });
+        notify.success("Dish deleted successfully!");
       } catch (error) {
-        enqueueSnackbar(
-          error?.data || error || "Failed to delete dish",
-          { variant: "error" }
-        );
+        notify.error(error, "Failed to delete dish");
       }
     }
   };
@@ -91,15 +89,11 @@ const Dish = ({ dish, onEdit, onRecipe }) => {
           }).unwrap()
         : await toggleDishAvailability(dish._id).unwrap();
       const newStatus = result.isAvailable;
-      enqueueSnackbar(
-        `Dish ${newStatus ? "enabled" : "disabled"}${canManage ? " at this store" : ""}!`,
-        { variant: "success" }
+      notify.success(
+        `Dish ${newStatus ? "enabled" : "disabled"}${canManage ? " at this store" : ""}!`
       );
     } catch (error) {
-      enqueueSnackbar(
-        error?.data || error || "Failed to toggle availability",
-        { variant: "error" }
-      );
+      notify.error(error, "Failed to toggle availability");
     }
   };
 

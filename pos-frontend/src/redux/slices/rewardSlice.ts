@@ -2,7 +2,7 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 import type { AvailableReward, CustomerRewards } from "@/types/reward";
 import { getCustomerRewards } from "../../https";
-import { getApiErrorMessage } from "../../https/apiError";
+import { getErrorMessage } from "@/shared/lib/apiError";
 
 interface RewardState {
   /** The selected customer, also while their rewards load or after that failed. */
@@ -21,7 +21,7 @@ export const fetchCustomerRewards = createAsyncThunk<CustomerRewards, string, { 
       const { data } = await getCustomerRewards(customerId);
       return data.data;
     } catch (error: unknown) {
-      return thunkAPI.rejectWithValue(getApiErrorMessage(error, "Failed to fetch customer rewards"));
+      return thunkAPI.rejectWithValue(getErrorMessage(error, "Failed to fetch customer rewards"));
     }
   }
 );

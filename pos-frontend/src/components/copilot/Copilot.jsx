@@ -8,6 +8,7 @@ import { canManageStore } from "@/constants/roles";
 import { useV2Ui } from "../../hooks/useV2Ui";
 import { axiosWrapper } from "../../https/axiosWrapper";
 import { baseApi } from "../../redux/api/baseApi";
+import { getErrorMessage } from "@/shared/lib/apiError";
 
 const HIDDEN_PATHS = [ROUTES.AUTH, ROUTES.SELECT_STORE, ROUTES.MENU_ORDER];
 
@@ -30,9 +31,7 @@ function promptsForRole(role) {
   return STAFF_PROMPTS;
 }
 
-function errorText(error) {
-  return error?.response?.data?.message || "The assistant could not answer.";
-}
+const ERROR_FALLBACK = "The assistant could not answer.";
 
 function Copilot() {
   const location = useLocation();
@@ -119,7 +118,7 @@ function Copilot() {
     } catch (error) {
       setMessages((current) => [
         ...current,
-        { id: `${Date.now()}-assistant`, role: "assistant", text: errorText(error) },
+        { id: `${Date.now()}-assistant`, role: "assistant", text: getErrorMessage(error, ERROR_FALLBACK) },
       ]);
     } finally {
       setBusy(false);
@@ -151,7 +150,7 @@ function Copilot() {
         ])
       );
     } catch (error) {
-      finishSlip(message.id, errorText(error));
+      finishSlip(message.id, getErrorMessage(error, ERROR_FALLBACK));
     } finally {
       setBusy(false);
     }
@@ -166,7 +165,7 @@ function Copilot() {
       }
       finishSlip(message.id, "Canceled. Nothing was saved.");
     } catch (error) {
-      finishSlip(message.id, errorText(error));
+      finishSlip(message.id, getErrorMessage(error, ERROR_FALLBACK));
     } finally {
       setBusy(false);
     }

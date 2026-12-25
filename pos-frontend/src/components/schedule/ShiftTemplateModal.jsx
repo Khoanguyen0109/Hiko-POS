@@ -2,14 +2,15 @@ import { BRAND_PRIMARY } from "../../constants/colors.js";
 import { useState, useEffect } from "react";
 import { MdSave, MdAccessTime, MdColorLens } from "react-icons/md";
 import BottomSheet from "../shared/BottomSheet";
-import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import {
   useCreateShiftTemplateMutation,
   useUpdateShiftTemplateMutation,
 } from "../../redux/api/endpoints";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const ShiftTemplateModal = ({ isOpen, onClose, mode, template }) => {
+  const notify = useNotify();
   const [createShiftTemplate, { isLoading: createLoading }] =
     useCreateShiftTemplateMutation();
   const [updateShiftTemplate, { isLoading: updateLoading }] =
@@ -97,14 +98,14 @@ const ShiftTemplateModal = ({ isOpen, onClose, mode, template }) => {
           id: template._id,
           ...formData
         }).unwrap();
-        enqueueSnackbar("Shift template updated successfully!", { variant: "success" });
+        notify.success("Shift template updated successfully!");
       } else {
         await createShiftTemplate(formData).unwrap();
-        enqueueSnackbar("Shift template created successfully!", { variant: "success" });
+        notify.success("Shift template created successfully!");
       }
       onClose();
     } catch (error) {
-      enqueueSnackbar(error?.data || error || "Operation failed", { variant: "error" });
+      notify.error(error, "Operation failed");
     }
   };
 

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { enqueueSnackbar } from "notistack";
 import { MdRestaurantMenu } from "react-icons/md";
 import { useGetCategoriesQuery, useGetDishesQuery, useGetToppingsQuery } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
@@ -9,8 +8,10 @@ import defaultDishImage from "../../assets/images/hyderabadibiryani.jpg";
 import { buildStandaloneToppingItem, POS_TOPPING_CATEGORY } from "../../utils/toppingOrderItem";
 import PropTypes from "prop-types";
 import { formatPriceK } from "@/shared/lib/money";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const OrderAddItemsModal = ({ onClose, onAddItem }) => {
+  const notify = useNotify();
   const { data: categoriesResult } = useGetCategoriesQuery();
   const { data: dishesResult } = useGetDishesQuery();
   const { data: toppingsResult } = useGetToppingsQuery();
@@ -37,7 +38,7 @@ const OrderAddItemsModal = ({ onClose, onAddItem }) => {
 
   const handleToppingClick = (topping) => {
     onAddItem(buildStandaloneToppingItem(topping));
-    enqueueSnackbar(`${topping.name} đã thêm vào đơn!`, { variant: "success" });
+    notify.success(`${topping.name} đã thêm vào đơn!`);
   };
 
   const handleAddToOrder = (orderItem) => {

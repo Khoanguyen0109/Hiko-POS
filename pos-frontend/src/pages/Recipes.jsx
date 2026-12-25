@@ -23,12 +23,12 @@ import {
   useGetCategoriesQuery,
 } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
-import { enqueueSnackbar } from "notistack";
 import { getRecipeTotalCost } from "../utils/recipeCost";
 import { DISH_SIZE } from "@/constants/order";
 import { cn } from "@/shared/lib/cn";
 import { formatInstant } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const thClass = "px-4 py-3 text-left text-xs font-medium text-content-muted uppercase tracking-wider";
 const tdClass = "px-4 py-3 text-sm text-content whitespace-nowrap";
@@ -192,6 +192,7 @@ const getToppingFoodCostPercent = (recipe) => {
 };
 
 const Recipes = () => {
+  const notify = useNotify();
   const { data: dishResult, isLoading: dishLoading, error: dishError } =
     useGetAllRecipesQuery({ limit: 100 });
   const { data: toppingResult, isLoading: toppingLoading, error: toppingError } =
@@ -276,13 +277,13 @@ const Recipes = () => {
     try {
       if (activeTab === "dishes") {
         const result = await recalculateAllCosts().unwrap();
-        enqueueSnackbar(result?.message || "Dish costs recalculated", { variant: "success" });
+        notify.success(result?.message || "Dish costs recalculated");
       } else {
         const result = await recalculateAllToppingCosts().unwrap();
-        enqueueSnackbar(result?.message || "Topping costs recalculated", { variant: "success" });
+        notify.success(result?.message || "Topping costs recalculated");
       }
     } catch (err) {
-      enqueueSnackbar(err?.data || "Failed to recalculate costs", { variant: "error" });
+      notify.error(err, "Failed to recalculate costs");
     }
   };
 

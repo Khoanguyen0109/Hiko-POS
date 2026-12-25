@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query/react";
-import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import {
   MdWarning,
@@ -22,6 +21,7 @@ import {
 import { getTotalBill } from "./checkoutTotals";
 import FullScreenLoader from "../shared/FullScreenLoader";
 import { formatVND } from "@/shared/lib/money";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const TOLERANCE = 0;
 
@@ -44,6 +44,7 @@ const ShiftCheckoutModal = ({
   onSuccess,
   canEditCheckout = false,
 }) => {
+  const notify = useNotify();
   const previewArg = isOpen && scheduleId ? { scheduleId, memberId } : skipToken;
   const {
     data: preview,
@@ -80,9 +81,9 @@ const ShiftCheckoutModal = ({
 
   useEffect(() => {
     if (error) {
-      enqueueSnackbar(error?.data || error, { variant: "error" });
+      notify.error(error);
     }
-  }, [error]);
+  }, [error, notify]);
 
   const expected = preview || {};
   const existing = expected.existingCheckout;
@@ -146,10 +147,7 @@ const ShiftCheckoutModal = ({
     }
 
     if (hasMismatch && notes.trim().length < 3) {
-      enqueueSnackbar(
-        "Please add notes explaining the difference (min 3 characters)",
-        { variant: "warning" }
-      );
+      notify.warning("Please add notes explaining the difference (min 3 characters)");
       return;
     }
 
@@ -181,22 +179,21 @@ const ShiftCheckoutModal = ({
       }
 
       const status = result?.status;
-      enqueueSnackbar(
-        status === "balanced"
-          ? "Shift checkout submitted — totals match"
-          : status === "mismatch"
+      if (status === "balanced") {
+        notify.success("Shift checkout submitted — totals match");
+      } else {
+        notify.warning(
+          status === "mismatch"
             ? "Shift checkout submitted — totals do not match"
-            : "Checkout saved",
-        {
-          variant: status === "balanced" ? "success" : "warning",
-        }
-      );
+            : "Checkout saved"
+        );
+      }
 
       await refreshLists();
       setEditMode(false);
       await refetchPreview();
     } catch (err) {
-      enqueueSnackbar(err?.data || err || "Failed to save checkout", { variant: "error" });
+      notify.error(err, "Failed to save checkout");
     }
   };
 

@@ -6,12 +6,13 @@ import BottomSheet from "../shared/BottomSheet";
 import { useDispatch } from "react-redux";
 import { addItems } from "../../redux/slices/cartSlice";
 import { useGetToppingsByCategoryQuery } from "../../redux/api/endpoints/catalogEndpoints";
-import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import defaultDishImage from "../../assets/images/hyderabadibiryani.jpg";
 import { formatVND } from "@/shared/lib/money";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const DishSelectionModal = ({ dish, selectedCategory, onClose, onAddToOrder }) => {
+  const notify = useNotify();
   const dispatch = useDispatch();
   const { data: toppingsByCategoryData, isLoading: toppingsLoading } =
     useGetToppingsByCategoryQuery();
@@ -137,7 +138,7 @@ const DishSelectionModal = ({ dish, selectedCategory, onClose, onAddToOrder }) =
         })) : []
       };
       onAddToOrder(orderItem);
-      enqueueSnackbar(`${dishName} added to order!`, { variant: "success" });
+      notify.success(`${dishName} added to order!`);
     } else {
       const cartItem = {
         id: `${dish._id}-${selectedVariant?.size || 'default'}-${Date.now()}`,
@@ -157,7 +158,7 @@ const DishSelectionModal = ({ dish, selectedCategory, onClose, onAddToOrder }) =
         note: note.trim() || null
       };
       dispatch(addItems(cartItem));
-      enqueueSnackbar(`${dishName} added to cart!`, { variant: "success" });
+      notify.success(`${dishName} added to cart!`);
     }
     onClose();
   };

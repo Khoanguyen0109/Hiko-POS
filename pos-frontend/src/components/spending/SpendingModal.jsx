@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
 import { MdSave, MdCancel } from "react-icons/md";
-import { enqueueSnackbar } from "notistack";
 import {
   useAddSpendingMutation,
   useUpdateSpendingMutation,
@@ -16,6 +15,8 @@ import {
 import { toOptions } from "@/shared/lib/options";
 import { getVietnamToday, toCalendarDay } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";
+import { useNotify } from "@/shared/hooks/useNotify";
+import { getErrorMessage } from "@/shared/lib/apiError";
 
 const SpendingModal = ({ 
   isOpen, 
@@ -26,6 +27,7 @@ const SpendingModal = ({
   vendors = [],
   onSuccess 
 }) => {
+  const notify = useNotify();
   const [addSpending] = useAddSpendingMutation();
   const [updateSpending] = useUpdateSpendingMutation();
   const initialFormData = useMemo(() => ({
@@ -111,16 +113,16 @@ const SpendingModal = ({
           paymentDate: getVietnamToday()
         });
         setError("");
-        enqueueSnackbar("Spending record created!", { variant: "success" });
+        notify.success("Spending record created!");
       } else {
-        enqueueSnackbar("Spending record updated!", { variant: "success" });
+        notify.success("Spending record updated!");
       }
       onSuccess?.(result);
       onClose();
     } catch (err) {
-      const errorMsg = err?.data || err.message || `Failed to ${mode} spending record`;
+      const errorMsg = getErrorMessage(err, `Failed to ${mode} spending record`);
       setError(errorMsg);
-      enqueueSnackbar(errorMsg, { variant: "error" });
+      notify.error(errorMsg);
     } finally {
       setLoading(false);
     }

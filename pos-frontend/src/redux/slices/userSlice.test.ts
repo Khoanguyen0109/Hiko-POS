@@ -112,7 +112,7 @@ describe("login", () => {
   });
 
   test("uses the fallback message without a server response", async () => {
-    vi.mocked(login).mockRejectedValue(new Error("offline"));
+    vi.mocked(login).mockRejectedValue(new AxiosError("Network Error"));
     const store = makeStore();
 
     await store.dispatch(loginUser(credentials));
@@ -158,7 +158,7 @@ describe("logout", () => {
   });
 
   test("a failed logout keeps the user signed in", async () => {
-    vi.mocked(logout).mockRejectedValue(new Error("offline"));
+    vi.mocked(logout).mockRejectedValue(new AxiosError("Network Error"));
     const store = makeStore();
     store.dispatch(setUser(sessionUser));
 

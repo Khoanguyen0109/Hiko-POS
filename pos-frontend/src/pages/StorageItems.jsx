@@ -8,13 +8,13 @@ import {
   useUpdateStorageItemMutation,
 } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
-import { enqueueSnackbar } from "notistack";
 import StorageItemModal from "../components/storage/StorageItemModal";
 import FullScreenLoader from "../components/shared/FullScreenLoader";
 import FeaturePageHeader from "../components/shared/FeaturePageHeader";
 import ErrorBanner from "../components/shared/ErrorBanner";
 import EmptyState from "../components/shared/EmptyState";
 import HeaderActionButton from "../components/shared/HeaderActionButton";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const thClass = "px-4 py-3 text-left text-xs font-medium text-content-muted uppercase tracking-wider";
 const tdClass = "px-4 py-3 text-sm text-content whitespace-nowrap";
@@ -56,6 +56,7 @@ const STATUS_OPTIONS = [
 ];
 
 const StorageItems = () => {
+  const notify = useNotify();
   const { data: itemsResult, isLoading: loading, error } = useGetStorageItemsQuery({ isActive: "all" });
   const storageItems = unwrapList(itemsResult);
   const [deleteStorageItem] = useDeleteStorageItemMutation();
@@ -81,20 +82,20 @@ const StorageItems = () => {
     if (!window.confirm(`Are you sure you want to delete "${item.name}"? This action cannot be undone.`)) return;
     try {
       await deleteStorageItem(item._id).unwrap();
-      enqueueSnackbar("Storage item deleted successfully!", { variant: "success" });
+      notify.success("Storage item deleted successfully!");
     } catch (err) {
-      enqueueSnackbar(err?.data || "Failed to delete storage item", { variant: "error" });
+      notify.error(err, "Failed to delete storage item");
     }
-  }, [deleteStorageItem]);
+  }, [deleteStorageItem, notify]);
 
   const handleToggleStatus = useCallback(async (item) => {
     try {
       const result = await updateStorageItem({ id: item._id, ...item, isActive: !item.isActive }).unwrap();
-      enqueueSnackbar(`Item ${result.isActive ? "activated" : "deactivated"}!`, { variant: "success" });
+      notify.success(`Item ${result.isActive ? "activated" : "deactivated"}!`);
     } catch (err) {
-      enqueueSnackbar(err?.data || "Failed to update status", { variant: "error" });
+      notify.error(err, "Failed to update status");
     }
-  }, [updateStorageItem]);
+  }, [notify, updateStorageItem]);
 
   const handleModalSuccess = useCallback(() => {}, []);
 

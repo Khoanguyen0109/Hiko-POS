@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { MdInventory, MdWarning, MdInput, MdOutput } from "react-icons/md";
-import { enqueueSnackbar } from "notistack";
 import {
   useCreateStorageItemMutation,
   useGetStorageOverviewQuery,
@@ -17,14 +16,11 @@ import ImportModal from "../components/storage/ImportModal";
 import ExportModal from "../components/storage/ExportModal";
 import { cn } from "@/shared/lib/cn";
 import { formatInstantDateTime, getDateRangeByPeriod, getVietnamToday } from "@/shared/lib/date";
+import { useNotify } from "@/shared/hooks/useNotify";
+import { getErrorMessage } from "@/shared/lib/apiError";
 
 const thClass = "px-4 py-3 text-left text-xs font-medium text-content-muted uppercase tracking-wider";
 const tdClass = "px-4 py-3 text-sm text-content whitespace-nowrap";
-
-function errorText(error, fallback) {
-  if (typeof error?.data === "string" && error.data) return error.data;
-  return fallback;
-}
 
 function formatQty(value) {
   const number = Number(value);
@@ -70,6 +66,7 @@ function lowCountForStore(items, storeId) {
 }
 
 const ItemConfigSheet = ({ selection, onClose }) => {
+  const notify = useNotify();
   const cell = selection?.cell ?? null;
   const row = selection?.row ?? null;
   const store = selection?.store ?? null;
@@ -90,11 +87,11 @@ const ItemConfigSheet = ({ selection, onClose }) => {
     const nextMin = Number(minStock);
     const nextMax = Number(maxStock);
     if (!Number.isFinite(nextMin) || nextMin < 0) {
-      enqueueSnackbar("Min stock must be a non-negative number", { variant: "error" });
+      notify.error("Min stock must be a non-negative number");
       return;
     }
     if (!Number.isFinite(nextMax) || nextMax < nextMin) {
-      enqueueSnackbar("Max stock must be greater than or equal to min stock", { variant: "error" });
+      notify.error("Max stock must be greater than or equal to min stock");
       return;
     }
     setSaving(true);
@@ -105,10 +102,10 @@ const ItemConfigSheet = ({ selection, onClose }) => {
         maxStock: nextMax,
         isActive,
       }).unwrap();
-      enqueueSnackbar("Item updated for this store", { variant: "success" });
+      notify.success("Item updated for this store");
       onClose();
     } catch (err) {
-      enqueueSnackbar(errorText(err, "Failed to update item"), { variant: "error" });
+      notify.error(err, "Failed to update item");
     } finally {
       setSaving(false);
     }
@@ -130,10 +127,10 @@ const ItemConfigSheet = ({ selection, onClose }) => {
         maxStock: row.maxStock ?? 1000,
         storeIds: [store._id],
       }).unwrap();
-      enqueueSnackbar(`${row.name} added to ${store.name}`, { variant: "success" });
+      notify.success(`${row.name} added to ${store.name}`);
       onClose();
     } catch (err) {
-      enqueueSnackbar(errorText(err, "Failed to add item to this store"), { variant: "error" });
+      notify.error(err, "Failed to add item to this store");
     } finally {
       setSaving(false);
     }
@@ -380,7 +377,7 @@ const StorageOverview = () => {
             </div>
 
             {overviewError ? (
-              <ErrorBanner message={errorText(overviewError, "Failed to load storage overview")} />
+              <ErrorBanner message={getErrorMessage(overviewError, "Failed to load storage overview")} />
             ) : null}
 
             {overviewLoading && items.length === 0 ? <FullScreenLoader /> : null}
@@ -488,7 +485,7 @@ const StorageOverview = () => {
               <ErrorBanner message="Start date must be on or before end date" />
             ) : null}
             {mismatchError ? (
-              <ErrorBanner message={errorText(mismatchError, "Failed to load transfer gaps")} />
+              <ErrorBanner message={getErrorMessage(mismatchError, "Failed to load transfer gaps")} />
             ) : null}
             {mismatchLoading ? <FullScreenLoader /> : null}
 

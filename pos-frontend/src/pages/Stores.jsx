@@ -14,7 +14,6 @@ import {
   MdCode,
   MdAccessTime,
 } from "react-icons/md";
-import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import {
   useGetAllStoresQuery,
@@ -28,8 +27,10 @@ import HeaderActionButton from "../components/shared/HeaderActionButton";
 import StoreModal from "../components/stores/StoreModal";
 import DeleteConfirmationModal from "../components/shared/DeleteConfirmationModal";
 import { formatInstant } from "@/shared/lib/date";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const Stores = () => {
+  const notify = useNotify();
   const { isAdmin } = useAuthRole();
 
   const {
@@ -56,9 +57,9 @@ const Stores = () => {
 
   useEffect(() => {
     if (error) {
-      enqueueSnackbar(error?.data || error, { variant: "error" });
+      notify.error(error);
     }
-  }, [error]);
+  }, [error, notify]);
 
   const filteredStores = useMemo(() => {
     if (allStores.length === 0) return [];
@@ -101,13 +102,9 @@ const Stores = () => {
         isActive: !store.isActive,
       }).unwrap();
       const statusText = store.isActive ? "deactivated" : "activated";
-      enqueueSnackbar(`Store ${statusText} successfully!`, {
-        variant: "success",
-      });
+      notify.success(`Store ${statusText} successfully!`);
     } catch (err) {
-      enqueueSnackbar(err?.data || err || "Failed to toggle store status", {
-        variant: "error",
-      });
+      notify.error(err, "Failed to toggle store status");
     }
   };
 
@@ -115,11 +112,11 @@ const Stores = () => {
     if (selectedStore) {
       try {
         await deleteStore(selectedStore._id).unwrap();
-        enqueueSnackbar("Store deleted successfully!", { variant: "success" });
+        notify.success("Store deleted successfully!");
         setShowDeleteModal(false);
         setSelectedStore(null);
       } catch (err) {
-        enqueueSnackbar(err?.data || err || "Failed to delete store", { variant: "error" });
+        notify.error(err, "Failed to delete store");
       }
     }
   };

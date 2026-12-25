@@ -10,7 +10,6 @@ import {
   MdLeaderboard,
   MdPerson,
 } from "react-icons/md";
-import { enqueueSnackbar } from "notistack";
 import TicketModal from "../components/tickets/TicketModal";
 import {
   useGetTicketsQuery,
@@ -21,6 +20,7 @@ import {
 import { unwrapList, unwrapPaginated } from "../redux/api/queryResult";
 import { canManageTickets } from "@/constants/roles";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const MONTHS = [
   "January","February","March","April","May","June",
@@ -31,6 +31,7 @@ const currentYear = new Date().getFullYear();
 const YEARS = Array.from({ length: 3 }, (_, i) => currentYear - i);
 
 const Tickets = () => {
+  const notify = useNotify();
   const { role, storeRole } = useAuthRole();
   const activeStore = useSelector((s) => s.store.activeStore);
 
@@ -70,9 +71,9 @@ const Tickets = () => {
     setDeletingId(ticketId);
     try {
       await deleteTicket(ticketId).unwrap();
-      enqueueSnackbar("Ticket deleted!", { variant: "success" });
+      notify.success("Ticket deleted!");
     } catch (err) {
-      enqueueSnackbar(err?.data || "Failed to delete", { variant: "error" });
+      notify.error(err, "Failed to delete");
     } finally {
       setDeletingId(null);
     }

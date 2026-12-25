@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query/react";
-import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import { MdLogin } from "react-icons/md";
 import BottomSheet from "../shared/BottomSheet";
@@ -10,6 +9,7 @@ import {
 } from "../../redux/api/endpoints";
 import FullScreenLoader from "../shared/FullScreenLoader";
 import { formatVND } from "@/shared/lib/money";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const ShiftCheckInModal = ({
   isOpen,
@@ -21,6 +21,7 @@ const ShiftCheckInModal = ({
   refreshDate,
   onSuccess,
 }) => {
+  const notify = useNotify();
   const [submitCheckIn, { isLoading: checkInLoading }] =
     useSubmitShiftCheckInMutation();
   const { refetch: refetchMyShifts } = useGetMyShiftCheckoutsTodayQuery(
@@ -41,7 +42,7 @@ const ShiftCheckInModal = ({
     e.preventDefault();
     const amount = parseFloat(openingCash);
     if (Number.isNaN(amount) || amount < 0) {
-      enqueueSnackbar("Enter a valid opening cash amount", { variant: "warning" });
+      notify.warning("Enter a valid opening cash amount");
       return;
     }
 
@@ -53,16 +54,14 @@ const ShiftCheckInModal = ({
         notes: notes.trim(),
       }).unwrap();
 
-      enqueueSnackbar("Checked in — opening cash recorded", {
-        variant: "success",
-      });
+      notify.success("Checked in — opening cash recorded");
       if (refreshDate) {
         await refetchMyShifts();
       }
       onSuccess?.();
       onClose();
     } catch (error) {
-      enqueueSnackbar(error?.data || error || "Failed to check in", { variant: "error" });
+      notify.error(error, "Failed to check in");
     }
   };
 

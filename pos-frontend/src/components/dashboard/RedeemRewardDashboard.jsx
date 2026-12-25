@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import PropTypes from "prop-types";
-import { useSnackbar } from "notistack";
 import { skipToken } from "@reduxjs/toolkit/query/react";
 import {
   MdCasino,
@@ -25,6 +24,7 @@ import LoadingState from "../shared/LoadingState";
 import EmptyState from "../shared/EmptyState";
 import StoreSummariesTable from "./StoreSummariesTable";
 import { VIETNAM_TIMEZONE, getDateRangeByPeriod, getVietnamToday } from "@/shared/lib/date";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const REWARD_STATUS = {
   redeemed: {
@@ -100,7 +100,7 @@ RewardStatusCell.propTypes = {
 };
 
 const RedeemRewardDashboard = ({ dateFilter, customDateRange }) => {
-  const { enqueueSnackbar } = useSnackbar();
+  const notify = useNotify();
   const [selectedCampaignId, setSelectedCampaignId] = useState("");
   const [clearingId, setClearingId] = useState("");
 
@@ -164,12 +164,9 @@ const RedeemRewardDashboard = ({ dateFilter, customDateRange }) => {
     setClearingId(participant.participationId);
     try {
       await clearCampaignParticipation(participant.participationId).unwrap();
-      enqueueSnackbar("Phone cleared successfully", { variant: "success" });
+      notify.success("Phone cleared successfully");
     } catch (error) {
-      enqueueSnackbar(
-        error?.data || "Failed to clear phone",
-        { variant: "error" }
-      );
+      notify.error(error, "Failed to clear phone");
     } finally {
       setClearingId("");
     }
@@ -177,7 +174,7 @@ const RedeemRewardDashboard = ({ dateFilter, customDateRange }) => {
 
   const handleExportUsedPhones = (participants, campaignLabel) => {
     if (participants.length === 0) {
-      enqueueSnackbar("No used phones to export", { variant: "info" });
+      notify.info("No used phones to export");
       return;
     }
 
@@ -212,7 +209,7 @@ const RedeemRewardDashboard = ({ dateFilter, customDateRange }) => {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
     downloadTsv(`used-phones-${safeLabel}.tsv`, headers, rows);
-    enqueueSnackbar(`Exported ${participants.length} used phones`, { variant: "success" });
+    notify.success(`Exported ${participants.length} used phones`);
   };
 
   if (dashboardLoading || campaignsLoading) {

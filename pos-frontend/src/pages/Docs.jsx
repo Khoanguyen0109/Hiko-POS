@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { skipToken } from "@reduxjs/toolkit/query/react";
 import { useNavigate, useParams } from "react-router-dom";
-import { enqueueSnackbar } from "notistack";
 import {
   MdAdd,
   MdChevronLeft,
@@ -41,6 +40,7 @@ import {
   isDocNode,
   isFolderNode,
 } from "../constants/docs";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const findNodeById = (nodes, id) => {
   for (const node of nodes) {
@@ -54,6 +54,7 @@ const findNodeById = (nodes, id) => {
 };
 
 const Docs = () => {
+  const notify = useNotify();
   const navigate = useNavigate();
   const { docId } = useParams();
   const { isAdmin } = useAuthRole();
@@ -177,7 +178,7 @@ const Docs = () => {
       };
       return true;
     } catch (err) {
-      enqueueSnackbar(err?.data || "Failed to save", { variant: "error" });
+      notify.error(err, "Failed to save");
       return false;
     }
   };
@@ -192,11 +193,11 @@ const Docs = () => {
       const saved = await persistDocContent({ force: true });
       if (!saved) return false;
       if (!silent) {
-        enqueueSnackbar("Saved", { variant: "success" });
+        notify.success("Saved");
       }
       return true;
     } catch (err) {
-      enqueueSnackbar(err?.data || "Failed to save", { variant: "error" });
+      notify.error(err, "Failed to save");
       return false;
     }
   };
@@ -241,14 +242,14 @@ const Docs = () => {
         id: renameNode._id,
         data: { title: newTitle },
       }).unwrap();
-      enqueueSnackbar("Renamed successfully", { variant: "success" });
+      notify.success("Renamed successfully");
       setRenameNode(null);
 
       if (renameNode._id === selectedFolderId) {
         setSelectedFolderTitle(newTitle);
       }
     } catch (err) {
-      enqueueSnackbar(err?.data || "Failed to rename", { variant: "error" });
+      notify.error(err, "Failed to rename");
     } finally {
       setRenameLoading(false);
     }
@@ -270,15 +271,15 @@ const Docs = () => {
       const parentId = getParentId();
       if (createModal === "folder") {
         await createFolder({ title, parentId }).unwrap();
-        enqueueSnackbar("Folder created", { variant: "success" });
+        notify.success("Folder created");
       } else {
         const result = await createDoc({ title, parentId, content: "" }).unwrap();
-        enqueueSnackbar("Document created", { variant: "success" });
+        notify.success("Document created");
         navigate(`${ROUTES.DOCS}/${getDocApiNode(result)._id}`);
       }
       setCreateModal(null);
     } catch (err) {
-      enqueueSnackbar(err?.data || "Failed to create", { variant: "error" });
+      notify.error(err, "Failed to create");
     } finally {
       setCreateLoading(false);
     }
@@ -299,9 +300,9 @@ const Docs = () => {
       setEditTitle(node.title || "");
       setEditContent(node.content || "");
       setIsDirty(false);
-      enqueueSnackbar("Document published", { variant: "success" });
+      notify.success("Document published");
     } catch (err) {
-      enqueueSnackbar(err?.data || "Failed to publish", { variant: "error" });
+      notify.error(err, "Failed to publish");
     }
   };
 
@@ -315,9 +316,9 @@ const Docs = () => {
       setEditTitle(node.title || "");
       setEditContent(node.content || "");
       setIsDirty(false);
-      enqueueSnackbar("Document unpublished", { variant: "success" });
+      notify.success("Document unpublished");
     } catch (err) {
-      enqueueSnackbar(err?.data || "Failed to unpublish", { variant: "error" });
+      notify.error(err, "Failed to unpublish");
     }
   };
 
@@ -336,10 +337,7 @@ const Docs = () => {
 
     try {
       await deleteDocNode(target._id).unwrap();
-      enqueueSnackbar(
-        isFolder ? "Folder deleted" : "Document deleted",
-        { variant: "success" }
-      );
+      notify.success(isFolder ? "Folder deleted" : "Document deleted");
 
       if (isFolder && selectedFolderId === target._id) {
         handleSelectRoot();
@@ -349,7 +347,7 @@ const Docs = () => {
         navigate(ROUTES.DOCS);
       }
     } catch (err) {
-      enqueueSnackbar(err?.data || "Failed to delete", { variant: "error" });
+      notify.error(err, "Failed to delete");
     }
   };
 

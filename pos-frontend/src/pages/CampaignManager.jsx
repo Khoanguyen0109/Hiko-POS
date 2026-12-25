@@ -1,5 +1,4 @@
 import { useState, useMemo } from "react";
-import { useSnackbar } from "notistack";
 import {
   MdAdd,
   MdCasino,
@@ -16,9 +15,10 @@ import {
 } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
 import { downloadSpinQr } from "../utils/spinQr";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const CampaignManager = () => {
-  const { enqueueSnackbar } = useSnackbar();
+  const notify = useNotify();
 
   const { data: campaignsResult, isLoading: loading } = useGetCampaignsQuery();
   const campaigns = unwrapList(campaignsResult);
@@ -63,15 +63,15 @@ const CampaignManager = () => {
           campaignId: editingCampaign._id,
           ...campaignData,
         }).unwrap();
-        enqueueSnackbar("Campaign updated successfully!", { variant: "success" });
+        notify.success("Campaign updated successfully!");
       } else {
         await addCampaign(campaignData).unwrap();
-        enqueueSnackbar("Campaign created successfully!", { variant: "success" });
+        notify.success("Campaign created successfully!");
       }
       setShowForm(false);
       setEditingCampaign(null);
     } catch (err) {
-      enqueueSnackbar(err?.data || "Failed to save campaign", { variant: "error" });
+      notify.error(err, "Failed to save campaign");
     }
   };
 
@@ -83,9 +83,9 @@ const CampaignManager = () => {
   const handleCopyLink = async (url) => {
     try {
       await navigator.clipboard.writeText(url);
-      enqueueSnackbar("Spin link copied!", { variant: "success" });
+      notify.success("Spin link copied!");
     } catch {
-      enqueueSnackbar("Failed to copy link", { variant: "error" });
+      notify.error("Failed to copy link");
     }
   };
 
@@ -95,9 +95,9 @@ const CampaignManager = () => {
     setDownloadingSlug(slug);
     try {
       await downloadSpinQr(slug);
-      enqueueSnackbar("Spin QR downloaded!", { variant: "success" });
+      notify.success("Spin QR downloaded!");
     } catch {
-      enqueueSnackbar("Failed to generate QR", { variant: "error" });
+      notify.error("Failed to generate QR");
     } finally {
       setDownloadingSlug("");
     }
@@ -110,11 +110,9 @@ const CampaignManager = () => {
 
     try {
       await deactivateCampaign(campaignId).unwrap();
-      enqueueSnackbar("Campaign deactivated!", { variant: "success" });
+      notify.success("Campaign deactivated!");
     } catch (err) {
-      enqueueSnackbar(err?.data || "Failed to deactivate campaign", {
-        variant: "error",
-      });
+      notify.error(err, "Failed to deactivate campaign");
     }
   };
 

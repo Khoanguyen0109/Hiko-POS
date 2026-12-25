@@ -1,5 +1,4 @@
 import PropTypes from "prop-types";
-import { enqueueSnackbar } from "notistack";
 import { skipToken } from "@reduxjs/toolkit/query/react";
 import {
   useGetMemberTrainingQuery,
@@ -11,9 +10,11 @@ import ErrorBanner from "../shared/ErrorBanner";
 import MemberTrainingView from "./MemberTrainingView";
 import TrainingAssignmentEditor from "./TrainingAssignmentEditor";
 import TrainingAssignmentSummary from "./TrainingAssignmentSummary";
-import { getErrorMessage } from "./trainingUtils";
+import { useNotify } from "@/shared/hooks/useNotify";
+import { getErrorMessage } from "@/shared/lib/apiError";
 
 const MemberTrainingSheet = ({ member, onClose }) => {
+  const notify = useNotify();
   const userId = member?.user?._id;
   const { data: detail, isLoading, error } = useGetMemberTrainingQuery(userId ?? skipToken);
   const [toggleMemberItem] = useToggleMemberTrainingItemMutation();
@@ -22,7 +23,7 @@ const MemberTrainingSheet = ({ member, onClose }) => {
     try {
       await toggleMemberItem({ userId, itemId: item._id, checked }).unwrap();
     } catch (err) {
-      enqueueSnackbar(getErrorMessage(err, "Could not update item"), { variant: "error" });
+      notify.error(err, "Could not update item");
     }
   };
 

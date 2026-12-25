@@ -5,7 +5,6 @@ import {
   MdDelete,
   MdCardGiftcard,
 } from "react-icons/md";
-import { enqueueSnackbar } from "notistack";
 import {
   useGetRewardProgramsQuery,
   useAddRewardProgramMutation,
@@ -18,6 +17,7 @@ import { unwrapList } from "../redux/api/queryResult";
 import BottomSheet from "../components/shared/BottomSheet";
 import { REWARD_PROGRAM_TYPE, REWARD_PROGRAM_TYPE_LABEL } from "@/constants/campaign";
 import { toOptions } from "@/shared/lib/options";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const EMPTY_FORM = {
   name: "",
@@ -32,6 +32,7 @@ const EMPTY_FORM = {
 };
 
 const RewardPrograms = () => {
+  const notify = useNotify();
   const { data: programsResult, isLoading: programsLoading } =
     useGetRewardProgramsQuery();
   const programs = unwrapList(programsResult);
@@ -108,15 +109,10 @@ const RewardPrograms = () => {
       } else {
         await addRewardProgram(payload).unwrap();
       }
-      enqueueSnackbar(
-        editingId ? "Program updated!" : "Program created!",
-        { variant: "success" }
-      );
+      notify.success(editingId ? "Program updated!" : "Program created!");
       closeModal();
     } catch (err) {
-      enqueueSnackbar(err?.data || "Operation failed", {
-        variant: "error",
-      });
+      notify.error(err, "Operation failed");
     } finally {
       setSubmitting(false);
     }
@@ -125,25 +121,21 @@ const RewardPrograms = () => {
   const handleToggle = useCallback(async (id) => {
     try {
       await toggleRewardProgramStatus(id).unwrap();
-      enqueueSnackbar("Status toggled!", { variant: "success" });
+      notify.success("Status toggled!");
     } catch (err) {
-      enqueueSnackbar(err?.data || "Toggle failed", {
-        variant: "error",
-      });
+      notify.error(err, "Toggle failed");
     }
-  }, [toggleRewardProgramStatus]);
+  }, [notify, toggleRewardProgramStatus]);
 
   const handleDelete = useCallback(async (id) => {
     if (!window.confirm("Delete this reward program?")) return;
     try {
       await deleteRewardProgram(id).unwrap();
-      enqueueSnackbar("Program deleted!", { variant: "success" });
+      notify.success("Program deleted!");
     } catch (err) {
-      enqueueSnackbar(err?.data || "Delete failed", {
-        variant: "error",
-      });
+      notify.error(err, "Delete failed");
     }
-  }, [deleteRewardProgram]);
+  }, [deleteRewardProgram, notify]);
 
   return (
     <div className="bg-surface-raised min-h-screen pb-20">

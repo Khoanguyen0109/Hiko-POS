@@ -10,7 +10,7 @@ import ErrorBanner from "../shared/ErrorBanner";
 import EmptyState from "../shared/EmptyState";
 import TrainingMemberCard from "./TrainingMemberCard";
 import MemberTrainingSheet from "./MemberTrainingSheet";
-import { getErrorMessage } from "./trainingUtils";
+import { getErrorMessage } from "@/shared/lib/apiError";
 
 const SCOPE_COPY = {
   team: {

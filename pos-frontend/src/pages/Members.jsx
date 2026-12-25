@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { MdAdd, MdEdit, MdDelete, MdSearch, MdRefresh, MdToggleOn, MdToggleOff, MdAttachMoney, MdStore } from "react-icons/md";
 import { FaUser, FaEnvelope, FaPhone } from "react-icons/fa";
-import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import {
   useGetAllMembersQuery,
@@ -18,8 +17,10 @@ import StoreAssignmentModal from "../components/members/StoreAssignmentModal";
 import { STORE_ROLE } from "@/constants/roles";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { formatInstant } from "@/shared/lib/date";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const Members = () => {
+  const notify = useNotify();
   const { isAdmin } = useAuthRole();
 
   const {
@@ -48,9 +49,9 @@ const Members = () => {
 
   useEffect(() => {
     if (error) {
-      enqueueSnackbar(error?.data || error, { variant: "error" });
+      notify.error(error);
     }
-  }, [error]);
+  }, [error, notify]);
 
   const filteredMembers = useMemo(() => {
     if (members.length === 0) return [];
@@ -90,9 +91,9 @@ const Members = () => {
     try {
       await toggleActiveStatus(member._id).unwrap();
       const statusText = member.isActive === false ? "activated" : "deactivated";
-      enqueueSnackbar(`Member ${statusText} successfully!`, { variant: "success" });
+      notify.success(`Member ${statusText} successfully!`);
     } catch (err) {
-      enqueueSnackbar(err?.data || err || "Failed to toggle member status", { variant: "error" });
+      notify.error(err, "Failed to toggle member status");
     }
   };
 
@@ -100,11 +101,11 @@ const Members = () => {
     if (selectedMember) {
       try {
         await deleteMember(selectedMember._id).unwrap();
-        enqueueSnackbar("Member deleted successfully!", { variant: "success" });
+        notify.success("Member deleted successfully!");
         setShowDeleteModal(false);
         setSelectedMember(null);
       } catch (err) {
-        enqueueSnackbar(err?.data || err || "Failed to delete member", { variant: "error" });
+        notify.error(err, "Failed to delete member");
       }
     }
   };

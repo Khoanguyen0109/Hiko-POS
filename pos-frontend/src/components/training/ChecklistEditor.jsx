@@ -2,7 +2,7 @@ import { useGetTrainingChecklistsQuery } from "../../redux/api/endpoints";
 import LoadingState from "../shared/LoadingState";
 import ErrorBanner from "../shared/ErrorBanner";
 import ChecklistDraftEditor from "./ChecklistDraftEditor";
-import { getErrorMessage } from "./trainingUtils";
+import { getErrorMessage } from "@/shared/lib/apiError";
 
 const ChecklistEditor = () => {
   const { data: checklists, isLoading, error } = useGetTrainingChecklistsQuery();

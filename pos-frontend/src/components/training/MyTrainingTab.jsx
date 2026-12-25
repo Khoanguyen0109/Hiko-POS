@@ -1,4 +1,3 @@
-import { enqueueSnackbar } from "notistack";
 import {
   useGetMyTrainingQuery,
   useToggleMySelfItemMutation,
@@ -7,9 +6,11 @@ import {
 import LoadingState from "../shared/LoadingState";
 import ErrorBanner from "../shared/ErrorBanner";
 import MemberTrainingView from "./MemberTrainingView";
-import { getErrorMessage } from "./trainingUtils";
+import { useNotify } from "@/shared/hooks/useNotify";
+import { getErrorMessage } from "@/shared/lib/apiError";
 
 const MyTrainingTab = () => {
+  const notify = useNotify();
   const { data: detail, isLoading, error } = useGetMyTrainingQuery();
   const [toggleMySelfItem] = useToggleMySelfItemMutation();
   const [toggleMemberItem] = useToggleMemberTrainingItemMutation();
@@ -18,7 +19,7 @@ const MyTrainingTab = () => {
     try {
       await toggleMySelfItem({ itemId: item._id, checked }).unwrap();
     } catch (err) {
-      enqueueSnackbar(getErrorMessage(err, "Could not update item"), { variant: "error" });
+      notify.error(err, "Could not update item");
     }
   };
 
@@ -26,7 +27,7 @@ const MyTrainingTab = () => {
     try {
       await toggleMemberItem({ userId: detail.user._id, itemId: item._id, checked }).unwrap();
     } catch (err) {
-      enqueueSnackbar(getErrorMessage(err, "Could not update item"), { variant: "error" });
+      notify.error(err, "Could not update item");
     }
   };
 

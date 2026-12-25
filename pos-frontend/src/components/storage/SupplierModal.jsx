@@ -6,8 +6,9 @@ import {
   useUpdateSupplierMutation,
 } from "../../redux/api/endpoints";
 import { buildSupplierPayload } from "../../utils/supplierPayload";
-import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
+import { useNotify } from "@/shared/hooks/useNotify";
+import { getErrorMessage } from "@/shared/lib/apiError";
 
 const SupplierModal = ({ 
   isOpen, 
@@ -16,6 +17,7 @@ const SupplierModal = ({
   supplier = null, 
   onSuccess 
 }) => {
+  const notify = useNotify();
   const [createSupplier] = useCreateSupplierMutation();
   const [updateSupplier] = useUpdateSupplierMutation();
   const initialFormData = useMemo(() => ({
@@ -86,16 +88,16 @@ const SupplierModal = ({
       if (mode === "create") {
         setFormData(initialFormData);
         setError("");
-        enqueueSnackbar("Supplier created successfully!", { variant: "success" });
+        notify.success("Supplier created successfully!");
       } else {
-        enqueueSnackbar("Supplier updated successfully!", { variant: "success" });
+        notify.success("Supplier updated successfully!");
       }
       onSuccess?.(result);
       onClose();
     } catch (err) {
-      const errorMsg = err?.data || err.message || `Failed to ${mode} supplier`;
+      const errorMsg = getErrorMessage(err, `Failed to ${mode} supplier`);
       setError(errorMsg);
-      enqueueSnackbar(errorMsg, { variant: "error" });
+      notify.error(errorMsg);
     } finally {
       setLoading(false);
     }

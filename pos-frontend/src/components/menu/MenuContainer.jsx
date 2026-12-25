@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
 import { useDispatch } from "react-redux";
-import { enqueueSnackbar } from "notistack";
 import { MdSearch, MdClose, MdRestaurantMenu } from "react-icons/md";
 import defaultDishImage from "../../assets/images/hyderabadibiryani.jpg";
 import DishBottomSheet from "./DishBottomSheet";
@@ -15,6 +14,7 @@ import {
 } from "../../redux/api/endpoints/catalogEndpoints";
 import { unwrapList } from "../../redux/api/queryResult";
 import { formatPriceK } from "@/shared/lib/money";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const CATEGORY_EMOJIS = {
   matcha: "🍵",
@@ -49,6 +49,7 @@ const getCategoryEmoji = (name) => {
 const getDishBgColor = (index) => DISH_BG_COLORS[index % DISH_BG_COLORS.length];
 
 const MenuContainer = () => {
+  const notify = useNotify();
   const dispatch = useDispatch();
   const { data: categoriesResult, isLoading: categoriesLoading } =
     useGetCategoriesQuery();
@@ -118,7 +119,7 @@ const MenuContainer = () => {
 
   const handleToppingClick = (topping) => {
     dispatch(addItems(buildStandaloneToppingItem(topping)));
-    enqueueSnackbar(`${topping.name} đã thêm vào giỏ!`, { variant: "success" });
+    notify.success(`${topping.name} đã thêm vào giỏ!`);
   };
 
   const categoryIdsWithDishes = new Set(

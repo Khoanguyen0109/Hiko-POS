@@ -1,6 +1,5 @@
 import { useState } from "react";
 import PropTypes from "prop-types";
-import { enqueueSnackbar } from "notistack";
 import { MdInfoOutline } from "react-icons/md";
 import { useSaveTrainingChecklistMutation } from "../../redux/api/endpoints";
 import Button from "../ui/Button";
@@ -21,7 +20,7 @@ import {
   toPayloadItems,
   updateDraftNode,
 } from "./checklistDraft";
-import { getErrorMessage } from "./trainingUtils";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const TYPE_LABELS = {
   [CHECKLIST_TYPES.SELF]: "Self-learning",
@@ -34,6 +33,7 @@ const buildDrafts = (checklists) => ({
 });
 
 const ChecklistDraftEditor = ({ checklists }) => {
+  const notify = useNotify();
   const [segment, setSegment] = useState(CHECKLIST_TYPES.SELF);
   const [drafts, setDrafts] = useState(() => buildDrafts(checklists));
   const [saveChecklist, { isLoading: saving }] = useSaveTrainingChecklistMutation();
@@ -81,13 +81,11 @@ const ChecklistDraftEditor = ({ checklists }) => {
         }).unwrap();
         setDrafts((current) => ({ ...current, [type]: toDraftItems(saved) }));
       } catch (err) {
-        enqueueSnackbar(getErrorMessage(err, `Could not save ${TYPE_LABELS[type].toLowerCase()}`), {
-          variant: "error",
-        });
+        notify.error(err, `Could not save ${TYPE_LABELS[type].toLowerCase()}`);
         return;
       }
     }
-    enqueueSnackbar("Checklists saved", { variant: "success" });
+    notify.success("Checklists saved");
   };
 
   const segments = types.map((type) => ({

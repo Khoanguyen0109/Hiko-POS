@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
-import { enqueueSnackbar } from "notistack";
 import { MdAdd, MdCheck, MdClose, MdDelete, MdEdit, MdKeyboardArrowDown, MdKeyboardArrowUp } from "react-icons/md";
 import {
   useCreateToppingCategoryMutation,
@@ -12,10 +11,10 @@ import {
 import { unwrapList } from "../../redux/api/queryResult";
 import Modal from "../shared/Modal";
 import DeleteConfirmationModal from "../shared/DeleteConfirmationModal";
-
-const errorMessage = (error, fallback) => error?.data || fallback;
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const ToppingCategoryModal = ({ isOpen, onClose }) => {
+  const notify = useNotify();
   const { data, isLoading, error } = useGetToppingCategoriesQuery(undefined, { skip: !isOpen });
   const categories = unwrapList(data);
   const [name, setName] = useState("");
@@ -38,9 +37,9 @@ const ToppingCategoryModal = ({ isOpen, onClose }) => {
 
   useEffect(() => {
     if (isOpen && error) {
-      enqueueSnackbar(errorMessage(error, "Failed to load topping categories"), { variant: "error" });
+      notify.error(error, "Failed to load topping categories");
     }
-  }, [error, isOpen]);
+  }, [error, isOpen, notify]);
 
   const handleCreate = async (event) => {
     event.preventDefault();
@@ -49,9 +48,9 @@ const ToppingCategoryModal = ({ isOpen, onClose }) => {
     try {
       await createCategory({ name: trimmed }).unwrap();
       setName("");
-      enqueueSnackbar("Topping category created", { variant: "success" });
+      notify.success("Topping category created");
     } catch (createError) {
-      enqueueSnackbar(errorMessage(createError, "Failed to create category"), { variant: "error" });
+      notify.error(createError, "Failed to create category");
     }
   };
 
@@ -62,9 +61,9 @@ const ToppingCategoryModal = ({ isOpen, onClose }) => {
       await updateCategory({ categoryId, name: trimmed }).unwrap();
       setEditingId(null);
       setEditingName("");
-      enqueueSnackbar("Topping category updated", { variant: "success" });
+      notify.success("Topping category updated");
     } catch (updateError) {
-      enqueueSnackbar(errorMessage(updateError, "Failed to update category"), { variant: "error" });
+      notify.error(updateError, "Failed to update category");
     }
   };
 
@@ -77,7 +76,7 @@ const ToppingCategoryModal = ({ isOpen, onClose }) => {
     try {
       await reorderCategories(next.map((category) => category._id)).unwrap();
     } catch (reorderError) {
-      enqueueSnackbar(errorMessage(reorderError, "Failed to save category order"), { variant: "error" });
+      notify.error(reorderError, "Failed to save category order");
     }
   };
 
@@ -86,9 +85,9 @@ const ToppingCategoryModal = ({ isOpen, onClose }) => {
     try {
       await deleteCategory(categoryToDelete._id).unwrap();
       setCategoryToDelete(null);
-      enqueueSnackbar("Topping category deleted", { variant: "success" });
+      notify.success("Topping category deleted");
     } catch (deleteError) {
-      enqueueSnackbar(errorMessage(deleteError, "Failed to delete category"), { variant: "error" });
+      notify.error(deleteError, "Failed to delete category");
     }
   };
 

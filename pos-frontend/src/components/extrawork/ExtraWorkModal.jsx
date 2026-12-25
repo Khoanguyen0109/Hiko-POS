@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useSelector } from "react-redux";
 import PropTypes from "prop-types";
-import { enqueueSnackbar } from "notistack";
 import { MdAccessTime, MdAttachMoney, MdStore } from "react-icons/md";
 import BottomSheet from "../shared/BottomSheet";
 import Autocomplete from "../shared/Autocomplete";
@@ -22,8 +21,10 @@ import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { EXTRA_WORK_TYPE, EXTRA_WORK_TYPE_LABEL } from "@/constants/schedule";
 import { toOptions } from "@/shared/lib/options";
 import { getVietnamToday, toCalendarDay } from "@/shared/lib/date";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
+  const notify = useNotify();
   const { isAdmin } = useAuthRole();
   const assignedStores = useSelector((state) => state.store.stores);
   const activeStoreId = useSelector((state) => state.store.activeStore?._id || "");
@@ -106,13 +107,13 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
     e.preventDefault();
     
     if (!formData.memberId || !formData.storeId || !formData.date || !formData.durationHours) {
-      enqueueSnackbar("Please fill in all required fields", { variant: "error" });
+      notify.error("Please fill in all required fields");
       return;
     }
 
     const duration = parseFloat(formData.durationHours);
     if (isNaN(duration)) {
-      enqueueSnackbar("Duration must be a valid number", { variant: "error" });
+      notify.error("Duration must be a valid number");
       return;
     }
 
@@ -129,10 +130,10 @@ const ExtraWorkModal = ({ isOpen, onClose, memberId, date }) => {
       };
 
       await createExtraWork(submitData).unwrap();
-      enqueueSnackbar("Extra work entry created successfully!", { variant: "success" });
+      notify.success("Extra work entry created successfully!");
       onClose();
     } catch (error) {
-      enqueueSnackbar(error?.data || error || "Failed to create extra work entry", { variant: "error" });
+      notify.error(error, "Failed to create extra work entry");
     }
   };
 

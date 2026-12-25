@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
-import { enqueueSnackbar } from "notistack";
 import {
   MdAccountBalanceWallet,
   MdCalendarToday,
@@ -29,6 +28,7 @@ import { STORE_ROLE } from "@/constants/roles";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { getVietnamToday } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const TABS = {
   MY_SHIFT: "my_shift",
@@ -201,6 +201,7 @@ DayCheckoutRow.propTypes = {
 };
 
 const ShiftCheckout = () => {
+  const notify = useNotify();
   const location = useLocation();
   const { _id: userId } = useSelector((state) => state.user);
   const { storeRole, canManageStore: canManage } = useAuthRole();
@@ -260,9 +261,9 @@ const ShiftCheckout = () => {
 
   useEffect(() => {
     if (error) {
-      enqueueSnackbar(error?.data || error, { variant: "error" });
+      notify.error(error);
     }
-  }, [error]);
+  }, [error, notify]);
 
   const openCheckIn = (row) => {
     const tpl = row.schedule?.shiftTemplate;
@@ -321,10 +322,10 @@ const ShiftCheckout = () => {
     }
     try {
       await deleteCheckout(checkout._id).unwrap();
-      enqueueSnackbar("Shift checkout deleted", { variant: "success" });
+      notify.success("Shift checkout deleted");
       refetchDay();
     } catch (err) {
-      enqueueSnackbar(err?.data || err || "Failed to delete checkout", { variant: "error" });
+      notify.error(err, "Failed to delete checkout");
     }
   };
 

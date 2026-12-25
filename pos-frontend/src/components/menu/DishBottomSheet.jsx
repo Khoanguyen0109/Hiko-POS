@@ -4,9 +4,9 @@ import { MdAdd, MdClose, MdRemove } from "react-icons/md";
 import { useDispatch } from "react-redux";
 import { addItems } from "../../redux/slices/cartSlice";
 import { useGetToppingsByCategoryQuery } from "../../redux/api/endpoints/catalogEndpoints";
-import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import defaultDishImage from "../../assets/images/hyderabadibiryani.jpg";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const formatCompactPrice = (price) => {
   if (!price && price !== 0) return "0k";
@@ -37,6 +37,7 @@ const DishBottomSheet = ({
   onClose,
   onAddToOrder,
 }) => {
+  const notify = useNotify();
   const dispatch = useDispatch();
   const { data: toppingsByCategoryData, isLoading: toppingsLoading } =
     useGetToppingsByCategoryQuery();
@@ -161,7 +162,7 @@ const DishBottomSheet = ({
             : [],
       };
       onAddToOrder(orderItem);
-      enqueueSnackbar(`${dishName} đã thêm vào đơn!`, { variant: "success" });
+      notify.success(`${dishName} đã thêm vào đơn!`);
     } else {
       const cartItem = {
         id: `${dish._id}-${selectedVariant?.size || "default"}-${Date.now()}`,
@@ -183,7 +184,7 @@ const DishBottomSheet = ({
         note,
       };
       dispatch(addItems(cartItem));
-      enqueueSnackbar(`${dishName} đã thêm vào giỏ!`, { variant: "success" });
+      notify.success(`${dishName} đã thêm vào giỏ!`);
     }
     onClose();
   };

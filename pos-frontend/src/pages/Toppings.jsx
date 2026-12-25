@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
-import { enqueueSnackbar } from "notistack";
 import { MdAdd, MdEdit, MdDelete, MdToggleOn, MdToggleOff, MdMenuBook } from "react-icons/md";
 import {
   useGetToppingsQuery,
@@ -22,6 +21,7 @@ import DeleteConfirmationModal from "../components/shared/DeleteConfirmationModa
 import ToppingRecipeModal from "../components/toppings/ToppingRecipeModal";
 import ToppingCategoryModal from "../components/toppings/ToppingCategoryModal";
 import { formatVND } from "@/shared/lib/money";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const storeIdOf = (store) => store?._id || store?.id;
 
@@ -39,6 +39,7 @@ const buildStoreRows = (stores, overlays) =>
   });
 
 const Toppings = () => {
+  const notify = useNotify();
   const { isAdmin, canManageStore: canManage } = useAuthRole();
   const activeStore = useSelector((state) => state.store.activeStore);
   const [showModal, setShowModal] = useState(false);
@@ -90,9 +91,9 @@ const Toppings = () => {
 
   useEffect(() => {
     if (error) {
-      enqueueSnackbar(error?.data || "Failed to load toppings", { variant: "error" });
+      notify.error(error, "Failed to load toppings");
     }
-  }, [error]);
+  }, [error, notify]);
 
   const firstCategoryName = categoryNames[0] || "";
 
@@ -179,7 +180,7 @@ const Toppings = () => {
     e.preventDefault();
 
     if (canManage && storeRows.some((row) => row.price !== "" && Number(row.price) < 0)) {
-      enqueueSnackbar("Store prices must be non-negative", { variant: "error" });
+      notify.error("Store prices must be non-negative");
       return;
     }
     
@@ -197,38 +198,35 @@ const Toppings = () => {
           ...toppingData,
         }).unwrap();
         await saveStoreSettings(selectedTopping._id);
-        enqueueSnackbar("Topping updated successfully!", { variant: "success" });
+        notify.success("Topping updated successfully!");
       } else {
         const created = await createTopping(toppingData).unwrap();
         await saveStoreSettings(created?._id);
-        enqueueSnackbar("Topping created successfully!", { variant: "success" });
+        notify.success("Topping created successfully!");
       }
       handleCloseModal();
     } catch (error) {
-      enqueueSnackbar(error?.data || error || "Operation failed", { variant: "error" });
+      notify.error(error, "Operation failed");
     }
   };
 
   const handleDelete = async () => {
     try {
       await deleteTopping(selectedTopping._id).unwrap();
-      enqueueSnackbar("Topping deleted successfully!", { variant: "success" });
+      notify.success("Topping deleted successfully!");
       setShowDeleteModal(false);
       setSelectedTopping(null);
     } catch (error) {
-      enqueueSnackbar(error?.data || error || "Delete failed", { variant: "error" });
+      notify.error(error, "Delete failed");
     }
   };
 
   const handleToggleAvailability = async (topping) => {
     try {
       await toggleToppingAvailability(topping._id).unwrap();
-      enqueueSnackbar(
-        `Topping ${topping.isAvailable ? 'disabled' : 'enabled'} successfully!`,
-        { variant: "success" }
-      );
+      notify.success(`Topping ${topping.isAvailable ? 'disabled' : 'enabled'} successfully!`);
     } catch (error) {
-      enqueueSnackbar(error?.data || error || "Toggle failed", { variant: "error" });
+      notify.error(error, "Toggle failed");
     }
   };
 

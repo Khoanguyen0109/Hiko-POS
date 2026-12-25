@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo, memo } from "react";
 import { useSelector } from "react-redux";
-import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import { MdPerson, MdCheck, MdAccessTime, MdWarning, MdBlock, MdStore } from "react-icons/md";
 import BottomSheet from "../shared/BottomSheet";
@@ -12,6 +11,8 @@ import {
 } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
 import { formatInstant, getWeekInfo, isShiftOver, toCalendarDay } from "@/shared/lib/date";
+import { useNotify } from "@/shared/hooks/useNotify";
+import { getErrorMessage } from "@/shared/lib/apiError";
 
 const MemberCard = memo(function MemberCard({
   member,
@@ -117,6 +118,7 @@ const getAssignedMemberIds = (assignedMembers) => {
 };
 
 const MemberAssignmentModal = ({ isOpen, onClose, schedule, shiftTemplate, store, onLogExtraWork }) => {
+  const notify = useNotify();
   const { activeStore } = useSelector((state) => state.store);
   const { data: membersResult, isLoading: membersLoading } = useGetAllMembersQuery(
     { isActive: true },
@@ -257,15 +259,15 @@ const MemberAssignmentModal = ({ isOpen, onClose, schedule, shiftTemplate, store
           storeId: targetStore?._id,
         }).unwrap();
       }
-      enqueueSnackbar("Member assignments updated", { variant: "success" });
+      notify.success("Member assignments updated");
       setSearchQuery("");
       onClose();
     } catch (error) {
-      const message = error?.data || error;
-      if (typeof message === "string" && message.includes("conflict")) {
-        enqueueSnackbar(message, { variant: "warning" });
+      const message = getErrorMessage(error, "Failed to update assignments");
+      if (message.includes("conflict")) {
+        notify.warning(message);
       } else {
-        enqueueSnackbar(message || "Failed to update assignments", { variant: "error" });
+        notify.error(message);
       }
     }
   };

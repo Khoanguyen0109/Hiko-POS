@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
-import { enqueueSnackbar } from "notistack";
 import { useDispatch, useSelector } from "react-redux";
 import { registerUser, clearError } from "../../redux/slices/userSlice";
 import { USER_ROLE } from "@/constants/roles";
 import PropTypes from "prop-types";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const Register = ({setIsRegister}) => {
+  const notify = useNotify();
   const dispatch = useDispatch();
   const { loading, error } = useSelector((state) => state.user);
   
@@ -26,7 +27,7 @@ const Register = ({setIsRegister}) => {
     dispatch(registerUser(formData))
       .unwrap()
       .then(() => {
-        enqueueSnackbar("Registration successful!", { variant: "success" });
+        notify.success("Registration successful!");
         setFormData({
           name: "",
           email: "",
@@ -40,7 +41,7 @@ const Register = ({setIsRegister}) => {
         }, 1500);
       })
       .catch((error) => {
-        enqueueSnackbar(error, { variant: "error" });
+        notify.error(error);
       });
   };
 

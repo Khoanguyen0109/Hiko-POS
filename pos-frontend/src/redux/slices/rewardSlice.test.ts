@@ -210,7 +210,7 @@ describe("customer rewards", () => {
     const firstRequest = store.dispatch(fetchCustomerRewards("customer-1"));
     const secondRequest = store.dispatch(fetchCustomerRewards("customer-2"));
 
-    first.reject(new Error("offline"));
+    first.reject(new AxiosError("Network Error"));
     await firstRequest;
     expect(store.getState().rewards.rewardsLoading).toBe(true);
 
@@ -220,7 +220,7 @@ describe("customer rewards", () => {
   });
 
   test("uses the fallback message without a server response", async () => {
-    vi.mocked(getCustomerRewards).mockRejectedValue(new Error("offline"));
+    vi.mocked(getCustomerRewards).mockRejectedValue(new AxiosError("Network Error"));
 
     const result = await makeStore().dispatch(fetchCustomerRewards("customer-1"));
 

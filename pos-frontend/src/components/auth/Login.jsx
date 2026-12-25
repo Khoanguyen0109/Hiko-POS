@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
-import { enqueueSnackbar } from "notistack";
 import { useDispatch, useSelector } from "react-redux";
 import { loginUser, clearError } from "../../redux/slices/userSlice";
 import { setStores, setActiveStore } from "../../redux/slices/storeSlice";
 import { useNavigate } from "react-router-dom";
 import { setAuthData } from "../../utils/auth";
+import { useNotify } from "@/shared/hooks/useNotify";
  
 const Login = () => {
+    const notify = useNotify();
     const navigate = useNavigate();
     const dispatch = useDispatch();
     const { loading, error, isAuth } = useSelector((state) => state.user);
@@ -32,19 +33,19 @@ const Login = () => {
             dispatch(setStores(stores));
             if (stores.length === 1) {
               dispatch(setActiveStore(stores[0]));
-              enqueueSnackbar("Login successful!", { variant: "success" });
+              notify.success("Login successful!");
               navigate("/");
             } else {
-              enqueueSnackbar("Login successful! Please select a store.", { variant: "success" });
+              notify.success("Login successful! Please select a store.");
               navigate("/select-store");
             }
           } else {
-            enqueueSnackbar("Login successful!", { variant: "success" });
+            notify.success("Login successful!");
             navigate("/");
           }
         })
         .catch((error) => {
-          enqueueSnackbar(error, { variant: "error" });
+          notify.error(error);
         });
     }
 

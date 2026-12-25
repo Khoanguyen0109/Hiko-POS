@@ -1,12 +1,13 @@
 import { useState, useEffect, useMemo } from "react";
 import { MdSave, MdCancel, MdBusiness, MdPhone } from "react-icons/md";
 import BottomSheet from "../shared/BottomSheet";
-import { enqueueSnackbar } from "notistack";
 import {
   useAddVendorMutation,
   useUpdateVendorMutation,
 } from "../../redux/api/endpoints";
 import PropTypes from "prop-types";
+import { useNotify } from "@/shared/hooks/useNotify";
+import { getErrorMessage } from "@/shared/lib/apiError";
 
 const VendorModal = ({ 
   isOpen, 
@@ -15,6 +16,7 @@ const VendorModal = ({
   vendor = null, 
   onSuccess 
 }) => {
+  const notify = useNotify();
   const [addVendor] = useAddVendorMutation();
   const [updateVendor] = useUpdateVendorMutation();
   const initialFormData = useMemo(() => ({
@@ -71,16 +73,16 @@ const VendorModal = ({
       if (mode === "create") {
         setFormData(initialFormData);
         setError("");
-        enqueueSnackbar("Vendor created!", { variant: "success" });
+        notify.success("Vendor created!");
       } else {
-        enqueueSnackbar("Vendor updated!", { variant: "success" });
+        notify.success("Vendor updated!");
       }
       onSuccess?.(result);
       onClose();
     } catch (err) {
-      const errorMsg = err?.data || err.message || `Failed to ${mode} vendor`;
+      const errorMsg = getErrorMessage(err, `Failed to ${mode} vendor`);
       setError(errorMsg);
-      enqueueSnackbar(errorMsg, { variant: "error" });
+      notify.error(errorMsg);
     } finally {
       setLoading(false);
     }

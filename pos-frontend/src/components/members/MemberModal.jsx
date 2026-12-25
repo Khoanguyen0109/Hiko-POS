@@ -9,7 +9,6 @@ import {
 } from "react-icons/md";
 import { FormField, FormSelect, Button } from "../ui";
 import BottomSheet from "../shared/BottomSheet";
-import { enqueueSnackbar } from "notistack";
 import {
   useCreateMemberMutation,
   useUpdateMemberMutation,
@@ -17,8 +16,10 @@ import {
 import PropTypes from "prop-types";
 import { FaUserTag } from "react-icons/fa";
 import { USER_ROLE, USER_ROLE_LABEL } from "@/constants/roles";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const MemberModal = ({ isOpen, onClose, mode, member }) => {
+  const notify = useNotify();
   const [createMember, { isLoading: createLoading }] = useCreateMemberMutation();
   const [updateMember, { isLoading: updateLoading }] = useUpdateMemberMutation();
 
@@ -130,7 +131,7 @@ const MemberModal = ({ isOpen, onClose, mode, member }) => {
         if (formData.salary !== member.salary) updateData.salary = formData.salary;
 
         if (Object.keys(updateData).length === 0) {
-          enqueueSnackbar("No changes detected", { variant: "info" });
+          notify.info("No changes detected");
           return;
         }
 
@@ -139,7 +140,7 @@ const MemberModal = ({ isOpen, onClose, mode, member }) => {
           ...updateData,
         }).unwrap();
 
-        enqueueSnackbar("Member updated successfully!", { variant: "success" });
+        notify.success("Member updated successfully!");
       } else {
         // For create mode, send all required fields
         const createData = {
@@ -153,12 +154,12 @@ const MemberModal = ({ isOpen, onClose, mode, member }) => {
 
         await createMember(createData).unwrap();
 
-        enqueueSnackbar("Member created successfully!", { variant: "success" });
+        notify.success("Member created successfully!");
       }
 
       onClose();
     } catch (error) {
-      enqueueSnackbar(error?.data || error || "Operation failed", { variant: "error" });
+      notify.error(error, "Operation failed");
     }
   };
 

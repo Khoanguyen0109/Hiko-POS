@@ -15,7 +15,6 @@ import {
   useCreateOrUpdateRecipeMutation,
 } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
-import { enqueueSnackbar } from "notistack";
 import {
   calculateRecipeLineCost,
   formatPackageLabel,
@@ -25,6 +24,7 @@ import {
 } from "../../utils/recipeCost";
 import { STORAGE_UNIT } from "@/constants/storage";
 import { formatVND } from "@/shared/lib/money";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const emptyLine = () => ({ storageItemId: "", quantity: 0, unit: "", notes: "" });
 
@@ -38,6 +38,7 @@ const processLines = (lines = []) =>
   }));
 
 const RecipeModal = ({ isOpen, onClose, dish, onSuccess }) => {
+  const notify = useNotify();
   const [selectedDish, setSelectedDish] = useState(null);
   const activeDish = selectedDish || dish;
   const dishId = activeDish?._id;
@@ -288,17 +289,17 @@ const RecipeModal = ({ isOpen, onClose, dish, onSuccess }) => {
       : formData.ingredients.some((line) => line.storageItemId && line.quantity > 0);
 
     if (!hasIngredients) {
-      enqueueSnackbar("Please add at least one storage item with quantity", { variant: "warning" });
+      notify.warning("Please add at least one storage item with quantity");
       return;
     }
 
     try {
       await createOrUpdateRecipe(formData).unwrap();
-      enqueueSnackbar("Recipe saved and dish cost updated", { variant: "success" });
+      notify.success("Recipe saved and dish cost updated");
       onSuccess?.();
       onClose();
     } catch (error) {
-      enqueueSnackbar(error?.data || "Failed to save recipe", { variant: "error" });
+      notify.error(error, "Failed to save recipe");
     }
   };
 

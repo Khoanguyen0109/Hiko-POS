@@ -1,12 +1,13 @@
 import { useState, useEffect, useMemo } from "react";
 import { MdSave, MdCancel, MdColorLens } from "react-icons/md";
 import BottomSheet from "../shared/BottomSheet";
-import { enqueueSnackbar } from "notistack";
 import {
   useAddSpendingCategoryMutation,
   useUpdateSpendingCategoryMutation,
 } from "../../redux/api/endpoints";
 import PropTypes from "prop-types";
+import { useNotify } from "@/shared/hooks/useNotify";
+import { getErrorMessage } from "@/shared/lib/apiError";
 
 const CategoryModal = ({ 
   isOpen, 
@@ -15,6 +16,7 @@ const CategoryModal = ({
   category = null, 
   onSuccess 
 }) => {
+  const notify = useNotify();
   const [addSpendingCategory] = useAddSpendingCategoryMutation();
   const [updateSpendingCategory] = useUpdateSpendingCategoryMutation();
   const initialFormData = useMemo(() => ({
@@ -87,16 +89,16 @@ const CategoryModal = ({
       if (mode === "create") {
         setFormData(initialFormData);
         setError("");
-        enqueueSnackbar("Category created!", { variant: "success" });
+        notify.success("Category created!");
       } else {
-        enqueueSnackbar("Category updated!", { variant: "success" });
+        notify.success("Category updated!");
       }
       onSuccess?.(result);
       onClose();
     } catch (err) {
-      const errorMsg = err?.data || err.message || `Failed to ${mode} category`;
+      const errorMsg = getErrorMessage(err, `Failed to ${mode} category`);
       setError(errorMsg);
-      enqueueSnackbar(errorMsg, { variant: "error" });
+      notify.error(errorMsg);
     } finally {
       setLoading(false);
     }

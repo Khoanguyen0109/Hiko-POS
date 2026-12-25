@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useSnackbar } from 'notistack';
 import PromotionList from '../components/promotion/PromotionList';
 import PromotionForm from '../components/promotion/PromotionForm';
 import PromotionAnalytics from '../components/promotion/PromotionAnalytics';
@@ -21,9 +20,10 @@ import {
 } from 'react-icons/md';
 import { PROMOTION_TYPE_LABEL } from '@/constants/promotion';
 import { toOptions } from '@/shared/lib/options';
+import { useNotify } from '@/shared/hooks/useNotify';
 
 const PromotionManager = () => {
-  const { enqueueSnackbar } = useSnackbar();
+  const notify = useNotify();
 
   const [filters, setFilters] = useState({
     search: '',
@@ -51,15 +51,15 @@ const PromotionManager = () => {
           promotionId: editingPromotion._id, 
           ...promotionData 
         }).unwrap();
-        enqueueSnackbar('Promotion updated successfully!', { variant: 'success' });
+        notify.success('Promotion updated successfully!');
       } else {
         await addPromotion(promotionData).unwrap();
-        enqueueSnackbar('Promotion created successfully!', { variant: 'success' });
+        notify.success('Promotion created successfully!');
       }
       setShowForm(false);
       setEditingPromotion(null);
     } catch (err) {
-      enqueueSnackbar(err?.data || 'Failed to save promotion', { variant: 'error' });
+      notify.error(err, 'Failed to save promotion');
     }
   };
 
@@ -70,18 +70,18 @@ const PromotionManager = () => {
 
     try {
       await deletePromotion(promotionId).unwrap();
-      enqueueSnackbar('Promotion deleted successfully!', { variant: 'success' });
+      notify.success('Promotion deleted successfully!');
     } catch (err) {
-      enqueueSnackbar(err?.data || 'Failed to delete promotion', { variant: 'error' });
+      notify.error(err, 'Failed to delete promotion');
     }
   };
 
   const handleToggleStatus = async (promotionId) => {
     try {
       await togglePromotionStatus(promotionId).unwrap();
-      enqueueSnackbar('Promotion status updated successfully!', { variant: 'success' });
+      notify.success('Promotion status updated successfully!');
     } catch (err) {
-      enqueueSnackbar(err?.data || 'Failed to update promotion status', { variant: 'error' });
+      notify.error(err, 'Failed to update promotion status');
     }
   };
 

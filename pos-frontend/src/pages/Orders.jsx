@@ -6,7 +6,6 @@ import DateFilter from "../components/shared/DateFilter";
 import FilterToggleButton from "../components/shared/FilterToggleButton";
 import EmptyState from "../components/shared/EmptyState";
 import FullScreenLoader from "../components/shared/FullScreenLoader";
-import { enqueueSnackbar } from "notistack";
 import { useGetOrdersQuery, useGetAllMembersQuery } from "../redux/api/endpoints";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { unwrapList, unwrapPaginated } from "../redux/api/queryResult";
@@ -19,8 +18,10 @@ import {
 } from "@/constants/order";
 import { toOptions } from "@/shared/lib/options";
 import { formatCalendarDay, getVietnamToday } from "@/shared/lib/date";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const Orders = () => {
+  const notify = useNotify();
   const { canManageStore: isAdmin } = useAuthRole();
 
   // Scroll container ref for scroll position persistence
@@ -110,9 +111,9 @@ const Orders = () => {
   // Show error message if there's an error
   useEffect(() => {
     if (error) {
-      enqueueSnackbar(error?.data || error, { variant: "error" });
+      notify.error(error);
     }
-  }, [error]);
+  }, [error, notify]);
 
   // Add scroll event listener to save scroll position continuously
   useEffect(() => {

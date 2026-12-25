@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { MdStore, MdCheck, MdLocationOn } from "react-icons/md";
 import { Modal } from "../ui";
-import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import {
   useGetAllStoresQuery,
@@ -9,10 +8,12 @@ import {
 } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
 import { STORE_ROLE, STORE_ROLE_LABEL } from "@/constants/roles";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const STORE_ROLES = [STORE_ROLE.STAFF, STORE_ROLE.MANAGER, STORE_ROLE.OWNER];
 
 const StoreAssignmentModal = ({ isOpen, onClose, member, onUpdated }) => {
+  const notify = useNotify();
   const { data: storesResult, isLoading: allStoresLoading } = useGetAllStoresQuery(
     undefined,
     { skip: !isOpen }
@@ -62,14 +63,11 @@ const StoreAssignmentModal = ({ isOpen, onClose, member, onUpdated }) => {
         id: member._id,
         assignments,
       }).unwrap();
-      enqueueSnackbar("Store assignments updated!", { variant: "success" });
+      notify.success("Store assignments updated!");
       if (onUpdated) onUpdated(member._id, updatedStores);
       onClose();
     } catch (error) {
-      enqueueSnackbar(
-        error?.data || "Failed to update store assignments",
-        { variant: "error" }
-      );
+      notify.error(error, "Failed to update store assignments");
     } finally {
       setSaving(false);
     }

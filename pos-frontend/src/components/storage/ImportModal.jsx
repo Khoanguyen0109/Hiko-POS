@@ -10,7 +10,6 @@ import {
 } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
 import RelatedStoreSelect from "./RelatedStoreSelect";
-import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 import BottomSheet from "../shared/BottomSheet";
 import Autocomplete from "../shared/Autocomplete";
@@ -21,6 +20,8 @@ import {
 } from "./storageItemAutocompleteUtils";
 import { IMPORT_SOURCE, IMPORT_SOURCE_LABEL } from "@/constants/storage";
 import { toOptions } from "@/shared/lib/options";
+import { useNotify } from "@/shared/hooks/useNotify";
+import { getErrorMessage } from "@/shared/lib/apiError";
 
 const IMPORT_SOURCES = toOptions(IMPORT_SOURCE_LABEL);
 
@@ -56,6 +57,7 @@ const ImportModal = ({
   onSuccess,
   storeOptions = null,
 }) => {
+  const notify = useNotify();
   const { activeStore } = useSelector((state) => state.store);
   const canPickStore = Array.isArray(storeOptions) && storeOptions.length > 0;
   const [pickedStoreId, setPickedStoreId] = useState("");
@@ -250,16 +252,16 @@ const ImportModal = ({
       if (mode === "create") {
         setFormData(initialFormData);
         setError("");
-        enqueueSnackbar("Import created successfully!", { variant: "success" });
+        notify.success("Import created successfully!");
       } else {
-        enqueueSnackbar("Import updated successfully!", { variant: "success" });
+        notify.success("Import updated successfully!");
       }
       onSuccess?.(result);
       onClose();
     } catch (err) {
-      const errorMsg = err?.data || err.message || `Failed to ${mode} import`;
+      const errorMsg = getErrorMessage(err, `Failed to ${mode} import`);
       setError(errorMsg);
-      enqueueSnackbar(errorMsg, { variant: "error" });
+      notify.error(errorMsg);
     } finally {
       setLoading(false);
     }

@@ -10,15 +10,16 @@ import {
 } from "react-icons/md";
 import { FormField, Button } from "../ui";
 import BottomSheet from "../shared/BottomSheet";
-import { enqueueSnackbar } from "notistack";
 import {
   useCreateStoreMutation,
   useUpdateStoreMutation,
 } from "../../redux/api/endpoints";
 import { setActiveStore, setStores } from "../../redux/slices/storeSlice";
 import PropTypes from "prop-types";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const StoreModal = ({ isOpen, onClose, mode, store }) => {
+  const notify = useNotify();
   const dispatch = useDispatch();
   const { activeStore, stores } = useSelector((state) => state.store);
   const [createStore, { isLoading: createLoading }] = useCreateStoreMutation();
@@ -158,7 +159,7 @@ const StoreModal = ({ isOpen, onClose, mode, store }) => {
 
         const changedKeys = Object.keys(updateData).filter((k) => k !== "id");
         if (changedKeys.length === 0) {
-          enqueueSnackbar("No changes detected", { variant: "info" });
+          notify.info("No changes detected");
           return;
         }
 
@@ -176,7 +177,7 @@ const StoreModal = ({ isOpen, onClose, mode, store }) => {
             );
           }
         }
-        enqueueSnackbar("Store updated successfully!", { variant: "success" });
+        notify.success("Store updated successfully!");
       } else {
         const createData = {
           name: formData.name.trim(),
@@ -197,12 +198,12 @@ const StoreModal = ({ isOpen, onClose, mode, store }) => {
         };
 
         await createStore(createData).unwrap();
-        enqueueSnackbar("Store created successfully!", { variant: "success" });
+        notify.success("Store created successfully!");
       }
 
       onClose();
     } catch (err) {
-      enqueueSnackbar(err?.data || err || "Operation failed", { variant: "error" });
+      notify.error(err, "Operation failed");
     }
   };
 

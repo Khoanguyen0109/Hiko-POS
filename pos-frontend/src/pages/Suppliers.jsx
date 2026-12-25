@@ -8,13 +8,13 @@ import {
   useUpdateSupplierMutation,
 } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
-import { enqueueSnackbar } from "notistack";
 import SupplierModal from "../components/storage/SupplierModal";
 import FullScreenLoader from "../components/shared/FullScreenLoader";
 import FeaturePageHeader from "../components/shared/FeaturePageHeader";
 import ErrorBanner from "../components/shared/ErrorBanner";
 import HeaderActionButton from "../components/shared/HeaderActionButton";
 import PropTypes from "prop-types";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const SupplierCard = ({ supplier, onEdit, onDelete, onToggleStatus }) => {
   return (
@@ -154,6 +154,7 @@ SupplierCard.propTypes = {
 };
 
 const Suppliers = () => {
+  const notify = useNotify();
   const [isSupplierModalOpen, setIsSupplierModalOpen] = useState(false);
   const [editingSupplier, setEditingSupplier] = useState(null);
   const [filterStatus, setFilterStatus] = useState("all"); // all, active, inactive
@@ -184,11 +185,9 @@ const Suppliers = () => {
     ) {
       try {
         await deleteSupplier(supplier._id).unwrap();
-        enqueueSnackbar("Supplier deleted successfully!", {
-          variant: "success",
-        });
+        notify.success("Supplier deleted successfully!");
       } catch (err) {
-        enqueueSnackbar(err?.data || "Failed to delete supplier", { variant: "error" });
+        notify.error(err, "Failed to delete supplier");
       }
     }
   };
@@ -199,14 +198,9 @@ const Suppliers = () => {
         id: supplier._id,
         isActive: !supplier.isActive,
       }).unwrap();
-      enqueueSnackbar(
-        `Supplier ${result.isActive ? "activated" : "deactivated"} successfully!`,
-        { variant: "success" }
-      );
+      notify.success(`Supplier ${result.isActive ? "activated" : "deactivated"} successfully!`);
     } catch (err) {
-      enqueueSnackbar(err?.data || "Failed to update supplier status", {
-        variant: "error",
-      });
+      notify.error(err, "Failed to update supplier status");
     }
   };
 

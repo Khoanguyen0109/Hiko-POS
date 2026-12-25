@@ -15,7 +15,6 @@ import {
   useCreateOrUpdateToppingRecipeMutation,
 } from "../../redux/api/endpoints";
 import { unwrapList } from "../../redux/api/queryResult";
-import { enqueueSnackbar } from "notistack";
 import {
   calculateRecipeLineCost,
   formatPackageLabel,
@@ -25,6 +24,7 @@ import {
 } from "../../utils/recipeCost";
 import { STORAGE_UNIT } from "@/constants/storage";
 import { formatVND } from "@/shared/lib/money";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const emptyLine = () => ({ storageItemId: "", quantity: 0, unit: "", notes: "" });
 
@@ -38,6 +38,7 @@ const processLines = (lines = []) =>
   }));
 
 const ToppingRecipeModal = ({ isOpen, onClose, topping, onSuccess }) => {
+  const notify = useNotify();
   const [selectedTopping, setSelectedTopping] = useState(null);
   const activeTopping = selectedTopping || topping;
   const toppingId = activeTopping?._id;
@@ -193,17 +194,17 @@ const ToppingRecipeModal = ({ isOpen, onClose, topping, onSuccess }) => {
     );
 
     if (!hasIngredients) {
-      enqueueSnackbar("Please add at least one storage item with quantity", { variant: "warning" });
+      notify.warning("Please add at least one storage item with quantity");
       return;
     }
 
     try {
       await createOrUpdateToppingRecipe(formData).unwrap();
-      enqueueSnackbar("Topping recipe saved and cost updated", { variant: "success" });
+      notify.success("Topping recipe saved and cost updated");
       onSuccess?.();
       onClose();
     } catch (error) {
-      enqueueSnackbar(error?.data || "Failed to save topping recipe", { variant: "error" });
+      notify.error(error, "Failed to save topping recipe");
     }
   };
 

@@ -14,11 +14,11 @@ import {
 import { useGetAllStoresQuery } from "../../redux/api/endpoints/peopleEndpoints";
 import { unwrapList } from "../../redux/api/queryResult";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
-import { enqueueSnackbar } from "notistack"
 import PropTypes from "prop-types";
 import BottomSheet from "../shared/BottomSheet";
 import { DISH_SIZE, DISH_SIZE_LABEL } from "@/constants/order";
 import { toOptions } from "@/shared/lib/options";
+import { useNotify } from "@/shared/hooks/useNotify";
 
 const SIZE_OPTIONS = toOptions(DISH_SIZE_LABEL);
 
@@ -42,6 +42,7 @@ const buildStoreRows = (stores, overlays) =>
   });
 
 const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) => {
+  const notify = useNotify();
   const { isAdmin, canManageStore: canManage } = useAuthRole();
   const activeStore = useSelector((state) => state.store.activeStore);
   const dishId = editingDish?._id;
@@ -222,7 +223,7 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
     if (dishData.hasSizeVariants) {
       const invalidVariants = sizeVariants.filter(v => !v.price || v.price <= 0);
       if (invalidVariants.length > 0) {
-        enqueueSnackbar("All size variants must have valid prices", { variant: "error" });
+        notify.error("All size variants must have valid prices");
         return;
       }
     }
@@ -258,7 +259,7 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
         return row.price !== "" && Number(row.price) < 0;
       });
       if (invalidStorePrice) {
-        enqueueSnackbar("Store prices must be non-negative", { variant: "error" });
+        notify.error("Store prices must be non-negative");
         return;
       }
     }
@@ -301,7 +302,7 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
         }
 
         handleCloseModal();
-        enqueueSnackbar("Dish updated successfully!", { variant: "success" });
+        notify.success("Dish updated successfully!");
       } else {
         const created = await createDish(submitData).unwrap();
         const createdId = created?._id || created?.id;
@@ -313,7 +314,7 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
           await upsertDishStore({ dishId: createdId, ...overlay }).unwrap();
         }
         handleCloseModal();
-        enqueueSnackbar("Dish created successfully!", { variant: "success" });
+        notify.success("Dish created successfully!");
         setDishData({ 
           name: "", price: "", category: "", note: "", 
           image: "", hasSizeVariants: false, isAvailable: true 
@@ -322,10 +323,7 @@ const DishModal = ({ setIsDishModalOpen, setIsDishesModalOpen, editingDish }) =>
         setStoreRows([]);
       }
     } catch (error) {
-      enqueueSnackbar(
-        error?.data || error || (editingDish ? "Failed to update dish" : "Failed to create dish"),
-        { variant: "error" }
-      );
+      notify.error(error, editingDish ? "Failed to update dish" : "Failed to create dish");
       console.log(error);
     }
   };
