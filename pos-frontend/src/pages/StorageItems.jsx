@@ -105,8 +105,6 @@ const StorageItems = () => {
     }
   }, [notify, updateStorageItem]);
 
-  const handleModalSuccess = useCallback(() => {}, []);
-
   const handleCloseModal = useCallback(() => {
     setIsItemModalOpen(false);
     setEditingItem(null);
@@ -271,7 +269,6 @@ const StorageItems = () => {
           onClose={handleCloseModal}
           mode={editingItem ? "edit" : "create"}
           item={editingItem}
-          onSuccess={handleModalSuccess}
         />
       </div>
     </div>

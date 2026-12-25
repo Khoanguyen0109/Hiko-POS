@@ -59,3 +59,13 @@ export interface StorageExport extends StorageRecord {
   destinationStore?: StorageReference;
   exportDate: string;
 }
+
+/** Copy of an item in one store, as returned by `GET /api/storage/item/by-code/:code/stores`. */
+export interface StorageItemCopy {
+  storeId: string;
+  store: { _id: string; name: string; code?: string };
+  /** False when the store does not have the item; `itemId` is null then. */
+  exists: boolean;
+  isActive: boolean;
+  itemId: string | null;
+}
