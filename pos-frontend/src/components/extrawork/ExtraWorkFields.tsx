@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import type { ReactElement } from "react";
 import { useController, useFormContext, useWatch } from "react-hook-form";
 import { MdAccessTime, MdAttachMoney } from "react-icons/md";
@@ -15,14 +16,19 @@ interface MemberFieldProps {
 }
 
 export const MemberField = ({ members, disabled }: MemberFieldProps): ReactElement => {
-  const { control, setValue } = useFormContext<ExtraWorkFormInput>();
+  const { control, getValues, setValue } = useFormContext<ExtraWorkFormInput>();
   const { field } = useController({ control, name: "memberId" });
+  // The rate that came from the last chosen member, not from the user.
+  const filledRateRef = useRef("");
 
   const handleChange = (memberId: string): void => {
     field.onChange(memberId);
     if (!memberId) return;
-    // The rate belongs to the member, so that of the last one must not stay.
-    setValue("hourlyRate", toRate(members.find(({ _id }) => _id === memberId)), { shouldDirty: true });
+    const rate = toRate(members.find(({ _id }) => _id === memberId));
+    // Without a salary, a typed rate stays, but that of the last member must not.
+    if (!rate && getValues("hourlyRate") !== filledRateRef.current) return;
+    filledRateRef.current = rate;
+    setValue("hourlyRate", rate, { shouldDirty: true });
   };
 
   return (

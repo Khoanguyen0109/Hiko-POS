@@ -237,3 +237,26 @@ test("keeps showing a given member in a store without that member", () => {
   type("storeId", "s2");
   expect(memberInput().value).toBe("Lan ($25000/hr)");
 });
+
+test("a rate that is typed first stays for a member without a salary", () => {
+  render(modal());
+  type("hourlyRate", "28000");
+  pickMember("New");
+  expect(input("hourlyRate").value).toBe("28000");
+});
+
+test("a rate that was changed after choosing a member stays as well", () => {
+  render(modal());
+  pickMember("Lan");
+  type("hourlyRate", "28000");
+  fireEvent.change(memberInput(), { target: { value: "" } });
+  pickMember("New");
+  expect(input("hourlyRate").value).toBe("28000");
+});
+
+test("the salary of the chosen member replaces a typed rate, as before", () => {
+  render(modal());
+  type("hourlyRate", "28000");
+  pickMember("Lan");
+  expect(input("hourlyRate").value).toBe("25000");
+});
