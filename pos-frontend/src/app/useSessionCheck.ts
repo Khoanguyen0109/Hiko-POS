@@ -31,6 +31,8 @@ interface SessionCheck {
   /** `failed`: the server did not tell whether the saved session is valid, so there is no user yet. */
   status: "checking" | "failed" | "done";
   retry: () => void;
+  /** Gives up the saved session, so that the user can sign in again. */
+  forget: () => void;
 }
 
 /** Restores the session of an earlier visit, once at start. */
@@ -72,5 +74,10 @@ export const useSessionCheck = (): SessionCheck => {
     void restoreSession();
   }, [restoreSession]);
 
-  return { status, retry };
+  const forget = useCallback((): void => {
+    clearAuthData();
+    setStatus("done");
+  }, []);
+
+  return { status, retry, forget };
 };

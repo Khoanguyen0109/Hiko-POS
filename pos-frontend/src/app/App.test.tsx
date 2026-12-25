@@ -383,4 +383,22 @@ describe.each([
     expect(shown()).toEqual(["/orders", "Orders"]);
     expect(getUserData).toHaveBeenCalledTimes(3);
   });
+
+  test("signing in again removes the session and opens the login page", async () => {
+    localStorage.setItem("activeStore", JSON.stringify(STORE_ONE));
+    fireEvent.click(screen.getByRole("button", { name: "Sign in again" }));
+    await expectShown("/auth", "Auth");
+    for (const key of ["user", "accessToken", "activeStore"]) {
+      expect(localStorage.getItem(key)).toBeNull();
+    }
+    expect(getUserData).toHaveBeenCalledTimes(1);
+  });
+});
+
+test("signing in again also leaves an address without a page", async () => {
+  signIn(USER_ROLE.USER);
+  failSessionCheck(500);
+  start("/nowhere");
+  fireEvent.click(await screen.findByRole("button", { name: "Sign in again" }));
+  await expectShown("/auth", "Auth");
 });
