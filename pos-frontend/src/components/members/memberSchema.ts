@@ -1,9 +1,7 @@
 import { z } from "zod";
 import { USER_ROLE } from "@/constants/roles";
-import { omitEmpty, optionalNumber, requiredText } from "@/shared/ui/form";
+import { hasMoreThanTwoDecimals, omitEmpty, optionalNumber, requiredText } from "@/shared/ui/form";
 import type { Member } from "@/types/member";
-
-const hasMoreThanTwoDecimals = (value: number): boolean => Math.abs(value * 100 - Math.round(value * 100)) > 1e-4;
 
 const memberFields = {
   name: requiredText("Name is required").refine(

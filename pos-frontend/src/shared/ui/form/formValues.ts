@@ -34,6 +34,10 @@ export const requiredNumber = (message: string): z.ZodType<number, string> =>
 export const optionalNumber = (): z.ZodType<number | null, string> =>
   z.string().transform(parseNumber);
 
+/** For money. It allows for rounding: 1.1 * 100 is not exactly 110. */
+export const hasMoreThanTwoDecimals = (value: number): boolean =>
+  Math.abs(value * 100 - Math.round(value * 100)) > 1e-4;
+
 /** Drops the fields that are "", null or undefined, for the payload of a create request. */
 export const omitEmpty = <Values extends object>(values: Values): Partial<Values> =>
   // Object.fromEntries loses the key types; only entries of `values` are left.

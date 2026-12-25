@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { z } from "zod";
-import { omitEmpty, optionalNumber, requiredNumber, requiredText } from "./formValues";
+import { hasMoreThanTwoDecimals, omitEmpty, optionalNumber, requiredNumber, requiredText } from "./formValues";
 
 const messages = (schema: z.ZodType, value: unknown): string[] =>
   schema.safeParse(value).error?.issues.map((issue) => issue.message) ?? [];
@@ -25,6 +25,11 @@ test("optionalNumber gives null for an empty field", () => {
   expect(limit.parse("3")).toBe(3);
   expect(messages(limit, "0")).toEqual(["Too low"]);
   expect(messages(limit, "NaN")).toEqual(["Enter a valid number"]);
+});
+
+test("hasMoreThanTwoDecimals is not misled by rounding", () => {
+  expect([0, 1.1, 10.07, 123456789.29].some(hasMoreThanTwoDecimals)).toBe(false);
+  expect([0.001, 10.555].every(hasMoreThanTwoDecimals)).toBe(true);
 });
 
 test("omitEmpty keeps zero, false and empty lists", () => {

@@ -52,7 +52,7 @@ export type { FieldStyles } from "./fieldStyles";
 export { FormError } from "./FormError";
 export { FormSheet } from "./FormSheet";
 export type { SubmittedSheet } from "./FormSheet";
-export { omitEmpty, optionalNumber, requiredNumber, requiredText } from "./formValues";
+export { hasMoreThanTwoDecimals, omitEmpty, optionalNumber, requiredNumber, requiredText } from "./formValues";
 export { NumberField } from "./NumberField";
 export { SelectField } from "./SelectField";
 export { TextareaField } from "./TextareaField";
