@@ -90,6 +90,8 @@ const Docs = () => {
   const [editContent, setEditContent] = useState("");
   const [isDirty, setIsDirty] = useState(false);
   const editorRef = useRef(null);
+  /** The latest version from the server that the editor took or, with unsaved changes, left out. */
+  const seenDocRef = useRef(null);
   const pendingSaveRef = useRef({
     docId: null,
     editTitle: "",
@@ -118,6 +120,7 @@ const Docs = () => {
   }, []);
 
   useEffect(() => {
+    seenDocRef.current = null;
     if (docId) {
       setEditTitle("");
       setEditContent("");
@@ -125,17 +128,19 @@ const Docs = () => {
     }
   }, [docId]);
 
+  // Every save fetches the document again, also one that failed. That must not replace unsaved
+  // changes, and without a new version there is nothing to take over.
   useEffect(() => {
-    if (
-      selectedDoc &&
-      docId &&
-      String(selectedDoc._id) === String(docId) &&
-      !docFetching
-    ) {
-      setEditTitle(selectedDoc.title || "");
-      setEditContent(selectedDoc.content || "");
-      setIsDirty(false);
-    }
+    if (!selectedDoc || !docId || String(selectedDoc._id) !== String(docId) || docFetching) return;
+    if (selectedDoc === seenDocRef.current) return;
+
+    const isJustOpened = seenDocRef.current === null;
+    seenDocRef.current = selectedDoc;
+    if (!isJustOpened && pendingSaveRef.current.isDirty) return;
+
+    setEditTitle(selectedDoc.title || "");
+    setEditContent(selectedDoc.content || "");
+    setIsDirty(false);
   }, [selectedDoc, docId, docFetching]);
 
   useEffect(() => {
@@ -173,13 +178,16 @@ const Docs = () => {
         id: docId,
         data: { title, content },
       }).unwrap();
-      setEditContent(content);
-      setIsDirty(false);
-      pendingSaveRef.current = {
-        ...pendingSaveRef.current,
-        editContent: content,
-        isDirty: false,
-      };
+      // The user may have typed more, or opened another document, while the save was running.
+      const current = pendingSaveRef.current;
+      const isSaved =
+        String(current.docId) === String(docId) &&
+        current.editTitle === title &&
+        current.editContent === content;
+      if (isSaved) {
+        setIsDirty(false);
+        pendingSaveRef.current = { ...current, isDirty: false };
+      }
       return true;
     } catch (err) {
       notify.error(err, "Failed to save");
@@ -249,6 +257,10 @@ const Docs = () => {
       }).unwrap();
       notify.success("Renamed successfully");
 
+      // The editor may have unsaved text, and then does not take the new title from the server.
+      if (String(renameNode._id) === String(docId)) {
+        setEditTitle(newTitle);
+      }
       if (renameNode._id === selectedFolderId) {
         setSelectedFolderTitle(newTitle);
       }
@@ -290,11 +302,7 @@ const Docs = () => {
     if (!saved) return;
 
     try {
-      const refreshed = await publishDoc(docId).unwrap();
-      const node = getDocApiNode(refreshed);
-      setEditTitle(node.title || "");
-      setEditContent(node.content || "");
-      setIsDirty(false);
+      await publishDoc(docId).unwrap();
       notify.success("Document published");
     } catch (err) {
       notify.error(err, "Failed to publish");
@@ -306,11 +314,7 @@ const Docs = () => {
     if (String(selectedDoc._id) !== String(docId)) return;
 
     try {
-      const refreshed = await unpublishDoc(docId).unwrap();
-      const node = getDocApiNode(refreshed);
-      setEditTitle(node.title || "");
-      setEditContent(node.content || "");
-      setIsDirty(false);
+      await unpublishDoc(docId).unwrap();
       notify.success("Document unpublished");
     } catch (err) {
       notify.error(err, "Failed to unpublish");
