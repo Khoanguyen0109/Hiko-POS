@@ -153,6 +153,28 @@ describe("PUT /api/storage/export/:id", () => {
         expect(saved?.destinationStoreName).toBeFalsy();
     });
 
+    it("accepts damaged as an export reason without changing stock", async () => {
+        const milk = await makeItem(testStoreId, "Milk", "MILK6", 8);
+        const record = await StorageExport.create({
+            store: testStoreId,
+            exportNumber: `EXP-DMG-${Date.now()}`,
+            storageItemId: milk._id,
+            quantity: 2,
+            unit: "ml",
+            reason: "production",
+            status: "completed",
+        });
+
+        const res = await request(app)
+            .put(`/api/storage/export/${record._id}`)
+            .send({ quantity: 2, storageItemId: String(milk._id), reason: "damaged" });
+
+        expect(res.status).toBe(200);
+        expect(res.body.data.reason).toBe("damaged");
+        const milkAfter = await StorageItem.findById(milk._id);
+        expect(milkAfter?.currentStock).toBe(8);
+    });
+
     it("rejects edits to a cancelled export", async () => {
         const milk = await makeItem(testStoreId, "Milk", "MILK4", 5);
         const record = await StorageExport.create({

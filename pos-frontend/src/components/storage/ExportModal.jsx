@@ -21,6 +21,7 @@ import PropTypes from "prop-types";
 
 const EXPORT_REASONS = [
   { value: "production", label: "Used" },
+  { value: "damaged", label: "Damaged" },
   { value: "to_store", label: "To Store" },
 ];
 

@@ -1,7 +1,7 @@
 // @ts-nocheck
 import mongoose from "mongoose";
 
-export const STORAGE_EXPORT_REASONS = ["production", "to_store"] as const;
+export const STORAGE_EXPORT_REASONS = ["production", "to_store", "damaged"] as const;
 
 const storageExportSchema = new mongoose.Schema({
     store: {

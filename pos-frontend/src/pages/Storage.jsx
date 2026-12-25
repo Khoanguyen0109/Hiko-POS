@@ -145,6 +145,7 @@ ImportList.propTypes = {
 
 const EXPORT_REASON_LABELS = {
   production: "Used",
+  damaged: "Damaged",
   to_store: "To Store",
 };
 

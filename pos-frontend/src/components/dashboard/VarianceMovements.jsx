@@ -13,6 +13,7 @@ const IMPORT_SOURCE_LABELS = {
 
 const EXPORT_REASON_LABELS = {
     production: "Used",
+    damaged: "Damaged",
     to_store: "To store",
 };
 
