@@ -39,7 +39,7 @@ const register = async (req, res, next) => {
         }
 
         const user: RegisterUserPayload = { name, phone, password, role };
-        if (email) user.email = email; // Only add email if provided
+        if (email) user.email = email.toLowerCase(); // The duplicate checks look for lower case
         const newUser = User(user);
         await newUser.save();
 
