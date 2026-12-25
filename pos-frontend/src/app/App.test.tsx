@@ -13,7 +13,7 @@ import cartReducer from "@/redux/slices/cartSlice";
 import storeReducer, { setActiveStore } from "@/redux/slices/storeSlice";
 import userReducer, { setUser } from "@/redux/slices/userSlice";
 import { V2_UI_STORAGE_KEY } from "@/utils/featureFlags";
-import App from "./App";
+import { App } from "./App";
 
 const { page } = vi.hoisted(() => ({
   page: (name: string) => ({ default: (): ReactElement => <main data-testid="page">{name}</main> }),
