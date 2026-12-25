@@ -21,10 +21,7 @@ const registerSchema = z.object({
     .max(100, "Name must not exceed 100 characters"),
   phone: phoneSchema,
   password: passwordSchema,
-  role: z.enum(
-    [userRoles.ADMIN, userRoles.USER] as [string, ...string[]],
-    { message: `Role must be one of: ${userRoles.ADMIN}, ${userRoles.USER}` }
-  ),
+  role: z.literal(userRoles.USER, { message: `Role must be ${userRoles.USER}` }),
   email: z
     .string()
     .trim()
