@@ -992,6 +992,9 @@ export const opsApi = baseApi.injectEndpoints({
     getDocById: build.query({
       query: (id) => ({ url: `/api/docs/${id}`, method: "GET" }),
       providesTags: (_result, _error, id) => [{ type: "Docs", id }],
+      // A read that started before a save can end after it, with the text from before.
+      merge: (current, incoming) =>
+        incoming?.updatedAt < current?.updatedAt ? undefined : incoming,
     }),
     createFolder: build.mutation({
       query: (data) => ({ url: "/api/docs/folder", method: "POST", data }),

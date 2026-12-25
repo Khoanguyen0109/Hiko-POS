@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { skipToken } from "@reduxjs/toolkit/query/react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -26,11 +27,16 @@ import {
   useGetDocByIdQuery,
   useCreateFolderMutation,
   useCreateDocMutation,
-  useUpdateDocMutation,
-  usePublishDocMutation,
-  useUnpublishDocMutation,
   useDeleteDocNodeMutation,
 } from "../redux/api/endpoints";
+import {
+  discardDrafts,
+  editDoc,
+  publishDoc,
+  renameDoc,
+  saveDraft,
+  unpublishDoc,
+} from "../redux/slices/docDraftSlice";
 import { unwrapList } from "../redux/api/queryResult";
 import { ROUTES } from "../constants";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
@@ -61,180 +67,50 @@ const Docs = () => {
   const notify = useNotify();
   const confirm = useConfirm();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const { docId } = useParams();
   const { isAdmin } = useAuthRole();
 
   const { data: treeResult, isLoading: treeLoading } = useGetDocTreeQuery();
   const tree = Array.isArray(treeResult) ? treeResult : unwrapList(treeResult);
   const [renameNode, setRenameNode] = useEditedRecord(flattenNodes(tree));
-  const {
-    data: docResult,
-    isLoading: docLoading,
-    isFetching: docFetching,
-  } = useGetDocByIdQuery(docId ?? skipToken);
+  // `data` would still hold the previous document while the next one loads.
+  const { currentData: docResult, isFetching: docFetching } = useGetDocByIdQuery(docId ?? skipToken);
   const selectedDoc = docId ? getDocApiNode(docResult) : null;
+  const docLoading = docFetching && !selectedDoc;
+  // The rule for which text wins is in docDraftSlice.
+  const draft = useSelector((state) => state.docDrafts.drafts[docId]);
+  const saveLoading = useSelector((state) => state.docDrafts.savingIds.includes(docId));
+  const isDirty = Boolean(draft);
+  const editTitle = draft?.title ?? selectedDoc?.title ?? "";
+  const editContent = draft?.content ?? selectedDoc?.content ?? "";
   const [createFolder] = useCreateFolderMutation();
   const [createDoc] = useCreateDocMutation();
-  const [updateDoc, { isLoading: saveLoading }] = useUpdateDocMutation();
-  const [publishDoc] = usePublishDocMutation();
-  const [unpublishDoc] = useUnpublishDocMutation();
   const [deleteDocNode, { isLoading: deleteLoading }] = useDeleteDocNodeMutation();
-  const updateDocRef = useRef(updateDoc);
-  updateDocRef.current = updateDoc;
+  const openDocIdRef = useRef(docId);
+  openDocIdRef.current = docId;
 
   const [selectedFolderId, setSelectedFolderId] = useState(DOCS_ROOT_ID);
   const [selectedFolderTitle, setSelectedFolderTitle] = useState("Root");
   const [createModal, setCreateModal] = useState(null);
   const [renameLoading, setRenameLoading] = useState(false);
-  const [editTitle, setEditTitle] = useState("");
-  const [editContent, setEditContent] = useState("");
-  const [isDirty, setIsDirty] = useState(false);
-  /** The document that `editTitle` and `editContent` belong to. Null until its version was taken over. */
-  const [loadedDocId, setLoadedDocId] = useState(null);
-  const isDocLoaded = Boolean(docId) && loadedDocId === docId;
-  const editorRef = useRef(null);
-  /** The latest version from the server that the editor took or, with unsaved changes, left out. */
-  const seenDocRef = useRef(null);
-  const pendingSaveRef = useRef({
-    docId: null,
-    editTitle: "",
-    editContent: "",
-    isDirty: false,
-    isAdmin: false,
-    loadedDocId: null,
-  });
-
-  const getCurrentEditorContent = () =>
-    editorRef.current?.getHTML?.() ?? editContent;
-
-  useEffect(() => {
-    pendingSaveRef.current = {
-      docId,
-      editTitle,
-      editContent: getCurrentEditorContent(),
-      isDirty,
-      isAdmin,
-      loadedDocId,
-    };
-  });
-
   useEffect(() => {
     document.title = "POS | Documentation";
   }, []);
 
   useEffect(() => {
-    seenDocRef.current = null;
-    setLoadedDocId(null);
-    if (docId) {
-      setEditTitle("");
-      setEditContent("");
-      setIsDirty(false);
-    }
-  }, [docId]);
-
-  // Every save fetches the document again, also one that failed. That must not replace unsaved
-  // changes, and without a new version there is nothing to take over.
-  useEffect(() => {
-    if (!selectedDoc || !docId || String(selectedDoc._id) !== String(docId) || docFetching) return;
-    if (selectedDoc === seenDocRef.current) return;
-
-    const isJustOpened = seenDocRef.current === null;
-    seenDocRef.current = selectedDoc;
-    if (!isJustOpened && pendingSaveRef.current.isDirty) return;
-
-    setEditTitle(selectedDoc.title || "");
-    setEditContent(selectedDoc.content || "");
-    setLoadedDocId(docId);
-    setIsDirty(false);
-  }, [selectedDoc, docId, docFetching]);
-
-  useEffect(() => {
-    const leavingDocId = docId;
-
+    if (!docId) return undefined;
+    // Leaving a document saves what is not saved yet, on whatever way the user leaves.
     return () => {
-      const pending = pendingSaveRef.current;
-      if (!pending.isAdmin || !pending.isDirty || !leavingDocId) return;
-      if (String(pending.docId) !== String(leavingDocId)) return;
-      if (pending.loadedDocId !== leavingDocId) return;
-
-      updateDocRef.current({
-        id: leavingDocId,
-        data: { title: pending.editTitle, content: pending.editContent },
-      });
+      dispatch(saveDraft(docId)).catch((error) => notify.error(error, "Failed to save"));
     };
-  }, [docId]);
+  }, [docId, dispatch, notify]);
 
-  const persistDocContent = async ({ force = false } = {}) => {
-    if (!isAdmin || !isDocLoaded || !selectedDoc?._id) return false;
-    if (String(selectedDoc._id) !== String(docId)) return false;
-    if (!isDocNode(selectedDoc)) return false;
+  const handleBackToBrowse = () => navigate(ROUTES.DOCS);
 
-    const content = getCurrentEditorContent();
-    const title = editTitle;
-    const unchanged =
-      content === (selectedDoc.content ?? "") &&
-      title === (selectedDoc.title ?? "");
+  const handleSelectDoc = (node) => navigate(`${ROUTES.DOCS}/${node._id}`);
 
-    if (!force && !isDirty && unchanged) return true;
-    if (!force && !isDirty) return true;
-
-    try {
-      await updateDoc({
-        id: docId,
-        data: { title, content },
-      }).unwrap();
-      // The user may have typed more, or opened another document, while the save was running.
-      const current = pendingSaveRef.current;
-      const isSaved =
-        String(current.docId) === String(docId) &&
-        current.editTitle === title &&
-        current.editContent === content;
-      if (isSaved) {
-        setIsDirty(false);
-        pendingSaveRef.current = { ...current, isDirty: false };
-      }
-      return true;
-    } catch (err) {
-      notify.error(err, "Failed to save");
-      return false;
-    }
-  };
-
-  const saveDoc = async ({ silent = false } = {}) => {
-    if (!isAdmin || !docId || !selectedDoc?._id) return false;
-    if (String(selectedDoc._id) !== String(docId)) return false;
-    if (!isDocNode(selectedDoc)) return false;
-    if (!isDirty) return true;
-
-    try {
-      const saved = await persistDocContent({ force: true });
-      if (!saved) return false;
-      if (!silent) {
-        notify.success("Saved");
-      }
-      return true;
-    } catch (err) {
-      notify.error(err, "Failed to save");
-      return false;
-    }
-  };
-
-  const autoSaveIfDirty = () => saveDoc({ silent: true });
-
-  const handleBackToBrowse = async () => {
-    await autoSaveIfDirty();
-    navigate(ROUTES.DOCS);
-  };
-
-  const handleSelectDoc = async (node) => {
-    await autoSaveIfDirty();
-    navigate(`${ROUTES.DOCS}/${node._id}`);
-  };
-
-  const handleLeaveDocs = async () => {
-    await autoSaveIfDirty();
-    navigate(-1);
-  };
+  const handleLeaveDocs = () => navigate(-1);
 
   const handleSelectFolder = (node) => {
     setSelectedFolderId(node._id);
@@ -256,17 +132,9 @@ const Docs = () => {
     if (!renameNode?._id) return;
     setRenameLoading(true);
     try {
-      await updateDoc({
-        id: renameNode._id,
-        data: { title: newTitle },
-      }).unwrap();
+      await dispatch(renameDoc(renameNode._id, newTitle));
       notify.success("Renamed successfully");
 
-      // The editor may have unsaved text, and then does not take the new title from the server.
-      // Another document may have been opened while the rename was running.
-      if (String(renameNode._id) === String(pendingSaveRef.current.docId)) {
-        setEditTitle(newTitle);
-      }
       if (renameNode._id === selectedFolderId) {
         setSelectedFolderTitle(newTitle);
       }
@@ -298,17 +166,19 @@ const Docs = () => {
     }
   };
 
-  const handleSave = async () => saveDoc({ silent: false });
+  const handleSave = async () => {
+    if (!isDirty) return;
+    try {
+      await dispatch(saveDraft(docId));
+      notify.success("Saved");
+    } catch (err) {
+      notify.error(err, "Failed to save");
+    }
+  };
 
   const handlePublish = async () => {
-    if (!docId || !selectedDoc?._id) return;
-    if (String(selectedDoc._id) !== String(docId)) return;
-
-    const saved = await persistDocContent({ force: true });
-    if (!saved) return;
-
     try {
-      await publishDoc(docId).unwrap();
+      await dispatch(publishDoc(docId));
       notify.success("Document published");
     } catch (err) {
       notify.error(err, "Failed to publish");
@@ -316,11 +186,8 @@ const Docs = () => {
   };
 
   const handleUnpublish = async () => {
-    if (!docId || !selectedDoc?._id) return;
-    if (String(selectedDoc._id) !== String(docId)) return;
-
     try {
-      await unpublishDoc(docId).unwrap();
+      await dispatch(unpublishDoc(docId));
       notify.success("Document unpublished");
     } catch (err) {
       notify.error(err, "Failed to unpublish");
@@ -354,13 +221,9 @@ const Docs = () => {
         handleSelectRoot();
       }
 
-      const isOpenDoc = String(pendingSaveRef.current.docId) === String(target._id);
-      if (isOpenDoc) {
-        // Leaving must not save the text of a deleted document.
-        setIsDirty(false);
-        pendingSaveRef.current = { ...pendingSaveRef.current, isDirty: false };
-      }
-      if (isOpenDoc || isFolder) {
+      // Leaving must not save the text of a deleted document.
+      dispatch(discardDrafts(flattenNodes([target]).map((node) => node._id)));
+      if (openDocIdRef.current === target._id || isFolder) {
         navigate(ROUTES.DOCS);
       }
     } catch (err) {
@@ -383,10 +246,8 @@ const Docs = () => {
 
   const isDocSelected = Boolean(selectedDoc && isDocNode(selectedDoc));
   const isPublished = selectedDoc?.status === "published";
-  // Not before its text is there: what is typed or published until then would replace the document.
-  const showEditor = isAdmin && isDocSelected && isDocLoaded;
+  const showEditor = isAdmin && isDocSelected;
   const showViewer = !isAdmin && isDocSelected && isPublished;
-  const viewerContent = selectedDoc?.content ?? editContent;
   const showBrowseView = !docId;
   const showDocView = !!docId;
 
@@ -637,8 +498,7 @@ const Docs = () => {
                     type="text"
                     value={editTitle}
                     onChange={(e) => {
-                      setEditTitle(e.target.value);
-                      setIsDirty(true);
+                      dispatch(editDoc({ id: docId, changes: { title: e.target.value } }));
                     }}
                     className="flex-1 min-w-0 w-full lg:min-w-[200px] text-lg lg:text-xl font-semibold bg-transparent border-b border-line pb-2 text-content focus:outline-none focus:border-brand"
                   />
@@ -661,18 +521,16 @@ const Docs = () => {
 
               {showEditor && docId && (
                 <DocsEditor
-                  ref={editorRef}
                   key={docId}
                   content={editContent}
                   onChange={(html) => {
-                    setEditContent(html);
-                    setIsDirty(true);
+                    dispatch(editDoc({ id: docId, changes: { content: html } }));
                   }}
                 />
               )}
 
               {showViewer && docId && (
-                <DocsViewer key={docId} content={viewerContent} />
+                <DocsViewer key={docId} content={editContent} />
               )}
 
               {isAdmin && isFolderNode(selectedDoc) && (

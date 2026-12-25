@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { Editor } from "@tiptap/react";
+import { enqueueSnackbar } from "notistack";
 import type { ComponentType } from "react";
-import { Link } from "react-router-dom";
+import { Link, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { axiosWrapper } from "@/https/axiosWrapper";
+import { removeUser } from "@/redux/slices/userSlice";
+import store from "@/redux/store";
 import Docs from "./Docs";
+import { findEditor } from "./docsEditor.testUtils";
 import { answerRequests, refetchAll, renderPage } from "./renderPage.testUtils";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
@@ -27,6 +31,7 @@ let beforeSaveAnswer: () => Promise<void> | void;
 let failReads: boolean;
 /** Runs before a document is answered. */
 let beforeReadAnswer: () => Promise<void> | void;
+let beforeTreeAnswer: () => Promise<void> | void;
 
 const createDoc = (_id: string, title: string): Doc => ({
   _id,
@@ -34,14 +39,14 @@ const createDoc = (_id: string, title: string): Doc => ({
   title,
   content: `<p>${title} text</p>`,
   status: "draft",
-  updatedAt: "version 1",
+  updatedAt: new Date(1).toISOString(),
 });
 
 let version: number;
 /** Changes a document on the server, which also gives it a new `updatedAt`. */
 const change = (id: string, changes: Partial<Doc>): void => {
   version += 1;
-  docs[id] = { ...docs[id], ...changes, updatedAt: `version ${version}` };
+  docs[id] = { ...docs[id], ...changes, updatedAt: new Date(version).toISOString() };
 };
 
 beforeEach(() => {
@@ -50,15 +55,21 @@ beforeEach(() => {
   beforeSaveAnswer = () => undefined;
   failReads = false;
   beforeReadAnswer = () => undefined;
+  beforeTreeAnswer = () => undefined;
   version = 1;
   answerRequests(async ({ method, url, body }) => {
-    if (url === "/api/docs/tree") return Object.values(docs).map((doc) => ({ ...doc, children: [] }));
+    if (url === "/api/docs/tree") {
+      await beforeTreeAnswer();
+      return Object.values(docs).map((doc) => ({ ...doc, children: [] }));
+    }
     const [, id, action] = /^\/api\/docs\/(\w+)(?:\/(\w+))?$/.exec(url) ?? [];
     if (!docs[id]) return undefined;
     if (method === "delete") return { _id: id };
     if (method === "get") {
+      const read = { ...docs[id] };
       await beforeReadAnswer();
       if (failReads) throw new Error("offline");
+      return read;
     } else if (action) {
       change(id, { status: action === "publish" ? "published" : "draft" });
     } else {
@@ -89,19 +100,22 @@ const openDoc = async (): Promise<void> => {
   const page = (
     <>
       <Link to="/elsewhere">Leave</Link>
-      <Page />
+      <Link to="/docs/d1">Return</Link>
+      <Routes>
+        <Route path="docs/:docId?" element={<Page />} />
+        <Route path="*" element={null} />
+      </Routes>
     </>
   );
-  await renderPage(page, { path: "/docs/:docId?", address: "/docs/d1" });
+  await renderPage(page, { path: "*", address: "/docs/d1" });
   await settle();
   expect(content()).toBe("Matcha text");
 };
 
-/** The real editor, which Tiptap keeps on its element. */
 const editor = (): Editor => {
-  const element = document.querySelector<HTMLElement & { editor: Editor }>(".ProseMirror");
-  if (!element) throw new Error("There is no editor");
-  return element.editor;
+  const shown = findEditor();
+  if (!shown) throw new Error("There is no editor");
+  return shown;
 };
 const content = (): string => editor().getText();
 /** Replaces the whole text, as a user can. */
@@ -161,8 +175,8 @@ test("a failed save, which fetches the document again, keeps the text as unsaved
   beforeSaveAnswer = () => undefined;
   await click(saveButton());
   expect(saves).toEqual([
-    { title: "Matcha", content: "<p>Mine</p>" },
-    { title: "Matcha", content: "<p>Mine</p>" },
+    { content: "<p>Mine</p>" },
+    { content: "<p>Mine</p>" },
   ]);
   expect(content()).toBe("Mine");
   expect(saveButton().disabled).toBe(true);
@@ -179,7 +193,7 @@ test("text typed while a save runs stays, and is unsaved", async () => {
   expect(content()).toBe("First and second");
   expect(saveButton().disabled).toBe(false);
   await click(saveButton());
-  expect(saves.at(-1)).toEqual({ title: "Matcha", content: "<p>First and second</p>" });
+  expect(saves.at(-1)).toEqual({ content: "<p>First and second</p>" });
   expect(saveButton().disabled).toBe(true);
 });
 
@@ -221,7 +235,7 @@ test("opening another document shows that one, and saves the text that was typed
   type("Mine");
   await click(screen.getByText("Latte"));
   expect(content()).toBe("Latte text");
-  expect(saves).toEqual([{ title: "Matcha", content: "<p>Mine</p>" }]);
+  expect(saves).toEqual([{ content: "<p>Mine</p>" }]);
 
   await click(screen.getByText("Matcha"));
   expect(content()).toBe("Mine");
@@ -235,7 +249,7 @@ test("a rename keeps the unsaved text, and the next save does not undo it", asyn
   expect(content()).toBe("Mine");
 
   await click(saveButton());
-  await waitFor(() => expect(saves.at(-1)).toEqual({ title: "Matcha latte", content: "<p>Mine</p>" }));
+  await waitFor(() => expect(saves.at(-1)).toEqual({ content: "<p>Mine</p>" }));
 });
 
 /** Makes the documents wait. Returns a function that lets them be answered. */
@@ -263,7 +277,7 @@ describe("leaving", () => {
     await answerReads();
 
     await leave();
-    expect(saves.at(-1)).toEqual({ title: "Matcha", content: "<p>First and second</p>" });
+    expect(saves.at(-1)).toEqual({ content: "<p>First and second</p>" });
     expect(saves).toHaveLength(2);
   });
 
@@ -277,7 +291,7 @@ describe("leaving", () => {
     await answerSave();
 
     await leave();
-    expect(saves.at(-1)).toEqual({ title: "Matcha", content: "<p>Mine</p>" });
+    expect(saves.at(-1)).toEqual({ content: "<p>Mine</p>" });
   });
 
   test("a rename does not lose the text", async () => {
@@ -285,14 +299,14 @@ describe("leaving", () => {
     type("Mine");
     await rename("Matcha latte");
     await leave();
-    expect(saves.at(-1)).toEqual({ title: "Matcha latte", content: "<p>Mine</p>" });
+    expect(saves.at(-1)).toEqual({ content: "<p>Mine</p>" });
   });
 
   test("a document that the user emptied is saved as empty", async () => {
     await openDoc();
     act(() => void editor().commands.clearContent(true));
     await leave();
-    expect(saves).toEqual([{ title: "Matcha", content: "<p></p>" }]);
+    expect(saves).toEqual([{ content: "<p></p>" }]);
   });
 
   test("without changes nothing is saved, also when undo is used right after opening", async () => {
@@ -312,7 +326,7 @@ test("switching between loaded documents saves only the text of the first", asyn
   await click(screen.getByText("Latte"));
   expect(content()).toBe("Latte text");
   await leave();
-  expect(saves).toEqual([{ title: "Matcha", content: "<p>Mine</p>" }]);
+  expect(saves).toEqual([{ content: "<p>Mine</p>" }]);
   expect(docs.d2.content).toBe("<p>Latte text</p>");
 });
 
@@ -363,5 +377,93 @@ test("a rename that is answered after another document was opened leaves that on
   expect(screen.getByDisplayValue("Latte")).toBeDefined();
   type("Mine");
   await leave();
-  expect(saves.at(-1)).toEqual({ title: "Latte", content: "<p>Mine</p>" });
+  expect(saves.at(-1)).toEqual({ content: "<p>Mine</p>" });
+});
+
+const comeBack = (): Promise<void> => click(screen.getByText("Return"));
+/** Adds to the end, unlike `type`. */
+const add = (text: string): void => {
+  act(() => void editor().commands.insertContentAt(editor().state.doc.content.size - 1, text));
+};
+
+describe("an outdated version of the server", () => {
+  test("is not shown to a user who comes back before the save on leaving is answered", async () => {
+    await openDoc();
+    add(" ONE");
+    const answerSave = holdSave();
+    await leave();
+    await comeBack();
+    expect(content()).toBe("Matcha text ONE");
+    add(" TWO");
+    await answerSave();
+    await click(saveButton());
+
+    expect(docs.d1.content).toBe("<p>Matcha text ONE TWO</p>");
+  });
+
+  test("does not replace the text of a later save when its read ends after that", async () => {
+    await openDoc();
+    add(" ONE");
+    const answerReads = holdReads();
+    // RTK Query does not fetch the document again while the tree is still being fetched.
+    let answerTree: () => void = () => undefined;
+    beforeTreeAnswer = () => new Promise((resolve) => (answerTree = resolve));
+    await click(saveButton());
+    add(" TWO");
+    await click(saveButton());
+    await answerReads();
+    expect(content()).toBe("Matcha text ONE TWO");
+    add(" THREE");
+    beforeTreeAnswer = () => undefined;
+    answerTree();
+    await click(saveButton());
+
+    expect(docs.d1.content).toBe("<p>Matcha text ONE TWO THREE</p>");
+  });
+});
+
+test("a second save waits for the first, so that they cannot take effect in reverse", async () => {
+  await openDoc();
+  add(" ONE");
+  const answerSave = holdSave();
+  await click(saveButton());
+  add(" TWO");
+  await leave();
+  expect(saves).toHaveLength(1);
+  await answerSave();
+  expect(saves).toEqual([{ content: "<p>Matcha text ONE</p>" }, { content: "<p>Matcha text ONE TWO</p>" }]);
+});
+
+test("text whose save on leaving failed is still unsaved after coming back, and the user is told", async () => {
+  await openDoc();
+  add(" ONE");
+  beforeSaveAnswer = () => {
+    change("d1", { content: "<p>Matcha text</p>" });
+    throw new Error("Too slow");
+  };
+  await leave();
+  expect(enqueueSnackbar).toHaveBeenCalledWith("Too slow", { variant: "error" });
+
+  beforeSaveAnswer = () => undefined;
+  await comeBack();
+  expect(content()).toBe("Matcha text ONE");
+  await click(saveButton());
+  expect(docs.d1.content).toBe("<p>Matcha text ONE</p>");
+  expect(saveButton().disabled).toBe(true);
+});
+
+test("a save sends only what the user changed, so a new title from elsewhere stays", async () => {
+  await openDoc();
+  add(" ONE");
+  change("d1", { title: "Matcha from elsewhere" });
+  await click(saveButton());
+  expect(docs.d1).toMatchObject({ title: "Matcha from elsewhere", content: "<p>Matcha text ONE</p>" });
+  expect(screen.getByDisplayValue("Matcha from elsewhere")).toBeDefined();
+});
+
+test("unsaved text does not stay for the next user", async () => {
+  await openDoc();
+  type("Mine");
+  act(() => void store.dispatch(removeUser()));
+  expect(store.getState().docDrafts.drafts).toEqual({});
 });

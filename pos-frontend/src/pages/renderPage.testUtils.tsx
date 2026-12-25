@@ -10,7 +10,7 @@ import { V2UiProvider } from "@/context/V2UiProvider";
 import { axiosWrapper } from "@/https/axiosWrapper";
 import { baseApi, TAG_TYPES } from "@/redux/api/baseApi";
 import { setActiveStore } from "@/redux/slices/storeSlice";
-import { setUser } from "@/redux/slices/userSlice";
+import { removeUser, setUser } from "@/redux/slices/userSlice";
 import store from "@/redux/store";
 import { ConfirmProvider } from "@/shared/ui/ConfirmProvider";
 import type { SessionStore } from "@/types/store";
@@ -81,6 +81,8 @@ export const renderPage = async (
   page: ReactElement,
   { role = USER_ROLE.ADMIN, savedRole = role, activeStore, path = "/", address = path }: PageOptions = {}
 ): Promise<ReturnType<typeof render>> => {
+  // Also forgets the unsaved documents of an earlier test.
+  store.dispatch(removeUser());
   store.dispatch(setActiveStore(activeStore ?? null));
   store.dispatch(baseApi.util.resetApiState());
   signIn(role, savedRole);

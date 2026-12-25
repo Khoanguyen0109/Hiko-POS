@@ -3,7 +3,7 @@ import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import PropTypes from "prop-types";
-import { forwardRef, useEffect, useImperativeHandle } from "react";
+import { useEffect } from "react";
 import {
   MdFormatBold,
   MdFormatItalic,
@@ -35,7 +35,7 @@ ToolbarButton.propTypes = {
   title: PropTypes.string,
 };
 
-const DocsEditor = forwardRef(({ content, onChange, editable = true }, ref) => {
+const DocsEditor = ({ content, onChange, editable = true }) => {
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
@@ -59,15 +59,6 @@ const DocsEditor = forwardRef(({ content, onChange, editable = true }, ref) => {
       },
     },
   });
-
-  useImperativeHandle(
-    ref,
-    () => ({
-      // Undefined, not "", without an editor: an empty text could be saved over the document.
-      getHTML: () => (editor && !editor.isDestroyed ? editor.getHTML() : undefined),
-    }),
-    [editor]
-  );
 
   useEffect(() => {
     if (editor) {
@@ -162,9 +153,7 @@ const DocsEditor = forwardRef(({ content, onChange, editable = true }, ref) => {
       <EditorContent editor={editor} />
     </div>
   );
-});
-
-DocsEditor.displayName = "DocsEditor";
+};
 
 DocsEditor.propTypes = {
   content: PropTypes.string,

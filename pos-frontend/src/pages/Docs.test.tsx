@@ -1,34 +1,22 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import type { ReactElement } from "react";
+import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { enqueueSnackbar } from "notistack";
+import type { ComponentType, ReactElement } from "react";
+import { useLocation } from "react-router-dom";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { axiosWrapper } from "@/https/axiosWrapper";
 import Docs from "./Docs";
+import { answerRequests, renderPage } from "./renderPage.testUtils";
+import type { ApiRequest } from "./renderPage.testUtils";
 
-const { createFolder, createDoc, updateDoc, enqueueSnackbar } = vi.hoisted(() => ({
-  createFolder: vi.fn(),
-  createDoc: vi.fn(),
-  updateDoc: vi.fn(),
-  enqueueSnackbar: vi.fn(),
-}));
-
-const tree = [{ _id: "folder-1", type: "folder", title: "Drinks", children: [] }];
-
-vi.mock("notistack", () => ({ enqueueSnackbar }));
-vi.mock("@/shared/hooks/useAuthRole", () => ({ useAuthRole: () => ({ isAdmin: true }) }));
-vi.mock("@/shared/hooks/useConfirm", () => ({ useConfirm: () => vi.fn() }));
+vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
 vi.mock("../components/docs/DocsEditor", () => ({ default: () => null }));
-vi.mock("../components/docs/DocsViewer", () => ({ default: () => null }));
-vi.mock("@/redux/api/endpoints", () => ({
-  useGetDocTreeQuery: () => ({ data: tree, isLoading: false }),
-  useGetDocByIdQuery: () => ({ isLoading: false, isFetching: false }),
-  useCreateFolderMutation: () => [createFolder],
-  useCreateDocMutation: () => [createDoc],
-  useUpdateDocMutation: () => [updateDoc, { isLoading: false }],
-  usePublishDocMutation: () => [vi.fn()],
-  useUnpublishDocMutation: () => [vi.fn()],
-  useDeleteDocNodeMutation: () => [vi.fn(), { isLoading: false }],
-}));
+
+const originalAdapter = axiosWrapper.defaults.adapter;
+const Page = Docs as ComponentType;
+/** Every request that changes something. */
+let changes: Pick<ApiRequest, "method" | "url" | "body">[];
+let failChanges: boolean;
 
 const Path = (): ReactElement => <output>{useLocation().pathname}</output>;
 
@@ -46,52 +34,69 @@ const submit = async (name: string, title: string, button: string): Promise<void
   await click(within(dialog(name)).getByRole("button", { name: button }));
 };
 
-beforeEach(() => {
-  vi.resetAllMocks();
-  render(
-    <MemoryRouter initialEntries={["/docs"]}>
+beforeEach(async () => {
+  changes = [];
+  failChanges = false;
+  let folderTitle = "Drinks";
+  answerRequests(({ method, url, body }) => {
+    const folder = { _id: "folder-1", type: "folder", title: folderTitle, children: [] };
+    if (url === "/api/docs/tree") return [folder];
+    if (method === "get") return undefined;
+    changes.push({ method, url, body });
+    if (failChanges) throw new Error("Title is taken");
+    if (method === "post") return { _id: "doc-1", type: "doc", ...(body as object) };
+    folderTitle = (body as { title: string }).title;
+    return { ...folder, title: folderTitle };
+  });
+  const page = (
+    <>
       <Path />
-      <Routes>
-        <Route path="/docs" element={<Docs />} />
-        <Route path="/docs/:docId" element={<Docs />} />
-      </Routes>
-    </MemoryRouter>
+      <Page />
+    </>
   );
+  await renderPage(page, { path: "/docs/:docId?", address: "/docs" });
+  await screen.findByRole("button", { name: "Drinks" });
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  axiosWrapper.defaults.adapter = originalAdapter;
+  localStorage.clear();
+  vi.mocked(enqueueSnackbar).mockReset();
+});
 
 test("a failed create keeps the form open", async () => {
-  createFolder.mockReturnValue({ unwrap: () => Promise.reject({ data: { message: "Title is taken" } }) });
+  failChanges = true;
   await click(screen.getByRole("button", { name: "Folder" }));
   await submit("New Folder", "Recipes", "Create Folder");
 
-  expect(createFolder).toHaveBeenCalledExactlyOnceWith({ title: "Recipes", parentId: null });
-  expect(within(dialog("New Folder")).getByRole("alert").textContent).toBe("Title is taken");
+  const alert = await within(dialog("New Folder")).findByRole("alert");
+  expect(alert.textContent).toBe("Title is taken");
+  expect(changes).toEqual([{ method: "post", url: "/api/docs/folder", body: { title: "Recipes", parentId: null } }]);
   expect(within(dialog("New Folder")).getByRole<HTMLInputElement>("textbox").value).toBe("Recipes");
   expect(enqueueSnackbar).toHaveBeenCalledExactlyOnceWith("Title is taken", { variant: "error" });
 });
 
 test("creating a document in a folder opens it", async () => {
-  createDoc.mockReturnValue({ unwrap: () => Promise.resolve({ data: { _id: "doc-1" } }) });
   await click(screen.getByRole("button", { name: "Drinks" }));
   await click(screen.getByRole("button", { name: "Document" }));
   await submit("New Document", "Matcha latte", "Create Document");
 
-  expect(createDoc).toHaveBeenCalledExactlyOnceWith({ title: "Matcha latte", parentId: "folder-1", content: "" });
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(changes).toEqual([
+    { method: "post", url: "/api/docs", body: { title: "Matcha latte", parentId: "folder-1", content: "" } },
+  ]);
   expect(screen.getByRole("status").textContent).toBe("/docs/doc-1");
-  expect(screen.queryByRole("dialog")).toBeNull();
 });
 
 test("renaming the selected folder updates its title", async () => {
-  updateDoc.mockReturnValue({ unwrap: () => Promise.resolve({}) });
   await click(screen.getByRole("button", { name: "Drinks" }));
   // The first button is that of the selected folder, the second is in its row.
   await click(screen.getAllByRole("button", { name: "Rename folder" })[0]);
   await submit("Rename Folder", "Hot drinks", "Save");
 
-  expect(updateDoc).toHaveBeenCalledExactlyOnceWith({ id: "folder-1", data: { title: "Hot drinks" } });
-  expect(screen.queryByRole("dialog")).toBeNull();
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(changes).toEqual([{ method: "put", url: "/api/docs/folder-1", body: { title: "Hot drinks" } }]);
   await click(screen.getByRole("button", { name: "Folder" }));
   expect(within(dialog("New Folder")).getByText("Hot drinks")).toBeTruthy();
 });

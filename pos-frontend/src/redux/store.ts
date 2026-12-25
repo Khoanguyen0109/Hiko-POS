@@ -10,6 +10,7 @@ import userSlice from "./slices/userSlice";
 import toppingReducer from "./slices/toppingSlice";
 import storeReducer from "./slices/storeSlice";
 import rewardReducer from "./slices/rewardSlice";
+import docDraftReducer from "./slices/docDraftSlice";
 import "./api/endpoints";
 import { setRefetchAfterSave } from "@/shared/ui/form/openSheets";
 
@@ -22,6 +23,7 @@ const store = configureStore({
     toppings: toppingReducer,
     store: storeReducer,
     rewards: rewardReducer,
+    docDrafts: docDraftReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware()
