@@ -5,6 +5,7 @@ import {
   useCreateSupplierMutation,
   useUpdateSupplierMutation,
 } from "../../redux/api/endpoints";
+import { buildSupplierPayload } from "../../utils/supplierPayload";
 import { enqueueSnackbar } from "notistack";
 import PropTypes from "prop-types";
 
@@ -76,14 +77,7 @@ const SupplierModal = ({
     }
 
     try {
-      const submitData = { ...formData };
-      
-      // Remove empty fields
-      Object.keys(submitData).forEach(key => {
-        if (submitData[key] === "" || submitData[key] === null) {
-          delete submitData[key];
-        }
-      });
+      const submitData = buildSupplierPayload(formData, mode);
 
       const result = mode === "create"
         ? await createSupplier(submitData).unwrap()
