@@ -2,6 +2,7 @@ import Order from "../models/orderModel.js";
 import DishRecipe from "../models/dishRecipeModel.js";
 import ToppingRecipe from "../models/toppingRecipeModel.js";
 import StorageExport from "../models/storageExportModel.js";
+import StorageImport from "../models/storageImportModel.js";
 import StorageItem from "../models/storageItemModel.js";
 import { getRecipeForSize } from "./recipeService.js";
 import { convertRecipeQtyToStockQty } from "../utils/unitConversion.js";
@@ -12,8 +13,11 @@ import type { Types } from "mongoose";
 import type {
     MaterialVarianceData,
     MaterialVarianceInput,
+    VarianceExportRecord,
+    VarianceImportRecord,
     VarianceItemRow,
     VarianceMissingRecipe,
+    VarianceMovements,
     VarianceStorageItem,
     VarianceUnitMismatch,
 } from "../types/variance.js";
@@ -431,4 +435,97 @@ export async function computeMaterialVariance(args: {
             contentUnit: item.contentUnit,
         })),
     });
+}
+
+interface ImportMovementDoc {
+    _id: Types.ObjectId;
+    importNumber?: string;
+    quantity?: number;
+    unit?: string;
+    unitCost?: number;
+    totalCost?: number;
+    source?: string;
+    supplierName?: string;
+    supplierInvoice?: string;
+    sourceStoreName?: string;
+    notes?: string;
+    status?: string;
+    importedBy?: { userName?: string };
+    importDate?: Date | null;
+}
+
+interface ExportMovementDoc {
+    _id: Types.ObjectId;
+    exportNumber?: string;
+    quantity?: number;
+    unit?: string;
+    reason?: string;
+    destinationStoreName?: string;
+    notes?: string;
+    status?: string;
+    exportedBy?: { userName?: string };
+    exportDate?: Date | null;
+}
+
+function movementDateFilter(startDate?: string, endDate?: string): MongoFilter | undefined {
+    const { start, end } = getDateRangeVietnam(startDate, endDate);
+    if (!start && !end) return undefined;
+    const range: MongoFilter = {};
+    if (start) range.$gte = start;
+    if (end) range.$lte = end;
+    return range;
+}
+
+export async function listVarianceMovements(args: {
+    storeId: string;
+    storageItemId: string;
+    startDate?: string;
+    endDate?: string;
+}): Promise<VarianceMovements> {
+    const dateRange = movementDateFilter(args.startDate, args.endDate);
+    const filter: MongoFilter = {
+        store: args.storeId,
+        storageItemId: args.storageItemId,
+    };
+
+    const [importDocs, exportDocs] = await Promise.all([
+        StorageImport.find(dateRange ? { ...filter, importDate: dateRange } : filter)
+            .sort({ importDate: -1 })
+            .lean(),
+        StorageExport.find(dateRange ? { ...filter, exportDate: dateRange } : filter)
+            .sort({ exportDate: -1 })
+            .lean(),
+    ]);
+
+    const imports: VarianceImportRecord[] = (importDocs as unknown as ImportMovementDoc[]).map((row) => ({
+        id: String(row._id),
+        importNumber: row.importNumber ?? "",
+        quantity: row.quantity ?? 0,
+        unit: row.unit ?? "",
+        unitCost: row.unitCost ?? 0,
+        totalCost: row.totalCost ?? 0,
+        source: row.source ?? "supplier",
+        supplierName: row.supplierName ?? "",
+        supplierInvoice: row.supplierInvoice ?? "",
+        sourceStoreName: row.sourceStoreName ?? "",
+        notes: row.notes ?? "",
+        status: row.status ?? "",
+        importedBy: row.importedBy?.userName ?? "",
+        importDate: row.importDate ?? null,
+    }));
+
+    const exports: VarianceExportRecord[] = (exportDocs as unknown as ExportMovementDoc[]).map((row) => ({
+        id: String(row._id),
+        exportNumber: row.exportNumber ?? "",
+        quantity: row.quantity ?? 0,
+        unit: row.unit ?? "",
+        reason: row.reason ?? "",
+        destinationStoreName: row.destinationStoreName ?? "",
+        notes: row.notes ?? "",
+        status: row.status ?? "",
+        exportedBy: row.exportedBy?.userName ?? "",
+        exportDate: row.exportDate ?? null,
+    }));
+
+    return { imports, exports };
 }

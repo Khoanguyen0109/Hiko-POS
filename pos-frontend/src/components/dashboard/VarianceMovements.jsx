@@ -1,0 +1,148 @@
+import PropTypes from "prop-types";
+import { useGetStorageVarianceMovementsQuery } from "../../redux/api/endpoints";
+import { formatVND } from "../../utils";
+import { formatVietnamTime } from "../../utils/dateUtils";
+import RecordStatusBadge from "../shared/RecordStatusBadge";
+
+const formatQty = (qty) => Number(Number(qty || 0).toFixed(3));
+
+const IMPORT_SOURCE_LABELS = {
+    supplier: "Supplier",
+    from_store: "From store",
+};
+
+const EXPORT_REASON_LABELS = {
+    production: "Used",
+    to_store: "To store",
+};
+
+const dash = (value) => (value ? value : "—");
+
+const thClass = "text-left py-2 px-2 text-[#8d8d8d] text-[11px] font-medium whitespace-nowrap";
+const tdClass = "py-2 px-2 text-[#f5f5f5] text-xs align-top";
+
+const MovementTable = ({ title, empty, children }) => (
+    <div>
+        <p className="text-xs font-semibold uppercase tracking-wide text-[#ababab] mb-2">{title}</p>
+        {empty ? (
+            <p className="text-xs text-[#8d8d8d] mb-1">{empty}</p>
+        ) : (
+            <div className="overflow-x-auto rounded-md border border-[#343434]">
+                <table className="w-full min-w-[880px]">{children}</table>
+            </div>
+        )}
+    </div>
+);
+
+MovementTable.propTypes = {
+    title: PropTypes.string.isRequired,
+    empty: PropTypes.string,
+    children: PropTypes.node,
+};
+
+const VarianceMovements = ({ storeId, storageItemId, startDate, endDate, scopeAll }) => {
+    const { data, isLoading, isFetching, error } = useGetStorageVarianceMovementsQuery({
+        storeId,
+        storageItemId,
+        startDate,
+        endDate,
+        scope: scopeAll ? "all" : undefined,
+    });
+
+    if (isLoading || (isFetching && !data)) {
+        return <p className="text-xs text-[#ababab] py-2">Loading imports and exports...</p>;
+    }
+
+    if (error) {
+        return (
+            <p className="text-xs text-red-400 py-2">
+                {error?.data || "Failed to load imports and exports"}
+            </p>
+        );
+    }
+
+    const imports = data?.imports || [];
+    const exports = data?.exports || [];
+
+    return (
+        <div className="space-y-4 py-1">
+            <p className="text-[11px] text-[#8d8d8d]">
+                Same period as this variance. Actual qty uses completed production exports only.
+            </p>
+            <MovementTable title="Imports" empty={imports.length === 0 ? "No imports in this period." : ""}>
+                <thead>
+                    <tr className="border-b border-[#343434] bg-[#1a1a1a]">
+                        <th className={thClass}>Import no</th>
+                        <th className={thClass}>Qty</th>
+                        <th className={thClass}>Unit cost</th>
+                        <th className={thClass}>Total</th>
+                        <th className={thClass}>Source</th>
+                        <th className={thClass}>Supplier</th>
+                        <th className={thClass}>Invoice</th>
+                        <th className={thClass}>From store</th>
+                        <th className={thClass}>Date</th>
+                        <th className={thClass}>Status</th>
+                        <th className={thClass}>Imported by</th>
+                        <th className={thClass}>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {imports.map((row) => (
+                        <tr key={row.id} className="border-b border-[#2a2a2a] last:border-0">
+                            <td className={`${tdClass} font-medium whitespace-nowrap`}>{row.importNumber}</td>
+                            <td className={`${tdClass} whitespace-nowrap`}>{formatQty(row.quantity)} {row.unit}</td>
+                            <td className={tdClass}>{formatVND(row.unitCost)}</td>
+                            <td className={`${tdClass} text-brand font-medium`}>{formatVND(row.totalCost)}</td>
+                            <td className={tdClass}>{IMPORT_SOURCE_LABELS[row.source] || row.source || "—"}</td>
+                            <td className={tdClass}>{dash(row.supplierName)}</td>
+                            <td className={tdClass}>{dash(row.supplierInvoice)}</td>
+                            <td className={tdClass}>{dash(row.sourceStoreName)}</td>
+                            <td className={`${tdClass} whitespace-nowrap`}>{formatVietnamTime(row.importDate) || "—"}</td>
+                            <td className={tdClass}>{row.status ? <RecordStatusBadge status={row.status} /> : "—"}</td>
+                            <td className={tdClass}>{dash(row.importedBy)}</td>
+                            <td className={`${tdClass} max-w-[180px]`} title={row.notes || undefined}>{dash(row.notes)}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </MovementTable>
+            <MovementTable title="Exports" empty={exports.length === 0 ? "No exports in this period." : ""}>
+                <thead>
+                    <tr className="border-b border-[#343434] bg-[#1a1a1a]">
+                        <th className={thClass}>Export no</th>
+                        <th className={thClass}>Qty</th>
+                        <th className={thClass}>Reason</th>
+                        <th className={thClass}>To store</th>
+                        <th className={thClass}>Date</th>
+                        <th className={thClass}>Status</th>
+                        <th className={thClass}>Exported by</th>
+                        <th className={thClass}>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {exports.map((row) => (
+                        <tr key={row.id} className="border-b border-[#2a2a2a] last:border-0">
+                            <td className={`${tdClass} font-medium whitespace-nowrap`}>{row.exportNumber}</td>
+                            <td className={`${tdClass} whitespace-nowrap`}>{formatQty(row.quantity)} {row.unit}</td>
+                            <td className={tdClass}>{EXPORT_REASON_LABELS[row.reason] || row.reason || "—"}</td>
+                            <td className={tdClass}>{dash(row.destinationStoreName)}</td>
+                            <td className={`${tdClass} whitespace-nowrap`}>{formatVietnamTime(row.exportDate) || "—"}</td>
+                            <td className={tdClass}>{row.status ? <RecordStatusBadge status={row.status} /> : "—"}</td>
+                            <td className={tdClass}>{dash(row.exportedBy)}</td>
+                            <td className={`${tdClass} max-w-[180px]`} title={row.notes || undefined}>{dash(row.notes)}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </MovementTable>
+        </div>
+    );
+};
+
+VarianceMovements.propTypes = {
+    storeId: PropTypes.string.isRequired,
+    storageItemId: PropTypes.string.isRequired,
+    startDate: PropTypes.string,
+    endDate: PropTypes.string,
+    scopeAll: PropTypes.bool,
+};
+
+export default VarianceMovements;

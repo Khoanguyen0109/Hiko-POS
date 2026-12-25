@@ -794,6 +794,15 @@ export const opsApi = baseApi.injectEndpoints({
       providesTags: [{ type: "StorageItem", id: "VARIANCE" }],
       ...ANALYTICS_CACHE,
     }),
+    getStorageVarianceMovements: build.query({
+      query: (params) => ({
+        url: "/api/storage/variance/movements",
+        method: "GET",
+        params: cleanParams(params),
+      }),
+      providesTags: [{ type: "StorageItem", id: "VARIANCE" }],
+      ...ANALYTICS_CACHE,
+    }),
     getStorageOverview: build.query({
       query: () => ({ url: "/api/storage/overview", method: "GET" }),
       providesTags: [{ type: "StorageItem", id: "OVERVIEW" }],
@@ -1083,6 +1092,7 @@ export const {
   useCancelStorageExportMutation,
   useGetStorageAnalyticsQuery,
   useGetStorageVarianceQuery,
+  useGetStorageVarianceMovementsQuery,
   useGetStorageOverviewQuery,
   usePatchStorageOverviewItemMutation,
   useGetTransferMismatchesQuery,

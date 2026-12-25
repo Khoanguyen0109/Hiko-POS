@@ -74,6 +74,41 @@ export interface MaterialVarianceData {
   };
 }
 
+export interface VarianceImportRecord {
+  id: string;
+  importNumber: string;
+  quantity: number;
+  unit: string;
+  unitCost: number;
+  totalCost: number;
+  source: string;
+  supplierName: string;
+  supplierInvoice: string;
+  sourceStoreName: string;
+  notes: string;
+  status: string;
+  importedBy: string;
+  importDate: Date | null;
+}
+
+export interface VarianceExportRecord {
+  id: string;
+  exportNumber: string;
+  quantity: number;
+  unit: string;
+  reason: string;
+  destinationStoreName: string;
+  notes: string;
+  status: string;
+  exportedBy: string;
+  exportDate: Date | null;
+}
+
+export interface VarianceMovements {
+  imports: VarianceImportRecord[];
+  exports: VarianceExportRecord[];
+}
+
 export interface VarianceRecipeLine {
   storageItemId: string;
   quantity: number;

@@ -213,7 +213,9 @@ const updateStorageExport = async (req, res, next) => {
             reason,
             destinationStore,
             notes,
-            status
+            status,
+            storageItemId,
+            exportDate
         } = req.body;
 
         if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -225,9 +227,8 @@ const updateStorageExport = async (req, res, next) => {
             return next(createHttpError(404, "Export record not found"));
         }
 
-        // Can only update pending exports
-        if (exportRecord.status !== 'pending' && status !== 'cancelled') {
-            return next(createHttpError(400, "Can only update pending exports or cancel completed exports"));
+        if (exportRecord.status === "cancelled") {
+            return next(createHttpError(400, "Cancelled exports cannot be edited"));
         }
 
         const storageItem = await StorageItem.findById(exportRecord.storageItemId);
@@ -235,13 +236,12 @@ const updateStorageExport = async (req, res, next) => {
             return next(createHttpError(404, "Storage item not found"));
         }
 
-        // Handle status change to cancelled
-        if (status === 'cancelled' && exportRecord.status === 'completed') {
-            // Reverse stock changes
-            storageItem.currentStock += exportRecord.quantity;
-            await storageItem.save();
-
-            exportRecord.status = 'cancelled';
+        if (status === "cancelled") {
+            if (exportRecord.status === "completed") {
+                storageItem.currentStock += exportRecord.quantity;
+                await storageItem.save();
+            }
+            exportRecord.status = "cancelled";
             await exportRecord.save();
 
             return res.status(200).json({
@@ -251,78 +251,106 @@ const updateStorageExport = async (req, res, next) => {
             });
         }
 
-        // Update quantity if provided
-        if (quantity !== undefined && quantity !== exportRecord.quantity) {
-            if (quantity <= 0) {
-                return next(createHttpError(400, "Quantity must be greater than 0"));
-            }
-
-            // If status is completed, need to adjust stock
-            if (exportRecord.status === 'completed') {
-                const stockDifference = quantity - exportRecord.quantity;
-                const newStock = storageItem.currentStock - stockDifference;
-                
-                if (newStock < 0) {
-                    return next(createHttpError(400, 
-                        `Insufficient stock available. Current stock: ${storageItem.currentStock}${storageItem.unit}, Cannot export: ${quantity}${storageItem.unit}`
-                    ));
-                }
-                storageItem.currentStock = newStock;
-                await storageItem.save();
-            } else {
-                // If pending, validate stock availability
-                if (storageItem.currentStock < quantity) {
-                    return next(createHttpError(400, 
-                        `Insufficient stock available. Current stock: ${storageItem.currentStock}${storageItem.unit}, Required: ${quantity}${storageItem.unit}`
-                    ));
-                }
-            }
-            exportRecord.quantity = quantity;
+        const nextQuantity = quantity !== undefined ? Number(quantity) : exportRecord.quantity;
+        if (!Number.isFinite(nextQuantity) || nextQuantity <= 0) {
+            return next(createHttpError(400, "Quantity must be greater than 0"));
         }
 
-        // Update reason if provided
+        const nextItemId = storageItemId || exportRecord.storageItemId;
+        if (!mongoose.Types.ObjectId.isValid(String(nextItemId))) {
+            return next(createHttpError(400, "Valid storage item ID is required"));
+        }
+
+        let nextReason = exportRecord.reason;
         if (reason) {
             if (!STORAGE_EXPORT_REASONS.includes(reason)) {
-                return next(createHttpError(400, `Reason must be one of: ${STORAGE_EXPORT_REASONS.join(', ')}`));
+                return next(createHttpError(400, `Reason must be one of: ${STORAGE_EXPORT_REASONS.join(", ")}`));
             }
-            exportRecord.reason = reason;
-            if (reason !== "to_store") {
-                exportRecord.destinationStore = undefined;
-                exportRecord.destinationStoreName = undefined;
-            }
+            nextReason = reason;
         }
 
-        const nextReason = exportRecord.reason;
-        if (nextReason === "to_store" && destinationStore !== undefined) {
+        let nextDestinationId = nextReason === "to_store" ? exportRecord.destinationStore : undefined;
+        let nextDestinationName = nextReason === "to_store" ? exportRecord.destinationStoreName : undefined;
+        if (nextReason === "to_store" && (destinationStore !== undefined || !nextDestinationId)) {
             const related = await resolveOtherStore(
-                destinationStore,
+                destinationStore !== undefined ? destinationStore : nextDestinationId,
                 req.store._id,
                 "Destination store"
             );
-            exportRecord.destinationStore = related.storeId;
-            exportRecord.destinationStoreName = related.storeName;
-        } else if (nextReason === "to_store" && !exportRecord.destinationStore) {
-            return next(createHttpError(400, "Destination store is required"));
+            nextDestinationId = related.storeId;
+            nextDestinationName = related.storeName;
         }
 
+        let nextExportDate = exportRecord.exportDate;
+        if (exportDate !== undefined && exportDate !== null && exportDate !== "") {
+            const parsed = new Date(exportDate);
+            if (Number.isNaN(parsed.getTime())) {
+                return next(createHttpError(400, "Export date is invalid"));
+            }
+            nextExportDate = parsed;
+        }
+
+        const itemChanged = String(nextItemId) !== String(exportRecord.storageItemId);
+        const nextItem = itemChanged ? await StorageItem.findById(nextItemId) : storageItem;
+        if (!nextItem) {
+            return next(createHttpError(404, "Storage item not found"));
+        }
+        if (String(nextItem.store) !== String(req.store._id)) {
+            return next(createHttpError(400, "Storage item does not belong to this store"));
+        }
+        if (itemChanged && nextItem.isActive === false) {
+            return next(createHttpError(400, "Storage item is not active"));
+        }
+
+        if (exportRecord.status === "completed") {
+            if (!itemChanged) {
+                const stockDifference = nextQuantity - exportRecord.quantity;
+                const newStock = storageItem.currentStock - stockDifference;
+                if (newStock < 0) {
+                    return next(createHttpError(400,
+                        `Insufficient stock available. Current stock: ${storageItem.currentStock}${storageItem.unit}, Cannot export: ${nextQuantity}${storageItem.unit}`
+                    ));
+                }
+                if (stockDifference !== 0) {
+                    storageItem.currentStock = newStock;
+                    await storageItem.save();
+                }
+            } else if (nextItem.currentStock < nextQuantity) {
+                return next(createHttpError(400,
+                    `Insufficient stock available. Current stock: ${nextItem.currentStock}${nextItem.unit}, Required: ${nextQuantity}${nextItem.unit}`
+                ));
+            } else {
+                storageItem.currentStock += exportRecord.quantity;
+                nextItem.currentStock -= nextQuantity;
+                await storageItem.save();
+                await nextItem.save();
+            }
+        } else if (nextItem.currentStock < nextQuantity) {
+            return next(createHttpError(400,
+                `Insufficient stock available. Current stock: ${nextItem.currentStock}${nextItem.unit}, Required: ${nextQuantity}${nextItem.unit}`
+            ));
+        }
+
+        exportRecord.quantity = nextQuantity;
+        exportRecord.storageItemId = nextItem._id;
+        exportRecord.unit = nextItem.unit;
+        exportRecord.reason = nextReason;
+        exportRecord.destinationStore = nextDestinationId;
+        exportRecord.destinationStoreName = nextDestinationName;
+        exportRecord.exportDate = nextExportDate;
         if (notes !== undefined) {
-            exportRecord.notes = notes ? notes.trim() : undefined;
+            exportRecord.notes = notes ? String(notes).trim() : undefined;
         }
 
-        // Handle status change to completed
-        if (status && status === 'completed' && exportRecord.status === 'pending') {
-            // Validate stock availability
-            if (storageItem.currentStock < exportRecord.quantity) {
-                return next(createHttpError(400, 
-                    `Insufficient stock available. Current stock: ${storageItem.currentStock}${storageItem.unit}, Required: ${exportRecord.quantity}${storageItem.unit}`
+        if (status === "completed" && exportRecord.status === "pending") {
+            if (nextItem.currentStock < nextQuantity) {
+                return next(createHttpError(400,
+                    `Insufficient stock available. Current stock: ${nextItem.currentStock}${nextItem.unit}, Required: ${nextQuantity}${nextItem.unit}`
                 ));
             }
-
-            // Update stock
-            storageItem.currentStock -= exportRecord.quantity;
-            await storageItem.save();
-
-            exportRecord.status = 'completed';
+            nextItem.currentStock -= nextQuantity;
+            await nextItem.save();
+            exportRecord.status = "completed";
         } else if (status && status !== exportRecord.status) {
             exportRecord.status = status;
         }
@@ -330,8 +358,8 @@ const updateStorageExport = async (req, res, next) => {
         await exportRecord.save();
 
         await exportRecord.populate([
-            { path: 'storageItemId', select: 'name code unit currentStock' },
-            { path: 'exportedBy.userId', select: 'name' }
+            { path: "storageItemId", select: "name code unit currentStock" },
+            { path: "exportedBy.userId", select: "name" }
         ]);
 
         res.status(200).json({

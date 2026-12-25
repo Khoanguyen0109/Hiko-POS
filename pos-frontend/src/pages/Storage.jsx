@@ -70,6 +70,17 @@ const IMPORT_SOURCE_LABELS = {
   from_store: "From Store",
 };
 
+const EditButton = ({ onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="px-3 py-1 text-xs bg-[#262626] text-[#f5f5f5] hover:bg-[#343434] border border-[#343434] rounded transition-colors"
+  >
+    Edit
+  </button>
+);
+EditButton.propTypes = { onClick: PropTypes.func.isRequired };
+
 const CancelButton = ({ onClick }) => (
   <button
     onClick={onClick}
@@ -137,7 +148,7 @@ const EXPORT_REASON_LABELS = {
   to_store: "To Store",
 };
 
-const ExportList = memo(({ exports, loading, onCancel }) => {
+const ExportList = memo(({ exports, loading, onCancel, onEdit }) => {
   if (loading) return <LoadingState message="Loading exports..." />;
   if (exports.length === 0) return <EmptyState icon={MdOutput} message="No exports found" />;
 
@@ -167,7 +178,12 @@ const ExportList = memo(({ exports, loading, onCancel }) => {
               <td className={tdClass}>{new Date(r.exportDate).toLocaleDateString("vi-VN")}</td>
               <td className={tdClass}><RecordStatusBadge status={r.status} /></td>
               <td className={`${tdClass} text-right`}>
-                {r.status !== "cancelled" && <CancelButton onClick={() => onCancel(r._id)} />}
+                {r.status !== "cancelled" && (
+                  <div className="flex justify-end gap-2">
+                    <EditButton onClick={() => onEdit(r)} />
+                    <CancelButton onClick={() => onCancel(r._id)} />
+                  </div>
+                )}
               </td>
             </tr>
           ))}
@@ -181,6 +197,7 @@ ExportList.propTypes = {
   exports: PropTypes.arrayOf(PropTypes.object).isRequired,
   loading: PropTypes.bool.isRequired,
   onCancel: PropTypes.func.isRequired,
+  onEdit: PropTypes.func.isRequired,
 };
 
 const TransferList = memo(({ rows, loading }) => {
@@ -512,6 +529,7 @@ const Storage = () => {
 
   const handleCreateImport = useCallback(() => { setEditingImport(null); setIsImportModalOpen(true); }, []);
   const handleCreateExport = useCallback(() => { setEditingExport(null); setIsExportModalOpen(true); }, []);
+  const handleEditExport = useCallback((record) => { setEditingExport(record); setIsExportModalOpen(true); }, []);
 
   const handleTabChange = useCallback((tab) => {
     setActiveTab(tab);
@@ -772,7 +790,7 @@ const Storage = () => {
           <EmptyState icon={MdInput} message="Select both start and end dates to view imports" />
         )}
         {activeTab === "exports" && dateParams && (
-          <ExportList exports={exports} loading={exportsLoading} onCancel={handleCancelExport} />
+          <ExportList exports={exports} loading={exportsLoading} onCancel={handleCancelExport} onEdit={handleEditExport} />
         )}
         {activeTab === "exports" && !dateParams && (
           <EmptyState icon={MdOutput} message="Select both start and end dates to view exports" />

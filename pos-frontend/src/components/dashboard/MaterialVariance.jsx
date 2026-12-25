@@ -1,12 +1,13 @@
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import PropTypes from "prop-types";
-import { MdWarning, MdTrendingUp, MdTrendingDown, MdInventory, MdReceipt, MdStore } from "react-icons/md";
+import { MdWarning, MdTrendingUp, MdTrendingDown, MdInventory, MdReceipt, MdStore, MdKeyboardArrowDown } from "react-icons/md";
 import { useGetStorageVarianceQuery } from "../../redux/api/endpoints";
 import { formatVND } from "../../utils";
 import { getTodayDateVietnam, getDateRangeByPeriodVietnam } from "../../utils/dateUtils";
 import LoadingState from "../shared/LoadingState";
 import StoreSummariesTable from "./StoreSummariesTable";
+import VarianceMovements from "./VarianceMovements";
 
 const formatQty = (qty) => Number(Number(qty || 0).toFixed(3));
 
@@ -24,6 +25,7 @@ const varianceClass = (value) => {
 const MaterialVariance = ({ dateFilter, customDateRange }) => {
     const isOrgAdmin = useSelector((state) => state.user.role) === "Admin";
     const [storeFilter, setStoreFilter] = useState("");
+    const [openRows, setOpenRows] = useState(() => new Set());
     const params = useMemo(() => {
         const next = isOrgAdmin ? { scope: "all" } : {};
         const today = getTodayDateVietnam();
@@ -112,6 +114,16 @@ const MaterialVariance = ({ dateFilter, customDateRange }) => {
 
     const hasCoverage = filteredMissing.length > 0 || filteredMismatches.length > 0;
     const selectedStoreName = storeOptions.find((store) => store.id === storeFilter)?.name;
+    const columnCount = displayScope === "all" ? 8 : 7;
+
+    const toggleRow = (key) => {
+        setOpenRows((current) => {
+            const next = new Set(current);
+            if (next.has(key)) next.delete(key);
+            else next.add(key);
+            return next;
+        });
+    };
 
     const storeFilterBar = (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -300,40 +312,73 @@ const MaterialVariance = ({ dateFilter, customDateRange }) => {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {filteredItems.map((item) => (
-                                        <tr
-                                            key={`${item.storeId}-${item.storageItemId}`}
-                                            className="border-b border-[#343434] hover:bg-[#1f1f1f]"
-                                        >
-                                            {displayScope === "all" && (
-                                                <td className="py-3 px-2 text-[#ababab] text-xs whitespace-nowrap">
-                                                    {item.storeName}
-                                                </td>
-                                            )}
-                                            <td className="py-3 px-2">
-                                                <div className="flex flex-col">
-                                                    <span className="text-[#f5f5f5] font-medium text-sm">{item.name}</span>
-                                                    <span className="text-[#ababab] text-xs">{item.code}</span>
-                                                </div>
-                                            </td>
-                                            <td className="py-3 px-2 text-right text-[#ababab] text-xs">{item.unit}</td>
-                                            <td className="py-3 px-2 text-right text-[#f5f5f5] text-sm">
-                                                {formatQty(item.theoreticalQty)}
-                                            </td>
-                                            <td className="py-3 px-2 text-right text-[#f5f5f5] text-sm">
-                                                {formatQty(item.actualQty)}
-                                            </td>
-                                            <td className={`py-3 px-2 text-right text-sm font-medium ${varianceClass(item.varianceQty)}`}>
-                                                {formatQty(item.varianceQty)}
-                                            </td>
-                                            <td className={`py-3 px-2 text-right text-sm ${varianceClass(item.varianceQty)}`}>
-                                                {formatPct(item.variancePct)}
-                                            </td>
-                                            <td className={`py-3 px-2 text-right text-sm font-medium ${varianceClass(item.varianceCost)}`}>
-                                                {formatVND(item.varianceCost)}
-                                            </td>
-                                        </tr>
-                                    ))}
+                                    {filteredItems.map((item) => {
+                                        const rowKey = `${item.storeId}-${item.storageItemId}`;
+                                        const open = openRows.has(rowKey);
+                                        return (
+                                            <Fragment key={rowKey}>
+                                                <tr
+                                                    className="border-b border-[#343434] hover:bg-[#1f1f1f] cursor-pointer"
+                                                    onClick={() => toggleRow(rowKey)}
+                                                    onKeyDown={(event) => {
+                                                        if (event.key === "Enter" || event.key === " ") {
+                                                            event.preventDefault();
+                                                            toggleRow(rowKey);
+                                                        }
+                                                    }}
+                                                    tabIndex={0}
+                                                    aria-expanded={open}
+                                                >
+                                                    {displayScope === "all" && (
+                                                        <td className="py-3 px-2 text-[#ababab] text-xs whitespace-nowrap">
+                                                            {item.storeName}
+                                                        </td>
+                                                    )}
+                                                    <td className="py-3 px-2">
+                                                        <div className="flex items-start gap-2">
+                                                            <MdKeyboardArrowDown
+                                                                size={18}
+                                                                className={`mt-0.5 flex-shrink-0 text-[#ababab] transition-transform ${open ? "rotate-180" : ""}`}
+                                                            />
+                                                            <div className="flex flex-col">
+                                                                <span className="text-[#f5f5f5] font-medium text-sm">{item.name}</span>
+                                                                <span className="text-[#ababab] text-xs">{item.code}</span>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td className="py-3 px-2 text-right text-[#ababab] text-xs">{item.unit}</td>
+                                                    <td className="py-3 px-2 text-right text-[#f5f5f5] text-sm">
+                                                        {formatQty(item.theoreticalQty)}
+                                                    </td>
+                                                    <td className="py-3 px-2 text-right text-[#f5f5f5] text-sm">
+                                                        {formatQty(item.actualQty)}
+                                                    </td>
+                                                    <td className={`py-3 px-2 text-right text-sm font-medium ${varianceClass(item.varianceQty)}`}>
+                                                        {formatQty(item.varianceQty)}
+                                                    </td>
+                                                    <td className={`py-3 px-2 text-right text-sm ${varianceClass(item.varianceQty)}`}>
+                                                        {formatPct(item.variancePct)}
+                                                    </td>
+                                                    <td className={`py-3 px-2 text-right text-sm font-medium ${varianceClass(item.varianceCost)}`}>
+                                                        {formatVND(item.varianceCost)}
+                                                    </td>
+                                                </tr>
+                                                {open && (
+                                                    <tr className="border-b border-[#343434] bg-[#1a1a1a]">
+                                                        <td colSpan={columnCount} className="px-3 py-3">
+                                                            <VarianceMovements
+                                                                storeId={item.storeId}
+                                                                storageItemId={item.storageItemId}
+                                                                startDate={params.startDate}
+                                                                endDate={params.endDate}
+                                                                scopeAll={isOrgAdmin}
+                                                            />
+                                                        </td>
+                                                    </tr>
+                                                )}
+                                            </Fragment>
+                                        );
+                                    })}
                                 </tbody>
                             </table>
                         </div>

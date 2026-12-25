@@ -26,6 +26,19 @@ const EXPORT_REASONS = [
 
 const DEFAULT_EXPORT_REASON = "production";
 
+const toDateInputValue = (value) => {
+  const date = value ? new Date(value) : new Date();
+  if (Number.isNaN(date.getTime())) return "";
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+};
+
+const fromDateInputValue = (value) => {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(year, month - 1, day, 12, 0, 0, 0).toISOString();
+};
+
 const ExportModal = ({ 
   isOpen, 
   onClose, 
@@ -68,9 +81,20 @@ const ExportModal = ({
     return storageItems.find(item => item._id === formData.storageItemId);
   }, [storageItems, formData.storageItemId]);
 
+  const reservedQuantity = useMemo(() => {
+    if (mode === "create" || !exportRecord) return 0;
+    const recordItemId = exportRecord.storageItemId?._id || exportRecord.storageItemId;
+    if (String(recordItemId) !== String(formData.storageItemId)) return 0;
+    return Number(exportRecord.quantity) || 0;
+  }, [mode, exportRecord, formData.storageItemId]);
+
+  const availableStock = selectedItem ? selectedItem.currentStock + reservedQuantity : null;
+
   const storageItemOptions = useMemo(
-    () => buildStorageItemOptions(storageItems.filter((item) => item.isActive)),
-    [storageItems]
+    () => buildStorageItemOptions(storageItems.filter(
+      (item) => item.isActive || String(item._id) === String(formData.storageItemId)
+    )),
+    [storageItems, formData.storageItemId]
   );
 
   const otherStores = useMemo(
@@ -103,7 +127,8 @@ const ExportModal = ({
         storageItemId: exportRecord.storageItemId?._id || exportRecord.storageItemId || "",
         quantity: exportRecord.quantity || 0,
         reason: validReason,
-        destinationStore: exportRecord.destinationStore?._id || exportRecord.destinationStore || ""
+        destinationStore: exportRecord.destinationStore?._id || exportRecord.destinationStore || "",
+        exportDate: toDateInputValue(exportRecord.exportDate),
       });
     } else if (mode === "create") {
       setFormData(initialFormData);
@@ -163,9 +188,14 @@ const ExportModal = ({
       return;
     }
 
-    // Check stock availability
-    if (selectedItem && formData.quantity > selectedItem.currentStock) {
-      setError(`Insufficient stock. Available: ${selectedItem.currentStock} ${selectedItem.unit}`);
+    if (mode !== "create" && !formData.exportDate) {
+      setError("Please choose the export date");
+      setLoading(false);
+      return;
+    }
+
+    if (availableStock !== null && formData.quantity > availableStock) {
+      setError(`Insufficient stock. Available: ${availableStock} ${selectedItem.unit}`);
       setLoading(false);
       return;
     }
@@ -175,7 +205,8 @@ const ExportModal = ({
         storageItemId: formData.storageItemId,
         quantity: formData.quantity,
         reason: formData.reason,
-        destinationStore: formData.reason === "to_store" ? formData.destinationStore : undefined
+        destinationStore: formData.reason === "to_store" ? formData.destinationStore : undefined,
+        ...(formData.exportDate ? { exportDate: fromDateInputValue(formData.exportDate) } : {}),
       };
 
       const result = mode === "create"
@@ -289,7 +320,7 @@ const ExportModal = ({
                 required
                 min="0"
                 step="0.01"
-                max={selectedItem?.currentStock || undefined}
+                max={availableStock ?? undefined}
                 className="bg-transparent flex-1 text-white focus:outline-none"
                 placeholder="0"
               />
@@ -299,10 +330,28 @@ const ExportModal = ({
             </div>
             {selectedItem && formData.quantity > 0 && (
               <p className="text-[#ababab] text-xs mt-1">
-                Remaining stock after export: {Math.max(0, selectedItem.currentStock - formData.quantity)} {selectedItem.unit}
+                Remaining stock after export: {Math.max(0, (availableStock ?? 0) - formData.quantity)} {selectedItem.unit}
               </p>
             )}
           </div>
+
+          {mode !== "create" && (
+            <div>
+              <label className="block text-[#ababab] text-sm mb-2">
+                Export date <span className="text-red-500">*</span>
+              </label>
+              <div className="flex items-center rounded-lg p-3 px-4 bg-[#1f1f1f] border border-[#343434] focus-within:border-brand">
+                <input
+                  type="date"
+                  name="exportDate"
+                  value={formData.exportDate || ""}
+                  onChange={handleInputChange}
+                  required
+                  className="bg-transparent flex-1 text-white focus:outline-none [color-scheme:dark]"
+                />
+              </div>
+            </div>
+          )}
 
           {/* Reason */}
           <div>
@@ -357,7 +406,7 @@ const ExportModal = ({
             </button>
             <button
               type="submit"
-              disabled={loading || !formData.storageItemId || !formData.quantity || (isToStore && !formData.destinationStore) || (selectedItem && formData.quantity > selectedItem.currentStock)}
+              disabled={loading || !formData.storageItemId || !formData.quantity || (isToStore && !formData.destinationStore) || (mode !== "create" && !formData.exportDate) || (availableStock !== null && formData.quantity > availableStock)}
               className="px-6 py-2 bg-brand text-[#f5f5f5] rounded-lg hover:bg-brand-hover transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
             >
               <MdSave />
