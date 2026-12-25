@@ -93,12 +93,13 @@ test("applies the limits of a slot, at that slot", () => {
   expect(slotErrors(2, { weight: "2.5" })).toEqual([["wheelSlots.2.weight", "Weight must be a whole number"]]);
 });
 
-test("a discount is a whole number from 0 to 100", () => {
+test("a discount is a whole number from 1 to 100", () => {
   const path = "wheelSlots.0.discountPercent";
-  expect(slotErrors(0, { discountPercent: "0" })).toEqual([]);
+  expect(slotErrors(0, { discountPercent: "1" })).toEqual([]);
   expect(slotErrors(0, { discountPercent: "100" })).toEqual([]);
   expect(slotErrors(0, { discountPercent: "" })).toEqual([[path, "Discount % is required"]]);
-  expect(slotErrors(0, { discountPercent: "-1" })).toEqual([[path, "Discount % cannot be negative"]]);
+  expect(slotErrors(0, { discountPercent: "-1" })).toEqual([[path, "Discount % must be at least 1"]]);
+  expect(slotErrors(0, { discountPercent: "0" })).toEqual([[path, "Discount % must be at least 1"]]);
   expect(slotErrors(0, { discountPercent: "101" })).toEqual([[path, "Discount % cannot be more than 100"]]);
   expect(slotErrors(0, { discountPercent: "12.5" })).toEqual([[path, "Discount % must be a whole number"]]);
 });

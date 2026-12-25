@@ -9,11 +9,10 @@ const { PERCENTAGE_DISCOUNT, FREE_PRODUCT, NO_PRIZE } = CAMPAIGN_REWARD_TYPE;
 
 const WEIGHT_ERROR = "Weight must be at least 1";
 
-// The backend refuses 0. The form accepts it, as it always did, and shows the error of the backend.
 const discountPercent = requiredNumber("Discount % is required").pipe(
   z
     .number()
-    .min(0, "Discount % cannot be negative")
+    .min(1, "Discount % must be at least 1")
     .max(100, "Discount % cannot be more than 100")
     .refine(Number.isInteger, "Discount % must be a whole number")
 );

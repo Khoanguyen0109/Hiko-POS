@@ -99,7 +99,7 @@ const WheelSlotFields = ({ index, dishes, canRemove, onRemove }: WheelSlotFields
             label="Discount %"
             required
             inputMode="numeric"
-            min="0"
+            min="1"
             max="100"
             placeholder="10"
           />

@@ -234,6 +234,7 @@ test.each([
   ["Weight", "0"],
   ["Weight", "2.5"],
   ["Discount %", ""],
+  ["Discount %", "0"],
   ["Discount %", "-1"],
   ["Discount %", "101"],
   ["Discount %", "12.5"],
@@ -245,15 +246,11 @@ test.each([
   expect(updateCampaign).not.toHaveBeenCalled();
 });
 
-// The backend refuses a discount of 0, but the form never did.
-test.each([
-  ["Max plays per phone", "", { maxPlaysPerPhone: 1 }],
-  ["Discount %", "0", { wheelSlots: [{ ...slots[0], discountPercent: 0 }, slots[1], slots[2]] }],
-])("accepts %s %j", async (label, value, changes) => {
+test("an empty maximum of plays is saved as 1", async () => {
   openEdit();
-  type(label, value);
+  type("Max plays per phone", "");
   await save();
-  expect(updateCampaign).toHaveBeenCalledExactlyOnceWith({ ...savedCampaign, ...changes });
+  expect(updateCampaign).toHaveBeenCalledExactlyOnceWith({ ...savedCampaign, maxPlaysPerPhone: 1 });
 });
 
 test("keeps the form open when saving fails", async () => {
