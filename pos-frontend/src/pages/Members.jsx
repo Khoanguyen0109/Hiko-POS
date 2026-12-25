@@ -17,6 +17,7 @@ import StoreAssignmentModal from "../components/members/StoreAssignmentModal";
 import { STORE_ROLE } from "@/constants/roles";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { formatInstant } from "@/shared/lib/date";
+import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const Members = () => {
@@ -41,7 +42,7 @@ const Members = () => {
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showStoreModal, setShowStoreModal] = useState(false);
-  const [selectedMember, setSelectedMember] = useState(null);
+  const [selectedMember, setSelectedMember] = useEditedRecord(members);
 
   useEffect(() => {
     document.title = "POS | Members";

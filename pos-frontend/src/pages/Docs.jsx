@@ -41,6 +41,7 @@ import {
   isFolderNode,
 } from "../constants/docs";
 import { useConfirm } from "@/shared/hooks/useConfirm";
+import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const findNodeById = (nodes, id) => {
@@ -54,6 +55,8 @@ const findNodeById = (nodes, id) => {
   return null;
 };
 
+const flattenNodes = (nodes) => nodes.flatMap((node) => [node, ...flattenNodes(node.children ?? [])]);
+
 const Docs = () => {
   const notify = useNotify();
   const confirm = useConfirm();
@@ -63,6 +66,7 @@ const Docs = () => {
 
   const { data: treeResult, isLoading: treeLoading } = useGetDocTreeQuery();
   const tree = Array.isArray(treeResult) ? treeResult : unwrapList(treeResult);
+  const [renameNode, setRenameNode] = useEditedRecord(flattenNodes(tree));
   const {
     data: docResult,
     isLoading: docLoading,
@@ -81,7 +85,6 @@ const Docs = () => {
   const [selectedFolderId, setSelectedFolderId] = useState(DOCS_ROOT_ID);
   const [selectedFolderTitle, setSelectedFolderTitle] = useState("Root");
   const [createModal, setCreateModal] = useState(null);
-  const [renameNode, setRenameNode] = useState(null);
   const [renameLoading, setRenameLoading] = useState(false);
   const [editTitle, setEditTitle] = useState("");
   const [editContent, setEditContent] = useState("");

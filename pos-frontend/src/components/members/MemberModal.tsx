@@ -61,7 +61,10 @@ const MemberModal = ({ isOpen, onClose, mode, member = null }: MemberModalProps)
   const [createMember] = useCreateMemberMutation();
   const [updateMember] = useUpdateMemberMutation();
   const editedMember = mode === "edit" ? member : null;
-  const form = useZodForm(memberSchemas[mode], { values: toFormValues(editedMember) });
+  const form = useZodForm(memberSchemas[mode], {
+    values: toFormValues(editedMember),
+    resetOptions: { keepDirtyValues: true },
+  });
 
   const handleSubmit = async (values: MemberFormValues, sheet: SubmittedSheet): Promise<void> => {
     try {

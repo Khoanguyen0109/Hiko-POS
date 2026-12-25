@@ -40,6 +40,7 @@ import { toOptions } from "@/shared/lib/options";
 import { formatCalendarMonth, formatInstantLocal, getVietnamToday } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";
 import { useConfirm } from "@/shared/hooks/useConfirm";
+import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const SpendingManager = () => {
@@ -71,7 +72,6 @@ const SpendingManager = () => {
   const [showSpendingModal, setShowSpendingModal] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [showVendorModal, setShowVendorModal] = useState(false);
-  const [selectedItem, setSelectedItem] = useState(null);
   const [modalMode, setModalMode] = useState("create"); // create, edit, view
 
   const spendingParams = useMemo(() => {
@@ -106,6 +106,9 @@ const SpendingManager = () => {
   );
   const categories = unwrapList(categoriesResult);
   const vendors = unwrapList(vendorsResult);
+  const [selectedSpending, setSelectedSpending] = useEditedRecord(spending);
+  const [selectedCategory, setSelectedCategory] = useEditedRecord(categories);
+  const [selectedVendor, setSelectedVendor] = useEditedRecord(vendors);
   const [deleteSpending] = useDeleteSpendingMutation();
   const [deleteSpendingCategory] = useDeleteSpendingCategoryMutation();
   const [deleteVendor] = useDeleteVendorMutation();
@@ -197,18 +200,25 @@ const SpendingManager = () => {
 
   const openModal = (mode, item = null, type = "spending") => {
     setModalMode(mode);
-    setSelectedItem(item);
-    
-    if (type === "spending") setShowSpendingModal(true);
-    else if (type === "category") setShowCategoryModal(true);
-    else if (type === "vendor") setShowVendorModal(true);
+    if (type === "spending") {
+      setSelectedSpending(item);
+      setShowSpendingModal(true);
+    } else if (type === "category") {
+      setSelectedCategory(item);
+      setShowCategoryModal(true);
+    } else if (type === "vendor") {
+      setSelectedVendor(item);
+      setShowVendorModal(true);
+    }
   };
 
   const closeModals = () => {
     setShowSpendingModal(false);
     setShowCategoryModal(false);
     setShowVendorModal(false);
-    setSelectedItem(null);
+    setSelectedSpending(null);
+    setSelectedCategory(null);
+    setSelectedVendor(null);
     setModalMode("create");
   };
 
@@ -331,7 +341,7 @@ const SpendingManager = () => {
         isOpen={showSpendingModal}
         onClose={closeModals}
         mode={modalMode}
-        spending={selectedItem}
+        spending={selectedSpending}
         categories={categories}
         vendors={vendors}
       />
@@ -340,14 +350,14 @@ const SpendingManager = () => {
         isOpen={showCategoryModal}
         onClose={closeModals}
         mode={modalMode}
-        category={selectedItem}
+        category={selectedCategory}
       />
 
       <VendorModal
         isOpen={showVendorModal}
         onClose={closeModals}
         mode={modalMode}
-        vendor={selectedItem}
+        vendor={selectedVendor}
       />
     </div>
   );

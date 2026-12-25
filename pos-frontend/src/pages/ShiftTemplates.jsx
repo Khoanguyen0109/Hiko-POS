@@ -21,6 +21,7 @@ import {
 } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
+import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const ShiftTemplates = () => {
@@ -45,7 +46,7 @@ const ShiftTemplates = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [selectedTemplate, setSelectedTemplate] = useState(null);
+  const [selectedTemplate, setSelectedTemplate] = useEditedRecord(shiftTemplates);
 
   useEffect(() => {
     document.title = "POS | Shift Templates";

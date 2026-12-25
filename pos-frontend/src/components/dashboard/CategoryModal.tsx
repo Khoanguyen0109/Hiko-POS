@@ -148,7 +148,10 @@ const CategoryModal = ({ setIsCategoryModalOpen, editingCategory = null }: Categ
   const notify = useNotify();
   const [createCategory] = useCreateCategoryMutation();
   const [updateCategory] = useUpdateCategoryMutation();
-  const form = useZodForm(categorySchema, { values: toFormValues(editingCategory) });
+  const form = useZodForm(categorySchema, {
+    values: toFormValues(editingCategory),
+    resetOptions: { keepDirtyValues: true },
+  });
 
   const handleSubmit = async (values: CategoryFormValues, sheet: SubmittedSheet): Promise<void> => {
     try {

@@ -37,7 +37,10 @@ const TicketModal = ({ isOpen, onClose, ticket, members }: TicketModalProps): Re
   const notify = useNotify();
   const [createTicket] = useCreateTicketMutation();
   const [updateTicket] = useUpdateTicketMutation();
-  const form = useZodForm(ticketSchemas[ticket ? "edit" : "create"], { values: toFormValues(ticket) });
+  const form = useZodForm(ticketSchemas[ticket ? "edit" : "create"], {
+    values: toFormValues(ticket),
+    resetOptions: { keepDirtyValues: true },
+  });
 
   const handleSubmit = async (values: TicketFormValues, sheet: SubmittedSheet): Promise<void> => {
     try {

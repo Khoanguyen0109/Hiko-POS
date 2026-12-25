@@ -21,6 +21,7 @@ import { unwrapList, unwrapPaginated } from "../redux/api/queryResult";
 import { canManageTickets } from "@/constants/roles";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { useConfirm } from "@/shared/hooks/useConfirm";
+import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
 import { useNotify } from "@/shared/hooks/useNotify";
 import { formatInstantLocal } from "@/shared/lib/date";
 
@@ -44,7 +45,6 @@ const Tickets = () => {
   const [activeTab, setActiveTab] = useState("leaderboard"); // "leaderboard" | "tickets"
 
   const [modalOpen,    setModalOpen]    = useState(false);
-  const [selectedTicket, setSelectedTicket] = useState(null);
   const [deletingId,   setDeletingId]   = useState(null);
 
   const canManage = canManageTickets(role, storeRole);
@@ -67,6 +67,7 @@ const Tickets = () => {
     { skip: activeTab !== "tickets" }
   );
   const { items: tickets, pagination } = unwrapPaginated(ticketsResult);
+  const [selectedTicket, setSelectedTicket] = useEditedRecord(tickets);
   const [deleteTicket] = useDeleteTicketMutation();
 
   const handleDelete = async (ticketId) => {

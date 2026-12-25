@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import type { ChangeEvent, ReactElement } from "react";
 import { useFormContext, useFormState, useWatch } from "react-hook-form";
 import { useAddCampaignMutation, useGetDishesQuery, useUpdateCampaignMutation } from "@/redux/api/endpoints";
@@ -64,8 +64,15 @@ const CampaignForm = ({ campaign, onClose }: CampaignFormProps): ReactElement =>
   const [updateCampaign] = useUpdateCampaignMutation();
   const dishesQuery = useGetDishesQuery(undefined);
   const dishes = unwrapList(dishesQuery.data) as FreeDish[];
-  const form = useZodForm(campaignSchema, { values: toFormValues(campaign) });
-  const { isSubmitted } = form.formState;
+  const [source, setSource] = useState(campaign);
+  const form = useZodForm(campaignSchema, {
+    values: toFormValues(source),
+    resetOptions: { keepDirtyValues: true },
+  });
+  // Read in every render: React Hook Form keeps `dirtyFields` up to date only after it was read once.
+  const { isSubmitted, dirtyFields } = form.formState;
+  // `keepDirtyValues` undoes added and removed slots, so a form with changed slots takes over nothing.
+  if (source !== campaign && !dirtyFields.wheelSlots) setSource(campaign);
   // The slug of a new campaign follows the name until someone types one.
   const isSlugFixedRef = useRef(campaign !== null);
 

@@ -142,7 +142,10 @@ const StoreAssignmentModal = ({ isOpen, onClose, member }: StoreAssignmentModalP
   const notify = useNotify();
   const storesQuery: StoresQuery = useGetAllStoresQuery(undefined, { skip: !isOpen });
   const [updateMemberStores] = useUpdateMemberStoresMutation();
-  const form = useZodForm(storeAssignmentSchema, { values: toFormValues(member) });
+  const form = useZodForm(storeAssignmentSchema, {
+    values: toFormValues(member),
+    resetOptions: { keepDirtyValues: true },
+  });
 
   const activeStores = (unwrapList(storesQuery.data) as Store[]).filter((store) => store.isActive !== false);
 

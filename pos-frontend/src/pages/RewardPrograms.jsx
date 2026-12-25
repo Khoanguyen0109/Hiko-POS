@@ -15,6 +15,7 @@ import { unwrapList } from "../redux/api/queryResult";
 import RewardProgramForm from "../components/rewards/RewardProgramForm";
 import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
 import { useConfirm } from "@/shared/hooks/useConfirm";
+import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const RewardPrograms = () => {
@@ -29,7 +30,7 @@ const RewardPrograms = () => {
   const [toggleRewardProgramStatus] = useToggleRewardProgramStatusMutation();
 
   const [modalOpen, setModalOpen] = useState(false);
-  const [editingProgram, setEditingProgram] = useState(null);
+  const [editingProgram, setEditingProgram] = useEditedRecord(programs);
 
   const openCreate = () => {
     setEditingProgram(null);

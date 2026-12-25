@@ -14,6 +14,7 @@ import {
 import { unwrapList } from "../redux/api/queryResult";
 import { downloadSpinQr } from "../utils/spinQr";
 import { useConfirm } from "@/shared/hooks/useConfirm";
+import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const CampaignManager = () => {
@@ -25,7 +26,7 @@ const CampaignManager = () => {
   const [deactivateCampaign] = useDeactivateCampaignMutation();
 
   const [showForm, setShowForm] = useState(false);
-  const [editingCampaign, setEditingCampaign] = useState(null);
+  const [editingCampaign, setEditingCampaign] = useEditedRecord(campaigns);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [downloadingSlug, setDownloadingSlug] = useState("");

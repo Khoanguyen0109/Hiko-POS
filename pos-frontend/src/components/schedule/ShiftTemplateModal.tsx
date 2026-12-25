@@ -67,7 +67,10 @@ const ShiftTemplateModal = ({ isOpen, onClose, mode, template = null }: ShiftTem
   const [createShiftTemplate] = useCreateShiftTemplateMutation();
   const [updateShiftTemplate] = useUpdateShiftTemplateMutation();
   const editedTemplate = mode === "edit" ? template : null;
-  const form = useZodForm(shiftTemplateSchema, { values: toFormValues(editedTemplate) });
+  const form = useZodForm(shiftTemplateSchema, {
+    values: toFormValues(editedTemplate),
+    resetOptions: { keepDirtyValues: true },
+  });
   const { isSubmitted } = form.formState;
 
   const handleSubmit = async (values: ShiftTemplateFormValues, sheet: SubmittedSheet): Promise<void> => {

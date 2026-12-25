@@ -78,7 +78,10 @@ const SupplierModal = ({
   const [createSupplier] = useCreateSupplierMutation();
   const [updateSupplier] = useUpdateSupplierMutation();
   const editedSupplier = mode === "create" ? null : supplier;
-  const form = useZodForm(supplierSchema, { values: toFormValues(editedSupplier) });
+  const form = useZodForm(supplierSchema, {
+    values: toFormValues(editedSupplier),
+    resetOptions: { keepDirtyValues: true },
+  });
 
   const handleSubmit = async (values: SupplierFormValues, sheet: SubmittedSheet): Promise<void> => {
     try {

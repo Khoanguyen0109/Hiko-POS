@@ -123,7 +123,10 @@ const RewardProgramForm = ({ program, categories, onClose }: RewardProgramFormPr
   const notify = useNotify();
   const [addRewardProgram] = useAddRewardProgramMutation();
   const [updateRewardProgram] = useUpdateRewardProgramMutation();
-  const form = useZodForm(rewardProgramSchema, { values: toFormValues(program) });
+  const form = useZodForm(rewardProgramSchema, {
+    values: toFormValues(program),
+    resetOptions: { keepDirtyValues: true },
+  });
   const { isSubmitted } = form.formState;
 
   // The rule about the threshold and the cycle shows its error at the cycle.

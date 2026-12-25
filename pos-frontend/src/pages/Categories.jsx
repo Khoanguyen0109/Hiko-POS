@@ -13,6 +13,7 @@ import FullScreenLoader from "../components/shared/FullScreenLoader";
 import PropTypes from "prop-types";
 import BackButton from "../components/shared/BackButton";
 import { useConfirm } from "@/shared/hooks/useConfirm";
+import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
 import { useNotify } from "@/shared/hooks/useNotify";
 import { formatInstantLocal } from "@/shared/lib/date";
 
@@ -150,7 +151,7 @@ const Categories = () => {
   const [deleteCategory] = useDeleteCategoryMutation();
 
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
-  const [editingCategory, setEditingCategory] = useState(null);
+  const [editingCategory, setEditingCategory] = useEditedRecord(categories);
   const [filterStatus, setFilterStatus] = useState("all"); // all, active, inactive
 
   const handleAddCategory = () => {

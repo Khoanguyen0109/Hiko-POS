@@ -21,7 +21,10 @@ interface RenameNodeModalProps {
 
 const RenameNodeModal = ({ isOpen, onClose, onSubmit, node }: RenameNodeModalProps): ReactElement | null => {
   const notify = useNotify();
-  const form = useZodForm(nodeTitleSchema, { values: { title: node?.title ?? "" } });
+  const form = useZodForm(nodeTitleSchema, {
+    values: { title: node?.title ?? "" },
+    resetOptions: { keepDirtyValues: true },
+  });
 
   if (!node) return null;
 

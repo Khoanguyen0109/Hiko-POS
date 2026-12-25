@@ -15,6 +15,7 @@ import ErrorBanner from "../components/shared/ErrorBanner";
 import HeaderActionButton from "../components/shared/HeaderActionButton";
 import PropTypes from "prop-types";
 import { useConfirm } from "@/shared/hooks/useConfirm";
+import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const SupplierCard = ({ supplier, onEdit, onDelete, onToggleStatus }) => {
@@ -158,7 +159,6 @@ const Suppliers = () => {
   const notify = useNotify();
   const confirm = useConfirm();
   const [isSupplierModalOpen, setIsSupplierModalOpen] = useState(false);
-  const [editingSupplier, setEditingSupplier] = useState(null);
   const [filterStatus, setFilterStatus] = useState("all"); // all, active, inactive
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -166,6 +166,7 @@ const Suppliers = () => {
     isActive: filterStatus === "all" ? undefined : filterStatus === "active",
   });
   const suppliers = unwrapList(suppliersResult);
+  const [editingSupplier, setEditingSupplier] = useEditedRecord(suppliers);
   const [deleteSupplier] = useDeleteSupplierMutation();
   const [updateSupplier] = useUpdateSupplierMutation();
 

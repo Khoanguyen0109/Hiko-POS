@@ -8,10 +8,12 @@ import { USER_ROLE } from "@/constants/roles";
 import type { UserRole } from "@/constants/roles";
 import { V2UiProvider } from "@/context/V2UiProvider";
 import { axiosWrapper } from "@/https/axiosWrapper";
-import { baseApi } from "@/redux/api/baseApi";
+import { baseApi, TAG_TYPES } from "@/redux/api/baseApi";
+import { setActiveStore } from "@/redux/slices/storeSlice";
 import { setUser } from "@/redux/slices/userSlice";
 import store from "@/redux/store";
 import { ConfirmProvider } from "@/shared/ui/ConfirmProvider";
+import type { SessionStore } from "@/types/store";
 import { setAuthData } from "@/utils/auth";
 
 export interface ApiRequest {
@@ -59,16 +61,27 @@ interface PageOptions {
   role?: UserRole;
   /** Role in the saved profile, when it is older than the session. */
   savedRole?: UserRole;
+  /** None without this. */
+  activeStore?: SessionStore;
   /** Route pattern and the address to open, for a page that reads parameters. */
   path?: string;
   address?: string;
 }
 
+/** Asks the fake backend again for everything that the page shows, as after a change elsewhere. */
+export const refetchAll = async (): Promise<void> => {
+  await act(async () => {
+    store.dispatch(baseApi.util.invalidateTags(TAG_TYPES));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+};
+
 /** Renders a page with the real store, and waits for its first requests. */
 export const renderPage = async (
   page: ReactElement,
-  { role = USER_ROLE.ADMIN, savedRole = role, path = "/", address = path }: PageOptions = {}
+  { role = USER_ROLE.ADMIN, savedRole = role, activeStore, path = "/", address = path }: PageOptions = {}
 ): Promise<ReturnType<typeof render>> => {
+  store.dispatch(setActiveStore(activeStore ?? null));
   store.dispatch(baseApi.util.resetApiState());
   signIn(role, savedRole);
   const view = render(
