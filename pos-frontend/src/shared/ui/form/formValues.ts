@@ -58,6 +58,27 @@ export const optionalTime = (): z.ZodType<string, string> => pickedValue("Enter 
 export const requiredTime = (message: string): z.ZodType<string, string> =>
   pickedValue("Enter a valid time", message);
 
+const isAbsoluteUrl = (value: string): boolean => {
+  try {
+    return Boolean(new URL(value));
+  } catch {
+    return false;
+  }
+};
+
+/** An address that is complete, as an input of type `url` asks for, or empty. It is not trimmed. */
+export const optionalUrl = (): z.ZodString =>
+  z.string().refine((value) => value.trim() === "" || isAbsoluteUrl(value.trim()), "Enter a valid URL");
+
+/** Like `optionalUrl`, but it also takes the path of an image of this app, such as `/bank-qr.png`. */
+export const optionalImageUrl = (): z.ZodString =>
+  z
+    .string()
+    .refine(
+      (value) => value.trim() === "" || value.trim().startsWith("/") || isAbsoluteUrl(value.trim()),
+      "Enter a valid URL"
+    );
+
 /**
  * Checks one value of a form in a `superRefine`, for a field that only counts while another value
  * is chosen. Give that field a plain `z.string()`, so that what was typed is not checked while hidden.

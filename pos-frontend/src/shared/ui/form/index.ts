@@ -4,7 +4,7 @@
  * 1. `<name>Schema.ts`, next to the component, holds everything that is not UI:
  *    - the Zod schema. Every text, number, date and time input holds a string, so use
  *      `requiredText`, `requiredNumber`, `optionalNumber`, `requiredDate`, `optionalDate`,
- *      `requiredTime` and `optionalTime`. Put a rule about several fields in a
+ *      `requiredTime`, `optionalTime`, `optionalUrl` and `optionalImageUrl`. Put a rule about several fields in a
  *      `superRefine`, with the `path` of the field that shows the error.
  *    - `type FormInput = z.input<typeof schema>` (what the inputs hold) and
  *      `type FormValues = z.output<typeof schema>` (what submit gets).
@@ -70,13 +70,16 @@ export {
   hasMoreThanTwoDecimals,
   omitEmpty,
   optionalDate,
+  optionalImageUrl,
   optionalNumber,
   optionalTime,
+  optionalUrl,
   requiredDate,
   requiredNumber,
   requiredText,
   requiredTime,
 } from "./formValues";
+export { IconLabel } from "./IconLabel";
 export { NumberField } from "./NumberField";
 export { SelectField } from "./SelectField";
 export { TextareaField } from "./TextareaField";

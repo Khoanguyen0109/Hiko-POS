@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement } from "react";
 import { useWatch } from "react-hook-form";
 import { FaUserTag } from "react-icons/fa";
 import { MdAttachMoney, MdEmail, MdLock, MdPerson, MdPhone, MdSave } from "react-icons/md";
@@ -7,7 +7,7 @@ import { useCreateMemberMutation, useUpdateMemberMutation } from "@/redux/api/en
 import { useNotify } from "@/shared/hooks/useNotify";
 import { getErrorMessage } from "@/shared/lib/apiError";
 import { Button } from "@/shared/ui/Button";
-import { FormSheet, NumberField, SelectField, TextField, useZodForm } from "@/shared/ui/form";
+import { FormSheet, IconLabel, NumberField, SelectField, TextField, useZodForm } from "@/shared/ui/form";
 import type { FieldStyles, SubmittedSheet } from "@/shared/ui/form";
 import type { Member } from "@/types/member";
 import { memberSchemas, toCreatePayload, toFormValues, toUpdatePayload } from "./memberSchema";
@@ -32,18 +32,6 @@ const ROLE_OPTIONS = [
     description: "Basic access to orders and menu",
   },
 ];
-
-interface IconLabelProps {
-  icon: ReactNode;
-  children: ReactNode;
-}
-
-const IconLabel = ({ icon, children }: IconLabelProps): ReactElement => (
-  <>
-    <span className="inline mr-2 text-base">{icon}</span>
-    {children}
-  </>
-);
 
 const RoleField = (): ReactElement => {
   const role = useWatch<MemberFormInput, "role">({ name: "role" });

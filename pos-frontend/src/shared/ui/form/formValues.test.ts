@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { z } from "zod";
-import { INVALID_INPUT, checkField, hasMoreThanTwoDecimals, omitEmpty, optionalDate, optionalNumber, optionalTime, requiredDate, requiredNumber, requiredText, requiredTime } from "./formValues";
+import { INVALID_INPUT, checkField, hasMoreThanTwoDecimals, omitEmpty, optionalDate, optionalImageUrl, optionalNumber, optionalTime, optionalUrl, requiredDate, requiredNumber, requiredText, requiredTime } from "./formValues";
 
 const messages = (schema: z.ZodType, value: unknown): string[] =>
   schema.safeParse(value).error?.issues.map((issue) => issue.message) ?? [];
@@ -93,4 +93,14 @@ test("an empty or invalid number does not hide errors of rules about several fie
     "Enter a valid number",
     "Ends before it starts",
   ]);
+});
+
+test("an optional URL is empty or complete, and only an image can be a path", () => {
+  for (const schema of [optionalUrl(), optionalImageUrl()]) {
+    expect(schema.parse("")).toBe("");
+    expect(schema.parse(" https://maps.google.com/?q=1 ")).toBe(" https://maps.google.com/?q=1 ");
+    expect(messages(schema, "maps.google.com")).toEqual(["Enter a valid URL"]);
+  }
+  expect(messages(optionalUrl(), "/bank-qr.png")).toEqual(["Enter a valid URL"]);
+  expect(optionalImageUrl().parse("/bank-qr.png")).toBe("/bank-qr.png");
 });
