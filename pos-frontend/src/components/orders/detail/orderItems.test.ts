@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { OrderItem } from "@/types/order";
-import { getUnitPrice, toOrderItemPayload, withQuantity } from "./orderItems";
+import { getItemId, getUnitPrice, toOrderItemPayload, withQuantity } from "./orderItems";
 
 const line: OrderItem = { name: "Latte", dishId: "d1", quantity: 2, price: 90000 };
 
@@ -54,4 +54,13 @@ describe("toOrderItemPayload", () => {
   test("a deleted dish stays without an id, so that the backend refuses the line", () => {
     expect(toOrderItemPayload({ ...line, dishId: null }).dishId).toBeNull();
   });
+});
+
+test.each<[string, Partial<OrderItem>, string | null]>([
+  ["a dish", { dishId: "d1" }, "d1"],
+  ["a populated dish", { dishId: { _id: "d2" } }, "d2"],
+  ["a deleted dish", { dishId: null }, null],
+  ["a topping", { itemType: "topping", toppingId: "t1" }, "t1"],
+])("the id of a line with %s", (_name, changes, expected) => {
+  expect(getItemId({ ...line, ...changes })).toBe(expected);
 });

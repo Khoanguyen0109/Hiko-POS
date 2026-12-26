@@ -2,9 +2,9 @@ import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
 import { PROMOTION_TYPE } from "@/constants/promotion";
 import type { PromotionType } from "@/constants/promotion";
 import { formatVND } from "@/shared/lib/money";
-import type { Order } from "@/types/order";
+import type { AppliedReward, Order } from "@/types/order";
 import type { Promotion } from "@/types/promotion";
-import type { AvailableReward } from "@/types/reward";
+import type { AvailableReward, RewardProgramType } from "@/types/reward";
 import { isListedOrderCoupon } from "@/utils/promotionUtils";
 
 /** The other types change the prices of lines, which only the cart can do. */
@@ -39,6 +39,16 @@ export const formatPromotionDiscount = ({ type, discount, freeToppings, applicab
   if (!isHappyHour) return "Discount";
   return discount?.uniformPrice ? `${formatVND(discount.uniformPrice)} each${suffix}` : "Happy Hour Special";
 };
+
+export const getRewardEmoji = (type: RewardProgramType | undefined): string =>
+  type === REWARD_PROGRAM_TYPE.FREE_DISH ? "🍜" : "🎫";
+
+/** For example "free dish". */
+export const getRewardTypeText = (type: RewardProgramType | undefined): string | undefined => type?.replace("_", " ");
+
+/** The type, when the program has no name any more. */
+export const getAppliedRewardName = ({ rewardProgram, type }: AppliedReward): string | undefined =>
+  rewardProgram?.name || getRewardTypeText(type);
 
 /**
  * The amount that is sent with a reward. The backend does not use it: it calculates its own, which

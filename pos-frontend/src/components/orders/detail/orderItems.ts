@@ -17,11 +17,16 @@ export const withQuantity = (item: OrderItem, quantity: number): OrderItem => {
 
 type Ref = NonNullable<OrderItem["dishId"]>;
 
+// The dish or topping can be populated.
 function getId(ref: Ref): string;
 function getId(ref: Ref | null | undefined): string | null | undefined;
 function getId(ref: Ref | null | undefined): string | null | undefined {
   return typeof ref === "object" ? ref?._id ?? null : ref;
 }
+
+/** Id of the dish or topping of a line. */
+export const getItemId = ({ itemType, dishId, toppingId }: OrderItem): string | null | undefined =>
+  getId(itemType === "topping" ? toppingId : dishId);
 
 /** A line as the backend expects it: ids in place of populated records. */
 export const toOrderItemPayload = (item: OrderItem): OrderItem => {
@@ -29,8 +34,8 @@ export const toOrderItemPayload = (item: OrderItem): OrderItem => {
   const unitPrice = getUnitPrice(item);
   return {
     ...(isTopping
-      ? { itemType: "topping", toppingId: getId(item.toppingId) }
-      : { itemType: "dish", dishId: getId(item.dishId) }),
+      ? { itemType: "topping", toppingId: getItemId(item) }
+      : { itemType: "dish", dishId: getItemId(item) }),
     name: item.name,
     pricePerQuantity: unitPrice,
     quantity: item.quantity,

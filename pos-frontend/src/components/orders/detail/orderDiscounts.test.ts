@@ -2,7 +2,14 @@ import { describe, expect, test } from "vitest";
 import type { PromotionType } from "@/constants/promotion";
 import type { OrderItem } from "@/types/order";
 import type { Promotion } from "@/types/promotion";
-import { estimateRewardDiscount, formatPromotionDiscount, isCouponForStoredOrder } from "./orderDiscounts";
+import {
+  estimateRewardDiscount,
+  formatPromotionDiscount,
+  getAppliedRewardName,
+  getRewardEmoji,
+  getRewardTypeText,
+  isCouponForStoredOrder,
+} from "./orderDiscounts";
 
 describe("isCouponForStoredOrder", () => {
   const startDate = "2026-12-20T00:00:00.000Z";
@@ -61,4 +68,19 @@ describe("estimateRewardDiscount", () => {
   ])("is %s", (_name, args, expected) => {
     expect(estimateRewardDiscount(...args)).toBe(expected);
   });
+});
+
+test("a reward shows its type", () => {
+  expect([getRewardEmoji("free_dish"), getRewardTypeText("free_dish")]).toEqual(["🍜", "free dish"]);
+  expect([getRewardEmoji("percentage_discount"), getRewardTypeText("percentage_discount")]).toEqual([
+    "🎫",
+    "percentage discount",
+  ]);
+  expect(getRewardTypeText(undefined)).toBeUndefined();
+});
+
+test("an applied reward shows its type once the program is gone", () => {
+  const type = "free_dish";
+  expect(getAppliedRewardName({ type, rewardProgram: { _id: "p1", name: "Free tea" } })).toBe("Free tea");
+  expect(getAppliedRewardName({ type, rewardProgram: null })).toBe("free dish");
 });
