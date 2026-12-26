@@ -35,7 +35,10 @@ export type SaveOrder = (update: OrderUpdate, messages: SaveMessages) => Promise
 
 interface QueryResult<Data> {
   data?: Data;
+  /** Unlike `data`, never that of another record. */
+  currentData?: Data;
   isLoading: boolean;
+  isFetching: boolean;
   error?: unknown;
   refetch: () => unknown;
 }
@@ -94,8 +97,8 @@ export const useOrderData = (orderId: string | undefined): OrderData => {
     error,
     promotions: unwrapList(promotionsQuery.data) as Promotion[],
     isLoadingPromotions: promotionsQuery.isLoading,
-    customerRewards: rewardsQuery.data,
-    isLoadingRewards: rewardsQuery.isLoading,
+    customerRewards: rewardsQuery.currentData,
+    isLoadingRewards: rewardsQuery.isFetching && !rewardsQuery.currentData,
     refetchRewards: () => {
       if (customerId) rewardsQuery.refetch();
     },

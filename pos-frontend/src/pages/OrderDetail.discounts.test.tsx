@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   backend,
@@ -13,6 +13,7 @@ import {
   ORDER_URL,
   percentReward,
   saves,
+  settle,
   startBackend,
   textOf,
 } from "./orderDetail.testUtils";
@@ -208,5 +209,31 @@ describe("rewards", () => {
     await choose("Tenth order");
     expect(messages()).toEqual([["error", "Failed to apply reward"]]);
     expect(rewardRequests()).toBe(requestsBefore);
+  });
+
+  test("those of the previous customer are gone while those of the next one load", async () => {
+    await openOrder({ customer });
+    expect(screen.queryByText("2 available")).not.toBeNull();
+    backend.beforeSave = () => {
+      backend.order = { ...backend.order, customer: null };
+    };
+    await click("Remove customer");
+
+    let answerRewards: (rewards: unknown) => void = () => undefined;
+    backend.rewards = new Promise((resolve) => {
+      answerRewards = resolve;
+    });
+    backend.customers = [{ _id: "c2", name: "Minh", phone: "0900000002" }];
+    backend.beforeSave = () => {
+      backend.order = { ...backend.order, customer: backend.customers[0] };
+    };
+    fireEvent.change(screen.getByPlaceholderText("Search by phone or name…"), { target: { value: "Minh" } });
+    await click(await screen.findByText("Minh"));
+    expect(choices()).toEqual([]);
+    expect(screen.queryByText("2 available")).toBeNull();
+
+    answerRewards({ rewards: [freeDishReward], progress: [] });
+    await settle();
+    expect(choices()).toEqual(["🍜Free tea1 free dish (cheapest)Tap to apply"]);
   });
 });
