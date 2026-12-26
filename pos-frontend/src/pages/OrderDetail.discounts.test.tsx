@@ -134,6 +134,13 @@ describe("coupons", () => {
     expect(textOf(box)).toBe(`EarlyHappy Hour${text}`);
     expect(box?.className).toContain("bg-orange-900/20");
   });
+
+  test("a minimum of zero is not shown", async () => {
+    backend.promotions = [promotion("Any", "order_fixed", { discount: { fixedAmount: 20000 }, conditions: { minOrderAmount: 0 } })];
+    await openOrder();
+    await click("Available Coupons (1)");
+    expect(choices()).toEqual(["Any20.000 ₫ off"]);
+  });
 });
 
 describe("rewards", () => {

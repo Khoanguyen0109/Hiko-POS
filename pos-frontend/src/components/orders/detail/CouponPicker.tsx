@@ -76,7 +76,7 @@ const CouponChoice = ({ coupon, onSelect }: CouponChoiceProps): ReactElement => 
             </div>
             <div className="text-xs text-[#ccc]">
               {formatPromotionDiscount(coupon)}
-              {minimum && ` • Min: ${formatVND(minimum)}`}
+              {minimum ? ` • Min: ${formatVND(minimum)}` : null}
             </div>
             {coupon.code && <div className="text-xs text-brand mt-1">Code: {coupon.code}</div>}
           </div>
