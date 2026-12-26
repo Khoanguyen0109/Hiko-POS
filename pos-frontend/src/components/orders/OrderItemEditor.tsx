@@ -1,19 +1,28 @@
-import { MdAdd, MdRemove, MdDelete } from "react-icons/md";
-import { MdReceipt } from "react-icons/md";
-import PropTypes from "prop-types";
+import type { ReactElement } from "react";
+import { MdAdd, MdDelete, MdReceipt, MdRemove } from "react-icons/md";
+import { getUnitPrice } from "@/components/orders/detail/orderItems";
 import { formatVND } from "@/shared/lib/money";
+import type { OrderItem } from "@/types/order";
 
-const OrderItemEditor = ({ item, index, onQuantityChange, onRemove }) => {
-  const handleIncrement = () => {
+interface OrderItemEditorProps {
+  item: OrderItem;
+  index: number;
+  onQuantityChange: (index: number, quantity: number) => void;
+  onRemove: (index: number) => void;
+}
+
+/** A line of an order that is being changed. */
+const OrderItemEditor = ({ item, index, onQuantityChange, onRemove }: OrderItemEditorProps): ReactElement => {
+  const handleIncrement = (): void => {
     onQuantityChange(index, item.quantity + 1);
   };
 
-  const handleDecrement = () => {
+  const handleDecrement = (): void => {
     if (item.quantity <= 1) return;
     onQuantityChange(index, item.quantity - 1);
   };
 
-  const pricePerQty = item.pricePerQuantity ?? item.price / (item.quantity || 1);
+  const pricePerQty = getUnitPrice(item);
   const itemPrice = item.price ?? pricePerQty * item.quantity;
 
   return (
@@ -24,8 +33,8 @@ const OrderItemEditor = ({ item, index, onQuantityChange, onRemove }) => {
             src={item.image}
             alt={item.name}
             className="w-full h-full object-cover rounded-lg"
-            onError={(e) => {
-              e.target.style.display = "none";
+            onError={(event) => {
+              event.currentTarget.style.display = "none";
             }}
           />
         ) : (
@@ -54,7 +63,7 @@ const OrderItemEditor = ({ item, index, onQuantityChange, onRemove }) => {
             {item.variant?.size && (
               <p className="text-content-muted text-xs">Size: {item.variant.size}</p>
             )}
-            {item.toppings?.length > 0 && (
+            {item.toppings && item.toppings.length > 0 && (
               <p className="text-content-muted text-xs">
                 Toppings: {item.toppings.map((t) => t.name).join(", ")}
               </p>
@@ -102,24 +111,6 @@ const OrderItemEditor = ({ item, index, onQuantityChange, onRemove }) => {
       </div>
     </div>
   );
-};
-
-OrderItemEditor.propTypes = {
-  index: PropTypes.number.isRequired,
-  item: PropTypes.shape({
-    dishId: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
-    name: PropTypes.string.isRequired,
-    price: PropTypes.number,
-    pricePerQuantity: PropTypes.number,
-    quantity: PropTypes.number.isRequired,
-    category: PropTypes.string,
-    image: PropTypes.string,
-    variant: PropTypes.shape({ size: PropTypes.string }),
-    toppings: PropTypes.array,
-    note: PropTypes.string,
-  }).isRequired,
-  onQuantityChange: PropTypes.func.isRequired,
-  onRemove: PropTypes.func.isRequired,
 };
 
 export default OrderItemEditor;
