@@ -23,7 +23,7 @@ import {
 } from "../utils/memberAutocompleteUtils";
 import ScheduleViewSwitcher from "../components/v2/ScheduleViewSwitcher";
 import { useV2Ui } from "../hooks/useV2Ui";
-import { getCurrentWeekInfo, getWeekDates, formatDate, getWeekNumber, getLocalDateString, isShiftOver } from "../utils/dateUtils";
+import { getCurrentWeekInfo, getWeekDates, formatDate, getWeekNumber, getISOWeekInfo, getLocalDateString, isShiftOver } from "../utils/dateUtils";
 import {
   useGetActiveShiftTemplatesAllStoresQuery,
   useGetAllMembersWeekQuery,
@@ -228,7 +228,7 @@ const WeeklySchedule = () => {
       setSelectedSchedule({
         date: formatDate(date, "iso"),
         assignedMembers: [],
-        year: scheduleDate.getFullYear(),
+        year: getISOWeekInfo(scheduleDate).year,
         weekNumber: getWeekNumber(scheduleDate),
       });
     }

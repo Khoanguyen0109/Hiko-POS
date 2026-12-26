@@ -1,14 +1,22 @@
-// Get current week number (ISO 8601)
-export const getWeekNumber = (date = new Date()) => {
+// ISO 8601 week-year and week number. The week-year can differ from the
+// calendar year near Jan 1 (e.g. 2027-01-01 is in 2026 week 53).
+export const getISOWeekInfo = (date = new Date()) => {
     const d = new Date(date);
     d.setHours(0, 0, 0, 0);
-    
+
     // ISO week date: Thursday in current week decides the year
     d.setDate(d.getDate() + 4 - (d.getDay() || 7));
-    const yearStart = new Date(d.getFullYear(), 0, 1);
-    const weekNumber = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
-    return weekNumber;
+    const year = d.getFullYear();
+    const yearStart = new Date(year, 0, 1);
+    const week = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    return { year, week };
 };
+
+// Get current week number (ISO 8601)
+export const getWeekNumber = (date = new Date()) => getISOWeekInfo(date).week;
+
+// Number of ISO weeks in a week-year (52 or 53). Dec 28 is always in the last week.
+export const getISOWeeksInYear = (year) => getISOWeekInfo(new Date(year, 11, 28)).week;
 
 // Get dates in a week (Monday to Sunday) - ISO 8601 week
 // Returns dates in LOCAL timezone (Vietnam) for correct display
@@ -134,27 +142,21 @@ export const isShiftOver = (date, endTime) => {
 };
 
 // Get current year and week
-export const getCurrentWeekInfo = () => {
-    const now = new Date();
-    return {
-        year: now.getFullYear(),
-        week: getWeekNumber(now)
-    };
-};
+export const getCurrentWeekInfo = () => getISOWeekInfo(new Date());
 
 // Navigate to next/previous week
 export const navigateWeek = (year, week, direction) => {
     let newYear = year;
     let newWeek = week + direction;
-    
+
     if (newWeek < 1) {
         newYear--;
-        newWeek = 52; // Approximate, actual last week of year can be 52 or 53
-    } else if (newWeek > 52) {
+        newWeek = getISOWeeksInYear(newYear);
+    } else if (newWeek > getISOWeeksInYear(year)) {
         newYear++;
         newWeek = 1;
     }
-    
+
     return { year: newYear, week: newWeek };
 };
 
