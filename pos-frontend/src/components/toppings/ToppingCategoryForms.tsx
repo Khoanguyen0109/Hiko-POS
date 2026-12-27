@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import type { ReactElement } from "react";
 import { FormProvider, useWatch } from "react-hook-form";
 import { MdAdd, MdCheck, MdClose } from "react-icons/md";
-import { useCreateToppingCategoryMutation, useUpdateToppingCategoryMutation } from "@/redux/api/endpoints/catalogEndpoints";
+import { useCreateToppingCategoryMutation, useUpdateToppingCategoryMutation } from "@/features/catalog/api";
 import { useNotify } from "@/shared/hooks/useNotify";
 import { TextField, useZodForm } from "@/shared/ui/form";
 import type { FieldStyles } from "@/shared/ui/form";

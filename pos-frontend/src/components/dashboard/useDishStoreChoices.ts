@@ -1,6 +1,6 @@
 import { useStoreChoices } from "@/components/shared/useStoreChoices";
 import type { StoreChoices } from "@/components/shared/useStoreChoices";
-import { useGetDishStoreQuery, useGetDishStoresQuery } from "@/redux/api/endpoints/catalogEndpoints";
+import { useGetDishStoreQuery, useGetDishStoresQuery } from "@/features/catalog/api";
 import { useGetAllStoresQuery } from "@/redux/api/endpoints/peopleEndpoints";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import type { DishStoreRow, DishStoreSettings } from "@/types/dish";

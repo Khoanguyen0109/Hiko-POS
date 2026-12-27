@@ -1,5 +1,5 @@
-import { baseApi } from "../baseApi";
-import { providesList, invalidatesList } from "../tagHelpers";
+import { baseApi } from "@/redux/api/baseApi";
+import { providesList, invalidatesList } from "@/redux/api/tagHelpers";
 
 const catalogQueryOptions = {
   keepUnusedDataFor: 300,

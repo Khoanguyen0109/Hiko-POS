@@ -6,7 +6,7 @@ import {
   useGetCategoriesQuery,
   useUpdateCategoryMutation,
   useDeleteCategoryMutation,
-} from "../redux/api/endpoints/catalogEndpoints";
+} from "@/features/catalog/api";
 import { unwrapList } from "../redux/api/queryResult";
 import CategoryModal from "../components/dashboard/CategoryModal";
 import FullScreenLoader from "../components/shared/FullScreenLoader";

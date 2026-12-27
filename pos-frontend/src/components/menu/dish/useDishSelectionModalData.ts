@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
-import { useGetToppingsByCategoryQuery } from "@/redux/api/endpoints/catalogEndpoints";
+import { useGetToppingsByCategoryQuery } from "@/features/catalog/api";
 import { addItems } from "@/redux/slices/cartSlice";
 import { useNotify } from "@/shared/hooks/useNotify";
 import type { Category } from "@/types/category";

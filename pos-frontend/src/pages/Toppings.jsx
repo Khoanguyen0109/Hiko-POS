@@ -5,7 +5,7 @@ import {
   useDeleteToppingMutation,
   useToggleToppingAvailabilityMutation,
   useGetToppingCategoriesQuery,
-} from "../redux/api/endpoints/catalogEndpoints";
+} from "@/features/catalog/api";
 import { unwrapList } from "../redux/api/queryResult";
 import { DeleteConfirmationModal } from "@/shared/ui/DeleteConfirmationModal";
 import ToppingModal from "../components/toppings/ToppingModal";

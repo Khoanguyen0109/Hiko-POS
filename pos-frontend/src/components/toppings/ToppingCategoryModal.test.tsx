@@ -15,7 +15,7 @@ const { createCategory, updateCategory, reorderCategories, deleteCategory, enque
 }));
 
 vi.mock("notistack", () => ({ enqueueSnackbar }));
-vi.mock("@/redux/api/endpoints/catalogEndpoints", () => ({
+vi.mock("@/features/catalog/api", () => ({
   useGetToppingCategoriesQuery: () => ({ data: categories, isLoading: false }),
   useCreateToppingCategoryMutation: () => [createCategory, { isLoading: false }],
   useUpdateToppingCategoryMutation: () => [updateCategory, { isLoading: false }],

@@ -9,7 +9,7 @@ import {
   useSaveDishStoresMutation,
   useUpdateDishMutation,
   useUpsertDishStoreMutation,
-} from "@/redux/api/endpoints/catalogEndpoints";
+} from "@/features/catalog/api";
 import { unwrapList } from "@/redux/api/queryResult";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { useNotify } from "@/shared/hooks/useNotify";

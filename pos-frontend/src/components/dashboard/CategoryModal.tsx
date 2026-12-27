@@ -2,7 +2,7 @@ import { useId } from "react";
 import type { ReactElement } from "react";
 import { useController, useFormContext, useWatch } from "react-hook-form";
 import { MdCategory, MdColorLens } from "react-icons/md";
-import { useCreateCategoryMutation, useUpdateCategoryMutation } from "@/redux/api/endpoints/catalogEndpoints";
+import { useCreateCategoryMutation, useUpdateCategoryMutation } from "@/features/catalog/api";
 import { useNotify } from "@/shared/hooks/useNotify";
 import { getErrorMessage } from "@/shared/lib/apiError";
 import { FormSheet, TextareaField, TextField, useZodForm } from "@/shared/ui/form";

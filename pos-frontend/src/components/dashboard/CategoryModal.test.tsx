@@ -10,7 +10,7 @@ const { createCategory, updateCategory, enqueueSnackbar } = vi.hoisted(() => ({
 }));
 
 vi.mock("notistack", () => ({ enqueueSnackbar }));
-vi.mock("@/redux/api/endpoints/catalogEndpoints", () => ({
+vi.mock("@/features/catalog/api", () => ({
   useCreateCategoryMutation: () => [createCategory, { isLoading: false }],
   useUpdateCategoryMutation: () => [updateCategory, { isLoading: false }],
 }));

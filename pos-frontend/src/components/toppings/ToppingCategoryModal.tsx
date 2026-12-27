@@ -5,7 +5,7 @@ import {
   useDeleteToppingCategoryMutation,
   useGetToppingCategoriesQuery,
   useReorderToppingCategoriesMutation,
-} from "@/redux/api/endpoints/catalogEndpoints";
+} from "@/features/catalog/api";
 import { unwrapList } from "@/redux/api/queryResult";
 import { useNotify } from "@/shared/hooks/useNotify";
 import { DeleteConfirmationModal } from "@/shared/ui/DeleteConfirmationModal";

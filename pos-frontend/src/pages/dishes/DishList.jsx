@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import Dish from "../../components/dishes/Dish";
 import PropTypes from "prop-types";
-import { useGetDishesQuery } from "../../redux/api/endpoints/catalogEndpoints";
+import { useGetDishesQuery } from "@/features/catalog/api";
 import { unwrapList } from "../../redux/api/queryResult";
 
 const DishList = ({ filterStatus, onEditDish, onRecipeDish }) => {

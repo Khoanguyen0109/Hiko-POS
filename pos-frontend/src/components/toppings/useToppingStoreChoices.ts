@@ -1,6 +1,6 @@
 import { useStoreChoices } from "@/components/shared/useStoreChoices";
 import type { StoreChoices } from "@/components/shared/useStoreChoices";
-import { useGetToppingStoreQuery, useGetToppingStoresQuery } from "@/redux/api/endpoints/catalogEndpoints";
+import { useGetToppingStoreQuery, useGetToppingStoresQuery } from "@/features/catalog/api";
 import { useGetAllStoresQuery } from "@/redux/api/endpoints/peopleEndpoints";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import type { ToppingStoreRow, ToppingStoreSettings } from "@/types/topping";

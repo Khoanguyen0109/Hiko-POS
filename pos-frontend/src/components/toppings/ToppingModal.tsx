@@ -6,7 +6,7 @@ import {
   useSaveToppingStoresMutation,
   useUpdateToppingMutation,
   useUpsertToppingStoreMutation,
-} from "@/redux/api/endpoints/catalogEndpoints";
+} from "@/features/catalog/api";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { useNotify } from "@/shared/hooks/useNotify";
 import { getErrorMessage } from "@/shared/lib/apiError";

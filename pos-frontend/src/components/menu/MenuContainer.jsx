@@ -11,7 +11,7 @@ import {
   useGetCategoriesQuery,
   useGetDishesQuery,
   useGetToppingsQuery,
-} from "../../redux/api/endpoints/catalogEndpoints";
+} from "@/features/catalog/api";
 import { unwrapList } from "../../redux/api/queryResult";
 import { formatPriceK } from "@/shared/lib/money";
 import { useNotify } from "@/shared/hooks/useNotify";

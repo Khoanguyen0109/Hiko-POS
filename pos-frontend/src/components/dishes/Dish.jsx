@@ -6,7 +6,7 @@ import {
   useDeleteDishMutation,
   useToggleDishAvailabilityMutation,
   useUpsertDishStoreMutation,
-} from "../../redux/api/endpoints/catalogEndpoints";
+} from "@/features/catalog/api";
 import biryani from "../../assets/images/hyderabadibiryani.jpg";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { formatPriceK, formatVND } from "@/shared/lib/money";

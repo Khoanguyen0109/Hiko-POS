@@ -23,7 +23,7 @@ vi.mock("react-redux", () => ({
   useSelector: (select: (state: unknown) => unknown) => select({ store: { activeStore: stores[0] } }),
 }));
 vi.mock("@/shared/hooks/useAuthRole", () => ({ useAuthRole: () => role }));
-vi.mock("@/redux/api/endpoints/catalogEndpoints", () => ({
+vi.mock("@/features/catalog/api", () => ({
   useGetCategoriesQuery: () => ({ data: [{ _id: "c1", name: "Tea" }, { _id: "c2", name: "Food" }], isLoading: false }),
   useGetDishByIdQuery: (_id: string, { skip }: { skip: boolean }) => (skip ? {} : queries.catalog),
   useGetDishStoresQuery: (_id: string, { skip }: { skip: boolean }) => (skip ? {} : queries.dishStores),
