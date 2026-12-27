@@ -7,9 +7,9 @@ import CartInfo from "@/features/orders/menu/CartInfo";
 import Bill from "@/features/orders/menu/Bill";
 import OrderTypePicker from "./OrderTypePicker";
 import PaymentButtons from "./PaymentButtons";
-import { useV2Ui } from "../../hooks/useV2Ui";
+import { useV2Ui } from "@/hooks/useV2Ui";
 import { useSelector } from "react-redux";
-import { useCreateOrderMutation, PLACE_ORDER_CACHE_KEY } from "../../redux/api/endpoints";
+import { useCreateOrderMutation, PLACE_ORDER_CACHE_KEY } from "@/redux/api/endpoints";
 
 const CartDrawer = ({ isOpen, onClose }) => {
   const billRef = useRef(null);

@@ -10,7 +10,7 @@ import {
   getPaymentTheme,
   getVendorTheme,
   getItemCategoryTheme,
-} from "@/components/v2/orderCardTheme";
+} from "@/features/orders/list/orderCardTheme";
 import {
   MdPayment,
   MdCreditCard,

@@ -5,8 +5,8 @@ import CustomerLookup from "./CustomerLookup";
 import RewardSelector from "./RewardSelector";
 import CartInfo from "./CartInfo";
 import Bill from "./Bill";
-import CartDrawer from "@/components/v2/CartDrawer";
-import CheckoutBar from "@/components/v2/CheckoutBar";
+import CartDrawer from "@/features/orders/menu/CartDrawer";
+import CheckoutBar from "@/features/orders/menu/CheckoutBar";
 import { useSelector } from "react-redux";
 import { useV2Ui } from "@/hooks/useV2Ui";
 

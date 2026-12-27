@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { MdInventory } from "react-icons/md";
 import EmptyState from "@/components/shared/EmptyState";
 import LoadingState from "@/components/shared/LoadingState";
-import StorageStockCard from "@/components/v2/StorageStockCard";
+import StorageStockCard from "@/features/storage/StorageStockCard";
 import type { StorageItem } from "@/types/storage";
 
 const thClass = "px-4 py-3 text-left text-xs font-medium text-content-muted uppercase tracking-wider";

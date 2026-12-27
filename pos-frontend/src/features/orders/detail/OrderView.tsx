@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { MdDelete } from "react-icons/md";
 import OrderAddItemsModal from "./OrderAddItemsModal";
 import BackButton from "@/components/shared/BackButton";
-import BankingQrModal from "@/components/v2/BankingQrModal";
+import BankingQrModal from "@/features/orders/menu/BankingQrModal";
 import { ORDER_STATUS } from "@/constants/order";
 import type { OrderStatus } from "@/constants/order";
 import { resolveStoreBankQrSrc } from "@/constants/storeBankQr";

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import PropTypes from "prop-types";
-import { useV2Ui } from "../../hooks/useV2Ui";
+import { useV2Ui } from "@/hooks/useV2Ui";
 import BottomNav from "./BottomNav";
 
 const V2Shell = ({ children }) => {

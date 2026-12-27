@@ -8,8 +8,8 @@ import {
 import { BiSolidDish } from "react-icons/bi";
 import { useLocation, useNavigate } from "react-router-dom";
 import PropTypes from "prop-types";
-import { ROUTES } from "../../constants";
-import { useV2Ui } from "../../hooks/useV2Ui";
+import { ROUTES } from "@/constants";
+import { useV2Ui } from "@/hooks/useV2Ui";
 import MoreMenuSheet from "./MoreMenuSheet";
 
 const TAB_ITEMS = [

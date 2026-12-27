@@ -1,5 +1,5 @@
-import OrderTypePicker from "@/components/v2/OrderTypePicker";
-import PaymentButtons from "@/components/v2/PaymentButtons";
+import OrderTypePicker from "@/features/orders/menu/OrderTypePicker";
+import PaymentButtons from "@/features/orders/menu/PaymentButtons";
 import { ORDER_STATUS } from "@/constants/order";
 import type { OrderStatus, PaymentMethod } from "@/types/order";
 

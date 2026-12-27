@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import type { ReactElement } from "react";
 import { useNavigate } from "react-router-dom";
-import HomeHeader from "@/components/v2/HomeHeader";
+import HomeHeader from "@/features/dashboard/home/HomeHeader";
 import { DiscountSummaryCard } from "@/features/dashboard/home/DiscountSummaryCard";
 import { LowStockAlert } from "@/features/dashboard/home/LowStockAlert";
 import { OrderStatsCards } from "@/features/dashboard/home/OrderStatsCards";

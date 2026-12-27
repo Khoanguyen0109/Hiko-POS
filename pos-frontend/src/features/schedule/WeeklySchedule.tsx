@@ -13,7 +13,7 @@ import WeekNavigator from "./WeekNavigator";
 import ExtraWorkModal from "./extrawork/ExtraWorkModal";
 import FeaturePageHeader from "@/components/shared/FeaturePageHeader";
 import FullScreenLoader from "@/components/shared/FullScreenLoader";
-import ScheduleViewSwitcher from "@/components/v2/ScheduleViewSwitcher";
+import ScheduleViewSwitcher from "@/features/schedule/ScheduleViewSwitcher";
 import { ROUTES } from "@/constants";
 import { SCHEDULE_VIEW_MODE } from "@/constants/schedule";
 import { useV2Ui } from "@/hooks/useV2Ui";

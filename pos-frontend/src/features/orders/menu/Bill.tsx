@@ -4,7 +4,7 @@ import BillActions from "./bill/BillActions";
 import BillTotals from "./bill/BillTotals";
 import { useBillData } from "./bill/useBillData";
 import type { BillHandle } from "./bill/useBillData";
-import BankingQrModal from "@/components/v2/BankingQrModal";
+import BankingQrModal from "@/features/orders/menu/BankingQrModal";
 import UntypedInvoice from "../invoice/Invoice";
 import UntypedThermalReceiptTemplate from "../print/ThermalReceiptTemplate";
 import CouponSelector from "./CouponInput";

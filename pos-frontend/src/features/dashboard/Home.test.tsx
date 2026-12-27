@@ -9,7 +9,7 @@ import { answerRequests, renderPage } from "@/pages/renderPage.testUtils";
 import type { ApiRequest } from "@/pages/renderPage.testUtils";
 
 vi.mock("@/features/dashboard/home/RecentOrders", () => ({ default: (): JSX.Element => <div>Recent orders</div> }));
-vi.mock("@/components/v2/HomeHeader", () => ({ default: (): JSX.Element => <div>Home header</div> }));
+vi.mock("@/features/dashboard/home/HomeHeader", () => ({ default: (): JSX.Element => <div>Home header</div> }));
 
 afterEach(() => {
   cleanup();

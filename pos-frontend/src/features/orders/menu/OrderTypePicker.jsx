@@ -1,7 +1,7 @@
 import { useDispatch, useSelector } from "react-redux";
 import { MdStore, MdStorefront } from "react-icons/md";
-import { setThirdPartyVendor } from "../../redux/slices/cartSlice";
-import { useCreateOrderMutation, PLACE_ORDER_CACHE_KEY } from "../../redux/api/endpoints";
+import { setThirdPartyVendor } from "@/redux/slices/cartSlice";
+import { useCreateOrderMutation, PLACE_ORDER_CACHE_KEY } from "@/redux/api/endpoints";
 import { VENDOR } from "@/constants/order";
 
 const VENDOR_OPTIONS = [
