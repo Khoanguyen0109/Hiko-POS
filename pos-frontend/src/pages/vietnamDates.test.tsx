@@ -4,7 +4,7 @@ import type { ComponentType } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import ThermalReceiptTemplate from "@/components/print/ThermalReceiptTemplate";
 import HomeHeader from "@/components/v2/HomeHeader";
-import AccountSettings from "./AccountSettings";
+import AccountSettings from "@/features/account/AccountSettings";
 import Categories from "./Categories";
 import OrderDetail from "./OrderDetail";
 import RedeemReward from "./RedeemReward";

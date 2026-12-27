@@ -29,7 +29,7 @@ vi.mock("@/components/shared/Sidebar", () => ({ default: () => <aside data-testi
 vi.mock("@/components/v2/BottomNav", () => ({ default: () => <nav data-testid="bottom-nav" /> }));
 vi.mock("@/components/copilot/Copilot", () => ({ default: () => <div data-testid="copilot" /> }));
 
-vi.mock("@/pages/AccountSettings", () => page("AccountSettings"));
+vi.mock("@/features/account/AccountSettings", () => page("AccountSettings"));
 vi.mock("@/pages/Auth", () => page("Auth"));
 vi.mock("@/pages/CampaignManager", () => page("CampaignManager"));
 vi.mock("@/pages/Categories", () => page("Categories"));

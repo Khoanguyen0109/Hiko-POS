@@ -1,11 +1,11 @@
 import type { ReactElement } from "react";
 import { MdLock, MdPerson } from "react-icons/md";
-import { AccountInfoSection } from "@/components/account/AccountInfoSection";
-import { MyTicketsSection } from "@/components/account/MyTicketsSection";
-import { PasswordForm } from "@/components/account/PasswordForm";
-import { ProfileForm } from "@/components/account/ProfileForm";
-import { SalaryCalculatorSection } from "@/components/account/SalaryCalculatorSection";
-import { useAccountSettingsData } from "@/components/account/useAccountSettingsData";
+import { AccountInfoSection } from "@/features/account/AccountInfoSection";
+import { MyTicketsSection } from "@/features/account/MyTicketsSection";
+import { PasswordForm } from "@/features/account/PasswordForm";
+import { ProfileForm } from "@/features/account/ProfileForm";
+import { SalaryCalculatorSection } from "@/features/account/SalaryCalculatorSection";
+import { useAccountSettingsData } from "@/features/account/useAccountSettingsData";
 import BackButton from "@/components/shared/BackButton";
 import FullScreenLoader from "@/components/shared/FullScreenLoader";
 
