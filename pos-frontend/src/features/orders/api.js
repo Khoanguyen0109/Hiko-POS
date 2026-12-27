@@ -1,11 +1,6 @@
-import { baseApi } from "../baseApi";
-import { providesList, invalidatesList } from "../tagHelpers";
+import { baseApi } from "@/redux/api/baseApi";
+import { providesList, invalidatesList } from "@/redux/api/tagHelpers";
 import { isTimeoutError, SLOW_REQUEST_TIMEOUT_MS } from "@/shared/lib/requestTimeout";
-
-const TABLE_CACHE = {
-  keepUnusedDataFor: 60,
-  refetchOnMountOrArgChange: 30,
-};
 
 const ORDER_CACHE = {
   keepUnusedDataFor: 30,
@@ -51,29 +46,8 @@ const pickDefined = (fields) => {
   return data;
 };
 
-export const floorApi = baseApi.injectEndpoints({
+export const ordersApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    getTables: build.query({
-      query: () => ({ url: "/api/table", method: "GET" }),
-      providesTags: (result) => providesList("Table", result),
-      ...TABLE_CACHE,
-    }),
-
-    createTable: build.mutation({
-      query: (data) => ({ url: "/api/table/", method: "POST", data }),
-      invalidatesTags: invalidatesList("Table"),
-    }),
-
-    updateTable: build.mutation({
-      query: ({ tableId, ...tableData }) => ({
-        url: `/api/table/${tableId}`,
-        method: "PUT",
-        data: tableData,
-      }),
-      invalidatesTags: (_result, _error, { tableId }) =>
-        invalidatesList("Table", tableId),
-    }),
-
     getOrders: build.query({
       query: (params = {}) => ({
         url: "/api/order",
@@ -171,18 +145,15 @@ export const floorApi = baseApi.injectEndpoints({
 });
 
 export const {
-  useGetTablesQuery,
   useGetOrdersQuery,
   useGetOrderByIdQuery,
   useGetPaymentByOrderIdQuery,
   useGetAllPaymentsQuery,
-  useCreateTableMutation,
-  useUpdateTableMutation,
   useCreateOrderMutation,
   useUpdateOrderMutation,
   useUpdateOrderItemsMutation,
   useDeleteOrderMutation,
   useProcessCashPaymentMutation,
-} = floorApi;
+} = ordersApi;
 
 export const PLACE_ORDER_CACHE_KEY = "place-order";

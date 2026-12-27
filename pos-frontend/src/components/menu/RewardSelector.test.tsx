@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
 import { axiosWrapper } from "@/https/axiosWrapper";
 import { answerRequests, renderPage } from "@/pages/renderPage.testUtils";
-import { floorApi } from "@/redux/api/endpoints";
+import { ordersApi } from "@/features/orders/api";
 import { clearCustomerRewards, orderPlaced } from "@/redux/slices/rewardSlice";
 import { removeCustomer } from "@/redux/slices/customerSlice";
 import store from "@/redux/store";
@@ -112,7 +112,7 @@ test("an order fetches the points and rewards of its customer again", async () =
   const requestsBefore = rewardRequests;
   dishCount = 13;
   await act(async () => {
-    await store.dispatch(floorApi.endpoints.createOrder.initiate({ customer: "c1", items: [] }));
+    await store.dispatch(ordersApi.endpoints.createOrder.initiate({ customer: "c1", items: [] }));
   });
   await settle();
   expect(rewardRequests).toBe(requestsBefore + 1);
@@ -125,7 +125,7 @@ test("the reward of an order that was just placed is not marked before the cart 
   fireEvent.click(screen.getByRole("button", { name: "Use" }));
   rewards = [];
   await act(async () => {
-    await store.dispatch(floorApi.endpoints.createOrder.initiate({ customer: "c1", items: [] }));
+    await store.dispatch(ordersApi.endpoints.createOrder.initiate({ customer: "c1", items: [] }));
     store.dispatch(orderPlaced());
   });
   await settle();

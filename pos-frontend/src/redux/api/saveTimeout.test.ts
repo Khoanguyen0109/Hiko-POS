@@ -6,7 +6,8 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 import { axiosWrapper } from "@/https/axiosWrapper";
 import { SAVE_TIMEOUT_MESSAGE } from "@/shared/lib/requestTimeout";
 import { baseApi } from "./baseApi";
-import { floorApi, peopleApi, trainingApi } from "./endpoints";
+import { ordersApi } from "@/features/orders/api";
+import { peopleApi, trainingApi } from "./endpoints";
 
 const originalAdapter = axiosWrapper.defaults.adapter;
 let store: EnhancedStore;
@@ -37,7 +38,7 @@ afterEach(() => {
   axiosWrapper.defaults.adapter = originalAdapter;
 });
 
-const { createOrder, getOrders, updateOrder, getOrderById } = floorApi.endpoints;
+const { createOrder, getOrders, updateOrder, getOrderById } = ordersApi.endpoints;
 const { batchAssignMembers, getAllMembersWeek } = peopleApi.endpoints;
 const { getMyTraining, toggleMySelfItem } = trainingApi.endpoints;
 

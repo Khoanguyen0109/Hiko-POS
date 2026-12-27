@@ -2,7 +2,7 @@
 import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { floorApi } from "@/redux/api/endpoints/floorEndpoints";
+import { ordersApi } from "@/features/orders/api";
 import store from "@/redux/store";
 import { OUTDATED_MESSAGE } from "@/shared/ui/form/openSheets";
 import { activeStore, click, field, submit, type } from "./editedRecord.testUtils";
@@ -107,7 +107,7 @@ test("a record warns about old values when a save of another record holds back t
 
 /** Asks for the orders, as the sidebar does every 15 seconds. */
 const pollOrders = (): void => {
-  void store.dispatch(floorApi.endpoints.getOrders.initiate(undefined, { forceRefetch: true }));
+  void store.dispatch(ordersApi.endpoints.getOrders.initiate(undefined, { forceRefetch: true }));
 };
 const warning = (): HTMLElement | null => within(screen.getByRole("dialog")).queryByRole("alert");
 
