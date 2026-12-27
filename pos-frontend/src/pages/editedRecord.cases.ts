@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { buttonsNear, byTitle } from "./editedRecord.testUtils";
 import type { PageCase } from "./editedRecord.testUtils";
 import CampaignManager from "./CampaignManager";
-import Categories from "./Categories";
+import Categories from "@/features/catalog/categories/Categories";
 import Members from "./Members";
 import PromotionManager from "./PromotionManager";
 import RewardPrograms from "./RewardPrograms";
@@ -12,7 +12,7 @@ import StorageItems from "./StorageItems";
 import Stores from "./Stores";
 import Suppliers from "./Suppliers";
 import Tickets from "@/features/tickets/Tickets";
-import Toppings from "./Toppings";
+import Toppings from "@/features/catalog/toppings/Toppings";
 
 const contact = { name: "Farm", phone: "0901", isActive: true };
 

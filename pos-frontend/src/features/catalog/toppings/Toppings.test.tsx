@@ -30,7 +30,7 @@ vi.mock("react-redux", () => ({
 }));
 vi.mock("@/shared/hooks/useAuthRole", () => ({ useAuthRole: () => role }));
 vi.mock("@/components/recipes/RecipeEditor", () => ({ default: () => null }));
-vi.mock("@/components/toppings/ToppingCategoryModal", () => ({ default: () => null }));
+vi.mock("@/features/catalog/toppings/ToppingCategoryModal", () => ({ default: () => null }));
 vi.mock("@/features/catalog/api", () => ({
   useGetToppingsQuery: () => queries.toppings,
   useGetToppingCategoriesQuery: () => queries.categories,

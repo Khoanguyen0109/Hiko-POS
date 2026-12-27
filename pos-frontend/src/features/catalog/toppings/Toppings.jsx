@@ -6,11 +6,11 @@ import {
   useToggleToppingAvailabilityMutation,
   useGetToppingCategoriesQuery,
 } from "@/features/catalog/api";
-import { unwrapList } from "../redux/api/queryResult";
+import { unwrapList } from "@/redux/api/queryResult";
 import { DeleteConfirmationModal } from "@/shared/ui/DeleteConfirmationModal";
-import ToppingModal from "../components/toppings/ToppingModal";
-import RecipeEditor from "../components/recipes/RecipeEditor";
-import ToppingCategoryModal from "../components/toppings/ToppingCategoryModal";
+import ToppingModal from "./ToppingModal";
+import RecipeEditor from "@/components/recipes/RecipeEditor";
+import ToppingCategoryModal from "./ToppingCategoryModal";
 import { formatVND } from "@/shared/lib/money";
 import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
 import { useNotify } from "@/shared/hooks/useNotify";

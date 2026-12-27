@@ -32,10 +32,10 @@ vi.mock("@/components/copilot/Copilot", () => ({ default: () => <div data-testid
 vi.mock("@/features/account/AccountSettings", () => page("AccountSettings"));
 vi.mock("@/pages/Auth", () => page("Auth"));
 vi.mock("@/pages/CampaignManager", () => page("CampaignManager"));
-vi.mock("@/pages/Categories", () => page("Categories"));
+vi.mock("@/features/catalog/categories/Categories", () => page("Categories"));
 vi.mock("@/pages/Customers", () => page("Customers"));
 vi.mock("@/pages/Dashboard", () => page("Dashboard"));
-vi.mock("@/pages/dishes", () => page("Dishes"));
+vi.mock("@/features/catalog/dishes", () => page("Dishes"));
 vi.mock("@/features/docs/Docs", () => page("Docs"));
 vi.mock("@/pages/FeatureToggles", () => page("FeatureToggles"));
 vi.mock("@/pages/Home", () => page("Home"));
@@ -60,7 +60,7 @@ vi.mock("@/pages/Stores", () => page("Stores"));
 vi.mock("@/pages/Suppliers", () => page("Suppliers"));
 vi.mock("@/pages/Tables", () => page("Tables"));
 vi.mock("@/features/tickets/Tickets", () => page("Tickets"));
-vi.mock("@/pages/Toppings", () => page("Toppings"));
+vi.mock("@/features/catalog/toppings/Toppings", () => page("Toppings"));
 vi.mock("@/pages/Training", () => page("Training"));
 vi.mock("@/pages/WeeklySchedule", () => page("WeeklySchedule"));
 

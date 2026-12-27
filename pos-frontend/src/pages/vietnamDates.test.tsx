@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import ThermalReceiptTemplate from "@/components/print/ThermalReceiptTemplate";
 import HomeHeader from "@/components/v2/HomeHeader";
 import AccountSettings from "@/features/account/AccountSettings";
-import Categories from "./Categories";
+import Categories from "@/features/catalog/categories/Categories";
 import OrderDetail from "./OrderDetail";
 import RedeemReward from "./RedeemReward";
 import { answerRequests, renderPage } from "./renderPage.testUtils";

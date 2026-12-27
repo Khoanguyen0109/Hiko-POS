@@ -13,8 +13,8 @@ import {
   MdToday,
 } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
-import CategoryModal from "@/components/dashboard/CategoryModal";
-import DishModal from "@/components/dashboard/DishModal";
+import CategoryModal from "@/features/catalog/categories/CategoryModal";
+import DishModal from "@/features/catalog/dishes/DishModal";
 import MaterialVariance from "@/components/dashboard/MaterialVariance";
 import Metrics from "@/components/dashboard/Metrics";
 import PromotionMetrics from "@/components/dashboard/PromotionMetrics";

@@ -7,7 +7,7 @@ import {
   useToggleDishAvailabilityMutation,
   useUpsertDishStoreMutation,
 } from "@/features/catalog/api";
-import biryani from "../../assets/images/hyderabadibiryani.jpg";
+import biryani from "@/assets/images/hyderabadibiryani.jpg";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { formatPriceK, formatVND } from "@/shared/lib/money";
 import { useConfirm } from "@/shared/hooks/useConfirm";

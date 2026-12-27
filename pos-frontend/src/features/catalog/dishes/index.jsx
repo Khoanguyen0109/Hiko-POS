@@ -1,11 +1,11 @@
 import { useState } from "react";
-import DishModal from "../../components/dashboard/DishModal";
-import RecipeEditor from "../../components/recipes/RecipeEditor";
-import BackButton from "../../components/shared/BackButton";
-import HeaderActionButton from "../../components/shared/HeaderActionButton";
+import DishModal from "./DishModal";
+import RecipeEditor from "@/components/recipes/RecipeEditor";
+import BackButton from "@/components/shared/BackButton";
+import HeaderActionButton from "@/components/shared/HeaderActionButton";
 import DishList from "./DishList";
 import { useNavigate } from "react-router-dom";
-import { ROUTES } from "../../constants";
+import { ROUTES } from "@/constants";
 
 const Dishes = () => {
   const navigate = useNavigate();
