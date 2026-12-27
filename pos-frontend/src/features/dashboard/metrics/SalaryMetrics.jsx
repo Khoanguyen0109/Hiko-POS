@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import PropTypes from 'prop-types';
-import { useGetAllMembersSalarySummaryQuery } from '../../redux/api/endpoints';
+import { useGetAllMembersSalarySummaryQuery } from '@/redux/api/endpoints';
 import { 
   MdPeople as PeopleIcon, 
   MdAttachMoney as MoneyIcon,

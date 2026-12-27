@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { USER_ROLE } from "@/constants/roles";
 import type { UserRole } from "@/constants/roles";
-import Dashboard from "./Dashboard";
+import Dashboard from "@/features/dashboard/Dashboard";
 import OrderDetail from "@/features/orders/detail/OrderDetail";
 import { answerRequests, renderPage } from "./renderPage.testUtils";
 import type { ApiRequest } from "./renderPage.testUtils";

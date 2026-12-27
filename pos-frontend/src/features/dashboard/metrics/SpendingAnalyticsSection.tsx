@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { MdAccountBalanceWallet, MdAnalytics, MdDateRange, MdPayment, MdReceipt } from "react-icons/md";
 import EmptyState from "@/components/shared/EmptyState";
 import LoadingState from "@/components/shared/LoadingState";
-import StoreSummariesTable from "@/components/dashboard/StoreSummariesTable";
+import StoreSummariesTable from "@/features/dashboard/metrics/StoreSummariesTable";
 import { SPENDING_PAYMENT_STATUS } from "@/constants/spending";
 import { formatCalendarMonth } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";

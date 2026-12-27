@@ -12,9 +12,9 @@ import {
   useGetShiftCheckoutListQuery,
   useGetAllMembersQuery,
   useDeleteShiftCheckoutMutation,
-} from "../../redux/api/endpoints";
-import { unwrapList } from "../../redux/api/queryResult";
-import LoadingState from "../shared/LoadingState";
+} from "@/redux/api/endpoints";
+import { unwrapList } from "@/redux/api/queryResult";
+import LoadingState from "@/components/shared/LoadingState";
 import { getDateRangeByPeriod, getVietnamToday, toCalendarDay } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";
 import { useConfirm } from "@/shared/hooks/useConfirm";

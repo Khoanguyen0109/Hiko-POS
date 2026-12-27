@@ -1,7 +1,7 @@
 import PropTypes from "prop-types";
 import { FaCheckDouble } from "react-icons/fa";
 import { FaCircle } from "react-icons/fa";
-import { getAvatarName } from "../../utils/index";
+import { getAvatarName } from "@/utils/index";
 
 const OrderList = ({ order }) => {
   return (

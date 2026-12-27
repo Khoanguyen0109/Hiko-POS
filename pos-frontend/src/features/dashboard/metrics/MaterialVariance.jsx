@@ -1,9 +1,9 @@
 import { Fragment, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { MdWarning, MdTrendingUp, MdTrendingDown, MdInventory, MdReceipt, MdStore, MdKeyboardArrowDown } from "react-icons/md";
-import { useGetStorageVarianceQuery } from "../../redux/api/endpoints";
+import { useGetStorageVarianceQuery } from "@/redux/api/endpoints";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
-import LoadingState from "../shared/LoadingState";
+import LoadingState from "@/components/shared/LoadingState";
 import StoreSummariesTable from "./StoreSummariesTable";
 import VarianceMovements from "./VarianceMovements";
 import { getDateRangeByPeriod, getVietnamToday } from "@/shared/lib/date";

@@ -1,4 +1,4 @@
-import { BRAND_PRIMARY } from "../../constants/colors.js";
+import { BRAND_PRIMARY } from "@/constants/colors.js";
 import { useMemo } from 'react';
 import {
   Chart as ChartJS,
@@ -6,13 +6,14 @@ import {
   Tooltip,
   Legend,
 } from 'chart.js';
-import { Doughnut } from 'react-chartjs-2';
+import { Pie } from 'react-chartjs-2';
 import PropTypes from 'prop-types';
-import { ORDER_STATUS, PAYMENT_METHOD } from '@/constants/order';
+import { ORDER_STATUS } from '@/constants/order';
+import { formatVND } from '@/shared/lib/money';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
-const PaymentMethodChart = ({ orders }) => {
+const RevenueByCategoryChart = ({ orders }) => {
   const chartData = useMemo(() => {
     if (!orders || orders.length === 0) {
       return {
@@ -26,47 +27,53 @@ const PaymentMethodChart = ({ orders }) => {
       };
     }
 
-    // Calculate payment method distribution
-    const paymentMethods = {};
+    // Calculate revenue by category
+    const revenueByCategory = {};
     const completedOrders = orders.filter(order => order.orderStatus === ORDER_STATUS.COMPLETED);
     
     completedOrders.forEach(order => {
-      const method = order.paymentMethod || 'Unknown';
-      if (!paymentMethods[method]) {
-        paymentMethods[method] = 0;
+      if (order.items && Array.isArray(order.items)) {
+        order.items.forEach(item => {
+          const category = item.category || 'Unknown';
+          if (!revenueByCategory[category]) {
+            revenueByCategory[category] = 0;
+          }
+          revenueByCategory[category] += item.price || 0;
+        });
       }
-      paymentMethods[method] += 1;
     });
 
-    const methods = Object.keys(paymentMethods);
-    const counts = Object.values(paymentMethods);
+    const categories = Object.keys(revenueByCategory);
+    console.log('categories', categories)
+    const revenues = Object.values(revenueByCategory);
 
-    // Color mapping for payment methods
-    const colorMap = {
-      [PAYMENT_METHOD.CASH]: BRAND_PRIMARY,
-      [PAYMENT_METHOD.CARD]: '#025cca',
-      'Digital': '#02ca3a',
-      'Credit Card': '#be3e3f',
-      'Debit Card': '#5b45b0',
-      'UPI': '#285430',
-      'Wallet': '#735f32',
-      'Unknown': '#7f167f',
-    };
+    // Color palette for categories
+    const colors = [
+      BRAND_PRIMARY, // Golden
+      '#025cca', // Blue
+      '#02ca3a', // Green
+      '#be3e3f', // Red
+      '#5b45b0', // Purple
+      '#285430', // Dark Green
+      '#735f32', // Brown
+      '#7f167f', // Magenta
+      '#ff6b6b', // Light Red
+      '#4ecdc4', // Teal
+    ];
 
-    const backgroundColors = methods.map(method => colorMap[method] || '#ababab');
+    const backgroundColors = categories.map((_, index) => colors[index % colors.length]);
     const borderColors = backgroundColors.map(color => color);
 
     return {
-      labels: methods,
+      labels: categories,
       datasets: [
         {
-          data: counts,
+          data: revenues,
           backgroundColor: backgroundColors,
           borderColor: borderColors,
           borderWidth: 2,
           hoverBorderWidth: 3,
-          hoverOffset: 15,
-          cutout: '60%', // This makes it a donut chart
+          hoverOffset: 10,
         }
       ]
     };
@@ -77,7 +84,7 @@ const PaymentMethodChart = ({ orders }) => {
     maintainAspectRatio: false,
     plugins: {
       legend: {
-        position: 'bottom',
+        position: 'right',
         labels: {
           color: '#f5f5f5',
           font: {
@@ -90,7 +97,7 @@ const PaymentMethodChart = ({ orders }) => {
       },
       title: {
         display: true,
-        text: 'Payment Method Distribution',
+        text: 'Revenue by Category',
         color: '#f5f5f5',
         font: {
           size: 16,
@@ -110,7 +117,7 @@ const PaymentMethodChart = ({ orders }) => {
           label: function(context) {
             const total = context.dataset.data.reduce((sum, value) => sum + value, 0);
             const percentage = ((context.parsed / total) * 100).toFixed(1);
-            return `${context.label}: ${context.parsed} orders (${percentage}%)`;
+            return `${context.label}: ${formatVND(context.parsed)} (${percentage}%)`;
           }
         }
       }
@@ -121,27 +128,17 @@ const PaymentMethodChart = ({ orders }) => {
     },
   };
 
-  // Calculate total orders for center text
-  const totalOrders = chartData.datasets[0]?.data.reduce((sum, value) => sum + value, 0) || 0;
-
   return (
-    <div className="bg-surface rounded-lg p-6 border border-line relative">
+    <div className="bg-surface rounded-lg p-6 border border-line">
       <div className="h-80">
-        <Doughnut data={chartData} options={options} />
-        {/* Center text for donut chart */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className="text-center">
-            <div className="text-2xl font-bold text-content">{totalOrders}</div>
-            <div className="text-sm text-content-muted">Total Orders</div>
-          </div>
-        </div>
+        <Pie data={chartData} options={options} />
       </div>
     </div>
   );
 };
 
-PaymentMethodChart.propTypes = {
+RevenueByCategoryChart.propTypes = {
   orders: PropTypes.array.isRequired,
 };
 
-export default PaymentMethodChart;
+export default RevenueByCategoryChart;

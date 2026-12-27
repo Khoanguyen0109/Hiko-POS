@@ -12,7 +12,7 @@ import {
   VendorRevenueChart,
   VendorTrendChart,
   WeeklyHeatmapChart,
-} from "@/components/charts";
+} from "@/features/dashboard/charts";
 import type { Order } from "@/types/order";
 
 interface MetricsChartsProps {

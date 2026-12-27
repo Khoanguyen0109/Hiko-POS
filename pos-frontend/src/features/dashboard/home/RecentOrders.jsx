@@ -1,9 +1,9 @@
 import { FaSearch, FaClock } from "react-icons/fa";
 import OrderList from "./OrderList";
 import { useMemo } from "react";
-import { ROUTES } from "../../constants";
-import { useGetOrdersQuery } from "../../redux/api/endpoints";
-import { unwrapList } from "../../redux/api/queryResult";
+import { ROUTES } from "@/constants";
+import { useGetOrdersQuery } from "@/redux/api/endpoints";
+import { unwrapList } from "@/redux/api/queryResult";
 import { ORDER_STATUS } from "@/constants/order";
 import { getVietnamToday } from "@/shared/lib/date";
 

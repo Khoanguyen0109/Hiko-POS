@@ -2,12 +2,12 @@ import { useEffect } from "react";
 import type { ReactElement } from "react";
 import { useNavigate } from "react-router-dom";
 import HomeHeader from "@/components/v2/HomeHeader";
-import { DiscountSummaryCard } from "@/components/home/DiscountSummaryCard";
-import { LowStockAlert } from "@/components/home/LowStockAlert";
-import { OrderStatsCards } from "@/components/home/OrderStatsCards";
-import RecentOrders from "@/components/home/RecentOrders";
-import { useHomeData } from "@/components/home/useHomeData";
-import { VendorBreakdownCard } from "@/components/home/VendorBreakdownCard";
+import { DiscountSummaryCard } from "@/features/dashboard/home/DiscountSummaryCard";
+import { LowStockAlert } from "@/features/dashboard/home/LowStockAlert";
+import { OrderStatsCards } from "@/features/dashboard/home/OrderStatsCards";
+import RecentOrders from "@/features/dashboard/home/RecentOrders";
+import { useHomeData } from "@/features/dashboard/home/useHomeData";
+import { VendorBreakdownCard } from "@/features/dashboard/home/VendorBreakdownCard";
 import { ROUTES } from "@/constants";
 import { useV2Ui } from "@/hooks/useV2Ui";
 

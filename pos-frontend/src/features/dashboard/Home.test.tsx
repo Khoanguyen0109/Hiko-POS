@@ -5,10 +5,10 @@ import { getDateRangeByPeriod, getVietnamToday } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";
 import { V2_UI_STORAGE_KEY } from "@/utils/featureFlags";
 import Home from "./Home";
-import { answerRequests, renderPage } from "./renderPage.testUtils";
-import type { ApiRequest } from "./renderPage.testUtils";
+import { answerRequests, renderPage } from "@/pages/renderPage.testUtils";
+import type { ApiRequest } from "@/pages/renderPage.testUtils";
 
-vi.mock("@/components/home/RecentOrders", () => ({ default: (): JSX.Element => <div>Recent orders</div> }));
+vi.mock("@/features/dashboard/home/RecentOrders", () => ({ default: (): JSX.Element => <div>Recent orders</div> }));
 vi.mock("@/components/v2/HomeHeader", () => ({ default: (): JSX.Element => <div>Home header</div> }));
 
 afterEach(() => {

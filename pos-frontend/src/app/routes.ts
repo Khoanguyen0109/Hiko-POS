@@ -1,5 +1,5 @@
 import { ROUTES } from "@/constants";
-import Home from "@/pages/Home";
+import Home from "@/features/dashboard/Home";
 import { lazyPage } from "./lazyPage";
 import type { LazyPage } from "./lazyPage";
 
@@ -9,7 +9,7 @@ const accountSettings = lazyPage("AccountSettings", () => import("@/features/acc
 const campaignManager = lazyPage("CampaignManager", () => import("@/features/campaigns/CampaignManager"));
 const categories = lazyPage("Categories", () => import("@/features/catalog/categories/Categories"));
 const customers = lazyPage("Customers", () => import("@/pages/Customers"));
-const dashboard = lazyPage("Dashboard", () => import("@/pages/Dashboard"));
+const dashboard = lazyPage("Dashboard", () => import("@/features/dashboard/Dashboard"));
 const dishes = lazyPage("Dishes", () => import("@/features/catalog/dishes"));
 const docs = lazyPage("Docs", () => import("@/features/docs/Docs"));
 const featureToggles = lazyPage("FeatureToggles", () => import("@/pages/FeatureToggles"));

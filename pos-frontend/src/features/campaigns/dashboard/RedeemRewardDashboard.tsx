@@ -11,7 +11,7 @@ import {
 } from "react-icons/md";
 import EmptyState from "@/components/shared/EmptyState";
 import LoadingState from "@/components/shared/LoadingState";
-import StoreSummariesTable from "@/components/dashboard/StoreSummariesTable";
+import StoreSummariesTable from "@/features/dashboard/metrics/StoreSummariesTable";
 import { CampaignPerformanceTable } from "./CampaignPerformanceTable";
 import { PrizeAndTrendPanels } from "./PrizeAndTrendPanels";
 import { UsedPhonesTable } from "./UsedPhonesTable";

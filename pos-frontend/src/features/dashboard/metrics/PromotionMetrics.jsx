@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { skipToken } from '@reduxjs/toolkit/query/react';
-import { useGetPromotionAnalyticsQuery } from '../../redux/api/endpoints';
+import { useGetPromotionAnalyticsQuery } from '@/redux/api/endpoints';
 import { 
   MdLocalOffer as TagIcon, 
   MdTrendingUp as TrendingUpIcon, 

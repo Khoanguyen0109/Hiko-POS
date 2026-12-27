@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { MdPeople, MdCardGiftcard, MdTrendingUp, MdLocalOffer } from "react-icons/md";
-import { useGetRewardAnalyticsQuery } from "../../redux/api/endpoints";
-import LoadingState from "../shared/LoadingState";
-import EmptyState from "../shared/EmptyState";
+import { useGetRewardAnalyticsQuery } from "@/redux/api/endpoints";
+import LoadingState from "@/components/shared/LoadingState";
+import EmptyState from "@/components/shared/EmptyState";
 import StoreSummariesTable from "./StoreSummariesTable";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { formatVND } from "@/shared/lib/money";

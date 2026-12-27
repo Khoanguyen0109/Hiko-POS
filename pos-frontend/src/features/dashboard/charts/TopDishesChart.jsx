@@ -1,4 +1,4 @@
-import { BRAND_PRIMARY } from "../../constants/colors.js";
+import { BRAND_PRIMARY } from "@/constants/colors.js";
 import { useMemo } from 'react';
 import {
   Chart as ChartJS,
