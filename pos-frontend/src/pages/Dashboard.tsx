@@ -18,7 +18,7 @@ import DishModal from "@/features/catalog/dishes/DishModal";
 import MaterialVariance from "@/components/dashboard/MaterialVariance";
 import Metrics from "@/components/dashboard/Metrics";
 import PromotionMetrics from "@/components/dashboard/PromotionMetrics";
-import RedeemRewardDashboard from "@/components/dashboard/RedeemRewardDashboard";
+import RedeemRewardDashboard from "@/features/campaigns/dashboard/RedeemRewardDashboard";
 import RewardsDashboard from "@/components/dashboard/RewardsDashboard";
 import SalaryMetrics from "@/components/dashboard/SalaryMetrics";
 import ShiftCheckoutDashboard from "@/components/dashboard/ShiftCheckoutDashboard";

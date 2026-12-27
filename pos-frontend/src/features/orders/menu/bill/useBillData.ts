@@ -25,7 +25,7 @@ import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
 import { isNoResponseError, isTimeoutError } from "@/shared/lib/requestTimeout";
 import { useV2Ui } from "@/hooks/useV2Ui";
-import { calculateRewardDiscount } from "@/utils/rewardDiscount";
+import { calculateRewardDiscount } from "@/features/rewards/rewardDiscount";
 import { logger } from "@/utils/logger";
 import {
   calculateFreeToppingDiscount,

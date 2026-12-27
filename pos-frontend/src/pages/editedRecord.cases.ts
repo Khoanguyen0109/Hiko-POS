@@ -5,7 +5,7 @@ import CampaignManager from "./CampaignManager";
 import Categories from "@/features/catalog/categories/Categories";
 import Members from "@/features/members/Members";
 import PromotionManager from "./PromotionManager";
-import RewardPrograms from "./RewardPrograms";
+import RewardPrograms from "@/features/rewards/RewardPrograms";
 import ShiftTemplates from "@/features/schedule/ShiftTemplates";
 import SpendingManager from "./SpendingManager";
 import StorageItems from "@/features/storage/StorageItems";

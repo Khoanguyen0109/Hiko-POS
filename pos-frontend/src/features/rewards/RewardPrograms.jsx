@@ -10,9 +10,9 @@ import {
   useDeleteRewardProgramMutation,
   useToggleRewardProgramStatusMutation,
   useGetCategoriesQuery,
-} from "../redux/api/endpoints";
-import { unwrapList } from "../redux/api/queryResult";
-import RewardProgramForm from "../components/rewards/RewardProgramForm";
+} from "@/redux/api/endpoints";
+import { unwrapList } from "@/redux/api/queryResult";
+import RewardProgramForm from "./RewardProgramForm";
 import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";
 import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useEditedRecord } from "@/shared/hooks/useEditedRecord";

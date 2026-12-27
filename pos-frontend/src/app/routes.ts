@@ -20,8 +20,8 @@ const orderDetail = lazyPage("OrderDetail", () => import("@/features/orders/deta
 const orders = lazyPage("Orders", () => import("@/features/orders/list/Orders"));
 const promotionManager = lazyPage("PromotionManager", () => import("@/pages/PromotionManager"));
 const recipes = lazyPage("Recipes", () => import("@/features/recipes/Recipes"));
-const redeemReward = lazyPage("RedeemReward", () => import("@/pages/RedeemReward"));
-const rewardPrograms = lazyPage("RewardPrograms", () => import("@/pages/RewardPrograms"));
+const redeemReward = lazyPage("RedeemReward", () => import("@/features/rewards/RedeemReward"));
+const rewardPrograms = lazyPage("RewardPrograms", () => import("@/features/rewards/RewardPrograms"));
 const shiftCheckout = lazyPage("ShiftCheckout", () => import("@/features/shift-checkout/ShiftCheckout"));
 const shiftTemplates = lazyPage("ShiftTemplates", () => import("@/features/schedule/ShiftTemplates"));
 const spendingManager = lazyPage("SpendingManager", () => import("@/pages/SpendingManager"));

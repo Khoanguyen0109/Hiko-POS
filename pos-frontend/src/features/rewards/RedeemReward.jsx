@@ -9,9 +9,9 @@ import {
   MdRefresh,
   MdSearch,
 } from "react-icons/md";
-import FeaturePageHeader from "../components/shared/FeaturePageHeader";
-import { validateVoucher, redeemVoucher } from "../https";
-import { ROUTES } from "../constants";
+import FeaturePageHeader from "@/components/shared/FeaturePageHeader";
+import { validateVoucher, redeemVoucher } from "@/https";
+import { ROUTES } from "@/constants";
 import { CAMPAIGN_REWARD_TYPE, VOUCHER_STATUS, VOUCHER_STATUS_LABEL } from "@/constants/campaign";
 import { getErrorMessage } from "@/shared/lib/apiError";
 import { formatInstantLocal } from "@/shared/lib/date";

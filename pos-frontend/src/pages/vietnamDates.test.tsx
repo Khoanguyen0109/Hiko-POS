@@ -7,7 +7,7 @@ import HomeHeader from "@/components/v2/HomeHeader";
 import AccountSettings from "@/features/account/AccountSettings";
 import Categories from "@/features/catalog/categories/Categories";
 import OrderDetail from "@/features/orders/detail/OrderDetail";
-import RedeemReward from "./RedeemReward";
+import RedeemReward from "@/features/rewards/RedeemReward";
 import { answerRequests, renderPage } from "./renderPage.testUtils";
 import type { ApiRequest } from "./renderPage.testUtils";
 import SpendingManager from "./SpendingManager";
