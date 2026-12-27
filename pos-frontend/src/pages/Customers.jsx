@@ -2,8 +2,8 @@ import { useState, useMemo } from "react";
 import { MdPeople, MdSearch } from "react-icons/md";
 import { useGetCustomersQuery } from "../redux/api/endpoints";
 import { unwrapList } from "../redux/api/queryResult";
-import CustomerSheet from "../components/customers/CustomerSheet";
-import { getInitials } from "../components/customers/getInitials";
+import CustomerSheet from "../features/customers/CustomerSheet";
+import { getInitials } from "../features/customers/getInitials";
 
 const Customers = () => {
   const { data: customersResult, isLoading: loading } = useGetCustomersQuery();
