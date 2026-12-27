@@ -4,14 +4,14 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { USER_ROLE } from "@/constants/roles";
 import type { UserRole } from "@/constants/roles";
 import { V2_UI_STORAGE_KEY } from "@/utils/featureFlags";
-import { answerRequests, renderPage } from "./renderPage.testUtils";
-import type { ApiRequest } from "./renderPage.testUtils";
+import { answerRequests, renderPage } from "@/pages/renderPage.testUtils";
+import type { ApiRequest } from "@/pages/renderPage.testUtils";
 import Storage from "./Storage";
 
 const { exportStock } = vi.hoisted(() => ({ exportStock: vi.fn() }));
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
-vi.mock("@/utils/storageXlsExport", () => ({
+vi.mock("./storageXlsExport", () => ({
   exportStorageStockXls: (...args: unknown[]) => exportStock(...args),
   exportStorageImportsXls: vi.fn(),
   exportStorageExportsXls: vi.fn(),

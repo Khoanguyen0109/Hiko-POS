@@ -1,11 +1,11 @@
 import type { ReactElement } from "react";
 import { MdInput, MdOutput } from "react-icons/md";
-import { ComparisonSection } from "@/components/storage/ComparisonSection";
-import ExportModal from "@/components/storage/ExportModal";
-import ImportModal from "@/components/storage/ImportModal";
-import StoreItemSheet from "@/components/storage/StoreItemSheet";
-import { TransferMismatchesSection } from "@/components/storage/TransferMismatchesSection";
-import { useStorageOverviewData } from "@/components/storage/useStorageOverviewData";
+import { ComparisonSection } from "./ComparisonSection";
+import ExportModal from "./ExportModal";
+import ImportModal from "./ImportModal";
+import StoreItemSheet from "./StoreItemSheet";
+import { TransferMismatchesSection } from "./TransferMismatchesSection";
+import { useStorageOverviewData } from "./useStorageOverviewData";
 import FeaturePageHeader from "@/components/shared/FeaturePageHeader";
 
 const StorageOverview = (): ReactElement => {

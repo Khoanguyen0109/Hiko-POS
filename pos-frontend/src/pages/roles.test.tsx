@@ -7,7 +7,7 @@ import Dashboard from "./Dashboard";
 import OrderDetail from "./OrderDetail";
 import { answerRequests, renderPage } from "./renderPage.testUtils";
 import type { ApiRequest } from "./renderPage.testUtils";
-import Storage from "./Storage";
+import Storage from "@/features/storage/Storage";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
 

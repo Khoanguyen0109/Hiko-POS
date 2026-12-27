@@ -62,9 +62,9 @@ const mismatches = {
 };
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
-vi.mock("@/components/storage/ImportModal", () => ({ default: (): null => null }));
-vi.mock("@/components/storage/ExportModal", () => ({ default: (): null => null }));
-vi.mock("@/components/storage/StoreItemSheet", () => ({ default: (): null => null }));
+vi.mock("./ImportModal", () => ({ default: (): null => null }));
+vi.mock("./ExportModal", () => ({ default: (): null => null }));
+vi.mock("./StoreItemSheet", () => ({ default: (): null => null }));
 vi.mock("@/redux/api/endpoints", () => ({
   useGetStorageOverviewQuery: () => ({ data: overview, isLoading: false }),
   useGetTransferMismatchesQuery: (params: unknown, options?: { skip?: boolean }) => {

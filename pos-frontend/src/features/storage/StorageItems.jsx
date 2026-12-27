@@ -6,14 +6,14 @@ import {
   useGetStorageItemsQuery,
   useDeleteStorageItemMutation,
   useUpdateStorageItemMutation,
-} from "../redux/api/endpoints";
-import { unwrapList } from "../redux/api/queryResult";
-import StorageItemModal from "../components/storage/StorageItemModal";
-import FullScreenLoader from "../components/shared/FullScreenLoader";
-import FeaturePageHeader from "../components/shared/FeaturePageHeader";
-import ErrorBanner from "../components/shared/ErrorBanner";
-import EmptyState from "../components/shared/EmptyState";
-import HeaderActionButton from "../components/shared/HeaderActionButton";
+} from "@/redux/api/endpoints";
+import { unwrapList } from "@/redux/api/queryResult";
+import StorageItemModal from "./StorageItemModal";
+import FullScreenLoader from "@/components/shared/FullScreenLoader";
+import FeaturePageHeader from "@/components/shared/FeaturePageHeader";
+import ErrorBanner from "@/components/shared/ErrorBanner";
+import EmptyState from "@/components/shared/EmptyState";
+import HeaderActionButton from "@/components/shared/HeaderActionButton";
 import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
 import { useNotify } from "@/shared/hooks/useNotify";

@@ -9,8 +9,8 @@ import { activeStore, click, field, submit, type } from "./editedRecord.testUtil
 import PromotionManager from "./PromotionManager";
 import { answerRequests, refetchAll, renderPage } from "./renderPage.testUtils";
 import type { ApiRequest } from "./renderPage.testUtils";
-import Storage from "./Storage";
-import StorageOverview from "./StorageOverview";
+import Storage from "@/features/storage/Storage";
+import StorageOverview from "@/features/storage/StorageOverview";
 import WeeklySchedule from "./WeeklySchedule";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));

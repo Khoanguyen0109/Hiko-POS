@@ -1,4 +1,4 @@
-import { downloadXls } from "./downloadXls";
+import { downloadXls } from "@/utils/downloadXls";
 import { IMPORT_SOURCE_LABEL, EXPORT_REASON_LABEL } from "@/constants/storage";
 import { formatInstant, getVietnamToday } from "@/shared/lib/date";
 

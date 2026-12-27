@@ -2,12 +2,12 @@ import type { ReactElement, Ref } from "react";
 import { useController, useFormContext, useFormState, useWatch } from "react-hook-form";
 import { MdDelete } from "react-icons/md";
 import Autocomplete from "@/components/shared/Autocomplete";
-import { findItem } from "@/components/storage/storageFormUtils";
+import { findItem } from "@/features/storage/storageFormUtils";
 import {
   buildRecipeStorageItemOptions,
   filterStorageItemOption,
   renderRecipeStorageItemOption,
-} from "@/components/storage/storageItemAutocompleteUtils";
+} from "@/features/storage/storageItemAutocompleteUtils";
 import { STORAGE_UNIT } from "@/constants/storage";
 import { formatVND } from "@/shared/lib/money";
 import type { Option } from "@/shared/lib/options";

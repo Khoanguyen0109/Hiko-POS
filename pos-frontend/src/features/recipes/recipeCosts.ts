@@ -1,4 +1,4 @@
-import { findItem } from "@/components/storage/storageFormUtils";
+import { findItem } from "@/features/storage/storageFormUtils";
 import type { StorageItem } from "@/types/storage";
 import { calculateRecipeLineCost } from "@/utils/recipeCost";
 import type { RecipeLineInput } from "./recipeSchema";

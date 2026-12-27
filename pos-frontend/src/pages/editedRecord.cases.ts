@@ -8,9 +8,9 @@ import PromotionManager from "./PromotionManager";
 import RewardPrograms from "./RewardPrograms";
 import ShiftTemplates from "./ShiftTemplates";
 import SpendingManager from "./SpendingManager";
-import StorageItems from "./StorageItems";
+import StorageItems from "@/features/storage/StorageItems";
 import Stores from "./Stores";
-import Suppliers from "./Suppliers";
+import Suppliers from "@/features/storage/Suppliers";
 import Tickets from "@/features/tickets/Tickets";
 import Toppings from "@/features/catalog/toppings/Toppings";
 

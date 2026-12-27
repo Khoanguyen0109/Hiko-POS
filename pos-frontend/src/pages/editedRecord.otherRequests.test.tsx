@@ -8,7 +8,7 @@ import { OUTDATED_MESSAGE } from "@/shared/ui/form/openSheets";
 import { activeStore, click, field, submit, type } from "./editedRecord.testUtils";
 import { answerRequests, refetchAll, renderPage } from "./renderPage.testUtils";
 import type { ApiRequest } from "./renderPage.testUtils";
-import Suppliers from "./Suppliers";
+import Suppliers from "@/features/storage/Suppliers";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
 

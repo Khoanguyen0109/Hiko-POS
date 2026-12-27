@@ -4,7 +4,7 @@ import { unwrapList } from "@/redux/api/queryResult";
 import { useNotify } from "@/shared/hooks/useNotify";
 import type { CalendarDay } from "@/shared/lib/date";
 import { logger } from "@/utils/logger";
-import { exportStorageExportsXls, exportStorageImportsXls, exportStorageStockXls } from "@/utils/storageXlsExport";
+import { exportStorageExportsXls, exportStorageImportsXls, exportStorageStockXls } from "./storageXlsExport";
 import type { StorageExportListItem, StorageImportListItem, StorageItem } from "@/types/storage";
 import type { StorageTab } from "./useStorageData";
 
