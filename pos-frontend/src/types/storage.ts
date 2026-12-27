@@ -99,3 +99,59 @@ export interface StorageOverviewRow {
   minStock?: number;
   maxStock?: number;
 }
+
+/** The store with the lowest or highest stock of an item, in the overview. */
+export interface StorageOverviewExtreme {
+  stock: number;
+  storeId?: string;
+  storeCode?: string;
+  storeName?: string;
+}
+
+/** One item of the overview, with its stock at every store, from `GET /api/storage/overview`. */
+export interface StorageOverviewItem extends StorageOverviewRow {
+  totalStock: number;
+  /** Stores where the item is active and out of stock or low. */
+  lowStoreCount: number;
+  /** Highest stock minus lowest stock, across stores. */
+  gap: number;
+  lowest?: StorageOverviewExtreme;
+  highest?: StorageOverviewExtreme;
+  /** Keyed by store id; a store without a copy of the item is missing. */
+  stores: Record<string, StorageOverviewCell & { isOutOfStock?: boolean; isLowStock?: boolean }>;
+}
+
+/** Body of `GET /api/storage/overview`. */
+export interface StorageOverview {
+  stores: StorageOverviewStore[];
+  items: StorageOverviewItem[];
+}
+
+/** One import or export counted as a store-to-store movement, from `GET /api/storage/transfer-mismatches`. */
+export interface StorageMovementRow {
+  id: string;
+  itemName: string;
+  itemCode: string;
+  quantity: number;
+  unit: string;
+  sourceStoreName?: string;
+  destinationStoreName?: string;
+  date: string;
+  number: string;
+  /** Only on an export not yet received. */
+  ageHours?: number;
+}
+
+/** An export matched with the import that received it. */
+export interface StorageMatchedTransfer {
+  export: StorageMovementRow;
+  import: StorageMovementRow;
+}
+
+/** Body of `GET /api/storage/transfer-mismatches`. */
+export interface StorageTransferMismatches {
+  notReceived: StorageMovementRow[];
+  importWithoutExport: StorageMovementRow[];
+  quantityDiffers: StorageMatchedTransfer[];
+  matched: StorageMatchedTransfer[];
+}
