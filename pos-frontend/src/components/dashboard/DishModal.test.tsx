@@ -33,7 +33,7 @@ vi.mock("@/features/catalog/api", () => ({
   useSaveDishStoresMutation: () => [api.saveDishStores, { isLoading: false }],
   useUpsertDishStoreMutation: () => [api.upsertDishStore, { isLoading: false }],
 }));
-vi.mock("@/redux/api/endpoints/peopleEndpoints", () => ({
+vi.mock("@/features/stores/api", () => ({
   useGetAllStoresQuery: (_: undefined, { skip }: { skip: boolean }) => (skip ? {} : queries.stores),
 }));
 

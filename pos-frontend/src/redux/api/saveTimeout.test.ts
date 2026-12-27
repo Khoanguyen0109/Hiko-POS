@@ -7,7 +7,8 @@ import { axiosWrapper } from "@/https/axiosWrapper";
 import { SAVE_TIMEOUT_MESSAGE } from "@/shared/lib/requestTimeout";
 import { baseApi } from "./baseApi";
 import { ordersApi } from "@/features/orders/api";
-import { peopleApi, trainingApi } from "./endpoints";
+import { scheduleApi } from "@/features/schedule/api";
+import { trainingApi } from "./endpoints";
 
 const originalAdapter = axiosWrapper.defaults.adapter;
 let store: EnhancedStore;
@@ -39,7 +40,7 @@ afterEach(() => {
 });
 
 const { createOrder, getOrders, updateOrder, getOrderById } = ordersApi.endpoints;
-const { batchAssignMembers, getAllMembersWeek } = peopleApi.endpoints;
+const { batchAssignMembers, getAllMembersWeek } = scheduleApi.endpoints;
 const { getMyTraining, toggleMySelfItem } = trainingApi.endpoints;
 
 test.each([

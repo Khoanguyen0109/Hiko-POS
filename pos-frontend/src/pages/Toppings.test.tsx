@@ -43,7 +43,7 @@ vi.mock("@/features/catalog/api", () => ({
   useSaveToppingStoresMutation: () => [api.saveToppingStores, { isLoading: false }],
   useUpsertToppingStoreMutation: () => [api.upsertToppingStore, { isLoading: false }],
 }));
-vi.mock("@/redux/api/endpoints/peopleEndpoints", () => ({
+vi.mock("@/features/stores/api", () => ({
   useGetAllStoresQuery: (_: undefined, { skip }: { skip: boolean }) => (skip ? {} : queries.stores),
 }));
 
