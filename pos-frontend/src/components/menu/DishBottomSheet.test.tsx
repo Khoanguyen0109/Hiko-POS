@@ -7,6 +7,7 @@ import { axiosWrapper } from "@/https/axiosWrapper";
 import { baseApi } from "@/redux/api/baseApi";
 import { removeAllItems } from "@/redux/slices/cartSlice";
 import store from "@/redux/store";
+import type { Dish } from "@/types/dish";
 import DishBottomSheet from "./DishBottomSheet";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
@@ -20,15 +21,16 @@ const toppingsByCategory = {
   ],
 };
 
-const dish = {
+const dish: Dish = {
   _id: "d1",
   name: "Matcha Latte",
   price: 45000,
+  category: null,
   isAvailable: true,
   hasSizeVariants: true,
   sizeVariants: [
-    { size: "S", price: 45000, isDefault: false },
-    { size: "M", price: 55000, isDefault: true },
+    { size: "Small", price: 45000, isDefault: false },
+    { size: "Medium", price: 55000, isDefault: true },
   ],
 };
 
@@ -100,15 +102,15 @@ test("dispatches a cart item with the chosen variant, toppings and note, when th
   expect(items).toHaveLength(1);
   expect(items[0]).toMatchObject({
     dishId: "d1",
-    name: "Matcha Latte (M)",
+    name: "Matcha Latte (Medium)",
     pricePerQuantity: 55000,
     quantity: 1,
     price: 55000,
     note: "Ít đá, Mang về",
-    variant: { size: "M", price: 55000 },
+    variant: { size: "Medium", price: 55000 },
     toppings: null,
   });
-  expect(enqueueSnackbar).toHaveBeenCalledWith("Matcha Latte (M) đã thêm vào giỏ!", { variant: "success" });
+  expect(enqueueSnackbar).toHaveBeenCalledWith("Matcha Latte (Medium) đã thêm vào giỏ!", { variant: "success" });
   expect(onClose).toHaveBeenCalledTimes(1);
 });
 
@@ -119,9 +121,9 @@ test("calls onAddToOrder instead of dispatching, with the same shape, when provi
 
   expect(store.getState().cart.items).toHaveLength(0);
   expect(onAddToOrder).toHaveBeenCalledWith(
-    expect.objectContaining({ dishId: "d1", name: "Matcha Latte (M)", price: 55000, toppings: [] })
+    expect.objectContaining({ dishId: "d1", name: "Matcha Latte (Medium)", price: 55000, toppings: [] })
   );
-  expect(enqueueSnackbar).toHaveBeenCalledWith("Matcha Latte (M) đã thêm vào đơn!", { variant: "success" });
+  expect(enqueueSnackbar).toHaveBeenCalledWith("Matcha Latte (Medium) đã thêm vào đơn!", { variant: "success" });
 });
 
 test("the add button is disabled, and says so, when the dish is unavailable", async () => {
