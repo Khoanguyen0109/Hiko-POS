@@ -41,3 +41,38 @@ export interface Recipe {
   notes?: string;
   otherCost?: number;
 }
+
+/** The dish of a recipe, as the recipe list shows it. Null when the dish was deleted. */
+export interface RecipeListDish extends RecipeRecord {
+  sizeVariants?: { size: string; price: number }[];
+  /** An id, or populated with its name. */
+  category?: string | { _id: string; name?: string };
+}
+
+/** The topping of a recipe, as the recipe list shows it. Null when the topping was deleted. */
+export interface RecipeListTopping {
+  _id: string;
+  name: string;
+  price?: number;
+}
+
+/** A dish recipe as `GET /api/recipe` returns it. */
+export interface DishRecipe {
+  _id: string;
+  dishId: RecipeListDish | null;
+  ingredients: RecipeLine[];
+  sizeVariantRecipes?: SizeRecipe[];
+  totalIngredientCost?: number;
+  otherCost?: number;
+  lastCostUpdate?: string;
+}
+
+/** A topping recipe as `GET /api/topping-recipe` returns it. */
+export interface ToppingRecipeListItem {
+  _id: string;
+  toppingId: RecipeListTopping | null;
+  ingredients: RecipeLine[];
+  totalIngredientCost?: number;
+  otherCost?: number;
+  lastCostUpdate?: string;
+}
