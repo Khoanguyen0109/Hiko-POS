@@ -7,6 +7,38 @@ Multi-store point of sale for a matcha shop: orders, menu, promotions, storage, 
 
 There is no root workspace. Run commands inside each package, and use npm.
 
+## Features map
+
+Backend flow is always `routes/` → `controllers/` → `services/` → `models/`; routes mount under `/api/...` in `pos-backend/app.ts`. Frontend pages live in `pos-frontend/src/pages/`.
+
+| Feature | Backend route(s) | Key models | Frontend page(s) |
+|---|---|---|---|
+| Auth & accounts | `userRoute` (`/api/user`) | `userModel` | `Auth.jsx`, `AccountSettings.jsx` |
+| Stores & store membership | `storeRoute` (`/api/store`) | `storeModel`, `storeUserModel` | `Stores.jsx`, `SelectStore.jsx` |
+| Staff members | `memberRoute` (`/api/member`) | `userModel`, `storeUserModel` | `Members.jsx` |
+| Orders & POS | `orderRoute`, `publicOrderRoute` (`/api/order`, `/api/public`) | `orderModel` | `MenuOrder.jsx`, `Orders.jsx`, `OrderDetail.jsx` |
+| Tables | `tableRoute` (`/api/table`) | `tableModel` | `Tables.jsx` |
+| Payments | `paymentRoute` (`/api/payment`) | `paymentModel` | (part of order flow) |
+| Menu: categories, dishes, toppings | `categoryRoute`, `dishRoute`, `toppingRoute`, `toppingCategoryRoute` | `categoryModel`, `dishModel`, `dishStoreModel`, `toppingModel`, `toppingStoreModel`, `toppingCategoryModel` | `Categories.jsx`, `Menu.jsx`, `pages/dishes/`, `Toppings.jsx` |
+| Recipes (shared across stores, per-store costs) | `dishRecipeRoute`, `toppingRecipeRoute` | `dishRecipeModel`, `toppingRecipeModel` | `Recipes.jsx` |
+| Customers | `customerRoute` (`/api/customer`) | `customerModel` | `Customers.jsx` |
+| Promotions & vouchers | `promotionRoute`, `voucherRoute` | `promotionModel` | `PromotionManager.jsx` |
+| Reward programs | `rewardProgramRoute` (`/api/reward-program`) | `rewardProgramModel`, `rewardLogModel` | `RewardPrograms.jsx`, `RedeemReward.jsx` |
+| Campaigns (lucky draw / play) | `campaignRoute` (`/api/campaign`) | `campaignModel`, `campaignParticipationModel`, `campaignVoucherModel` | `CampaignManager.jsx` |
+| Storage: suppliers, items, import/export, overview, analytics, variance, transfer mismatches | `supplierRoute`, `storageItemRoute`, `storageImportRoute`, `storageExportRoute`, `storageOverviewRoute`, `storageAnalyticsRoute`, `storageVarianceRoute`, `storageTransferMismatchRoute` (all under `/api/storage/...`) | `supplierModel`, `storageItemModel`, `storageImportModel`, `storageExportModel` | `Storage.jsx`, `StorageItems.jsx`, `StorageOverview.jsx`, `Suppliers.jsx` |
+| Spending | `spendingRoute` (`/api/spending`) | `spendingModel` | `SpendingManager.jsx` |
+| Schedules & shift templates | `scheduleRoute`, `shiftTemplateRoute` | `scheduleModel`, `shiftTemplateModel`, `shiftCheckInModel` | `WeeklySchedule.jsx`, `ShiftTemplates.jsx` |
+| Shift checkout | `shiftCheckoutRoute` (`/api/shift-checkout`) | `shiftCheckoutModel` | `ShiftCheckout.jsx` |
+| Salary & extra work | `salaryRoute`, `extraWorkRoute` | `extraWorkModel` | (salary views; part of member/schedule flows) |
+| Training | `trainingRoute` (`/api/training`) | `trainingAssignmentModel`, `trainingChecklistModel`, `trainingCheckModel`, `trainingItemModel` | `Training.jsx` |
+| Tickets (support/issue tracking) | `ticketRoute` (`/api/ticket`) | `ticketModel` | `Tickets.jsx` |
+| Docs | `docRoute` (`/api/docs`) | `docNodeModel` | `Docs.jsx` |
+| AI assistant | `assistantRoute` (`/api/assistant`) | `assistantDraftModel` | (assistant UI, in-app) |
+| Feature toggles | — | — | `FeatureToggles.jsx` |
+| Dashboard / home | — (aggregates several routes above) | — | `Dashboard.jsx`, `Home.jsx` |
+
+Frontend RTK Query endpoints are grouped by domain under `pos-frontend/src/redux/api/endpoints/`: `catalogEndpoints.js` (menu/recipes), `floorEndpoints.js` (tables/orders), `opsEndpoints.js` (storage/spending/shift), `peopleEndpoints.js` (members/schedule/salary/training), plus `index.js`.
+
 ## Commands
 
 | Task | `pos-backend/` | `pos-frontend/` |
