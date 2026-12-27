@@ -60,6 +60,33 @@ export interface StorageExport extends StorageRecord {
   exportDate: string;
 }
 
+/** An item, populated, as `GET /api/storage/import` and `/export` send it in a list. */
+export interface StorageItemRef {
+  _id: string;
+  name?: string;
+}
+
+/** The person behind an import or export; one of these fields is set. */
+export interface StorageActor {
+  userName?: string;
+  userId?: { name?: string };
+}
+
+/** One row of `GET /api/storage/import`, with the fields the list displays. */
+export interface StorageImportListItem extends StorageImport {
+  storageItemId: StorageItemRef | null;
+  sourceStoreName?: string;
+  supplierName?: string;
+  importedBy?: StorageActor;
+}
+
+/** One row of `GET /api/storage/export`, with the fields the list displays. */
+export interface StorageExportListItem extends StorageExport {
+  storageItemId: StorageItemRef | null;
+  destinationStoreName?: string;
+  exportedBy?: StorageActor;
+}
+
 /** Copy of an item in one store, as returned by `GET /api/storage/item/by-code/:code/stores`. */
 export interface StorageItemCopy {
   storeId: string;
