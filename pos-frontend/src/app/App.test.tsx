@@ -27,7 +27,7 @@ vi.mock("@/https", () => ({ login: vi.fn(), register: vi.fn(), logout: vi.fn(), 
 vi.mock("@/components/shared/Header", () => ({ default: () => <header data-testid="header" /> }));
 vi.mock("@/components/shared/Sidebar", () => ({ default: () => <aside data-testid="sidebar" /> }));
 vi.mock("@/components/v2/BottomNav", () => ({ default: () => <nav data-testid="bottom-nav" /> }));
-vi.mock("@/components/copilot/Copilot", () => ({ default: () => <div data-testid="copilot" /> }));
+vi.mock("@/features/copilot/Copilot", () => ({ default: () => <div data-testid="copilot" /> }));
 
 vi.mock("@/features/account/AccountSettings", () => page("AccountSettings"));
 vi.mock("@/pages/Auth", () => page("Auth"));

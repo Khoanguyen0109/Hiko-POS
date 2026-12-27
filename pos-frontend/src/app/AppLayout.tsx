@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import type { ReactElement } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import Copilot from "@/components/copilot/Copilot";
+import Copilot from "@/features/copilot/Copilot";
 import FullScreenLoader from "@/components/shared/FullScreenLoader";
 import Header from "@/components/shared/Header";
 import Sidebar from "@/components/shared/Sidebar";
