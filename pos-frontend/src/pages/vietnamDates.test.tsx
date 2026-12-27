@@ -11,7 +11,7 @@ import RedeemReward from "./RedeemReward";
 import { answerRequests, renderPage } from "./renderPage.testUtils";
 import type { ApiRequest } from "./renderPage.testUtils";
 import SpendingManager from "./SpendingManager";
-import Tickets from "./Tickets";
+import Tickets from "@/features/tickets/Tickets";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
 vi.mock("html5-qrcode", () => ({

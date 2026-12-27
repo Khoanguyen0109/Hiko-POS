@@ -10,14 +10,14 @@ import {
   MdLeaderboard,
   MdPerson,
 } from "react-icons/md";
-import TicketModal from "../components/tickets/TicketModal";
+import TicketModal from "./TicketModal";
 import {
   useGetTicketsQuery,
   useGetTicketSummaryQuery,
   useDeleteTicketMutation,
   useGetStoreMembersQuery,
-} from "../redux/api/endpoints";
-import { unwrapList, unwrapPaginated } from "../redux/api/queryResult";
+} from "@/redux/api/endpoints";
+import { unwrapList, unwrapPaginated } from "@/redux/api/queryResult";
 import { canManageTickets } from "@/constants/roles";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { useConfirm } from "@/shared/hooks/useConfirm";

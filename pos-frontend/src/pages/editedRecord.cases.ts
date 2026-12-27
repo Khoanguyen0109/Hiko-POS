@@ -11,7 +11,7 @@ import SpendingManager from "./SpendingManager";
 import StorageItems from "./StorageItems";
 import Stores from "./Stores";
 import Suppliers from "./Suppliers";
-import Tickets from "./Tickets";
+import Tickets from "@/features/tickets/Tickets";
 import Toppings from "./Toppings";
 
 const contact = { name: "Farm", phone: "0901", isActive: true };
