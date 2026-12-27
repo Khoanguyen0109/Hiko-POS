@@ -1,4 +1,4 @@
-import { baseApi } from "../baseApi";
+import { baseApi } from "@/redux/api/baseApi";
 import { isTimeoutError } from "@/shared/lib/requestTimeout";
 
 const CONTEXT_TAG = { type: "Training", id: "CONTEXT" };

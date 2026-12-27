@@ -3,10 +3,10 @@ import "./catalogEndpoints";
 import "./floorEndpoints";
 import "./peopleEndpoints";
 import "./opsEndpoints";
-import "./trainingEndpoints";
+import "@/features/training/api";
 
 export * from "./catalogEndpoints";
 export * from "./floorEndpoints";
 export * from "./peopleEndpoints";
 export * from "./opsEndpoints";
-export * from "./trainingEndpoints";
+export * from "@/features/training/api";
