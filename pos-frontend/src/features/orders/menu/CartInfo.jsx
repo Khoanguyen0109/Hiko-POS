@@ -3,8 +3,8 @@ import { RiDeleteBin2Fill } from "react-icons/ri";
 import { FaNotesMedical } from "react-icons/fa6";
 import { MdAdd, MdRemove } from "react-icons/md";
 import { useDispatch, useSelector } from "react-redux";
-import { removeItem, updateItemQuantity, getAppliedCoupon } from "../../redux/slices/cartSlice";
-import { isToppingFree } from "../../utils/promotionUtils";
+import { removeItem, updateItemQuantity, getAppliedCoupon } from "@/redux/slices/cartSlice";
+import { isToppingFree } from "@/utils/promotionUtils";
 import { formatVND } from "@/shared/lib/money";
 
 const CartInfo = () => {

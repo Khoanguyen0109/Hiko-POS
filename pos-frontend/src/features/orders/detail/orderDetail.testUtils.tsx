@@ -3,8 +3,8 @@ import { enqueueSnackbar } from "notistack";
 import { vi } from "vitest";
 import store from "@/redux/store";
 import OrderDetail from "./OrderDetail";
-import { answerRequests, renderPage } from "./renderPage.testUtils";
-import type { ApiRequest } from "./renderPage.testUtils";
+import { answerRequests, renderPage } from "@/pages/renderPage.testUtils";
+import type { ApiRequest } from "@/pages/renderPage.testUtils";
 
 type Fields = Record<string, unknown>;
 

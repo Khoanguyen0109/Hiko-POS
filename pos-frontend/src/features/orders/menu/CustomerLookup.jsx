@@ -5,15 +5,15 @@ import {
   useSearchCustomersQuery,
   useGetCustomerRewardsQuery,
   useAddCustomerMutation,
-} from "../../redux/api/endpoints";
-import { unwrapList } from "../../redux/api/queryResult";
+} from "@/redux/api/endpoints";
+import { unwrapList } from "@/redux/api/queryResult";
 import {
   selectCustomer,
   clearCustomerRewards,
-} from "../../redux/slices/rewardSlice";
-import { setCustomer, removeCustomer } from "../../redux/slices/customerSlice";
+} from "@/redux/slices/rewardSlice";
+import { setCustomer, removeCustomer } from "@/redux/slices/customerSlice";
 import { MdPerson, MdClose, MdSearch } from "react-icons/md";
-import { getAvatarName } from "../../utils";
+import { getAvatarName } from "@/utils";
 import RewardCategoryCounts from "./RewardCategoryCounts";
 
 const CustomerLookup = () => {

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { USER_ROLE } from "@/constants/roles";
 import type { UserRole } from "@/constants/roles";
 import Dashboard from "./Dashboard";
-import OrderDetail from "./OrderDetail";
+import OrderDetail from "@/features/orders/detail/OrderDetail";
 import { answerRequests, renderPage } from "./renderPage.testUtils";
 import type { ApiRequest } from "./renderPage.testUtils";
 import Storage from "@/features/storage/Storage";

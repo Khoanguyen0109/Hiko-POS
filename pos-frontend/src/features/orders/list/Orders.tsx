@@ -2,11 +2,11 @@ import { MdFilterList, MdPayment, MdPerson, MdStore } from "react-icons/md";
 import FeaturePageHeader from "@/components/shared/FeaturePageHeader";
 import FilterToggleButton from "@/components/shared/FilterToggleButton";
 import FullScreenLoader from "@/components/shared/FullScreenLoader";
-import OrdersFilterPanels from "@/components/orders/list/OrdersFilterPanels";
-import OrdersGrid from "@/components/orders/list/OrdersGrid";
-import OrdersPagination from "@/components/orders/list/OrdersPagination";
-import OrdersStatusTabs from "@/components/orders/list/OrdersStatusTabs";
-import { useOrdersListData } from "@/components/orders/list/useOrdersListData";
+import OrdersFilterPanels from "./OrdersFilterPanels";
+import OrdersGrid from "./OrdersGrid";
+import OrdersPagination from "./OrdersPagination";
+import OrdersStatusTabs from "./OrdersStatusTabs";
+import { useOrdersListData } from "./useOrdersListData";
 
 const Orders = (): JSX.Element => {
   const data = useOrdersListData();

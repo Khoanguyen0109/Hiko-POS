@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { MdClose } from "react-icons/md";
-import RewardCategoryCounts from "@/components/menu/RewardCategoryCounts";
+import RewardCategoryCounts from "@/features/orders/menu/RewardCategoryCounts";
 import type { Order } from "@/types/order";
 import type { RewardProgress } from "@/types/reward";
 import { getAvatarName } from "@/utils";

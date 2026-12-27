@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { MdAdd, MdDelete, MdReceipt, MdRemove } from "react-icons/md";
-import { getUnitPrice } from "@/components/orders/detail/orderItems";
+import { getUnitPrice } from "./orderItems";
 import { formatVND } from "@/shared/lib/money";
 import type { OrderItem } from "@/types/order";
 

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { MdClose } from "react-icons/md";
-import CustomerLookup from "../menu/CustomerLookup";
-import RewardSelector from "../menu/RewardSelector";
-import CartInfo from "../menu/CartInfo";
-import Bill from "../menu/Bill";
+import CustomerLookup from "@/features/orders/menu/CustomerLookup";
+import RewardSelector from "@/features/orders/menu/RewardSelector";
+import CartInfo from "@/features/orders/menu/CartInfo";
+import Bill from "@/features/orders/menu/Bill";
 import OrderTypePicker from "./OrderTypePicker";
 import PaymentButtons from "./PaymentButtons";
 import { useV2Ui } from "../../hooks/useV2Ui";

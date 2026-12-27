@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { activeStore } from "./editedRecord.testUtils";
+import { activeStore } from "@/pages/editedRecord.testUtils";
 import {
   backend,
   click,

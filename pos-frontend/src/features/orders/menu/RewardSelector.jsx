@@ -1,5 +1,5 @@
 import { useDispatch } from "react-redux";
-import { applyReward, removeAppliedReward } from "../../redux/slices/rewardSlice";
+import { applyReward, removeAppliedReward } from "@/redux/slices/rewardSlice";
 import RewardCategoryCounts from "./RewardCategoryCounts";
 import { useCustomerRewards } from "./useCustomerRewards";
 import { REWARD_PROGRAM_TYPE } from "@/constants/campaign";

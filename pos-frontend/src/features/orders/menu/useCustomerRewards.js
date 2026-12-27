@@ -1,6 +1,6 @@
 import { useSelector } from "react-redux";
 import { skipToken } from "@reduxjs/toolkit/query/react";
-import { useGetCustomerRewardsQuery } from "../../redux/api/endpoints";
+import { useGetCustomerRewardsQuery } from "@/redux/api/endpoints";
 
 const isSameReward = (reward, other) =>
   reward.rewardProgramId === other.rewardProgramId && reward.type === other.type;

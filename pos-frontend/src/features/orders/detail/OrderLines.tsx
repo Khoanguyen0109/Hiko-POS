@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { MdAdd, MdClose, MdEdit, MdSave } from "react-icons/md";
-import OrderItemEditor from "@/components/orders/OrderItemEditor";
+import OrderItemEditor from "./OrderItemEditor";
 import { OrderLine } from "./OrderLine";
 import { getItemId } from "./orderItems";
 import type { OrderEditor } from "./useOrderEditor";

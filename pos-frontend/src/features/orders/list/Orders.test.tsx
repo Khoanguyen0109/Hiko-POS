@@ -35,10 +35,10 @@ vi.mock("@/shared/hooks/useAuthRole", () => ({
 vi.mock("@/shared/hooks/useNotify", () => ({
   useNotify: () => ({ error: errorNotify }),
 }));
-vi.mock("@/components/orders/OrderCard", () => ({
+vi.mock("@/features/orders/list/OrderCard", () => ({
   default: ({ order }: { order: { _id: string } }) => <div>order-{order._id}</div>,
 }));
-vi.mock("../redux/api/endpoints", () => ({
+vi.mock("@/redux/api/endpoints", () => ({
   useGetOrdersQuery: (params: unknown) => {
     getOrders(params);
     return { data: { data: orders, pagination: null }, isLoading: false, isFetching: false, error: ordersError };

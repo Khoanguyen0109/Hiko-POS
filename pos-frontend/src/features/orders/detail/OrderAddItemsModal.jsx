@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { MdRestaurantMenu } from "react-icons/md";
-import { useGetCategoriesQuery, useGetDishesQuery, useGetToppingsQuery } from "../../redux/api/endpoints";
-import { unwrapList } from "../../redux/api/queryResult";
+import { useGetCategoriesQuery, useGetDishesQuery, useGetToppingsQuery } from "@/redux/api/endpoints";
+import { unwrapList } from "@/redux/api/queryResult";
 import DishSelectionModal from "../menu/DishSelectionModal";
 import { BottomSheet } from "@/shared/ui/BottomSheet";
-import defaultDishImage from "../../assets/images/hyderabadibiryani.jpg";
-import { buildStandaloneToppingItem, POS_TOPPING_CATEGORY } from "../../utils/toppingOrderItem";
+import defaultDishImage from "@/assets/images/hyderabadibiryani.jpg";
+import { buildStandaloneToppingItem, POS_TOPPING_CATEGORY } from "@/utils/toppingOrderItem";
 import PropTypes from "prop-types";
 import { formatPriceK } from "@/shared/lib/money";
 import { useNotify } from "@/shared/hooks/useNotify";

@@ -2,11 +2,11 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentType } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import ThermalReceiptTemplate from "@/components/print/ThermalReceiptTemplate";
+import ThermalReceiptTemplate from "@/features/orders/print/ThermalReceiptTemplate";
 import HomeHeader from "@/components/v2/HomeHeader";
 import AccountSettings from "@/features/account/AccountSettings";
 import Categories from "@/features/catalog/categories/Categories";
-import OrderDetail from "./OrderDetail";
+import OrderDetail from "@/features/orders/detail/OrderDetail";
 import RedeemReward from "./RedeemReward";
 import { answerRequests, renderPage } from "./renderPage.testUtils";
 import type { ApiRequest } from "./renderPage.testUtils";

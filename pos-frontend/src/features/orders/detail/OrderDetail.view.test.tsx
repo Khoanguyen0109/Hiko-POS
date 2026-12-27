@@ -15,7 +15,7 @@ import {
   startBackend,
   textOf,
 } from "./orderDetail.testUtils";
-import { answerRequests } from "./renderPage.testUtils";
+import { answerRequests } from "@/pages/renderPage.testUtils";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
 

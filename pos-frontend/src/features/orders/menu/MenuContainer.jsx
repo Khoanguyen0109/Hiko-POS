@@ -1,18 +1,18 @@
 import { useState, useEffect, useMemo } from "react";
 import { useDispatch } from "react-redux";
 import { MdSearch, MdClose, MdRestaurantMenu } from "react-icons/md";
-import defaultDishImage from "../../assets/images/hyderabadibiryani.jpg";
+import defaultDishImage from "@/assets/images/hyderabadibiryani.jpg";
 import DishBottomSheet from "./DishBottomSheet";
-import { matchesFullTextSearch } from "../../utils/searchText";
-import { buildStandaloneToppingItem, POS_TOPPING_CATEGORY } from "../../utils/toppingOrderItem";
-import { addItems } from "../../redux/slices/cartSlice";
-import LoadingState from "../shared/LoadingState";
+import { matchesFullTextSearch } from "@/utils/searchText";
+import { buildStandaloneToppingItem, POS_TOPPING_CATEGORY } from "@/utils/toppingOrderItem";
+import { addItems } from "@/redux/slices/cartSlice";
+import LoadingState from "@/components/shared/LoadingState";
 import {
   useGetCategoriesQuery,
   useGetDishesQuery,
   useGetToppingsQuery,
 } from "@/features/catalog/api";
-import { unwrapList } from "../../redux/api/queryResult";
+import { unwrapList } from "@/redux/api/queryResult";
 import { formatPriceK } from "@/shared/lib/money";
 import { useNotify } from "@/shared/hooks/useNotify";
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSelector } from "react-redux";
-import { getAvatarName } from "../../utils";
+import { getAvatarName } from "@/utils";
 import { formatInstant } from "@/shared/lib/date";
 
 const CustomerInfo = () => {

@@ -15,7 +15,7 @@ import {
   textOf,
   toppingItem,
 } from "./orderDetail.testUtils";
-import { refetchAll } from "./renderPage.testUtils";
+import { refetchAll } from "@/pages/renderPage.testUtils";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
 

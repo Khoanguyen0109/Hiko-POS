@@ -3,7 +3,7 @@ import type { Ref } from "react";
 import { useReactToPrint } from "react-to-print";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { useCustomerRewards } from "@/components/menu/useCustomerRewards";
+import { useCustomerRewards } from "@/features/orders/menu/useCustomerRewards";
 import { ROUTES } from "@/constants";
 import { ORDER_STATUS } from "@/constants/order";
 import { PROMOTION_TYPE } from "@/constants/promotion";

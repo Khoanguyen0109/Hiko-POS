@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { OrderView } from "@/components/orders/detail/OrderView";
-import { useOrderData } from "@/components/orders/detail/useOrderData";
+import { OrderView } from "./OrderView";
+import { useOrderData } from "./useOrderData";
 import FullScreenLoader from "@/components/shared/FullScreenLoader";
 import { getErrorMessage } from "@/shared/lib/apiError";
 

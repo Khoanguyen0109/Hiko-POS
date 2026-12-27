@@ -1,11 +1,11 @@
 import { useEffect } from "react";
 
-import BackButton from "../components/shared/BackButton";
+import BackButton from "@/components/shared/BackButton";
 import { MdRestaurantMenu } from "react-icons/md";
-import MenuContainer from "../components/menu/MenuContainer";
-import CustomerInfo from "../components/menu/CustomerInfo";
-import CartInfo from "../components/menu/CartInfo";
-import Bill from "../components/menu/Bill";
+import MenuContainer from "./MenuContainer";
+import CustomerInfo from "./CustomerInfo";
+import CartInfo from "./CartInfo";
+import Bill from "./Bill";
 import { useSelector } from "react-redux";
 
 const Menu = () => {
