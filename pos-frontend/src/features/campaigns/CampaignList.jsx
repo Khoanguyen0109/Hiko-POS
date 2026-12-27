@@ -8,7 +8,7 @@ import {
   MdCancel,
   MdSchedule,
 } from "react-icons/md";
-import { getSpinUrl } from "../../utils/spinQr";
+import { getSpinUrl } from "./spinQr";
 import { formatInstant } from "@/shared/lib/date";
 
 const CampaignList = ({

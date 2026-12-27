@@ -6,7 +6,7 @@ import type { LazyPage } from "./lazyPage";
 // Home is in the first script: it is the page after the login.
 const home: LazyPage = { name: "Home", Page: Home, preload: () => Promise.resolve(), reset: () => undefined };
 const accountSettings = lazyPage("AccountSettings", () => import("@/features/account/AccountSettings"));
-const campaignManager = lazyPage("CampaignManager", () => import("@/pages/CampaignManager"));
+const campaignManager = lazyPage("CampaignManager", () => import("@/features/campaigns/CampaignManager"));
 const categories = lazyPage("Categories", () => import("@/features/catalog/categories/Categories"));
 const customers = lazyPage("Customers", () => import("@/pages/Customers"));
 const dashboard = lazyPage("Dashboard", () => import("@/pages/Dashboard"));

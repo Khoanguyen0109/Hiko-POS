@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { buttonsNear, byTitle } from "./editedRecord.testUtils";
 import type { PageCase } from "./editedRecord.testUtils";
-import CampaignManager from "./CampaignManager";
+import CampaignManager from "@/features/campaigns/CampaignManager";
 import Categories from "@/features/catalog/categories/Categories";
 import Members from "@/features/members/Members";
 import PromotionManager from "@/features/promotions/PromotionManager";

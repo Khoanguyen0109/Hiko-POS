@@ -8,7 +8,7 @@ import { getErrorMessage } from "@/shared/lib/apiError";
 import { CheckboxField, DateField, FormSheet, NumberField, TextareaField, TextField, useServerValues, useZodForm } from "@/shared/ui/form";
 import type { FieldStyles, SubmittedSheet } from "@/shared/ui/form";
 import type { Campaign, FreeDish } from "@/types/campaign";
-import { getSpinUrl } from "@/utils/spinQr";
+import { getSpinUrl } from "./spinQr";
 import { campaignSchema, toFormValues, toPayload } from "./campaignSchema";
 import type { CampaignFormInput, CampaignFormValues } from "./campaignSchema";
 import WheelSlotEditor from "./WheelSlotEditor";

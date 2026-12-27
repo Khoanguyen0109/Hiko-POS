@@ -31,7 +31,7 @@ vi.mock("@/components/copilot/Copilot", () => ({ default: () => <div data-testid
 
 vi.mock("@/features/account/AccountSettings", () => page("AccountSettings"));
 vi.mock("@/pages/Auth", () => page("Auth"));
-vi.mock("@/pages/CampaignManager", () => page("CampaignManager"));
+vi.mock("@/features/campaigns/CampaignManager", () => page("CampaignManager"));
 vi.mock("@/features/catalog/categories/Categories", () => page("Categories"));
 vi.mock("@/pages/Customers", () => page("Customers"));
 vi.mock("@/pages/Dashboard", () => page("Dashboard"));

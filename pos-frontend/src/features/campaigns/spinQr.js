@@ -1,5 +1,5 @@
 import QRCode from "qrcode";
-import hikoLogo from "../assets/images/hiko-matcha-logo.png";
+import hikoLogo from "@/assets/images/hiko-matcha-logo.png";
 
 export const SPIN_BASE_URL = "https://hikomatcha.com/spin";
 

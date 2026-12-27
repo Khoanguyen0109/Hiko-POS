@@ -5,14 +5,14 @@ import {
   MdCheckCircle,
   MdCancel,
 } from "react-icons/md";
-import CampaignList from "../components/campaign/CampaignList";
-import CampaignForm from "../components/campaign/CampaignForm";
+import CampaignList from "./CampaignList";
+import CampaignForm from "./CampaignForm";
 import {
   useGetCampaignsQuery,
   useDeactivateCampaignMutation,
-} from "../redux/api/endpoints";
-import { unwrapList } from "../redux/api/queryResult";
-import { downloadSpinQr } from "../utils/spinQr";
+} from "@/redux/api/endpoints";
+import { unwrapList } from "@/redux/api/queryResult";
+import { downloadSpinQr } from "./spinQr";
 import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
 import { useNotify } from "@/shared/hooks/useNotify";
