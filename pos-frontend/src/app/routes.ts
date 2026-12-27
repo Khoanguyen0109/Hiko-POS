@@ -22,7 +22,7 @@ const promotionManager = lazyPage("PromotionManager", () => import("@/pages/Prom
 const recipes = lazyPage("Recipes", () => import("@/features/recipes/Recipes"));
 const redeemReward = lazyPage("RedeemReward", () => import("@/pages/RedeemReward"));
 const rewardPrograms = lazyPage("RewardPrograms", () => import("@/pages/RewardPrograms"));
-const shiftCheckout = lazyPage("ShiftCheckout", () => import("@/pages/ShiftCheckout"));
+const shiftCheckout = lazyPage("ShiftCheckout", () => import("@/features/shift-checkout/ShiftCheckout"));
 const shiftTemplates = lazyPage("ShiftTemplates", () => import("@/pages/ShiftTemplates"));
 const spendingManager = lazyPage("SpendingManager", () => import("@/pages/SpendingManager"));
 const storage = lazyPage("Storage", () => import("@/features/storage/Storage"));

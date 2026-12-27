@@ -6,15 +6,15 @@ import type { StoreRole } from "@/constants/roles";
 import { formatVND } from "@/shared/lib/money";
 import type { SessionStore } from "@/types/store";
 import ShiftCheckout from "./ShiftCheckout";
-import { answerRequests, renderPage } from "./renderPage.testUtils";
-import type { ApiRequest } from "./renderPage.testUtils";
+import { answerRequests, renderPage } from "@/pages/renderPage.testUtils";
+import type { ApiRequest } from "@/pages/renderPage.testUtils";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
-vi.mock("@/components/shiftcheckout/ShiftCheckoutModal", () => ({
+vi.mock("./ShiftCheckoutModal", () => ({
   default: ({ isOpen, scheduleId, memberId }: { isOpen: boolean; scheduleId?: string | null; memberId?: string | null }): JSX.Element | null =>
     isOpen ? <div>Checkout modal: {scheduleId ?? "none"} / {memberId ?? "none"}</div> : null,
 }));
-vi.mock("@/components/shiftcheckout/ShiftCheckInModal", () => ({
+vi.mock("./ShiftCheckInModal", () => ({
   default: ({ isOpen, scheduleId }: { isOpen: boolean; scheduleId?: string | null }): JSX.Element | null =>
     isOpen ? <div>Check-in modal: {scheduleId ?? "none"}</div> : null,
 }));

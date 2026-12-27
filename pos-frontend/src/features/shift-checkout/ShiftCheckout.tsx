@@ -5,13 +5,13 @@ import { useLocation } from "react-router-dom";
 import { MdSchedule, MdViewDay } from "react-icons/md";
 import FeaturePageHeader from "@/components/shared/FeaturePageHeader";
 import LoadingState from "@/components/shared/LoadingState";
-import ShiftCheckInModal from "@/components/shiftcheckout/ShiftCheckInModal";
-import ShiftCheckoutModal from "@/components/shiftcheckout/ShiftCheckoutModal";
-import { DayCheckoutTable } from "@/components/shiftcheckout/DayCheckoutTable";
-import { DaySummaryStrip } from "@/components/shiftcheckout/DaySummaryStrip";
-import { MyShiftsList } from "@/components/shiftcheckout/MyShiftsList";
-import { ShiftCheckoutDatePicker } from "@/components/shiftcheckout/ShiftCheckoutDatePicker";
-import { SHIFT_CHECKOUT_TABS, useShiftCheckoutData } from "@/components/shiftcheckout/useShiftCheckoutData";
+import ShiftCheckInModal from "./ShiftCheckInModal";
+import ShiftCheckoutModal from "./ShiftCheckoutModal";
+import { DayCheckoutTable } from "./DayCheckoutTable";
+import { DaySummaryStrip } from "./DaySummaryStrip";
+import { MyShiftsList } from "./MyShiftsList";
+import { ShiftCheckoutDatePicker } from "./ShiftCheckoutDatePicker";
+import { SHIFT_CHECKOUT_TABS, useShiftCheckoutData } from "./useShiftCheckoutData";
 import type { DayShiftCheckout, MyShiftRow } from "@/types/shiftCheckout";
 
 interface LocationState {
