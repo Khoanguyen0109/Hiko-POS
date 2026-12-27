@@ -28,7 +28,7 @@ const spendingManager = lazyPage("SpendingManager", () => import("@/pages/Spendi
 const storage = lazyPage("Storage", () => import("@/features/storage/Storage"));
 const storageItems = lazyPage("StorageItems", () => import("@/features/storage/StorageItems"));
 const storageOverview = lazyPage("StorageOverview", () => import("@/features/storage/StorageOverview"));
-const stores = lazyPage("Stores", () => import("@/pages/Stores"));
+const stores = lazyPage("Stores", () => import("@/features/stores/Stores"));
 const suppliers = lazyPage("Suppliers", () => import("@/features/storage/Suppliers"));
 const tables = lazyPage("Tables", () => import("@/features/tables/Tables"));
 const tickets = lazyPage("Tickets", () => import("@/features/tickets/Tickets"));

@@ -9,7 +9,7 @@ import RewardPrograms from "./RewardPrograms";
 import ShiftTemplates from "@/features/schedule/ShiftTemplates";
 import SpendingManager from "./SpendingManager";
 import StorageItems from "@/features/storage/StorageItems";
-import Stores from "./Stores";
+import Stores from "@/features/stores/Stores";
 import Suppliers from "@/features/storage/Suppliers";
 import Tickets from "@/features/tickets/Tickets";
 import Toppings from "@/features/catalog/toppings/Toppings";

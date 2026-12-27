@@ -3,10 +3,10 @@ import { MdAdd, MdRefresh, MdSearch, MdStore } from "react-icons/md";
 import FeaturePageHeader from "@/components/shared/FeaturePageHeader";
 import FullScreenLoader from "@/components/shared/FullScreenLoader";
 import HeaderActionButton from "@/components/shared/HeaderActionButton";
-import { StoreCard } from "@/components/stores/StoreCard";
-import StoreModal from "@/components/stores/StoreModal";
-import { useStoresData } from "@/components/stores/useStoresData";
-import type { StatusFilter } from "@/components/stores/useStoresData";
+import { StoreCard } from "@/features/stores/StoreCard";
+import StoreModal from "@/features/stores/StoreModal";
+import { useStoresData } from "@/features/stores/useStoresData";
+import type { StatusFilter } from "@/features/stores/useStoresData";
 import { DeleteConfirmationModal } from "@/shared/ui/DeleteConfirmationModal";
 
 const Stores = (): ReactElement => {
