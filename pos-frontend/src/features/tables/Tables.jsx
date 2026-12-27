@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import BackButton from "../components/shared/BackButton";
-import TableCard from "../components/tables/TableCard";
-import { useGetTablesQuery } from "../redux/api/endpoints";
-import { unwrapList } from "../redux/api/queryResult";
+import BackButton from "@/components/shared/BackButton";
+import TableCard from "./TableCard";
+import { useGetTablesQuery } from "@/redux/api/endpoints";
+import { unwrapList } from "@/redux/api/queryResult";
 import { useNotify } from "@/shared/hooks/useNotify";
 
 const Tables = () => {

@@ -30,7 +30,7 @@ const storageItems = lazyPage("StorageItems", () => import("@/features/storage/S
 const storageOverview = lazyPage("StorageOverview", () => import("@/features/storage/StorageOverview"));
 const stores = lazyPage("Stores", () => import("@/pages/Stores"));
 const suppliers = lazyPage("Suppliers", () => import("@/features/storage/Suppliers"));
-const tables = lazyPage("Tables", () => import("@/pages/Tables"));
+const tables = lazyPage("Tables", () => import("@/features/tables/Tables"));
 const tickets = lazyPage("Tickets", () => import("@/features/tickets/Tickets"));
 const toppings = lazyPage("Toppings", () => import("@/features/catalog/toppings/Toppings"));
 const training = lazyPage("Training", () => import("@/pages/Training"));
