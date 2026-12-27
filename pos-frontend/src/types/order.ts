@@ -127,6 +127,8 @@ export interface Order {
   paymentMethod?: PaymentMethod | null;
   /** Missing on old orders. */
   thirdPartyVendor?: Vendor;
+  /** Where the order was placed. Missing on orders from before this field existed; the backend default is `"pos"`. */
+  source?: "pos" | "web";
   items: OrderItem[];
   bills?: OrderBills;
   appliedPromotions?: AppliedPromotion[];
