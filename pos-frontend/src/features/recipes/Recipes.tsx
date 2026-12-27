@@ -4,13 +4,13 @@ import { MdCalculate, MdLocalOffer, MdMenuBook, MdRestaurant } from "react-icons
 import ErrorBanner from "@/components/shared/ErrorBanner";
 import FeaturePageHeader from "@/components/shared/FeaturePageHeader";
 import HeaderActionButton from "@/components/shared/HeaderActionButton";
-import { DishRecipeTable } from "@/components/recipes/DishRecipeTable";
-import { FoodCostByCategoryGrid } from "@/components/recipes/FoodCostByCategoryGrid";
-import RecipeEditor from "@/components/recipes/RecipeEditor";
-import { RecipeSummaryCards } from "@/components/recipes/RecipeSummaryCards";
-import { ToppingRecipeTable } from "@/components/recipes/ToppingRecipeTable";
-import { useRecipesData } from "@/components/recipes/useRecipesData";
-import type { RecipesTab } from "@/components/recipes/useRecipesData";
+import { DishRecipeTable } from "./DishRecipeTable";
+import { FoodCostByCategoryGrid } from "./FoodCostByCategoryGrid";
+import RecipeEditor from "./RecipeEditor";
+import { RecipeSummaryCards } from "./RecipeSummaryCards";
+import { ToppingRecipeTable } from "./ToppingRecipeTable";
+import { useRecipesData } from "./useRecipesData";
+import type { RecipesTab } from "./useRecipesData";
 import type { RecipeListDish, RecipeListTopping } from "@/types/recipe";
 
 const Recipes = (): ReactElement => {

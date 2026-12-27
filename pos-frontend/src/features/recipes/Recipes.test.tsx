@@ -3,7 +3,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/re
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { formatVND } from "@/shared/lib/money";
 import Recipes from "./Recipes";
-import { answerRequests, renderPage } from "./renderPage.testUtils";
+import { answerRequests, renderPage } from "@/pages/renderPage.testUtils";
 
 interface ApiRequestSeen {
   method: string;

@@ -19,7 +19,7 @@ const menuOrder = lazyPage("MenuOrder", () => import("@/pages/MenuOrder"));
 const orderDetail = lazyPage("OrderDetail", () => import("@/pages/OrderDetail"));
 const orders = lazyPage("Orders", () => import("@/pages/Orders"));
 const promotionManager = lazyPage("PromotionManager", () => import("@/pages/PromotionManager"));
-const recipes = lazyPage("Recipes", () => import("@/pages/Recipes"));
+const recipes = lazyPage("Recipes", () => import("@/features/recipes/Recipes"));
 const redeemReward = lazyPage("RedeemReward", () => import("@/pages/RedeemReward"));
 const rewardPrograms = lazyPage("RewardPrograms", () => import("@/pages/RewardPrograms"));
 const shiftCheckout = lazyPage("ShiftCheckout", () => import("@/pages/ShiftCheckout"));

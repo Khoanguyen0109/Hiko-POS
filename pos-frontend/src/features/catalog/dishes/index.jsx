@@ -1,6 +1,6 @@
 import { useState } from "react";
 import DishModal from "./DishModal";
-import RecipeEditor from "@/components/recipes/RecipeEditor";
+import RecipeEditor from "@/features/recipes/RecipeEditor";
 import BackButton from "@/components/shared/BackButton";
 import HeaderActionButton from "@/components/shared/HeaderActionButton";
 import DishList from "./DishList";
