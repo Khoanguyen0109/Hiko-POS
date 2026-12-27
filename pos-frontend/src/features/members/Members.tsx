@@ -4,11 +4,11 @@ import { FaUser } from "react-icons/fa";
 import FeaturePageHeader from "@/components/shared/FeaturePageHeader";
 import FullScreenLoader from "@/components/shared/FullScreenLoader";
 import HeaderActionButton from "@/components/shared/HeaderActionButton";
-import { MemberCard } from "@/components/members/MemberCard";
-import MemberModal from "@/components/members/MemberModal";
-import StoreAssignmentModal from "@/components/members/StoreAssignmentModal";
-import { useMembersData } from "@/components/members/useMembersData";
-import type { StatusFilter } from "@/components/members/useMembersData";
+import { MemberCard } from "@/features/members/MemberCard";
+import MemberModal from "@/features/members/MemberModal";
+import StoreAssignmentModal from "@/features/members/StoreAssignmentModal";
+import { useMembersData } from "@/features/members/useMembersData";
+import type { StatusFilter } from "@/features/members/useMembersData";
 import { DeleteConfirmationModal } from "@/shared/ui/DeleteConfirmationModal";
 
 const Members = (): ReactElement => {

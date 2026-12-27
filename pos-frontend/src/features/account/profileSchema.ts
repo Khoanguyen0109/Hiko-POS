@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { memberSchemas } from "@/components/members/memberSchema";
+import { memberSchemas } from "@/features/members/memberSchema";
 import type { User } from "@/types/user";
 
 /** The same rules as when an admin edits the member. */

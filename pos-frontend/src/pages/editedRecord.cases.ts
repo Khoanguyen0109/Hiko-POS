@@ -3,7 +3,7 @@ import { buttonsNear, byTitle } from "./editedRecord.testUtils";
 import type { PageCase } from "./editedRecord.testUtils";
 import CampaignManager from "./CampaignManager";
 import Categories from "@/features/catalog/categories/Categories";
-import Members from "./Members";
+import Members from "@/features/members/Members";
 import PromotionManager from "./PromotionManager";
 import RewardPrograms from "./RewardPrograms";
 import ShiftTemplates from "@/features/schedule/ShiftTemplates";
