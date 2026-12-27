@@ -22,7 +22,7 @@ export interface DishOrderItemDraft {
   price: number;
   category: string;
   image: string;
-  note: string | null;
+  note?: string | null;
   variant?: { size: string; price: number; cost?: number };
   toppings: { toppingId: string; name: string; price: number; quantity: number }[];
 }

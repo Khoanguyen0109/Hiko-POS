@@ -7,6 +7,7 @@ import { axiosWrapper } from "@/https/axiosWrapper";
 import { baseApi } from "@/redux/api/baseApi";
 import { removeAllItems } from "@/redux/slices/cartSlice";
 import store from "@/redux/store";
+import type { Dish } from "@/types/dish";
 import DishSelectionModal from "./DishSelectionModal";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
@@ -20,15 +21,16 @@ const toppingsByCategory = {
   ],
 };
 
-const dish = {
+const dish: Dish = {
   _id: "d1",
   name: "Matcha Latte",
   price: 45000,
+  category: null,
   isAvailable: true,
   hasSizeVariants: true,
   sizeVariants: [
-    { size: "S", price: 45000, isDefault: false },
-    { size: "M", price: 55000, isDefault: true },
+    { size: "Small", price: 45000, isDefault: false },
+    { size: "Medium", price: 55000, isDefault: true },
   ],
 };
 
@@ -100,12 +102,12 @@ test("dispatches a cart item with the free-text note, when there is no onAddToOr
   expect(items).toHaveLength(1);
   expect(items[0]).toMatchObject({
     dishId: "d1",
-    name: "Matcha Latte (M)",
+    name: "Matcha Latte (Medium)",
     price: 55000,
     note: "No sugar",
     toppings: null,
   });
-  expect(enqueueSnackbar).toHaveBeenCalledWith("Matcha Latte (M) added to cart!", { variant: "success" });
+  expect(enqueueSnackbar).toHaveBeenCalledWith("Matcha Latte (Medium) added to cart!", { variant: "success" });
   expect(onClose).toHaveBeenCalledTimes(1);
 });
 
@@ -116,7 +118,7 @@ test("calls onAddToOrder instead of dispatching, with an undefined note when it 
 
   expect(store.getState().cart.items).toHaveLength(0);
   expect(onAddToOrder).toHaveBeenCalledWith(expect.objectContaining({ dishId: "d1", note: undefined, toppings: [] }));
-  expect(enqueueSnackbar).toHaveBeenCalledWith("Matcha Latte (M) added to order!", { variant: "success" });
+  expect(enqueueSnackbar).toHaveBeenCalledWith("Matcha Latte (Medium) added to order!", { variant: "success" });
 });
 
 test("the add button says unavailable, and is disabled, for a dish that is not available", async () => {
