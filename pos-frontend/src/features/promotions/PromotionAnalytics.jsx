@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useGetPromotionAnalyticsQuery } from '../../redux/api/endpoints';
+import { useGetPromotionAnalyticsQuery } from '@/redux/api/endpoints';
 import { 
   MdBarChart as ChartBarIcon, 
   MdTrendingUp as TrendingUpIcon, 

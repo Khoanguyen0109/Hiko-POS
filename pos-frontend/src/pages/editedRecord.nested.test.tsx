@@ -6,7 +6,7 @@ import type { ComponentType } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { getVietnamToday, getWeekInfo } from "@/shared/lib/date";
 import { activeStore, click, field, submit, type } from "./editedRecord.testUtils";
-import PromotionManager from "./PromotionManager";
+import PromotionManager from "@/features/promotions/PromotionManager";
 import { answerRequests, refetchAll, renderPage } from "./renderPage.testUtils";
 import type { ApiRequest } from "./renderPage.testUtils";
 import Storage from "@/features/storage/Storage";

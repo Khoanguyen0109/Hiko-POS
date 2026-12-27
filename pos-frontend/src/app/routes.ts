@@ -18,7 +18,7 @@ const menu = lazyPage("Menu", () => import("@/features/orders/menu/Menu"));
 const menuOrder = lazyPage("MenuOrder", () => import("@/features/orders/menu/MenuOrder"));
 const orderDetail = lazyPage("OrderDetail", () => import("@/features/orders/detail/OrderDetail"));
 const orders = lazyPage("Orders", () => import("@/features/orders/list/Orders"));
-const promotionManager = lazyPage("PromotionManager", () => import("@/pages/PromotionManager"));
+const promotionManager = lazyPage("PromotionManager", () => import("@/features/promotions/PromotionManager"));
 const recipes = lazyPage("Recipes", () => import("@/features/recipes/Recipes"));
 const redeemReward = lazyPage("RedeemReward", () => import("@/features/rewards/RedeemReward"));
 const rewardPrograms = lazyPage("RewardPrograms", () => import("@/features/rewards/RewardPrograms"));

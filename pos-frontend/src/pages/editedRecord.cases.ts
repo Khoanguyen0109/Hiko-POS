@@ -4,7 +4,7 @@ import type { PageCase } from "./editedRecord.testUtils";
 import CampaignManager from "./CampaignManager";
 import Categories from "@/features/catalog/categories/Categories";
 import Members from "@/features/members/Members";
-import PromotionManager from "./PromotionManager";
+import PromotionManager from "@/features/promotions/PromotionManager";
 import RewardPrograms from "@/features/rewards/RewardPrograms";
 import ShiftTemplates from "@/features/schedule/ShiftTemplates";
 import SpendingManager from "./SpendingManager";

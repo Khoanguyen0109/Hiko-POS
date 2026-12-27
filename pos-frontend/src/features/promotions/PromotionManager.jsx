@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
-import PromotionList from '../components/promotion/PromotionList';
-import PromotionForm from '../components/promotion/PromotionForm';
-import PromotionAnalytics from '../components/promotion/PromotionAnalytics';
+import PromotionList from './PromotionList';
+import PromotionForm from './PromotionForm';
+import PromotionAnalytics from './PromotionAnalytics';
 import {
   useGetPromotionsQuery,
   useDeletePromotionMutation,
   useTogglePromotionStatusMutation,
-} from '../redux/api/endpoints';
-import { unwrapList } from '../redux/api/queryResult';
+} from '@/redux/api/endpoints';
+import { unwrapList } from '@/redux/api/queryResult';
 import { 
   MdAdd as PlusIcon, 
   MdBarChart as ChartBarIcon, 
