@@ -35,6 +35,8 @@ export interface Promotion {
   startDate: string;
   endDate: string;
   usageCount: number;
+  /** Left when `conditions.usageLimit` is set; the list endpoint computes it. */
+  remainingUsage?: number;
   priority: number;
   createdBy?: { userId?: string; userName?: string };
   createdAt: string;
