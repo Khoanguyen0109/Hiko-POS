@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { MdPerson, MdStore } from "react-icons/md";
 import PropTypes from "prop-types";
-import { useGetAllMembersWeekQuery } from "../../redux/api/endpoints";
-import { unwrapList } from "../../redux/api/queryResult";
+import { useGetAllMembersWeekQuery } from "@/redux/api/endpoints";
+import { unwrapList } from "@/redux/api/queryResult";
 import { formatCalendarDay, getWeekDays, toCalendarDay } from "@/shared/lib/date";
 
 const STORE_COLORS = [

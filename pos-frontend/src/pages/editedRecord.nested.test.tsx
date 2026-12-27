@@ -11,7 +11,7 @@ import { answerRequests, refetchAll, renderPage } from "./renderPage.testUtils";
 import type { ApiRequest } from "./renderPage.testUtils";
 import Storage from "@/features/storage/Storage";
 import StorageOverview from "@/features/storage/StorageOverview";
-import WeeklySchedule from "./WeeklySchedule";
+import WeeklySchedule from "@/features/schedule/WeeklySchedule";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
 

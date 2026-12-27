@@ -6,7 +6,7 @@ import Autocomplete from "@/components/shared/Autocomplete";
 import type { Option } from "@/shared/lib/options";
 import { FieldFrame } from "@/shared/ui/form";
 import type { Member } from "@/types/member";
-import { buildMemberOptions, filterMemberOption, renderMemberOption } from "@/utils/memberAutocompleteUtils";
+import { buildMemberOptions, filterMemberOption, renderMemberOption } from "@/features/schedule/memberAutocompleteUtils";
 import { toRate } from "./extraWorkSchema";
 import type { ExtraWorkFormInput } from "./extraWorkSchema";
 

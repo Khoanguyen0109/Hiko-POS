@@ -6,7 +6,7 @@ import Categories from "@/features/catalog/categories/Categories";
 import Members from "./Members";
 import PromotionManager from "./PromotionManager";
 import RewardPrograms from "./RewardPrograms";
-import ShiftTemplates from "./ShiftTemplates";
+import ShiftTemplates from "@/features/schedule/ShiftTemplates";
 import SpendingManager from "./SpendingManager";
 import StorageItems from "@/features/storage/StorageItems";
 import Stores from "./Stores";

@@ -1,13 +1,13 @@
-import { BRAND_PRIMARY } from "../../constants/colors.js";
+import { BRAND_PRIMARY } from "@/constants/colors.js";
 import { useMemo } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { MdStore, MdAccessTime, MdCalendarToday, MdAccountBalanceWallet } from "react-icons/md";
 import PropTypes from "prop-types";
-import { useGetMySchedulesAllStoresQuery } from "../../redux/api/endpoints";
-import { unwrapList } from "../../redux/api/queryResult";
-import { ROUTES } from "../../constants";
-import LoadingState from "../shared/LoadingState";
+import { useGetMySchedulesAllStoresQuery } from "@/redux/api/endpoints";
+import { unwrapList } from "@/redux/api/queryResult";
+import { ROUTES } from "@/constants";
+import LoadingState from "@/components/shared/LoadingState";
 import { formatCalendarDay, getVietnamToday, getWeekDays, toCalendarDay } from "@/shared/lib/date";
 
 const MyScheduleView = ({ year, week }) => {

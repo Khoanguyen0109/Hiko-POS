@@ -3,14 +3,14 @@ import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react
 import { afterEach, expect, test, vi } from "vitest";
 import { USER_ROLE } from "@/constants/roles";
 import { V2_UI_STORAGE_KEY } from "@/utils/featureFlags";
-import { answerRequests, renderPage } from "./renderPage.testUtils";
-import type { ApiRequest } from "./renderPage.testUtils";
+import { answerRequests, renderPage } from "@/pages/renderPage.testUtils";
+import type { ApiRequest } from "@/pages/renderPage.testUtils";
 import WeeklySchedule from "./WeeklySchedule";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
-vi.mock("@/components/schedule/AllStoresWeekGrid", () => ({ default: (): null => null }));
-vi.mock("@/components/schedule/ByMemberView", () => ({ default: (): JSX.Element => <div>By member view</div> }));
-vi.mock("@/components/schedule/MyScheduleView", () => ({ default: (): JSX.Element => <div>My schedule view</div> }));
+vi.mock("./AllStoresWeekGrid", () => ({ default: (): null => null }));
+vi.mock("./ByMemberView", () => ({ default: (): JSX.Element => <div>By member view</div> }));
+vi.mock("./MyScheduleView", () => ({ default: (): JSX.Element => <div>My schedule view</div> }));
 
 afterEach(() => {
   cleanup();

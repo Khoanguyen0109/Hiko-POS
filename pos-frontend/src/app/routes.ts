@@ -23,7 +23,7 @@ const recipes = lazyPage("Recipes", () => import("@/features/recipes/Recipes"));
 const redeemReward = lazyPage("RedeemReward", () => import("@/pages/RedeemReward"));
 const rewardPrograms = lazyPage("RewardPrograms", () => import("@/pages/RewardPrograms"));
 const shiftCheckout = lazyPage("ShiftCheckout", () => import("@/features/shift-checkout/ShiftCheckout"));
-const shiftTemplates = lazyPage("ShiftTemplates", () => import("@/pages/ShiftTemplates"));
+const shiftTemplates = lazyPage("ShiftTemplates", () => import("@/features/schedule/ShiftTemplates"));
 const spendingManager = lazyPage("SpendingManager", () => import("@/pages/SpendingManager"));
 const storage = lazyPage("Storage", () => import("@/features/storage/Storage"));
 const storageItems = lazyPage("StorageItems", () => import("@/features/storage/StorageItems"));
@@ -34,7 +34,7 @@ const tables = lazyPage("Tables", () => import("@/features/tables/Tables"));
 const tickets = lazyPage("Tickets", () => import("@/features/tickets/Tickets"));
 const toppings = lazyPage("Toppings", () => import("@/features/catalog/toppings/Toppings"));
 const training = lazyPage("Training", () => import("@/pages/Training"));
-const weeklySchedule = lazyPage("WeeklySchedule", () => import("@/pages/WeeklySchedule"));
+const weeklySchedule = lazyPage("WeeklySchedule", () => import("@/features/schedule/WeeklySchedule"));
 export const notFound = lazyPage("NotFound", () => import("@/pages/NotFound"));
 export const selectStore = lazyPage("SelectStore", () => import("@/pages/SelectStore"));
 

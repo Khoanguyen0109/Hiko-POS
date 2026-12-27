@@ -51,7 +51,7 @@ vi.mock("@/pages/RedeemReward", () => page("RedeemReward"));
 vi.mock("@/pages/RewardPrograms", () => page("RewardPrograms"));
 vi.mock("@/pages/SelectStore", () => page("SelectStore"));
 vi.mock("@/features/shift-checkout/ShiftCheckout", () => page("ShiftCheckout"));
-vi.mock("@/pages/ShiftTemplates", () => page("ShiftTemplates"));
+vi.mock("@/features/schedule/ShiftTemplates", () => page("ShiftTemplates"));
 vi.mock("@/pages/SpendingManager", () => page("SpendingManager"));
 vi.mock("@/features/storage/Storage", () => page("Storage"));
 vi.mock("@/features/storage/StorageItems", () => page("StorageItems"));
@@ -62,7 +62,7 @@ vi.mock("@/features/tables/Tables", () => page("Tables"));
 vi.mock("@/features/tickets/Tickets", () => page("Tickets"));
 vi.mock("@/features/catalog/toppings/Toppings", () => page("Toppings"));
 vi.mock("@/pages/Training", () => page("Training"));
-vi.mock("@/pages/WeeklySchedule", () => page("WeeklySchedule"));
+vi.mock("@/features/schedule/WeeklySchedule", () => page("WeeklySchedule"));
 
 const STAFF_PAGES = [
   ["/", "Home"],

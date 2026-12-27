@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { BRAND_PRIMARY } from "../../constants/colors.js";
+import { BRAND_PRIMARY } from "@/constants/colors.js";
 import PropTypes from "prop-types";
 import { useSelector } from "react-redux";
 import { MdAdd as MdAddIcon } from "react-icons/md";

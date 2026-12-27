@@ -19,7 +19,7 @@ import type { WeekInfo } from "@/shared/lib/date";
 import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
 import { useNotify } from "@/shared/hooks/useNotify";
-import { buildMemberOptions } from "@/utils/memberAutocompleteUtils";
+import { buildMemberOptions } from "@/features/schedule/memberAutocompleteUtils";
 import type { Member } from "@/types/member";
 import type { ExtraWorkEntry, PlannedShift, ShiftTemplate, WeeklyScheduleEntry } from "@/types/schedule";
 import type { Store } from "@/types/store";

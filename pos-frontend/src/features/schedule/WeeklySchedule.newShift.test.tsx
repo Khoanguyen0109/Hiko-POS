@@ -3,9 +3,9 @@ import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-libra
 import type { BoundFunctions, queries } from "@testing-library/react";
 import { enqueueSnackbar } from "notistack";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { activeStore, click, submit } from "./editedRecord.testUtils";
-import { answerRequests, renderPage } from "./renderPage.testUtils";
-import type { ApiRequest } from "./renderPage.testUtils";
+import { activeStore, click, submit } from "@/pages/editedRecord.testUtils";
+import { answerRequests, renderPage } from "@/pages/renderPage.testUtils";
+import type { ApiRequest } from "@/pages/renderPage.testUtils";
 import WeeklySchedule from "./WeeklySchedule";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));

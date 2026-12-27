@@ -10,16 +10,16 @@ import {
   MdToggleOff
 } from "react-icons/md";
 import PropTypes from "prop-types";
-import BackButton from "../components/shared/BackButton";
-import ShiftTemplateModal from "../components/schedule/ShiftTemplateModal";
+import BackButton from "@/components/shared/BackButton";
+import ShiftTemplateModal from "./ShiftTemplateModal";
 import { DeleteConfirmationModal } from "@/shared/ui/DeleteConfirmationModal";
-import FullScreenLoader from "../components/shared/FullScreenLoader";
+import FullScreenLoader from "@/components/shared/FullScreenLoader";
 import {
   useGetAllShiftTemplatesQuery,
   useDeleteShiftTemplateMutation,
   useToggleShiftTemplateActiveStatusMutation,
-} from "../redux/api/endpoints";
-import { unwrapList } from "../redux/api/queryResult";
+} from "@/redux/api/endpoints";
+import { unwrapList } from "@/redux/api/queryResult";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
 import { useNotify } from "@/shared/hooks/useNotify";
