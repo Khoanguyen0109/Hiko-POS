@@ -30,3 +30,56 @@ export interface ShiftConflict {
   conflictShift: string;
   conflictTime: string;
 }
+
+/** One shift counted into a monthly salary, from `GET /api/salary/:year/:month`. */
+export interface SalaryShift {
+  date: string;
+  shiftName: string;
+  storeName?: string;
+  color: string;
+  startTime: string;
+  endTime: string;
+  hours: number;
+}
+
+/** One approved or pending extra work entry counted into a monthly salary. */
+export interface SalaryExtraWork {
+  date: string;
+  storeName?: string;
+  workType: string;
+  durationHours: number;
+  hourlyRate?: number;
+  paymentAmount?: number;
+  isApproved: boolean;
+  isPaid: boolean;
+  description?: string;
+}
+
+/** Totals for a member's monthly salary, at one store or across every assigned store. */
+export interface SalarySummary {
+  totalShifts: number;
+  totalHours: number;
+  regularHours?: number;
+  extraWorkHours?: number;
+  hourlyRate: number;
+  totalSalary: number;
+  regularSalary?: number;
+  extraWorkPayment?: number;
+  totalTickets?: number;
+  totalTicketScore?: number;
+}
+
+/** A store's own totals within a monthly salary. */
+export interface SalaryByStore {
+  store: { id: string; name: string };
+  summary: SalarySummary;
+}
+
+/** A member's monthly salary across every assigned store, from `GET /api/salary/:year/:month`. */
+export interface MonthlySalary {
+  summary: SalarySummary;
+  period: { monthName: string };
+  stores?: SalaryByStore[];
+  shifts?: SalaryShift[];
+  extraWork?: SalaryExtraWork[];
+}
