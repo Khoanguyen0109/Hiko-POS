@@ -83,3 +83,32 @@ export interface MonthlySalary {
   shifts?: SalaryShift[];
   extraWork?: SalaryExtraWork[];
 }
+
+/** A store or shift template as a plain id, or populated by the endpoint. */
+export type ScheduleRef<T> = string | (T & { _id: string });
+
+/** A planned shift, as `GET /api/schedule/all-members-week/:year/:week` populates it. */
+export interface WeeklyScheduleEntry {
+  _id: string;
+  store: ScheduleRef<{ name?: string; code?: string }>;
+  date: string;
+  shiftTemplate: ScheduleRef<{ name?: string; shortName?: string; startTime?: string; endTime?: string }>;
+  assignedMembers?: Array<{ member: ScheduleRef<{ name?: string }>; status?: string }>;
+  year?: number;
+  weekNumber?: number;
+}
+
+/** A logged extra work entry, from `GET /api/extra-work`. */
+export interface ExtraWorkEntry {
+  _id: string;
+  date: string;
+  store?: { _id?: string; name?: string } | string | null;
+  member?: { _id?: string; name?: string } | string | null;
+  workType: string;
+  durationHours: number;
+  paymentAmount: number;
+  hourlyRate?: number;
+  description?: string;
+  isApproved?: boolean;
+  isPaid?: boolean;
+}
