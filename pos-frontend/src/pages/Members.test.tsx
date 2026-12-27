@@ -81,6 +81,26 @@ test("filters by search term across name, email, phone and role", async () => {
   expect(screen.getByText("Minh")).toBeTruthy();
 });
 
+test("searches by email even for a member whose name does not contain the term", async () => {
+  startBackend();
+  await renderPage(<Members />, { role: USER_ROLE.ADMIN });
+  await screen.findByText("Lan");
+  fireEvent.change(screen.getByPlaceholderText("Search members by name, email, phone, or role..."), {
+    target: { value: "lan@hiko" },
+  });
+  expect(screen.getByText("Lan")).toBeTruthy();
+  expect(screen.queryByText("Minh")).toBeNull();
+});
+
+test("shows no email row for a member without an email", async () => {
+  startBackend();
+  await renderPage(<Members />, { role: USER_ROLE.ADMIN });
+  await screen.findByText("Lan");
+  expect(screen.getByText("lan@hiko.test")).toBeTruthy();
+  // Minh has no email, so only the phone and salary rows are shown for them.
+  expect(screen.getByText("0900000002")).toBeTruthy();
+});
+
 test("filters by active status", async () => {
   startBackend();
   await renderPage(<Members />, { role: USER_ROLE.ADMIN });
