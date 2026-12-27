@@ -1,6 +1,6 @@
 import PropTypes from "prop-types";
 import { MdSchool } from "react-icons/md";
-import EmptyState from "../shared/EmptyState";
+import EmptyState from "@/components/shared/EmptyState";
 import TrainingProgressBar from "./TrainingProgressBar";
 import TrainingCheckRow from "./TrainingCheckRow";
 

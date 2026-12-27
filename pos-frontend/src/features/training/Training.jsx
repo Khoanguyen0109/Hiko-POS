@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { MdChecklist, MdGroups, MdPerson, MdSettings } from "react-icons/md";
-import { useGetTrainingContextQuery } from "../redux/api/endpoints";
-import FeaturePageHeader from "../components/shared/FeaturePageHeader";
-import LoadingState from "../components/shared/LoadingState";
-import ErrorBanner from "../components/shared/ErrorBanner";
-import MyTrainingTab from "../components/training/MyTrainingTab";
-import TrainingRosterTab from "../components/training/TrainingRosterTab";
-import ChecklistEditor from "../components/training/ChecklistEditor";
+import { useGetTrainingContextQuery } from "@/redux/api/endpoints";
+import FeaturePageHeader from "@/components/shared/FeaturePageHeader";
+import LoadingState from "@/components/shared/LoadingState";
+import ErrorBanner from "@/components/shared/ErrorBanner";
+import MyTrainingTab from "./MyTrainingTab";
+import TrainingRosterTab from "./TrainingRosterTab";
+import ChecklistEditor from "./ChecklistEditor";
 import { getErrorMessage } from "@/shared/lib/apiError";
 
 const TABS = {

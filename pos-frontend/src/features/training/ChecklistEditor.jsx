@@ -1,6 +1,6 @@
-import { useGetTrainingChecklistsQuery } from "../../redux/api/endpoints";
-import LoadingState from "../shared/LoadingState";
-import ErrorBanner from "../shared/ErrorBanner";
+import { useGetTrainingChecklistsQuery } from "@/redux/api/endpoints";
+import LoadingState from "@/components/shared/LoadingState";
+import ErrorBanner from "@/components/shared/ErrorBanner";
 import ChecklistDraftEditor from "./ChecklistDraftEditor";
 import { getErrorMessage } from "@/shared/lib/apiError";
 

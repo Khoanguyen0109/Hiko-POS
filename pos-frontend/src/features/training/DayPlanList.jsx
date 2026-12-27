@@ -1,6 +1,6 @@
 import PropTypes from "prop-types";
 import { MdChecklist } from "react-icons/md";
-import EmptyState from "../shared/EmptyState";
+import EmptyState from "@/components/shared/EmptyState";
 import TrainingProgressBar from "./TrainingProgressBar";
 import DayPlanGroup from "./DayPlanGroup";
 import { formatCalendarDay } from "@/shared/lib/date";

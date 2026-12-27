@@ -33,7 +33,7 @@ const suppliers = lazyPage("Suppliers", () => import("@/features/storage/Supplie
 const tables = lazyPage("Tables", () => import("@/features/tables/Tables"));
 const tickets = lazyPage("Tickets", () => import("@/features/tickets/Tickets"));
 const toppings = lazyPage("Toppings", () => import("@/features/catalog/toppings/Toppings"));
-const training = lazyPage("Training", () => import("@/pages/Training"));
+const training = lazyPage("Training", () => import("@/features/training/Training"));
 const weeklySchedule = lazyPage("WeeklySchedule", () => import("@/features/schedule/WeeklySchedule"));
 export const notFound = lazyPage("NotFound", () => import("@/pages/NotFound"));
 export const selectStore = lazyPage("SelectStore", () => import("@/pages/SelectStore"));

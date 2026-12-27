@@ -61,7 +61,7 @@ vi.mock("@/features/storage/Suppliers", () => page("Suppliers"));
 vi.mock("@/features/tables/Tables", () => page("Tables"));
 vi.mock("@/features/tickets/Tickets", () => page("Tickets"));
 vi.mock("@/features/catalog/toppings/Toppings", () => page("Toppings"));
-vi.mock("@/pages/Training", () => page("Training"));
+vi.mock("@/features/training/Training", () => page("Training"));
 vi.mock("@/features/schedule/WeeklySchedule", () => page("WeeklySchedule"));
 
 const STAFF_PAGES = [

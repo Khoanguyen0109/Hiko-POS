@@ -2,9 +2,9 @@ import {
   useGetMyTrainingQuery,
   useToggleMySelfItemMutation,
   useToggleMemberTrainingItemMutation,
-} from "../../redux/api/endpoints";
-import LoadingState from "../shared/LoadingState";
-import ErrorBanner from "../shared/ErrorBanner";
+} from "@/redux/api/endpoints";
+import LoadingState from "@/components/shared/LoadingState";
+import ErrorBanner from "@/components/shared/ErrorBanner";
 import MemberTrainingView from "./MemberTrainingView";
 import { useNotify } from "@/shared/hooks/useNotify";
 import { getErrorMessage } from "@/shared/lib/apiError";

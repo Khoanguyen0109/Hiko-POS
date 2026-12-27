@@ -4,10 +4,10 @@ import { MdGroups, MdSearch } from "react-icons/md";
 import {
   useGetTeamTrainingQuery,
   useGetTraineesTrainingQuery,
-} from "../../redux/api/endpoints";
-import LoadingState from "../shared/LoadingState";
-import ErrorBanner from "../shared/ErrorBanner";
-import EmptyState from "../shared/EmptyState";
+} from "@/redux/api/endpoints";
+import LoadingState from "@/components/shared/LoadingState";
+import ErrorBanner from "@/components/shared/ErrorBanner";
+import EmptyState from "@/components/shared/EmptyState";
 import TrainingMemberCard from "./TrainingMemberCard";
 import MemberTrainingSheet from "./MemberTrainingSheet";
 import { getErrorMessage } from "@/shared/lib/apiError";
