@@ -1,6 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
-import { opsApi } from "../api/endpoints";
+import { docsApi } from "@/features/docs/api";
 import type { AppDispatch, RootState } from "../store";
 import { logoutUser, removeUser } from "./userSlice";
 
@@ -81,7 +81,7 @@ const runInOrder = (id: string, request: () => Promise<void>): Promise<void> => 
 
 /** Keeps the answer to a change. The cache may have lost the document, or a read may still run. */
 const keepVersion = async (dispatch: AppDispatch, id: string, answer: unknown): Promise<void> => {
-  if (answer) await dispatch(opsApi.util.upsertQueryData("getDocById", id, answer));
+  if (answer) await dispatch(docsApi.util.upsertQueryData("getDocById", id, answer));
 };
 
 const sendDraft = async (id: string, dispatch: AppDispatch, getState: () => RootState): Promise<void> => {
@@ -89,7 +89,7 @@ const sendDraft = async (id: string, dispatch: AppDispatch, getState: () => Root
   if (!draft) return;
   dispatch(savingStarted(id));
   try {
-    const answer: unknown = await dispatch(opsApi.endpoints.updateDoc.initiate({ id, data: draft })).unwrap();
+    const answer: unknown = await dispatch(docsApi.endpoints.updateDoc.initiate({ id, data: draft })).unwrap();
     await keepVersion(dispatch, id, answer);
     dispatch(settleDraft({ id, settled: draft }));
   } finally {
@@ -109,7 +109,7 @@ export const renameDoc =
   (dispatch, getState) => {
     const typedTitle = getState().docDrafts.drafts[id]?.title;
     return runInOrder(id, async () => {
-      const answer: unknown = await dispatch(opsApi.endpoints.updateDoc.initiate({ id, data: { title } })).unwrap();
+      const answer: unknown = await dispatch(docsApi.endpoints.updateDoc.initiate({ id, data: { title } })).unwrap();
       await keepVersion(dispatch, id, answer);
       if (typedTitle !== undefined) dispatch(settleDraft({ id, settled: { title: typedTitle } }));
     });
@@ -121,12 +121,12 @@ export const publishDoc =
   (dispatch, getState) =>
     runInOrder(id, async () => {
       await sendDraft(id, dispatch, getState);
-      await keepVersion(dispatch, id, await dispatch(opsApi.endpoints.publishDoc.initiate(id)).unwrap());
+      await keepVersion(dispatch, id, await dispatch(docsApi.endpoints.publishDoc.initiate(id)).unwrap());
     });
 
 export const unpublishDoc =
   (id: string): DocThunk =>
   (dispatch) =>
     runInOrder(id, async () => {
-      await keepVersion(dispatch, id, await dispatch(opsApi.endpoints.unpublishDoc.initiate(id)).unwrap());
+      await keepVersion(dispatch, id, await dispatch(docsApi.endpoints.unpublishDoc.initiate(id)).unwrap());
     });

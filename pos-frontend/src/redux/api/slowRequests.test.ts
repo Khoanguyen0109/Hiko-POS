@@ -5,8 +5,10 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 import { getUserData } from "@/https";
 import { axiosWrapper } from "@/https/axiosWrapper";
 import { REQUEST_TIMEOUT_MS, SLOW_REQUEST_TIMEOUT_MS } from "@/shared/lib/requestTimeout";
+import { promotionsApi } from "@/features/promotions/api";
+import { recipesApi } from "@/features/recipes/api";
+import { storageApi } from "@/features/storage/api";
 import { baseApi } from "./baseApi";
-import { opsApi } from "./endpoints";
 
 const originalAdapter = axiosWrapper.defaults.adapter;
 let sent: [url: string | undefined, timeout: number | undefined][];
@@ -32,7 +34,9 @@ afterEach(() => {
   axiosWrapper.defaults.adapter = originalAdapter;
 });
 
-const { getPromotionAnalytics, getPromotions, getStorageAnalytics, recalculateAllCosts } = opsApi.endpoints;
+const { getPromotionAnalytics, getPromotions } = promotionsApi.endpoints;
+const { getStorageAnalytics } = storageApi.endpoints;
+const { recalculateAllCosts } = recipesApi.endpoints;
 
 test("the session check waits longer, because the app does not open without it", async () => {
   await getUserData();
