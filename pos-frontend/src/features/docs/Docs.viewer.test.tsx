@@ -3,8 +3,8 @@ import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react
 import { enqueueSnackbar } from "notistack";
 import { afterEach, expect, test, vi } from "vitest";
 import { USER_ROLE } from "@/constants/roles";
-import { answerRequests, renderPage } from "./renderPage.testUtils";
-import type { ApiRequest } from "./renderPage.testUtils";
+import { answerRequests, renderPage } from "@/pages/renderPage.testUtils";
+import type { ApiRequest } from "@/pages/renderPage.testUtils";
 import Docs from "./Docs";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));

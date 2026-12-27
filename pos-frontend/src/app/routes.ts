@@ -11,7 +11,7 @@ const categories = lazyPage("Categories", () => import("@/pages/Categories"));
 const customers = lazyPage("Customers", () => import("@/pages/Customers"));
 const dashboard = lazyPage("Dashboard", () => import("@/pages/Dashboard"));
 const dishes = lazyPage("Dishes", () => import("@/pages/dishes"));
-const docs = lazyPage("Docs", () => import("@/pages/Docs"));
+const docs = lazyPage("Docs", () => import("@/features/docs/Docs"));
 const featureToggles = lazyPage("FeatureToggles", () => import("@/pages/FeatureToggles"));
 const members = lazyPage("Members", () => import("@/pages/Members"));
 const menu = lazyPage("Menu", () => import("@/pages/Menu"));

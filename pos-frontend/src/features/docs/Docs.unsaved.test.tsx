@@ -10,7 +10,7 @@ import { removeUser } from "@/redux/slices/userSlice";
 import store from "@/redux/store";
 import Docs from "./Docs";
 import { findEditor } from "./docsEditor.testUtils";
-import { answerRequests, refetchAll, renderPage } from "./renderPage.testUtils";
+import { answerRequests, refetchAll, renderPage } from "@/pages/renderPage.testUtils";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
 

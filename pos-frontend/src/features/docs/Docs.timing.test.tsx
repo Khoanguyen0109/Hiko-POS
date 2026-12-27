@@ -6,7 +6,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { axiosWrapper } from "@/https/axiosWrapper";
 import Docs from "./Docs";
 import { findEditor } from "./docsEditor.testUtils";
-import { answerRequests, renderPage } from "./renderPage.testUtils";
+import { answerRequests, renderPage } from "@/pages/renderPage.testUtils";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
 

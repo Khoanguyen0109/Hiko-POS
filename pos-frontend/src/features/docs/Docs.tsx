@@ -1,10 +1,10 @@
 import type { ReactElement } from "react";
-import CreateNodeModal from "@/components/docs/CreateNodeModal";
-import { DocsBrowseHeader, DocsMobileDocHeader } from "@/components/docs/DocsPageHeader";
-import { DocsContentPanel } from "@/components/docs/DocsContentPanel";
-import { DocsTreePanel } from "@/components/docs/DocsTreePanel";
-import RenameNodeModal from "@/components/docs/RenameNodeModal";
-import { useDocsData } from "@/components/docs/useDocsData";
+import CreateNodeModal from "@/features/docs/CreateNodeModal";
+import { DocsBrowseHeader, DocsMobileDocHeader } from "@/features/docs/DocsPageHeader";
+import { DocsContentPanel } from "@/features/docs/DocsContentPanel";
+import { DocsTreePanel } from "@/features/docs/DocsTreePanel";
+import RenameNodeModal from "@/features/docs/RenameNodeModal";
+import { useDocsData } from "@/features/docs/useDocsData";
 import FullScreenLoader from "@/components/shared/FullScreenLoader";
 import { isFolderNode } from "@/constants/docs";
 

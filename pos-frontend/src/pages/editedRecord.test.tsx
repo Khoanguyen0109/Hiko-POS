@@ -4,12 +4,12 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { CASES, getCase } from "./editedRecord.cases";
 import { backend, byTitle, click, field, openForm, setRecord, startBackend, submit, type } from "./editedRecord.testUtils";
 import type { RecordData } from "./editedRecord.testUtils";
-import Docs from "./Docs";
+import Docs from "@/features/docs/Docs";
 import { refetchAll, renderPage } from "./renderPage.testUtils";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
-vi.mock("../components/docs/DocsEditor", () => ({ default: () => null }));
-vi.mock("../components/docs/DocsViewer", () => ({ default: () => null }));
+vi.mock("@/features/docs/DocsEditor", () => ({ default: () => null }));
+vi.mock("@/features/docs/DocsViewer", () => ({ default: () => null }));
 
 beforeEach(startBackend);
 afterEach(cleanup);
