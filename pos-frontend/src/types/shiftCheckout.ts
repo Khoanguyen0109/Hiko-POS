@@ -34,3 +34,23 @@ export interface ShiftCheckoutPreview extends ShiftTotals {
   /** Whether the user can submit this checkout. */
   canManage: boolean;
 }
+
+/** One row of `GET /api/shift-checkout/my-today`: a shift, whoever covers it, and its checkout so far. */
+export interface MyShiftRow {
+  schedule: { _id: string; shiftTemplate?: Pick<ShiftTemplate, "name" | "shortName" | "startTime" | "endTime" | "color"> };
+  member?: { _id: string; name?: string };
+  /** Whether the row is the signed-in user's own shift. Missing on older rows: derive it from the member id. */
+  isOwnShift?: boolean;
+  checkInStatus: "checked_in" | "not_checked_in";
+  checkoutStatus: "pending" | "submitted";
+  checkIn: ShiftCheckIn | null;
+  checkout: ShiftCheckout | null;
+  expectedPreview?: ShiftTotals;
+}
+
+/** One row of `GET /api/shift-checkout/day/:date`: a submitted checkout, with its shift and member. */
+export interface DayShiftCheckout extends ShiftCheckout {
+  schedule: string | { _id: string };
+  member?: { _id: string; name?: string };
+  shiftTemplate?: Pick<ShiftTemplate, "name" | "shortName" | "startTime" | "endTime">;
+}
