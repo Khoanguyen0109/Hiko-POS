@@ -33,3 +33,57 @@ export interface Spending {
   receiptNumber?: string;
   invoiceNumber?: string;
 }
+
+export interface SpendingAnalyticsSummary {
+  totalAmount: number;
+  count: number;
+  avgAmount: number;
+}
+
+export interface SpendingByCategoryRow {
+  _id: string;
+  categoryName: string;
+  count: number;
+  totalAmount: number;
+  avgAmount: number;
+}
+
+export interface SpendingByVendorRow {
+  _id: string;
+  vendorName: string;
+  count: number;
+  totalAmount: number;
+  avgAmount: number;
+}
+
+export interface SpendingMonthlyTrendRow {
+  _id: { year: number; month: number } | null;
+  count: number;
+  totalAmount: number;
+}
+
+export interface SpendingPaymentStatusRow {
+  _id: SpendingPaymentStatus;
+  count: number;
+  totalAmount: number;
+}
+
+export interface SpendingStoreSummaryRow {
+  store?: { id?: string; _id?: string; name?: string; code?: string };
+  totalAmount?: number;
+  count?: number;
+  pendingAmount?: number;
+}
+
+/** `GET /api/spending/analytics/reports`, for a date range or period. */
+export interface SpendingAnalytics {
+  summary?: SpendingAnalyticsSummary;
+  spendingByCategory?: SpendingByCategoryRow[];
+  spendingByVendor?: SpendingByVendorRow[];
+  monthlyTrend?: SpendingMonthlyTrendRow[];
+  paymentStatusBreakdown?: SpendingPaymentStatusRow[];
+  /** Only present when an org admin asks for all stores. */
+  storeSummaries?: SpendingStoreSummaryRow[];
+  /** `"all"` when the analytics cover every store. */
+  scope?: string;
+}
