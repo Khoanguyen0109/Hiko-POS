@@ -8,6 +8,8 @@ export interface DishSizeVariant {
   price: number;
   /** The backend makes sure that one size of a dish is the default. */
   isDefault: boolean;
+  /** Missing from endpoints that do not select it. */
+  cost?: number;
 }
 
 /** A dish of the catalog, which all stores share. Lists of a store hold the prices of that store. */
