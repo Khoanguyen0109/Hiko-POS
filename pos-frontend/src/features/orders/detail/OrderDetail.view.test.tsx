@@ -202,7 +202,9 @@ describe("without an order", () => {
   test("shows a spinner while it loads", async () => {
     answerRequests(({ url }) => (url.startsWith("/api/order") ? new Promise(() => undefined) : []));
     const { container } = await openOrder();
-    expect(container.innerHTML).toBe('<div class="fullscreen-loader"><div class="spinner"></div></div>');
+    expect(container.innerHTML).toBe(
+      '<div class="fullscreen-loader" role="status" aria-live="polite" aria-label="Loading"><div class="spinner"></div></div>'
+    );
   });
 
   test("shows why it could not be loaded, and leads back to the orders", async () => {
