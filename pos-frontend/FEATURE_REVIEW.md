@@ -4,6 +4,8 @@
 **Version:** 1.0  
 **Reviewer:** AI Assistant
 
+> **Note (2026-12-28):** the `Location:` paths below (`src/pages/*`, `src/components/*`) describe the pre-Phase-5 layout and are stale. Domain code has since moved to `src/features/<domain>/`, shared UI to `src/shared/ui/` and `src/shared/hooks/`, and the router/layout to `src/app/`. Trust the code over this file's paths; the feature descriptions themselves are otherwise still accurate.
+
 ---
 
 ## 📋 Table of Contents

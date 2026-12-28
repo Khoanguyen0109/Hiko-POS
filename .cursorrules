@@ -57,12 +57,13 @@
 
 ## File/Folder Guidelines
 - Frontend
-  - Components live under `src/components/*`
-  - Pages under `src/pages/*`
-  - Shared UI in `src/components/shared/*`
-  - Keep constants in `src/constants/index.js`
-  - HTTP helpers in `src/https/*`
-  - Utilities in `src/utils/index.js`
+  - Domain code (components, hooks, schemas, RTK Query `api.js`/`api.ts`) lives under `src/features/<domain>/*`, e.g. `src/features/orders/*`, `src/features/storage/*`. `src/components/` and `src/hooks/` no longer exist.
+  - Router, guards, providers and the shared layout (header/sidebar/bottom nav, V2 shell) live in `src/app/*`; routes are lazy-loaded.
+  - Generic, cross-domain UI and hooks live in `src/shared/ui/*` and `src/shared/hooks/*` (plus `src/shared/lib/*`). `src/shared/` must never import from `src/features/` (enforced by an ESLint rule).
+  - A few not-yet-migrated files remain directly under `src/pages/*`.
+  - Keep constants in `src/constants/*`
+  - HTTP helpers in `src/https/*` (legacy; new calls go in a feature's `api.js`/`api.ts`, not here)
+  - Shared domain-model types are re-exported from `src/types/index.ts`
 - Backend
   - Endpoints registered in `app.ts` (compiled to `dist/app.js`)
   - Add new routes under `routes/`, controllers under `controllers/`, models under `models/`
@@ -84,11 +85,11 @@
   1. Create model (if needed) in `pos-backend/models/`
   2. Create controller in `pos-backend/controllers/`
   3. Register route in `pos-backend/routes/` and mount in `app.ts`
-  4. Update frontend service calls in `src/https/*`
+  4. Add the frontend call as an RTK Query endpoint in the relevant `src/features/<domain>/api.js` (or `api.ts`), not `src/https/*`
 - Add a new page in frontend
-  1. Create page under `src/pages/`
-  2. Add route in `src/pages/index.js` or router configuration
-  3. Compose with components from `src/components/*`
+  1. Create the page and its sections/hooks under `src/features/<domain>/`
+  2. Add a lazy route in `src/app/` (router/route table)
+  3. Reuse components from `src/shared/ui/*` and `src/shared/hooks/*` before creating new ones
 
 ## Ports and Networking
 - Frontend: 5173
