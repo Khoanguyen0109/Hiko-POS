@@ -17,7 +17,7 @@ import type { CustomerRewards, RewardProgramType } from "@/types/reward";
 import type { OrderChanges } from "./orderChanges";
 
 /** What a save can change, apart from the lines. Null removes. */
-export interface OrderUpdate extends OrderChanges {
+interface OrderUpdate extends OrderChanges {
   appliedPromotions?: (Promotion | AppliedPromotion)[];
   appliedReward?: { rewardProgram: string; type: RewardProgramType; discountAmount: number } | null;
   /** Id of the customer. */

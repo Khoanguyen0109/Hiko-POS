@@ -6,7 +6,7 @@ import { ROUTES } from "@/constants";
 import { useSidebarNav } from "./useSidebarNav";
 import Tooltip from "@/shared/ui/Tooltip";
 
-export interface SidebarProps {
+interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
   onOpen?: () => void;

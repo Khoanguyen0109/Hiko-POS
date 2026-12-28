@@ -47,7 +47,7 @@ export interface BillHandle {
   cartEmpty: boolean;
 }
 
-export interface BankingQr {
+interface BankingQr {
   amount: number;
 }
 

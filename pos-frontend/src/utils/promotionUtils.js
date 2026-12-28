@@ -1,6 +1,6 @@
 import { PROMOTION_TYPE, DISCOUNT_TYPE, PROMOTION_SCOPE } from "@/constants/promotion";
 
-export function getToppingId(toppingRef) {
+function getToppingId(toppingRef) {
   if (toppingRef == null) return "";
   if (typeof toppingRef === "object") {
     return String(toppingRef._id || toppingRef.toppingId || "");
@@ -93,7 +93,7 @@ export function promotionsAppliedForItem(item, coupon) {
   ];
 }
 
-export function isItemSizeEligible(item, promotion) {
+function isItemSizeEligible(item, promotion) {
   const sizes = promotion?.applicableSizes || [];
   if (sizes.length === 0) return true;
 
@@ -105,7 +105,7 @@ export function isItemSizeEligible(item, promotion) {
   );
 }
 
-export function toppingLineTotal(item) {
+function toppingLineTotal(item) {
   const itemQty = Number(item?.quantity) || 1;
   return (item?.toppings || []).reduce((sum, topping) => {
     const unitPrice = Number(topping?.price) || 0;
@@ -142,7 +142,7 @@ export function happyHourDiscountForItem(item, coupon) {
   return 0;
 }
 
-export function isItemEligibleForFreeTopping(item, promotion) {
+function isItemEligibleForFreeTopping(item, promotion) {
   if (!promotion || promotion.type !== PROMOTION_TYPE.FREE_TOPPING || !item) return false;
   return (
     isItemEligibleForPromotion(item, promotion) &&
@@ -189,11 +189,4 @@ export function isToppingFree(topping, promotion, item) {
     (promotion.freeToppings || []).map((t) => getToppingId(t))
   );
   return promoIds.has(getToppingId(topping.toppingId));
-}
-
-export function getFreeToppingNames(promotion) {
-  if (!promotion?.freeToppings?.length) return [];
-  return promotion.freeToppings
-    .map((topping) => (typeof topping === "object" ? topping.name : ""))
-    .filter(Boolean);
 }

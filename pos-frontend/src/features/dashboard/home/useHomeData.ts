@@ -19,7 +19,7 @@ interface QueryResult {
   error?: QueryError;
 }
 
-export interface VendorStat {
+interface VendorStat {
   earnings: number;
   orders: number;
 }
@@ -134,7 +134,7 @@ const computeOrderStats = (orders: Order[]): OrderStats => {
   };
 };
 
-export interface DayChange {
+interface DayChange {
   text: string;
   direction: "up" | "down" | "flat";
 }

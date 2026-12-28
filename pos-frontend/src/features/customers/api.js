@@ -10,7 +10,7 @@ const SEARCH_CACHE = {
   keepUnusedDataFor: 15,
 };
 
-export const customersApi = baseApi.injectEndpoints({
+const customersApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     // ── Customers ──────────────────────────────────────────────
     getCustomers: build.query({
@@ -73,11 +73,8 @@ export const customersApi = baseApi.injectEndpoints({
 
 export const {
   useGetCustomersQuery,
-  useGetCustomerByIdQuery,
   useAddCustomerMutation,
   useUpdateCustomerMutation,
-  useDeleteCustomerMutation,
   useSearchCustomersQuery,
   useGetCustomerRewardsQuery,
-  useGetCustomerHistoryQuery,
 } = customersApi;

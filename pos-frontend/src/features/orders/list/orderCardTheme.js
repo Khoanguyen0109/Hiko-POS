@@ -2,7 +2,7 @@ import { ORDER_STATUS, PAYMENT_METHOD, VENDOR } from "@/constants/order";
 
 const DEFAULT_PILL = "bg-gray-900/30 text-gray-400 border border-gray-700";
 
-export const STATUS_COLORS = {
+const STATUS_COLORS = {
   [ORDER_STATUS.COMPLETED]: {
     stripe: "bg-green-500",
     pill: "bg-green-900/30 text-green-400 border border-green-800",
@@ -21,7 +21,7 @@ export const STATUS_COLORS = {
   },
 };
 
-export const PAYMENT_COLORS = {
+const PAYMENT_COLORS = {
   [PAYMENT_METHOD.CASH]: {
     pill: "bg-green-900/30 text-green-400 border border-green-800",
     label: "Cash",
@@ -40,7 +40,7 @@ export const PAYMENT_COLORS = {
   },
 };
 
-export const VENDOR_COLORS = {
+const VENDOR_COLORS = {
   [VENDOR.GRAB]: {
     pill: "bg-green-900/30 text-green-400 border border-green-800",
     label: "Grab",
@@ -63,7 +63,7 @@ export const VENDOR_COLORS = {
   },
 };
 
-export const ITEM_CATEGORY_COLORS = {
+const ITEM_CATEGORY_COLORS = {
   matcha: {
     chip: "bg-emerald-900/40 text-emerald-300 border border-emerald-800",
     label: "Matcha",
@@ -117,7 +117,7 @@ export function getVendorTheme(vendor) {
   return VENDOR_COLORS[vendor] || VENDOR_COLORS[VENDOR.NONE];
 }
 
-export function inferItemCategory(item) {
+function inferItemCategory(item) {
   const categoryText = [item?.category, item?.categoryName, item?.name]
     .filter(Boolean)
     .join(" ");

@@ -19,7 +19,7 @@ const filterEmptyParams = (params = {}) =>
     )
   );
 
-export const membersApi = baseApi.injectEndpoints({
+const membersApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     // --- Members ---
     getAllMembers: build.query({
@@ -137,16 +137,13 @@ export const membersApi = baseApi.injectEndpoints({
 
 export const {
   useGetAllMembersQuery,
-  useGetMemberByIdQuery,
   useCreateMemberMutation,
   useUpdateMemberMutation,
   useDeleteMemberMutation,
   useToggleMemberActiveStatusMutation,
-  useGetMemberStoresQuery,
   useUpdateMemberStoresMutation,
   useGetOwnProfileQuery,
   useUpdateOwnProfileMutation,
   useChangePasswordMutation,
-  useGetMonthlySalaryQuery,
   useGetAllMembersSalarySummaryQuery,
 } = membersApi;

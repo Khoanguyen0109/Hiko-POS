@@ -25,7 +25,7 @@ const sanitizeSheetName = (sheetName) => {
   return (cleaned || "Sheet1").slice(0, 31);
 };
 
-export const buildXlsXml = (headers, rows, sheetName = "Sheet1") => {
+const buildXlsXml = (headers, rows, sheetName = "Sheet1") => {
   const headerRow = `<Row>${headers.map((header) => cellXml(header)).join("")}</Row>`;
   const dataRows = rows
     .map((row) => `<Row>${row.map((cell) => cellXml(cell)).join("")}</Row>`)

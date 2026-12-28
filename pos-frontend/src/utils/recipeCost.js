@@ -41,14 +41,14 @@ const TO_BASE_FACTOR = {
 };
 
 export const PACKAGING_UNITS = [STORAGE_UNIT.BOX, STORAGE_UNIT.PACK, STORAGE_UNIT.BAG];
-export const RECIPE_UNIT_OPTIONS = Object.values(CONTENT_UNIT);
+const RECIPE_UNIT_OPTIONS = Object.values(CONTENT_UNIT);
 
-export function normalizeUnit(unit = "") {
+function normalizeUnit(unit = "") {
   const trimmed = unit.trim().toLowerCase();
   return UNIT_ALIASES[trimmed] ?? trimmed;
 }
 
-export function hasPackageContent(item) {
+function hasPackageContent(item) {
   return Boolean(
     item?.contentQuantity > 0 &&
     item?.contentUnit &&
@@ -77,7 +77,7 @@ export function getRecipeUnitOptions(item) {
   return options.length > 0 ? options : RECIPE_UNIT_OPTIONS;
 }
 
-export function convertQuantity(quantity, fromUnit, toUnit) {
+function convertQuantity(quantity, fromUnit, toUnit) {
   const from = normalizeUnit(fromUnit);
   const to = normalizeUnit(toUnit);
 
@@ -96,7 +96,7 @@ export function convertQuantity(quantity, fromUnit, toUnit) {
   return baseQuantity / TO_BASE_FACTOR[to];
 }
 
-export function getCostPerRecipeUnit(item, recipeUnit) {
+function getCostPerRecipeUnit(item, recipeUnit) {
   if (!item) {
     return 0;
   }
@@ -142,16 +142,4 @@ export function formatPackageLabel(item) {
   }
 
   return `1 ${item.unit} = ${item.contentQuantity} ${item.contentUnit}`;
-}
-
-export function formatStorageItemOptionLabel(item, formatVND) {
-  const costLabel = formatVND(item.averageCost || 0);
-  const packageLabel = formatPackageLabel(item);
-
-  if (packageLabel) {
-    const perUnitCost = getCostPerRecipeUnit(item, item.contentUnit);
-    return `${item.name} (${item.code}) - ${costLabel}/${item.unit} · ${packageLabel} · ${formatVND(perUnitCost)}/${item.contentUnit}`;
-  }
-
-  return `${item.name} (${item.code}) - ${costLabel}/${item.unit}`;
 }

@@ -21,7 +21,7 @@ const cleanParams = (params = {}) => {
   return queryParams;
 };
 
-export const campaignsApi = baseApi.injectEndpoints({
+const campaignsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     // ── Campaigns ──────────────────────────────────────────────
     getCampaigns: build.query({
@@ -105,12 +105,9 @@ export const campaignsApi = baseApi.injectEndpoints({
 
 export const {
   useGetCampaignsQuery,
-  useGetCampaignByIdQuery,
   useAddCampaignMutation,
   useUpdateCampaignMutation,
   useDeactivateCampaignMutation,
-  useValidateVoucherMutation,
-  useRedeemVoucherMutation,
   useGetCampaignDashboardAnalyticsQuery,
   useClearCampaignParticipationMutation,
 } = campaignsApi;

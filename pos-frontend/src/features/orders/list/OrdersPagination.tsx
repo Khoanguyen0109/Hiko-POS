@@ -1,7 +1,7 @@
 import { MdChevronLeft, MdChevronRight } from "react-icons/md";
 import type { OrdersPagination as OrdersPaginationData } from "./useOrdersListData";
 
-export interface OrdersPaginationProps {
+interface OrdersPaginationProps {
   pagination: OrdersPaginationData;
   isFetching: boolean;
   onPageChange: (updater: number | ((page: number) => number)) => void;

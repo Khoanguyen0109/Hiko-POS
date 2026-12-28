@@ -10,7 +10,7 @@ import { formatCompactPrice } from "./dish/dishOptionsUtils";
 import type { Category } from "@/types/category";
 import type { Dish, DishSizeVariant } from "@/types/dish";
 
-export interface DishBottomSheetProps {
+interface DishBottomSheetProps {
   dish: Dish;
   initialVariant?: DishSizeVariant | null;
   selectedCategory?: Pick<Category, "_id" | "name"> | null;

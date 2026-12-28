@@ -8,7 +8,7 @@ const parseVariantLabel = (size: string): { sizeLetter: string; description: str
   return { sizeLetter: parts[0], description: parts.slice(1).join(" ") };
 };
 
-export interface DishVariantGridProps {
+interface DishVariantGridProps {
   sizeVariants: DishSizeVariant[];
   selectedVariant: DishSizeVariant | null;
   onSelect: (variant: DishSizeVariant) => void;

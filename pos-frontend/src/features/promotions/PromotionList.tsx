@@ -11,7 +11,7 @@ import { PROMOTION_TYPE, PROMOTION_SCOPE } from "@/constants/promotion";
 import { formatInstant } from "@/shared/lib/date";
 import type { Promotion } from "@/types/promotion";
 
-export interface PromotionPagination {
+interface PromotionPagination {
   totalPages: number;
   currentPage: number;
   limit: number;
@@ -20,7 +20,7 @@ export interface PromotionPagination {
   hasNext: boolean;
 }
 
-export interface PromotionListProps {
+interface PromotionListProps {
   promotions: Promotion[];
   loading?: boolean;
   pagination?: PromotionPagination | null;

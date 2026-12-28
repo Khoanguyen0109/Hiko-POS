@@ -27,7 +27,7 @@ const invalidateTickets = (id) => [
   { type: "Ticket", id: "MINE" },
 ];
 
-export const ticketsApi = baseApi.injectEndpoints({
+const ticketsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     // ── Tickets ────────────────────────────────────────────────
     getTickets: build.query({
@@ -88,5 +88,4 @@ export const {
   useUpdateTicketMutation,
   useDeleteTicketMutation,
   useGetTicketSummaryQuery,
-  useGetMyTicketsQuery,
 } = ticketsApi;

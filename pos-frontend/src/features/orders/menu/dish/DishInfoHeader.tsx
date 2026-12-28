@@ -2,7 +2,7 @@ import defaultDishImage from "@/assets/images/hyderabadibiryani.jpg";
 import { formatVND } from "@/shared/lib/money";
 import type { Dish } from "@/types/dish";
 
-export interface DishInfoHeaderProps {
+interface DishInfoHeaderProps {
   dish: Pick<Dish, "name" | "note" | "image" | "isAvailable">;
   currentPrice: number;
 }

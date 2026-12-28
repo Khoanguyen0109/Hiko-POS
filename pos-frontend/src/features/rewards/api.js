@@ -26,7 +26,7 @@ const cleanParams = (params = {}) => {
   return queryParams;
 };
 
-export const rewardsApi = baseApi.injectEndpoints({
+const rewardsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     // ── Reward programs ────────────────────────────────────────
     getRewardPrograms: build.query({
@@ -95,7 +95,6 @@ export const rewardsApi = baseApi.injectEndpoints({
 
 export const {
   useGetRewardProgramsQuery,
-  useGetRewardProgramByIdQuery,
   useAddRewardProgramMutation,
   useUpdateRewardProgramMutation,
   useDeleteRewardProgramMutation,

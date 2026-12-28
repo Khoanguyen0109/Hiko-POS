@@ -5,7 +5,7 @@ import { toOptions } from "@/shared/lib/options";
 import type { DateRange } from "./useOrdersListData";
 import type { Member } from "@/types/member";
 
-export interface OrdersFilterPanelsProps {
+interface OrdersFilterPanelsProps {
   showDateFilter: boolean;
   startDate: string;
   endDate: string;

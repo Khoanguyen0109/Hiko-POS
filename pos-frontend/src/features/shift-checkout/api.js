@@ -6,7 +6,7 @@ const SCHEDULE_CACHE = {
   refetchOnMountOrArgChange: 30,
 };
 
-export const shiftCheckoutApi = baseApi.injectEndpoints({
+const shiftCheckoutApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getShiftCheckoutPreview: build.query({
       query: ({ scheduleId, memberId } = {}) => ({
@@ -98,7 +98,6 @@ export const {
   useGetMyShiftCheckoutsTodayQuery,
   useGetDayShiftCheckoutsQuery,
   useGetShiftCheckoutListQuery,
-  useGetShiftCheckoutByIdQuery,
   useDeleteShiftCheckoutMutation,
   useUpdateShiftCheckoutMutation,
 } = shiftCheckoutApi;

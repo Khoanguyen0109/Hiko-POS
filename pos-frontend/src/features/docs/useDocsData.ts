@@ -32,7 +32,7 @@ const findNodeById = (nodes: DocNode[], id: string): DocNode | null => {
 
 const flattenNodes = (nodes: DocNode[]): DocNode[] => nodes.flatMap((node) => [node, ...flattenNodes(node.children ?? [])]);
 
-export type CreateModalType = "folder" | "doc" | null;
+type CreateModalType = "folder" | "doc" | null;
 
 export interface DocsData {
   isAdmin: boolean;

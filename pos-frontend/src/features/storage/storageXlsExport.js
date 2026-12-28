@@ -2,7 +2,7 @@ import { downloadXls } from "@/utils/downloadXls";
 import { IMPORT_SOURCE_LABEL, EXPORT_REASON_LABEL } from "@/constants/storage";
 import { formatInstant, getVietnamToday } from "@/shared/lib/date";
 
-export const slugifyFilenamePart = (value) => {
+const slugifyFilenamePart = (value) => {
   const slug = String(value || "store")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")

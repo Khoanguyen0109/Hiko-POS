@@ -1,7 +1,7 @@
 import { MdAdd, MdRemove } from "react-icons/md";
 import { formatCompactPrice } from "./dishOptionsUtils";
 
-export interface DishQuantityFooterProps {
+interface DishQuantityFooterProps {
   quantity: number;
   onQuantityChange: (change: number) => void;
   totalPrice: number;

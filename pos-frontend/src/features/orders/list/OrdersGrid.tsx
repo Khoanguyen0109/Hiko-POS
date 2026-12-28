@@ -5,7 +5,7 @@ import EmptyState from "@/shared/ui/EmptyState";
 import type { Order } from "@/types/order";
 import type { StatusButton } from "./useOrdersListData";
 
-export interface OrdersGridProps {
+interface OrdersGridProps {
   scrollContainerRef: RefObject<HTMLDivElement>;
   orders: Order[];
   status: StatusButton["key"];

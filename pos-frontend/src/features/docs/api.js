@@ -64,8 +64,5 @@ export const {
   useGetDocByIdQuery,
   useCreateFolderMutation,
   useCreateDocMutation,
-  useUpdateDocMutation,
-  usePublishDocMutation,
-  useUnpublishDocMutation,
   useDeleteDocNodeMutation,
 } = docsApi;

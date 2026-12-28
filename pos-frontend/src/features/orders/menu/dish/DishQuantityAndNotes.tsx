@@ -1,6 +1,6 @@
 import { MdAdd, MdRemove } from "react-icons/md";
 
-export interface DishQuantityAndNotesProps {
+interface DishQuantityAndNotesProps {
   quantity: number;
   onQuantityChange: (change: number) => void;
   note: string;

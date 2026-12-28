@@ -29,7 +29,7 @@ export const SCHEDULE_TAB = {
   BY_MEMBER: "by_member",
   MY_SCHEDULE: "my_schedule",
 } as const;
-export type ScheduleTab = (typeof SCHEDULE_TAB)[keyof typeof SCHEDULE_TAB];
+type ScheduleTab = (typeof SCHEDULE_TAB)[keyof typeof SCHEDULE_TAB];
 
 export interface ExtraWorkFilters {
   storeId: string;

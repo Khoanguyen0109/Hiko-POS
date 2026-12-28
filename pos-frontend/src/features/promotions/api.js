@@ -110,11 +110,9 @@ export const promotionsApi = baseApi.injectEndpoints({
 
 export const {
   useGetPromotionsQuery,
-  useGetPromotionByIdQuery,
   useAddPromotionMutation,
   useUpdatePromotionMutation,
   useDeletePromotionMutation,
   useTogglePromotionStatusMutation,
   useGetPromotionAnalyticsQuery,
-  useValidateCouponCodeMutation,
 } = promotionsApi;

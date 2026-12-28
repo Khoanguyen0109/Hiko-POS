@@ -58,7 +58,7 @@ CheckInStatusBadge.propTypes = {
 const metricCardClass =
   "rounded-lg border border-line bg-surface p-3 min-w-0";
 
-export const MetricCard = ({ icon: Icon, label, value, sub, accent = "text-content" }) => (
+const MetricCard = ({ icon: Icon, label, value, sub, accent = "text-content" }) => (
   <div className={metricCardClass}>
     <div className="mb-1.5 flex items-center gap-1.5">
       {Icon ? <Icon size={14} className="shrink-0 text-content-subtle" /> : null}

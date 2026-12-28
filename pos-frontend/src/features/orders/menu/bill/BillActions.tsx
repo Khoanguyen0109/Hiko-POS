@@ -3,7 +3,7 @@ import PaymentButtons from "@/features/orders/menu/PaymentButtons";
 import { ORDER_STATUS } from "@/constants/order";
 import type { OrderStatus, PaymentMethod } from "@/types/order";
 
-export interface BillActionsProps {
+interface BillActionsProps {
   inDrawer: boolean;
   v2UiEnabled: boolean;
   cartEmpty: boolean;

@@ -1,7 +1,7 @@
 import { FaShoppingCart } from "react-icons/fa";
 import { formatVND } from "@/shared/lib/money";
 
-export interface DishSelectionFooterProps {
+interface DishSelectionFooterProps {
   toppingsPrice: number;
   quantity: number;
   totalPrice: number;

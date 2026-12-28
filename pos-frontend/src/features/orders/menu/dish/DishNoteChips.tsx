@@ -1,4 +1,4 @@
-export interface DishNoteChipsProps {
+interface DishNoteChipsProps {
   options: string[];
   selectedNotes: string[];
   onToggle: (note: string) => void;

@@ -22,7 +22,7 @@ export interface FieldProps<Values extends FieldValues = FieldValues> {
 }
 
 /** Props that link an input to its label and messages. */
-export interface FieldControlProps {
+interface FieldControlProps {
   id: string;
   className: string;
   "aria-invalid": true | undefined;

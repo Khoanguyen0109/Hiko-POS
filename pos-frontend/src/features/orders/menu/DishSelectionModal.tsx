@@ -9,7 +9,7 @@ import DishToppingsAccordion from "./dish/DishToppingsAccordion";
 import type { DishOrderItemDraft } from "./dish/useDishBottomSheetData";
 import { useDishSelectionModalData } from "./dish/useDishSelectionModalData";
 
-export interface DishSelectionModalProps {
+interface DishSelectionModalProps {
   dish: Dish;
   selectedCategory?: Pick<Category, "_id" | "name"> | null;
   onClose: () => void;

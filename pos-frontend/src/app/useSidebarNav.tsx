@@ -32,13 +32,13 @@ import { useAppSelector } from "@/redux/hooks";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { useV2Ui } from "@/shared/hooks/useV2Ui";
 
-export interface NavItem {
+interface NavItem {
   path: string;
   icon: ReactNode;
   label: string;
 }
 
-export interface NavSection {
+interface NavSection {
   label: string;
   items: NavItem[];
 }

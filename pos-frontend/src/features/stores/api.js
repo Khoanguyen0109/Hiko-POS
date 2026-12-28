@@ -6,7 +6,7 @@ const PEOPLE_CACHE = {
   refetchOnMountOrArgChange: 60,
 };
 
-export const storesApi = baseApi.injectEndpoints({
+const storesApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     // --- Stores ---
     getMyStores: build.query({
@@ -94,11 +94,7 @@ export const {
   useGetMyStoresQuery,
   useGetAllStoresQuery,
   useCreateStoreMutation,
-  useGetStoreByIdQuery,
   useUpdateStoreMutation,
   useDeleteStoreMutation,
   useGetStoreMembersQuery,
-  useAddStoreMemberMutation,
-  useUpdateStoreMemberRoleMutation,
-  useRemoveStoreMemberMutation,
 } = storesApi;

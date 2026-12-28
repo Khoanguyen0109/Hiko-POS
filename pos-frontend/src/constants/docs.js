@@ -1,6 +1,6 @@
 export const DOCS_ROOT_ID = "__root__";
 
-export const getDocNodeType = (node) => node?.nodeType || node?.type;
+const getDocNodeType = (node) => node?.nodeType || node?.type;
 
 export const isDocNode = (node) => getDocNodeType(node) === "doc";
 

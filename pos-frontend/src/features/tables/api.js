@@ -6,7 +6,7 @@ const TABLE_CACHE = {
   refetchOnMountOrArgChange: 30,
 };
 
-export const tablesApi = baseApi.injectEndpoints({
+const tablesApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getTables: build.query({
       query: () => ({ url: "/api/table", method: "GET" }),
@@ -33,6 +33,4 @@ export const tablesApi = baseApi.injectEndpoints({
 
 export const {
   useGetTablesQuery,
-  useCreateTableMutation,
-  useUpdateTableMutation,
 } = tablesApi;

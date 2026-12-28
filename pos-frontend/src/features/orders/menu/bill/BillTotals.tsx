@@ -1,7 +1,7 @@
 import { formatVND } from "@/shared/lib/money";
 import type { AvailableReward } from "@/types/reward";
 
-export interface BillTotalsProps {
+interface BillTotalsProps {
   appliedCouponName: string | null;
   discount: number;
   appliedReward: AvailableReward | null;

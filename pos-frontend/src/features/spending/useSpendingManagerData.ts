@@ -20,8 +20,8 @@ import type { Spending, SpendingAnalytics, SpendingCategory, SpendingVendor } fr
 
 const ITEMS_PER_PAGE = 10;
 
-export type SpendingTab = "spending" | "categories" | "vendors" | "analytics";
-export type ModalMode = "create" | "edit" | "view";
+type SpendingTab = "spending" | "categories" | "vendors" | "analytics";
+type ModalMode = "create" | "edit" | "view";
 type ModalType = "spending" | "category" | "vendor";
 
 export interface SpendingLocalFilters {

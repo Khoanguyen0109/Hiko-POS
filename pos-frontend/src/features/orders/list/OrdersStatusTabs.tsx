@@ -1,7 +1,7 @@
 import { ORDER_STATUS } from "@/constants/order";
 import type { StatusButton } from "./useOrdersListData";
 
-export interface OrdersStatusTabsProps {
+interface OrdersStatusTabsProps {
   statusButtons: StatusButton[];
   status: StatusButton["key"];
   onSelect: (status: StatusButton["key"]) => void;

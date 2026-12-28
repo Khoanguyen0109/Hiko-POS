@@ -47,7 +47,7 @@ const invalidateSpendingRecords = (id) => [
   { type: "Spending", id: "ANALYTICS" },
 ];
 
-export const spendingApi = baseApi.injectEndpoints({
+const spendingApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     // ── Spending ───────────────────────────────────────────────
     getSpending: build.query({
@@ -193,20 +193,16 @@ export const spendingApi = baseApi.injectEndpoints({
 
 export const {
   useGetSpendingQuery,
-  useGetSpendingByIdQuery,
   useAddSpendingMutation,
   useUpdateSpendingMutation,
   useDeleteSpendingMutation,
   useGetSpendingCategoriesQuery,
-  useGetSpendingCategoryByIdQuery,
   useAddSpendingCategoryMutation,
   useUpdateSpendingCategoryMutation,
   useDeleteSpendingCategoryMutation,
   useGetVendorsQuery,
-  useGetVendorByIdQuery,
   useAddVendorMutation,
   useUpdateVendorMutation,
   useDeleteVendorMutation,
-  useGetSpendingDashboardQuery,
   useGetSpendingAnalyticsQuery,
 } = spendingApi;

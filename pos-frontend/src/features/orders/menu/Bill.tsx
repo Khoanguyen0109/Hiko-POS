@@ -9,7 +9,7 @@ import UntypedInvoice from "../invoice/Invoice";
 import UntypedThermalReceiptTemplate from "../print/ThermalReceiptTemplate";
 import CouponSelector from "./CouponInput";
 
-export interface BillProps {
+interface BillProps {
   onOrderComplete?: () => void;
   inDrawer?: boolean;
   onBankingQrChange?: (open: boolean) => void;

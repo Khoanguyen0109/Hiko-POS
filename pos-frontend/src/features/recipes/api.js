@@ -152,12 +152,9 @@ export const {
   useGetAllRecipesQuery,
   useGetRecipeByDishIdQuery,
   useCreateOrUpdateRecipeMutation,
-  useDeleteRecipeMutation,
   useRecalculateAllCostsMutation,
-  useCalculateDishCostQuery,
   useGetAllToppingRecipesQuery,
   useGetToppingRecipeByToppingIdQuery,
   useCreateOrUpdateToppingRecipeMutation,
-  useDeleteToppingRecipeMutation,
   useRecalculateAllToppingCostsMutation,
 } = recipesApi;

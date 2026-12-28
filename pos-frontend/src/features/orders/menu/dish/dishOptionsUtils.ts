@@ -22,7 +22,7 @@ export interface SelectedToppingLine {
 }
 
 /** Looks a topping up across every category, since the selection only keeps its id. */
-export const findToppingById = (toppingsByCategory: ToppingsByCategory, toppingId: string): Topping | null => {
+const findToppingById = (toppingsByCategory: ToppingsByCategory, toppingId: string): Topping | null => {
   for (const category of Object.values(toppingsByCategory)) {
     const topping = category.find((t) => t._id === toppingId);
     if (topping) return topping;

@@ -6,7 +6,7 @@ const catalogQueryOptions = {
   refetchOnMountOrArgChange: 60,
 };
 
-export const catalogApi = baseApi.injectEndpoints({
+const catalogApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getCategories: build.query({
       query: () => ({ url: "/api/category", method: "GET" }),
@@ -275,16 +275,12 @@ export const catalogApi = baseApi.injectEndpoints({
 
 export const {
   useGetCategoriesQuery,
-  useGetCategoryByIdQuery,
   useGetDishesQuery,
-  useGetAvailableDishesQuery,
-  useGetDishesByCategoryQuery,
   useGetDishByIdQuery,
   useGetDishStoreQuery,
   useGetDishStoresQuery,
   useGetToppingsQuery,
   useGetToppingsByCategoryQuery,
-  useGetToppingByIdQuery,
   useGetToppingStoreQuery,
   useGetToppingStoresQuery,
   useCreateCategoryMutation,
@@ -296,7 +292,6 @@ export const {
   useToggleDishAvailabilityMutation,
   useSaveDishStoresMutation,
   useUpsertDishStoreMutation,
-  useDeleteDishStoreMutation,
   useCreateToppingMutation,
   useUpdateToppingMutation,
   useDeleteToppingMutation,

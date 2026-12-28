@@ -3,7 +3,7 @@ import { MdAdd, MdRemove } from "react-icons/md";
 import { formatVND } from "@/shared/lib/money";
 import type { SelectedToppingQuantities, ToppingsByCategory } from "./dishOptionsUtils";
 
-export interface DishToppingsAccordionProps {
+interface DishToppingsAccordionProps {
   toppingsByCategory: ToppingsByCategory;
   selectedToppings: SelectedToppingQuantities;
   expandedCategories: Record<string, boolean>;

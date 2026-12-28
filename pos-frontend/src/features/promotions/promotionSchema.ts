@@ -69,7 +69,7 @@ export const getDiscountField = (type: PromotionType, discountType: DiscountType
 };
 
 /** Whether a promotion of this type can be limited to some sizes. */
-export const hasSizes = (type: PromotionType): boolean => type === HAPPY_HOUR || type === FREE_TOPPING;
+const hasSizes = (type: PromotionType): boolean => type === HAPPY_HOUR || type === FREE_TOPPING;
 
 const promotionFields = z.object({
   name: requiredText("Name is required").refine(

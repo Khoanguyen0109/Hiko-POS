@@ -9,7 +9,7 @@ import type {
   StorageTransferMismatches,
 } from "@/types/storage";
 
-export type StorageOverviewTab = "comparison" | "mismatches";
+type StorageOverviewTab = "comparison" | "mismatches";
 
 export interface StorageOverviewSelection {
   row: StorageOverviewItem;

@@ -2,7 +2,7 @@ import { MdAdd, MdRemove } from "react-icons/md";
 import { formatCompactPrice } from "./dishOptionsUtils";
 import type { SelectedToppingQuantities, ToppingsByCategory } from "./dishOptionsUtils";
 
-export interface DishToppingsListProps {
+interface DishToppingsListProps {
   toppingsByCategory: ToppingsByCategory;
   selectedToppings: SelectedToppingQuantities;
   onQuantityChange: (toppingId: string, change: number) => void;

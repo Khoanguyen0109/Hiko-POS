@@ -1,7 +1,7 @@
 /**
  * Accent-insensitive text for menu search (Vietnamese diacritics + đ).
  */
-export function normalizeSearchText(text) {
+function normalizeSearchText(text) {
   if (text == null) return "";
   return String(text)
     .normalize("NFD")

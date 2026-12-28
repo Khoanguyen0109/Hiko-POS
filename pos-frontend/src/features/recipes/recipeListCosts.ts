@@ -10,7 +10,7 @@ export const getRecipeDish = (recipe: DishRecipe): RecipeListDish | null => reci
 export const getRecipeTopping = (recipe: ToppingRecipeListItem): RecipeListTopping | null => recipe.toppingId;
 
 /** The stored sizes, unless the dish no longer has sizes; then its base recipe counts. */
-export const getSizeRecipes = (recipe: DishRecipe): SizeRecipe[] => {
+const getSizeRecipes = (recipe: DishRecipe): SizeRecipe[] => {
   const dish = getRecipeDish(recipe);
   const hasSizes = !dish || (dish.hasSizeVariants === true && (dish.sizeVariants?.length ?? 0) > 0);
   return hasSizes ? (recipe.sizeVariantRecipes ?? []) : [];

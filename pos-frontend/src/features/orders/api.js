@@ -147,13 +147,10 @@ export const ordersApi = baseApi.injectEndpoints({
 export const {
   useGetOrdersQuery,
   useGetOrderByIdQuery,
-  useGetPaymentByOrderIdQuery,
-  useGetAllPaymentsQuery,
   useCreateOrderMutation,
   useUpdateOrderMutation,
   useUpdateOrderItemsMutation,
   useDeleteOrderMutation,
-  useProcessCashPaymentMutation,
 } = ordersApi;
 
 export const PLACE_ORDER_CACHE_KEY = "place-order";

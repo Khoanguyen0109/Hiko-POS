@@ -1,6 +1,6 @@
 import type { DishSizeVariant } from "@/types/dish";
 
-export interface DishSizeOptionsProps {
+interface DishSizeOptionsProps {
   sizeVariants: DishSizeVariant[];
   selectedVariant: DishSizeVariant | null;
   onSelect: (variant: DishSizeVariant) => void;
