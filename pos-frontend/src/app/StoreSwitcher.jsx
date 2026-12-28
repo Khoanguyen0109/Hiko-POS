@@ -1,9 +1,9 @@
 import { useState, useRef, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { setActiveStore } from "../../redux/slices/storeSlice";
-import { useGetAllStoresQuery, useGetMyStoresQuery } from "../../redux/api/endpoints";
-import { unwrapList } from "../../redux/api/queryResult";
+import { setActiveStore } from "@/redux/slices/storeSlice";
+import { useGetAllStoresQuery, useGetMyStoresQuery } from "@/redux/api/endpoints";
+import { unwrapList } from "@/redux/api/queryResult";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 import { MdStore, MdKeyboardArrowDown, MdCheck } from "react-icons/md";
 

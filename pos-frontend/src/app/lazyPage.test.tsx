@@ -7,7 +7,7 @@ import type { ComponentType, ReactElement } from "react";
 import { Provider } from "react-redux";
 import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import ErrorBoundary from "@/components/shared/ErrorBoundary";
+import ErrorBoundary from "@/app/ErrorBoundary";
 import { logger } from "@/utils/logger";
 import { lazyPage } from "./lazyPage";
 import type { LazyPage } from "./lazyPage";

@@ -1,16 +1,16 @@
 import { FaUserCircle } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { IoLogOut } from "react-icons/io5";
-import { logoutUser, removeUser } from "../../redux/slices/userSlice";
+import { logoutUser, removeUser } from "@/redux/slices/userSlice";
 import { useNavigate } from "react-router-dom";
-import { clearAuthData } from "../../utils/auth";
+import { clearAuthData } from "@/utils/auth";
 import { MdDashboard, MdPerson, MdSettings, MdKeyboardArrowDown } from "react-icons/md";
 import { useState, useRef, useEffect } from "react";
 
-import { ROUTES } from "../../constants";
+import { ROUTES } from "@/constants";
 import { canManageStore } from "@/constants/roles";
 import StoreSwitcher from "./StoreSwitcher";
-import { clearStore } from "../../redux/slices/storeSlice";
+import { clearStore } from "@/redux/slices/storeSlice";
 
 const Header = () => {
   const userData = useSelector((state) => state.user);

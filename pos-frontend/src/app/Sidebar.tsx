@@ -4,7 +4,7 @@ import { BiSolidDish } from "react-icons/bi";
 import { MdClose, MdMenu } from "react-icons/md";
 import { ROUTES } from "@/constants";
 import { useSidebarNav } from "./useSidebarNav";
-import Tooltip from "./Tooltip";
+import Tooltip from "@/shared/ui/Tooltip";
 
 export interface SidebarProps {
   isOpen: boolean;

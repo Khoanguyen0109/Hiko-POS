@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { MdErrorOutline, MdRefresh } from 'react-icons/md';
-import { logger } from '../../utils/logger';
+import { logger } from '@/utils/logger';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
