@@ -24,7 +24,7 @@ import { clearCustomerRewards, orderPlaced, removeAppliedReward } from "@/redux/
 import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useNotify } from "@/shared/hooks/useNotify";
 import { isNoResponseError, isTimeoutError } from "@/shared/lib/requestTimeout";
-import { useV2Ui } from "@/hooks/useV2Ui";
+import { useV2Ui } from "@/shared/hooks/useV2Ui";
 import { calculateRewardDiscount } from "@/features/rewards/rewardDiscount";
 import { logger } from "@/utils/logger";
 import {

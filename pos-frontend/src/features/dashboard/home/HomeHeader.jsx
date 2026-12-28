@@ -2,8 +2,8 @@ import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { ROUTES } from "@/constants";
-import { useSecretTap } from "@/hooks/useSecretTap";
-import { useV2Ui } from "@/hooks/useV2Ui";
+import { useSecretTap } from "@/shared/hooks/useSecretTap";
+import { useV2Ui } from "@/shared/hooks/useV2Ui";
 import { getVietnamHour } from "@/shared/lib/date";
 
 function getGreeting() {

@@ -10,7 +10,7 @@ const { deleteOrder, navigate } = vi.hoisted(() => ({ deleteOrder: vi.fn(), navi
 vi.mock("react-router-dom", () => ({ useNavigate: () => navigate }));
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
 vi.mock("@/redux/api/endpoints", () => ({ useDeleteOrderMutation: () => [deleteOrder] }));
-vi.mock("@/hooks/useV2Ui", () => ({ useV2Ui: () => ({ v2UiEnabled: false }) }));
+vi.mock("@/shared/hooks/useV2Ui", () => ({ useV2Ui: () => ({ v2UiEnabled: false }) }));
 vi.mock("@/shared/hooks/useAuthRole", () => ({ useAuthRole: () => ({ canManageStore: true }) }));
 
 const order = {

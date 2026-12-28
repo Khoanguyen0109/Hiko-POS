@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { V2UiContext } from "../context/V2UiContext";
+import { V2UiContext } from "@/context/V2UiContext";
 
 export function useV2Ui() {
   const context = useContext(V2UiContext);

@@ -9,7 +9,7 @@ import RecentOrders from "@/features/dashboard/home/RecentOrders";
 import { useHomeData } from "@/features/dashboard/home/useHomeData";
 import { VendorBreakdownCard } from "@/features/dashboard/home/VendorBreakdownCard";
 import { ROUTES } from "@/constants";
-import { useV2Ui } from "@/hooks/useV2Ui";
+import { useV2Ui } from "@/shared/hooks/useV2Ui";
 
 const Home = (): ReactElement => {
   const navigate = useNavigate();

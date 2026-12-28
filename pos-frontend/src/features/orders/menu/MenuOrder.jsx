@@ -8,7 +8,7 @@ import Bill from "./Bill";
 import CartDrawer from "@/features/orders/menu/CartDrawer";
 import CheckoutBar from "@/features/orders/menu/CheckoutBar";
 import { useSelector } from "react-redux";
-import { useV2Ui } from "@/hooks/useV2Ui";
+import { useV2Ui } from "@/shared/hooks/useV2Ui";
 
 const MenuOrder = () => {
   const { v2UiEnabled } = useV2Ui();

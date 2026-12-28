@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { MdChat } from "react-icons/md";
 import { useLocation } from "react-router-dom";
 import { ROUTES } from "@/constants";
-import { useV2Ui } from "@/hooks/useV2Ui";
+import { useV2Ui } from "@/shared/hooks/useV2Ui";
 import { useAppSelector } from "@/redux/hooks";
 import { useNotify } from "@/shared/hooks/useNotify";
 import type CopilotPanel from "./CopilotPanel";

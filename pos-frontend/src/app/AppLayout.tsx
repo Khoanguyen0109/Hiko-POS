@@ -7,7 +7,7 @@ import Header from "@/app/Header";
 import Sidebar from "@/app/Sidebar";
 import V2Shell from "@/app/V2Shell";
 import { ROUTES } from "@/constants";
-import { useV2Ui } from "@/hooks/useV2Ui";
+import { useV2Ui } from "@/shared/hooks/useV2Ui";
 import { useAppSelector } from "@/redux/hooks";
 import { AppRoutes } from "./AppRoutes";
 import { hasHeader } from "./routes";

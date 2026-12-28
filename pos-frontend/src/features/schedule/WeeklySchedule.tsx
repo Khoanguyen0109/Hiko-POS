@@ -16,7 +16,7 @@ import FullScreenLoader from "@/shared/ui/FullScreenLoader";
 import ScheduleViewSwitcher from "@/features/schedule/ScheduleViewSwitcher";
 import { ROUTES } from "@/constants";
 import { SCHEDULE_VIEW_MODE } from "@/constants/schedule";
-import { useV2Ui } from "@/hooks/useV2Ui";
+import { useV2Ui } from "@/shared/hooks/useV2Ui";
 
 const TAB_ICONS = { [SCHEDULE_TAB.BY_STORE]: MdStore, [SCHEDULE_TAB.BY_MEMBER]: MdPeople, [SCHEDULE_TAB.MY_SCHEDULE]: MdPerson };
 

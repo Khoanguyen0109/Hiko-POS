@@ -32,7 +32,7 @@ import { StorageMobileFab } from "./StorageMobileFab";
 import { TransfersSection } from "./TransfersSection";
 import { useStorageData } from "./useStorageData";
 import type { DateFilterOption } from "./useStorageData";
-import { useV2Ui } from "@/hooks/useV2Ui";
+import { useV2Ui } from "@/shared/hooks/useV2Ui";
 import { ROUTES } from "@/constants";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 

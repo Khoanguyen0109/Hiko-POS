@@ -30,7 +30,7 @@ import { useGetOrdersQuery } from "@/redux/api/endpoints";
 import { unwrapPaginated } from "@/redux/api/queryResult";
 import { useAppSelector } from "@/redux/hooks";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
-import { useV2Ui } from "@/hooks/useV2Ui";
+import { useV2Ui } from "@/shared/hooks/useV2Ui";
 
 export interface NavItem {
   path: string;
