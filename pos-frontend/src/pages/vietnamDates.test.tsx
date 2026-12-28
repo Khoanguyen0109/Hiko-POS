@@ -10,7 +10,7 @@ import OrderDetail from "@/features/orders/detail/OrderDetail";
 import RedeemReward from "@/features/rewards/RedeemReward";
 import { answerRequests, renderPage } from "./renderPage.testUtils";
 import type { ApiRequest } from "./renderPage.testUtils";
-import SpendingManager from "./SpendingManager";
+import SpendingManager from "@/features/spending/SpendingManager";
 import Tickets from "@/features/tickets/Tickets";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));

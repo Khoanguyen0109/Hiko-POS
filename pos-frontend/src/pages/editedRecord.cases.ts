@@ -7,7 +7,7 @@ import Members from "@/features/members/Members";
 import PromotionManager from "@/features/promotions/PromotionManager";
 import RewardPrograms from "@/features/rewards/RewardPrograms";
 import ShiftTemplates from "@/features/schedule/ShiftTemplates";
-import SpendingManager from "./SpendingManager";
+import SpendingManager from "@/features/spending/SpendingManager";
 import StorageItems from "@/features/storage/StorageItems";
 import Stores from "@/features/stores/Stores";
 import Suppliers from "@/features/storage/Suppliers";

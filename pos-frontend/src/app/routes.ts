@@ -24,7 +24,7 @@ const redeemReward = lazyPage("RedeemReward", () => import("@/features/rewards/R
 const rewardPrograms = lazyPage("RewardPrograms", () => import("@/features/rewards/RewardPrograms"));
 const shiftCheckout = lazyPage("ShiftCheckout", () => import("@/features/shift-checkout/ShiftCheckout"));
 const shiftTemplates = lazyPage("ShiftTemplates", () => import("@/features/schedule/ShiftTemplates"));
-const spendingManager = lazyPage("SpendingManager", () => import("@/pages/SpendingManager"));
+const spendingManager = lazyPage("SpendingManager", () => import("@/features/spending/SpendingManager"));
 const storage = lazyPage("Storage", () => import("@/features/storage/Storage"));
 const storageItems = lazyPage("StorageItems", () => import("@/features/storage/StorageItems"));
 const storageOverview = lazyPage("StorageOverview", () => import("@/features/storage/StorageOverview"));

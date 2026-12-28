@@ -1,5 +1,5 @@
 /**
- * How to write a form. `components/spending/VendorModal.tsx` is the reference.
+ * How to write a form. `features/spending/VendorModal.tsx` is the reference.
  *
  * 1. `<name>Schema.ts`, next to the component, holds everything that is not UI:
  *    - the Zod schema. Every text, number, date and time input holds a string, so use

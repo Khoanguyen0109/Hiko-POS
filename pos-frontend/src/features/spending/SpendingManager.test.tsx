@@ -4,8 +4,8 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { USER_ROLE } from "@/constants/roles";
 import type { UserRole } from "@/constants/roles";
 import { getVietnamToday } from "@/shared/lib/date";
-import { answerRequests, renderPage } from "./renderPage.testUtils";
-import type { ApiRequest } from "./renderPage.testUtils";
+import { answerRequests, renderPage } from "@/pages/renderPage.testUtils";
+import type { ApiRequest } from "@/pages/renderPage.testUtils";
 import SpendingManager from "./SpendingManager";
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
