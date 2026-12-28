@@ -1,0 +1,376 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { IoMdAdd, IoMdMedkit, IoMdTrash } from "react-icons/io";
+import { MdCategory, MdToggleOn, MdToggleOff } from "react-icons/md";
+import {
+  useGetCategoriesQuery,
+  useUpdateCategoryMutation,
+  useDeleteCategoryMutation,
+} from "@/features/catalog/api";
+import { unwrapList } from "@/redux/api/queryResult";
+import CategoryModal from "./CategoryModal";
+import FullScreenLoader from "@/shared/ui/FullScreenLoader";
+import PropTypes from "prop-types";
+import BackButton from "@/shared/ui/BackButton";
+import { useConfirm } from "@/shared/hooks/useConfirm";
+import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
+import { useNotify } from "@/shared/hooks/useNotify";
+import { formatInstantLocal } from "@/shared/lib/date";
+
+const CategoryCard = ({ category, onEdit, onDelete, onToggleStatus }) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -20 }}
+      className="bg-surface-raised rounded-[20px] p-6 hover:bg-[#252525] transition-colors duration-200 border border-transparent hover:border-line relative"
+    >
+      {/* Action Buttons */}
+      <div className="absolute top-4 right-4 flex items-center gap-2">
+        {/* Toggle Status Button */}
+        <button
+          onClick={() => onToggleStatus(category)}
+          className={`p-2 rounded-lg transition-colors duration-200 ${
+            category.isActive
+              ? "bg-green-900/30 text-green-400 hover:bg-green-900/50 border border-green-800"
+              : "bg-red-900/30 text-red-400 hover:bg-red-900/50 border border-red-800"
+          }`}
+          title={
+            category.isActive ? "Deactivate category" : "Activate category"
+          }
+        >
+          {category.isActive ? (
+            <MdToggleOn size={18} />
+          ) : (
+            <MdToggleOff size={18} />
+          )}
+        </button>
+
+        {/* Edit Button */}
+        <button
+          onClick={() => onEdit(category)}
+          className="p-2 rounded-lg bg-blue-900/30 text-blue-400 hover:bg-blue-900/50 border border-blue-800 transition-colors duration-200"
+          title="Edit category"
+        >
+          <IoMdMedkit size={18} />
+        </button>
+
+        {/* Delete Button */}
+        <button
+          onClick={() => onDelete(category)}
+          className="p-2 rounded-lg bg-red-900/30 text-red-400 hover:bg-red-900/50 border border-red-800 transition-colors duration-200"
+          title="Delete category"
+        >
+          <IoMdTrash size={18} />
+        </button>
+      </div>
+
+      {/* Category Content */}
+      <div className="pr-32">
+        {/* Category Header */}
+        <div className="flex items-center gap-4 mb-4">
+          {/* Category Color Indicator */}
+          <div
+            className="w-12 h-12 rounded-full border-2 border-line flex items-center justify-center"
+            style={{ backgroundColor: category.color }}
+          >
+            <MdCategory size={20} className="text-white" />
+          </div>
+
+          {/* Category Info */}
+          <div className="flex-1">
+            <h3 className="text-content text-lg font-semibold mb-1">
+              {category.name}
+            </h3>
+            <div className="flex items-center gap-3">
+              <span
+                className={`px-2 py-1 rounded-full text-xs font-medium ${
+                  category.isActive
+                    ? "bg-green-900/30 text-green-400 border border-green-800"
+                    : "bg-red-900/30 text-red-400 border border-red-800"
+                }`}
+              >
+                {category.isActive ? "Active" : "Inactive"}
+              </span>
+              <span className="text-content-muted text-xs">
+                Created: {formatInstantLocal(category.createdAt, "date")}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Category Description */}
+        {category.description && (
+          <div className="mb-4">
+            <p className="text-content-muted text-sm leading-relaxed">
+              {category.description}
+            </p>
+          </div>
+        )}
+
+        {/* Category Preview */}
+        <div className="mt-4 pt-4 border-t border-line">
+          <p className="text-content-muted text-xs mb-2">Preview:</p>
+          <div
+            className="p-3 rounded-lg text-white font-semibold text-center text-sm"
+            style={{ backgroundColor: category.color }}
+          >
+            {category.name}
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+CategoryCard.propTypes = {
+  category: PropTypes.shape({
+    _id: PropTypes.string.isRequired,
+    name: PropTypes.string.isRequired,
+    description: PropTypes.string,
+    color: PropTypes.string.isRequired,
+    isActive: PropTypes.bool.isRequired,
+    createdAt: PropTypes.string.isRequired,
+  }).isRequired,
+  onEdit: PropTypes.func.isRequired,
+  onDelete: PropTypes.func.isRequired,
+  onToggleStatus: PropTypes.func.isRequired,
+};
+
+const Categories = () => {
+  const notify = useNotify();
+  const confirm = useConfirm();
+  const {
+    data: categoriesResult,
+    isLoading,
+    error,
+    refetch,
+  } = useGetCategoriesQuery();
+  const categories = unwrapList(categoriesResult);
+  const [updateCategory] = useUpdateCategoryMutation();
+  const [deleteCategory] = useDeleteCategoryMutation();
+
+  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
+  const [editingCategory, setEditingCategory] = useEditedRecord(categories);
+  const [filterStatus, setFilterStatus] = useState("all"); // all, active, inactive
+
+  const handleAddCategory = () => {
+    setEditingCategory(null);
+    setIsCategoryModalOpen(true);
+  };
+
+  const handleEditCategory = (category) => {
+    setEditingCategory(category);
+    setIsCategoryModalOpen(true);
+  };
+
+  const handleDeleteCategory = async (category) => {
+    const confirmed = await confirm({
+      title: "Delete category",
+      message: `Are you sure you want to delete "${category.name}"? This action cannot be undone.`,
+      confirmText: "Delete",
+      tone: "danger",
+    });
+    if (confirmed) {
+      try {
+        await deleteCategory(category._id).unwrap();
+        notify.success("Category deleted successfully!");
+      } catch (err) {
+        notify.error(err, "Failed to delete category");
+      }
+    }
+  };
+
+  const handleToggleStatus = async (category) => {
+    try {
+      const result = await updateCategory({
+        categoryId: category._id,
+        name: category.name,
+        description: category.description,
+        color: category.color,
+        isActive: !category.isActive,
+      }).unwrap();
+      const newStatus = result.isActive;
+      notify.success(`Category ${newStatus ? "activated" : "deactivated"} successfully!`);
+    } catch (err) {
+      notify.error(err, "Failed to toggle category status");
+    }
+  };
+
+  // Filter categories based on status
+  const filteredCategories = categories.filter((category) => {
+    if (filterStatus === "active") return category.isActive;
+    if (filterStatus === "inactive") return !category.isActive;
+    return true; // all
+  });
+
+  const getStatusCounts = () => {
+    const active = categories.filter((cat) => cat.isActive).length;
+    const inactive = categories.filter((cat) => !cat.isActive).length;
+    return { active, inactive, total: categories.length };
+  };
+
+  const statusCounts = getStatusCounts();
+
+  if (isLoading) {
+    return <FullScreenLoader />;
+  }
+
+  if (error && categories.length === 0) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <p className="text-red-400 text-lg mb-4">Error loading categories</p>
+          <button
+            onClick={() => refetch()}
+            className="px-4 py-2 bg-brand text-content rounded-lg font-semibold hover:bg-brand-hover transition-colors"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#0f0f0f] p-4 sm:p-6 overflow-x-hidden">
+      {/* Header Section */}
+      <div className="mb-6 sm:mb-8">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+          <div className="flex items-center gap-4 min-w-0">
+            <BackButton />
+            <div className="min-w-0">
+              <h1 className="text-content text-xl sm:text-2xl font-bold tracking-wider">
+                Categories
+              </h1>
+              <p className="text-content-muted text-xs sm:text-sm mt-1">
+                Manage your dish categories
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={handleAddCategory}
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-3 bg-brand text-content rounded-lg font-semibold hover:bg-brand-hover transition-colors whitespace-nowrap"
+          >
+            <IoMdAdd size={20} />
+            Add Category
+          </button>
+        </div>
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          <div className="bg-surface-raised p-4 rounded-lg border border-line">
+            <h3 className="text-content-muted text-sm font-medium">
+              Total Categories
+            </h3>
+            <p className="text-content text-2xl font-bold">
+              {statusCounts.total}
+            </p>
+          </div>
+          <div className="bg-surface-raised p-4 rounded-lg border border-line">
+            <h3 className="text-content-muted text-sm font-medium">
+              Active Categories
+            </h3>
+            <p className="text-green-400 text-2xl font-bold">
+              {statusCounts.active}
+            </p>
+          </div>
+          <div className="bg-surface-raised p-4 rounded-lg border border-line">
+            <h3 className="text-content-muted text-sm font-medium">
+              Inactive Categories
+            </h3>
+            <p className="text-red-400 text-2xl font-bold">
+              {statusCounts.inactive}
+            </p>
+          </div>
+          <div className="bg-surface-raised p-4 rounded-lg border border-line">
+            <h3 className="text-content-muted text-sm font-medium">Success Rate</h3>
+            <p className="text-brand text-2xl font-bold">
+              {statusCounts.total > 0
+                ? Math.round((statusCounts.active / statusCounts.total) * 100)
+                : 0}
+              %
+            </p>
+          </div>
+        </div>
+
+        {/* Filter Buttons */}
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <span className="text-content-muted text-sm font-medium">Filter:</span>
+          {["all", "active", "inactive"].map((status) => (
+            <button
+              key={status}
+              onClick={() => setFilterStatus(status)}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                filterStatus === status
+                  ? "bg-brand text-content"
+                  : "bg-surface-raised text-content-muted hover:bg-[#252525] hover:text-content border border-line"
+              }`}
+            >
+              {status.charAt(0).toUpperCase() + status.slice(1)}
+              {status !== "all" && (
+                <span className="ml-1">
+                  (
+                  {status === "active"
+                    ? statusCounts.active
+                    : statusCounts.inactive}
+                  )
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Categories List */}
+      <div className="space-y-4">
+        {filteredCategories.length === 0 ? (
+          <div className="text-center py-12">
+            <MdCategory size={64} className="text-line mx-auto mb-4" />
+            <h3 className="text-content-muted text-lg font-medium mb-2">
+              {filterStatus === "all"
+                ? "No categories found"
+                : `No ${filterStatus} categories found`}
+            </h3>
+            <p className="text-content-muted text-sm mb-6">
+              {filterStatus === "all"
+                ? "Get started by creating your first category"
+                : `Try changing the filter or create a new category`}
+            </p>
+            {filterStatus === "all" && (
+              <button
+                onClick={handleAddCategory}
+                className="px-6 py-3 bg-brand text-content rounded-lg font-semibold hover:bg-brand-hover transition-colors"
+              >
+                Create First Category
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {filteredCategories.map((category) => (
+              <CategoryCard
+                key={category._id}
+                category={category}
+                onEdit={handleEditCategory}
+                onDelete={handleDeleteCategory}
+                onToggleStatus={handleToggleStatus}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Category Modal */}
+      {isCategoryModalOpen && (
+        <CategoryModal
+          setIsCategoryModalOpen={setIsCategoryModalOpen}
+          editingCategory={editingCategory}
+        />
+      )}
+    </div>
+  );
+};
+
+export default Categories;

@@ -39,11 +39,15 @@ const register = async (req, res, next) => {
         }
 
         const user: RegisterUserPayload = { name, phone, password, role };
-        if (email) user.email = email; // Only add email if provided
+        if (email) user.email = email.toLowerCase(); // The duplicate checks look for lower case
         const newUser = User(user);
         await newUser.save();
 
-        res.status(201).json({success: true, message: "New user created!", data: newUser});
+        // Return user data without password
+        const userData = newUser.toObject();
+        delete userData.password;
+
+        res.status(201).json({success: true, message: "New user created!", data: userData});
 
     } catch (error) {
         next(error);

@@ -1,0 +1,148 @@
+import { downloadXls } from "@/utils/downloadXls";
+import { IMPORT_SOURCE_LABEL, EXPORT_REASON_LABEL } from "@/constants/storage";
+import { formatInstant, getVietnamToday } from "@/shared/lib/date";
+
+const slugifyFilenamePart = (value) => {
+  const slug = String(value || "store")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .toLowerCase();
+  return slug || "store";
+};
+
+const stockStatusLabel = (item) => {
+  if (item.currentStock === 0) return "Out of stock";
+  if (item.currentStock <= item.minStock) return "Low stock";
+  return "In stock";
+};
+
+const itemName = (record) => record.storageItemId?.name || "N/A";
+const itemCode = (record) => record.storageItemId?.code || "";
+
+export const exportStorageStockXls = ({ items, storeName }) => {
+  const headers = [
+    "Item",
+    "Code",
+    "Category",
+    "Current Stock",
+    "Unit",
+    "Min Stock",
+    "Avg Cost (VND)",
+    "Last Purchase Cost (VND)",
+    "Stock Value (VND)",
+    "Status",
+  ];
+  const rows = items.map((item) => [
+    item.name || "",
+    item.code || "",
+    item.category || "",
+    item.currentStock ?? 0,
+    item.unit || "",
+    item.minStock ?? 0,
+    item.averageCost ?? 0,
+    item.lastPurchaseCost ?? 0,
+    (item.currentStock ?? 0) * (item.averageCost ?? 0),
+    stockStatusLabel(item),
+  ]);
+
+  downloadXls(
+    `storage-stock-${slugifyFilenamePart(storeName)}-${getVietnamToday()}.xls`,
+    headers,
+    rows,
+    "Stock"
+  );
+};
+
+export const exportStorageImportsXls = ({
+  imports,
+  storeName,
+  startDate,
+  endDate,
+}) => {
+  const headers = [
+    "Import No",
+    "Item",
+    "Code",
+    "Qty",
+    "Unit",
+    "Unit Cost (VND)",
+    "Total (VND)",
+    "Source",
+    "Supplier",
+    "Invoice",
+    "From Store",
+    "Date",
+    "Status",
+    "Imported By",
+    "Notes",
+  ];
+  const rows = imports.map((record) => [
+    record.importNumber || "",
+    itemName(record),
+    itemCode(record),
+    record.quantity ?? 0,
+    record.unit || "",
+    record.unitCost ?? 0,
+    record.totalCost ?? 0,
+    IMPORT_SOURCE_LABEL[record.source] || record.source || "Supplier",
+    record.supplierName || "",
+    record.supplierInvoice || "",
+    record.sourceStoreName || "",
+    formatInstant(record.importDate, "numericPadded"),
+    record.status || "",
+    record.importedBy?.userName || "",
+    record.notes || "",
+  ]);
+
+  const range = startDate && endDate ? `${startDate}-to-${endDate}` : getVietnamToday();
+  downloadXls(
+    `storage-imports-${slugifyFilenamePart(storeName)}-${range}.xls`,
+    headers,
+    rows,
+    "Imports"
+  );
+};
+
+export const exportStorageExportsXls = ({
+  exports,
+  storeName,
+  startDate,
+  endDate,
+}) => {
+  const headers = [
+    "Export No",
+    "Item",
+    "Code",
+    "Qty",
+    "Unit",
+    "Reason",
+    "To Store",
+    "Exported By",
+    "Date",
+    "Status",
+    "Notes",
+  ];
+  const rows = exports.map((record) => [
+    record.exportNumber || "",
+    itemName(record),
+    itemCode(record),
+    record.quantity ?? 0,
+    record.unit || "",
+    EXPORT_REASON_LABEL[record.reason] || record.reason || "",
+    record.destinationStoreName || "",
+    record.exportedBy?.userName || "",
+    formatInstant(record.exportDate, "numericPadded"),
+    record.status || "",
+    record.notes || "",
+  ]);
+
+  const range = startDate && endDate ? `${startDate}-to-${endDate}` : getVietnamToday();
+  downloadXls(
+    `storage-exports-${slugifyFilenamePart(storeName)}-${range}.xls`,
+    headers,
+    rows,
+    "Exports"
+  );
+};

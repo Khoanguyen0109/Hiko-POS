@@ -36,6 +36,20 @@ A full-featured **Restaurant POS System** built using the **MERN Stack** to stre
 ---
 <br>
 
+## ✅ **Frontend Checks**
+
+New frontend code is TypeScript; existing JavaScript files stay as they are until converted. Run these before committing:
+
+```bash
+cd pos-frontend
+npm run lint        # ESLint
+npm run typecheck   # tsc --noEmit
+npm test            # Vitest
+```
+
+---
+<br>
+
 ## 🗃️ **Database Migrations**
 
 Staff training checklists (`/api/training`) need their indexes and an empty day and self-learning list for each store. The script is idempotent and runs as a dry run unless you pass `--execute`:

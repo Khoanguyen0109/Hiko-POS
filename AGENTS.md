@@ -3,7 +3,7 @@
 Multi-store point of sale for a matcha shop: orders, menu, promotions, storage, schedules, salary and training.
 
 - `pos-backend/`: Express 4, Mongoose 8, TypeScript (ESM), Node 22+. Deployed on Railway.
-- `pos-frontend/`: React 18, Vite 6, Redux Toolkit with RTK Query, Tailwind 3, JavaScript. Deployed on Vercel.
+- `pos-frontend/`: React 18, Vite 6, Redux Toolkit with RTK Query, Tailwind 3. An incremental JS-to-TS migration is under way: most domain code is TS/TSX, a handful of older files are still `.js`/`.jsx`. Deployed on Vercel.
 
 There is no root workspace. Run commands inside each package, and use npm.
 
@@ -12,16 +12,17 @@ There is no root workspace. Run commands inside each package, and use npm.
 | Task | `pos-backend/` | `pos-frontend/` |
 |---|---|---|
 | Dev server | `npm run dev` (port 3000) | `npm run dev` (port 5173) |
-| Type check | `npx tsc --noEmit` | none |
+| Type check | `npx tsc --noEmit` | `npx tsc --noEmit` |
 | Lint | none (ESLint is not installed) | `npm run lint` |
-| All tests | `npm test` | `node --test src/utils/*.test.js` |
-| One test file | `npm test -- tests/voucherRedeem` | `node --test <file>` |
+| Dead-code scan | n/a | `npm run knip` |
+| All tests | `npm test` | `npx vitest run` |
+| One test file | `npm test -- tests/voucherRedeem` | `npx vitest run <file>` |
 | Build | `npm run build` | `npm run build` |
 
-Before finishing, run the checks for each package you changed. Known failures as of 2026-12-26; do not add new ones:
+Before finishing, run the checks for each package you changed. Known failures as of 2026-12-28; do not add new ones:
 
 - Backend: `tests/integration.test.ts` and `tests/rewardApply.integration.test.ts` fail.
-- Frontend: lint reports 68 errors and 9 warnings.
+- Frontend: lint reports 0 errors and 8 warnings (all pre-existing `@typescript-eslint/no-unsafe-assignment` warnings in `.ts`/`.tsx` files; do not let new ones slip in).
 
 ## Backend
 
@@ -46,12 +47,18 @@ Business days use `Asia/Ho_Chi_Minh`. Use the helpers in `utils/dateUtils.ts` fo
 
 ## Frontend
 
-- Add API calls as RTK Query endpoints in `src/redux/api/endpoints/`, with `providesTags` and `invalidatesTags`. Do not add new calls to `src/https/`; it is legacy apart from `axiosWrapper.js`.
+Domain code lives in `src/features/<domain>/` (for example `features/orders/`, `features/storage/`, `features/schedule/`), each holding its own components, hooks, schemas and `api.js`/`api.ts` RTK Query endpoints. `src/components/` and `src/hooks/` no longer exist.
+
+- `src/app/`: the router (lazy-loaded routes), auth/role guards, providers and the shared layout (header, sidebar, bottom nav, the V2 shell).
+- `src/shared/`: generic, cross-domain code — `shared/ui/` (buttons, form fields, modals, etc.) and `shared/hooks/`/`shared/lib/`. A lint rule forbids `src/shared/` from importing anything under `src/features/`; shared code must stay feature-agnostic.
+- `src/features/<domain>/`: everything specific to one domain. Add API calls as RTK Query endpoints in that domain's `api.js`/`api.ts` (not in a central `redux/api/endpoints/` folder), with `providesTags` and `invalidatesTags`. Do not add new calls to `src/https/`; it is legacy apart from `axiosWrapper.js`.
+- `src/pages/`: a handful of files that have not yet moved into a feature (for example `Auth.jsx`, `SelectStore.jsx`, `NotFound.jsx`) plus some tests. Treat new pages as belonging in `features/`, not here.
+- `src/types/index.ts` is the documented entry point for shared domain-model types (re-exports `types/*.ts`).
 - `axiosWrapper` attaches the token and `X-Store-Id`. The base query already unwraps `data` from responses.
 - Endpoint URLs start with `/api/`, so `VITE_BACKEND_URL` must be the host only, for example `http://localhost:3000`.
-- Reuse components from `src/components/ui/` and `src/components/shared/` before creating new ones.
+- Reuse components from `src/shared/ui/` and `src/shared/hooks/` before creating new ones.
 - The V2 mobile UI is on by default, but the old UI is still available through `useV2Ui()`. When changing a screen that branches on it, check both.
-- An incremental TypeScript migration is planned but has not started. See `docs/superpowers/specs/2026-12-24-frontend-normalization-design.md`.
+- Routes are lazy-loaded (`React.lazy`) except Auth and Home; a failed chunk load reloads the page once, then shows a retry error.
 
 ## Safety
 

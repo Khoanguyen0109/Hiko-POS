@@ -339,10 +339,22 @@ const updateSpending = async (req, res, next) => {
             return next(createHttpError(400, "Invalid vendor ID"));
         }
 
+        let newVendor: { name?: string } | null = null;
         if (updateData.vendor) {
-            const vendorExists = await Vendor.findOne({ _id: updateData.vendor, store: req.store._id });
-            if (!vendorExists) {
+            newVendor = await Vendor.findOne({ _id: updateData.vendor, store: req.store._id });
+            if (!newVendor) {
                 return next(createHttpError(400, "Vendor not found"));
+            }
+        }
+
+        // The vendor name is a copy of the vendor's name, unless someone typed another one.
+        const isVendorChanged = updateData.vendor !== undefined
+            && String(updateData.vendor || "") !== String(currentSpending.vendor || "");
+        if (isVendorChanged) {
+            const oldVendor = currentSpending.vendor && await Vendor.findById(currentSpending.vendor);
+            const vendorName = (updateData.vendorName ?? currentSpending.vendorName ?? "").trim();
+            if (!vendorName || vendorName === oldVendor?.name) {
+                updateData.vendorName = newVendor?.name ?? "";
             }
         }
 
@@ -395,7 +407,7 @@ const deleteSpending = async (req, res, next) => {
 
 const addSpendingCategory = async (req, res, next) => {
     try {
-        const { name, description, color } = req.body;
+        const { name, description, color, isActive } = req.body;
 
         if (!name || name.trim().length === 0) {
             return next(createHttpError(400, "Category name is required"));
@@ -404,7 +416,8 @@ const addSpendingCategory = async (req, res, next) => {
         const categoryData = {
             name: name.trim(),
             description: description?.trim(),
-            color: color || '#3B82F6'
+            color: color || '#3B82F6',
+            isActive
         };
 
         const category = new SpendingCategory(categoryData);
@@ -525,7 +538,8 @@ const addVendor = async (req, res, next) => {
             taxId,
             paymentTerms,
             customPaymentTerms,
-            notes
+            notes,
+            isActive
         } = req.body;
 
         if (!name || name.trim().length === 0) {
@@ -542,7 +556,8 @@ const addVendor = async (req, res, next) => {
             taxId: taxId?.trim(),
             paymentTerms: paymentTerms || 'immediate',
             customPaymentTerms: customPaymentTerms?.trim(),
-            notes: notes?.trim()
+            notes: notes?.trim(),
+            isActive
         };
 
         const vendor = new Vendor(vendorData);

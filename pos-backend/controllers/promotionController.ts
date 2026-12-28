@@ -363,6 +363,8 @@ const updatePromotion = async (req, res, next) => {
     }
 
     promotion.set(updateData);
+    // Lets the model generate a code, also when the stored code was empty already.
+    if ("code" in updateData && !promotion.code) promotion.markModified("code");
     if (nextType === 'free_topping') {
       promotion.discountType = undefined;
     }

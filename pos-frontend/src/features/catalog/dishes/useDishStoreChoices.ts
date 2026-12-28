@@ -1,0 +1,22 @@
+import { useStoreChoices } from "@/shared/hooks/useStoreChoices";
+import type { StoreChoices } from "@/shared/hooks/useStoreChoices";
+import { useGetDishStoreQuery, useGetDishStoresQuery } from "@/features/catalog/api";
+import { useGetAllStoresQuery } from "@/features/stores/api";
+import { useAuthRole } from "@/shared/hooks/useAuthRole";
+import type { DishStoreRow, DishStoreSettings } from "@/types/dish";
+
+/** The stores whose settings for a dish the user can edit. Without an id, for a new dish. */
+export const useDishStoreChoices = (dishId: string | undefined): StoreChoices<DishStoreSettings> => {
+  const { isAdmin, canManageStore } = useAuthRole();
+  const storesQuery = useGetAllStoresQuery(undefined, { skip: !isAdmin });
+  const rowsQuery = useGetDishStoresQuery(dishId, { skip: !dishId || !isAdmin });
+  const settingsQuery = useGetDishStoreQuery(dishId, { skip: !dishId || isAdmin || !canManageStore });
+
+  return useStoreChoices<DishStoreSettings>({
+    isNew: !dishId,
+    isLoading: Boolean(storesQuery.isLoading || rowsQuery.isLoading || settingsQuery.isLoading),
+    storesResult: storesQuery.data,
+    rows: rowsQuery.data as DishStoreRow[] | undefined,
+    settings: settingsQuery.data as DishStoreSettings | undefined,
+  });
+};

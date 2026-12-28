@@ -1,0 +1,70 @@
+import PropTypes from "prop-types";
+import { MdChevronLeft, MdChevronRight, MdToday } from "react-icons/md";
+import { getCurrentWeekInfo, getWeekRangeLabel, navigateWeek } from "@/shared/lib/date";
+
+const WeekNavigator = ({ year, week, onWeekChange }) => {
+  const { year: currentYear, week: currentWeek } = getCurrentWeekInfo();
+  const isCurrentWeek = year === currentYear && week === currentWeek;
+
+  const handleNavigate = (direction) => {
+    const target = navigateWeek(year, week, direction);
+    onWeekChange(target.year, target.week);
+  };
+
+  const handlePrevious = () => handleNavigate(-1);
+  const handleNext = () => handleNavigate(1);
+
+  const handleToday = () => {
+    onWeekChange(currentYear, currentWeek);
+  };
+
+  return (
+    <div className="flex items-center justify-between bg-surface-raised rounded-lg p-4 border border-line">
+      <button
+        onClick={handlePrevious}
+        className="p-2 bg-surface-input text-content rounded-lg hover:bg-line transition-colors"
+        title="Previous Week"
+      >
+        <MdChevronLeft size={20} />
+      </button>
+
+      <div className="flex items-center gap-4">
+        <div className="text-center">
+          <div className="text-content text-lg font-semibold">
+            Week {week}, {year}
+          </div>
+          <div className="text-content-muted text-sm mt-1">
+            {getWeekRangeLabel(year, week)}
+          </div>
+        </div>
+
+        {!isCurrentWeek && (
+          <button
+            onClick={handleToday}
+            className="px-4 py-2 bg-brand text-content rounded-lg font-medium hover:bg-brand-hover transition-colors flex items-center gap-2"
+          >
+            <MdToday size={16} />
+            <span className="hidden sm:inline">Today</span>
+          </button>
+        )}
+      </div>
+
+      <button
+        onClick={handleNext}
+        className="p-2 bg-surface-input text-content rounded-lg hover:bg-line transition-colors"
+        title="Next Week"
+      >
+        <MdChevronRight size={20} />
+      </button>
+    </div>
+  );
+};
+
+WeekNavigator.propTypes = {
+  year: PropTypes.number.isRequired,
+  week: PropTypes.number.isRequired,
+  onWeekChange: PropTypes.func.isRequired
+};
+
+export default WeekNavigator;
+

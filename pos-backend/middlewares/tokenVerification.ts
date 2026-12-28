@@ -1,11 +1,24 @@
 // @ts-nocheck
 import createHttpError from "http-errors";
 import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
 import config from "../config/config.js";
 import User from "../models/userModel.js";
 import { userRoles, isStoreManagerRole } from "../constants/user.js";
 import StoreUser from "../models/storeUserModel.js";
 
+
+// jsonwebtoken lets the SyntaxError through when the payload of a token is no JSON.
+const isTokenError = (error) =>
+    error instanceof jwt.JsonWebTokenError ||
+    error instanceof mongoose.Error.CastError ||
+    error?.name === "SyntaxError";
+
+/** The answer hides the cause, so it goes to the log. */
+const createUnavailableError = (cause) => {
+    console.error("Authentication check failed:", cause);
+    return createHttpError(503, "Service temporarily unavailable. Please try again.");
+};
 
 const isVerifiedUser = async (req, res, next) => {
     try{
@@ -38,7 +51,10 @@ const isVerifiedUser = async (req, res, next) => {
         next();
 
     }catch (error) {
-        const err = createHttpError(401, "Invalid Token!");
+        // Not a 401 for every error: the app signs the user out on that.
+        const err = isTokenError(error)
+            ? createHttpError(401, "Invalid Token!")
+            : createUnavailableError(error);
         next(err);
     }
 }
@@ -110,7 +126,7 @@ const isAdminOrStoreManager = async (req, res, next) => {
 
         return next();
     } catch (error) {
-        return next(createHttpError(403, "Access denied."));
+        return next(createUnavailableError(error));
     }
 };
 

@@ -58,6 +58,20 @@ async function withStoreOverlay<T extends DishLike & { _id: { toString(): string
     });
 }
 
+/**
+ * Gives each size without a cost the stored cost of the size with the same name, or `unknownCost`. The
+ * name decides, as in recipes, so a renamed size does not keep the cost of the size that it was.
+ */
+const keepSizeCosts = <T extends { size: string; cost?: number | null }>(
+    sizeVariants: T[],
+    stored: ReadonlyArray<{ size: string; cost?: number | null }> | null | undefined,
+    unknownCost: number | null
+): Array<T & { cost: number | null }> =>
+    sizeVariants.map((variant) => ({
+        ...variant,
+        cost: variant.cost ?? stored?.find(({ size }) => size === variant.size)?.cost ?? unknownCost,
+    }));
+
 const addDish = async (req, res, next) => {
     try {
         const { 
@@ -308,9 +322,8 @@ const updateDish = async (req, res, next) => {
                     });
                 }
 
-                updates.sizeVariants = sizeVariants.map(variant => ({
-                    ...variant
-                }));
+                const stored = await Dish.findById(id).select("sizeVariants").lean();
+                updates.sizeVariants = keepSizeCosts(sizeVariants, stored?.sizeVariants, 0);
             } else {
                 updates.sizeVariants = [];
             }
@@ -476,7 +489,8 @@ const emptyDishStore = {
 
 const overlayUpdatesFromBody = (
     dish: { hasSizeVariants?: boolean; sizeVariants?: Array<{ size: string }> },
-    body: DishStoreBody
+    body: DishStoreBody,
+    stored: DishStoreLike | null
 ): MongoFilter => {
     const updates: MongoFilter = {};
     if (body.isAvailable !== undefined) {
@@ -500,11 +514,10 @@ const overlayUpdatesFromBody = (
         }
         const sizeVariants = body.sizeVariants || [];
         validateOverlaySizeVariants(dish, sizeVariants);
-        updates.sizeVariants = sizeVariants.map((variant) => ({
-            size: variant.size,
-            price: variant.price,
-            cost: typeof variant.cost === "number" ? variant.cost : 0,
-        }));
+        // Without a cost of its own, the store uses the one of the catalog.
+        updates.sizeVariants = keepSizeCosts(sizeVariants, stored?.sizeVariants, null).map(
+            ({ size, price, cost }) => ({ size, price, cost })
+        );
     }
     return updates;
 };
@@ -518,7 +531,8 @@ const writeDishStoreOverlay = async (
         await DishStore.deleteOne({ store: storeId, dish: dish._id });
         return;
     }
-    const updates = overlayUpdatesFromBody(dish, body);
+    const stored = await DishStore.findOne({ store: storeId, dish: dish._id }).lean();
+    const updates = overlayUpdatesFromBody(dish, body, stored);
     const update: MongoFilter = { $setOnInsert: { store: storeId, dish: dish._id } };
     if (Object.keys(updates).length > 0) {
         update.$set = updates;

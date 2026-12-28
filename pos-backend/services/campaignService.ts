@@ -13,6 +13,7 @@ import type {
   PublicCampaignDTO,
   WheelSlot,
 } from "../types/campaign.js";
+import { parseCampaignDate } from "../utils/campaignDates.js";
 import {
   generateQrToken,
   generateVoucherCode,
@@ -104,15 +105,6 @@ function freeDishToString(freeDish: unknown): string | undefined {
   return String(freeDish);
 }
 
-function parseOptionalDate(value: Date | string | null | undefined): Date | undefined {
-  if (value == null || value === "") return undefined;
-  const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    throw createHttpError(400, "Invalid date value");
-  }
-  return date;
-}
-
 function normalizeSlug(slug: string): string {
   return slug.trim().toLowerCase();
 }
@@ -172,8 +164,8 @@ export class CampaignService {
     this.validateWheelSlots(data.wheelSlots);
     await this.validateFreeDishes(data.wheelSlots);
 
-    const startDate = parseOptionalDate(data.startDate);
-    const endDate = parseOptionalDate(data.endDate);
+    const startDate = parseCampaignDate(data.startDate, "start");
+    const endDate = parseCampaignDate(data.endDate, "end");
     this.validateDateRange(startDate, endDate);
 
     const existing = await Campaign.findOne({ slug });
@@ -257,26 +249,29 @@ export class CampaignService {
 
     const startDate =
       data.startDate !== undefined
-        ? parseOptionalDate(data.startDate)
+        ? parseCampaignDate(data.startDate, "start")
         : existing.startDate ?? undefined;
     const endDate =
       data.endDate !== undefined
-        ? parseOptionalDate(data.endDate)
+        ? parseCampaignDate(data.endDate, "end")
         : existing.endDate ?? undefined;
-
-    if (data.startDate !== undefined) {
-      updates.startDate = startDate;
-    }
-    if (data.endDate !== undefined) {
-      updates.endDate = endDate;
-    }
 
     this.validateDateRange(startDate, endDate);
 
-    const campaign = await Campaign.findByIdAndUpdate(id, updates, {
-      new: true,
-      runValidators: true,
-    }).populate("wheelSlots.freeDish", "name price");
+    // Only dates that were sent: the others can have changed since `existing` was read.
+    if (data.startDate !== undefined && startDate) updates.startDate = startDate;
+    if (data.endDate !== undefined && endDate) updates.endDate = endDate;
+
+    // Mongoose ignores undefined in an update, so a cleared date has to be removed.
+    const clearedDates = {
+      ...(data.startDate !== undefined && !startDate && { startDate: 1 }),
+      ...(data.endDate !== undefined && !endDate && { endDate: 1 }),
+    };
+    const campaign = await Campaign.findByIdAndUpdate(
+      id,
+      { $set: updates, $unset: clearedDates },
+      { new: true, runValidators: true }
+    ).populate("wheelSlots.freeDish", "name price");
 
     return campaign as CampaignDoc | null;
   }

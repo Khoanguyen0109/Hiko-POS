@@ -1,4 +1,5 @@
 // @ts-nocheck
+import createHttpError from "http-errors";
 import mongoose from "mongoose";
 import { getCurrentVietnamTime } from "../utils/dateUtils.js";
 
@@ -194,15 +195,25 @@ promotionSchema.index({ isActive: 1, startDate: 1, endDate: 1 });
 promotionSchema.index({ type: 1 });
 promotionSchema.index({ createdAt: -1 });
 
-// Pre-save middleware to generate code if not provided
-promotionSchema.pre('save', function(next) {
-  if (!this.code && this.isNew) {
-    // Generate a simple code based on name and timestamp
-    const nameCode = this.name.replace(/\s+/g, '').substring(0, 5).toUpperCase();
-    const timestamp = Date.now().toString().slice(-4);
-    this.code = `${nameCode}${timestamp}`;
+const CODE_ATTEMPTS = 20;
+
+// Pre-save middleware to generate code if not provided, or if an update clears it
+promotionSchema.pre('save', async function() {
+  if (this.code || !(this.isNew || this.isModified('code'))) return;
+
+  // A simple code based on name and timestamp; random digits if another promotion of the store has it
+  const nameCode = this.name.replace(/\s+/g, '').substring(0, 5).toUpperCase();
+  let digits = Date.now().toString().slice(-4);
+  for (let attempt = 0; attempt < CODE_ATTEMPTS; attempt += 1) {
+    const code = `${nameCode}${digits}`;
+    const isTaken = await this.constructor.exists({ store: this.store, code, _id: { $ne: this._id } });
+    if (!isTaken) {
+      this.code = code;
+      return;
+    }
+    digits = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
   }
-  next();
+  throw createHttpError(409, "Could not generate a promotion code. Please enter one.");
 });
 
 const Promotion = mongoose.model("Promotion", promotionSchema);

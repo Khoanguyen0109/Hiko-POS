@@ -9,7 +9,7 @@ import StorageImport from "../models/storageImportModel.js";
 const addSupplier = async (req, res, next) => {
     try {
         const { _id: userId, name: userName } = req.user || {};
-        const { name, code, email, phone, address, taxId, notes } = req.body;
+        const { name, code, email, phone, address, taxId, notes, isActive } = req.body;
 
         // Validate required fields
         if (!name || name.trim().length === 0) {
@@ -70,6 +70,7 @@ const addSupplier = async (req, res, next) => {
             address: address ? address.trim() : undefined,
             taxId: taxId ? taxId.trim() : undefined,
             notes: notes ? notes.trim() : undefined,
+            isActive,
             createdBy: userId && userName ? { userId, userName } : undefined
         });
 
@@ -218,9 +219,9 @@ const updateSupplier = async (req, res, next) => {
 
         // Check if code is being changed and if it conflicts
         if (code !== undefined) {
-            const codeValue = code ? code.trim().toUpperCase() : undefined;
+            const codeValue = code?.trim().toUpperCase() || undefined;
             if (codeValue !== supplier.code) {
-                const existingCode = await Supplier.findOne({
+                const existingCode = codeValue && await Supplier.findOne({
                     code: codeValue,
                     _id: { $ne: id },
                     store: req.store._id
@@ -234,9 +235,9 @@ const updateSupplier = async (req, res, next) => {
 
         // Check if taxId is being changed and if it conflicts
         if (taxId !== undefined) {
-            const taxIdValue = taxId ? taxId.trim() : undefined;
+            const taxIdValue = taxId?.trim() || undefined;
             if (taxIdValue !== supplier.taxId) {
-                const existingTaxId = await Supplier.findOne({
+                const existingTaxId = taxIdValue && await Supplier.findOne({
                     taxId: taxIdValue,
                     _id: { $ne: id },
                     store: req.store._id

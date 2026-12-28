@@ -21,13 +21,13 @@ function overlayHasNumber(value: number | null | undefined): value is number {
     return typeof value === "number" && Number.isFinite(value);
 }
 
-function overlaySizeMap(overlay: DishStoreLike | null | undefined): Map<string, { price: number; cost: number }> {
-    const map = new Map<string, { price: number; cost: number }>();
+function overlaySizeMap(overlay: DishStoreLike | null | undefined): Map<string, { price: number; cost: number | null }> {
+    const map = new Map<string, { price: number; cost: number | null }>();
     for (const variant of overlay?.sizeVariants || []) {
         if (!variant?.size) continue;
         map.set(variant.size.toLowerCase(), {
             price: variant.price,
-            cost: overlayHasNumber(variant.cost) ? variant.cost : 0,
+            cost: overlayHasNumber(variant.cost) ? variant.cost : null,
         });
     }
     return map;
@@ -73,12 +73,10 @@ function resolveVariantPrice(
     overlay: DishStoreLike | null | undefined
 ): { price: number; cost: number } {
     const overlayMatch = overlaySizeMap(overlay).get(catalog.size.toLowerCase());
-    if (overlayMatch) {
-        return overlayMatch;
-    }
+    const catalogCost = overlayHasNumber(catalog.cost) ? catalog.cost : 0;
     return {
-        price: catalog.price,
-        cost: overlayHasNumber(catalog.cost) ? catalog.cost : 0,
+        price: overlayMatch?.price ?? catalog.price,
+        cost: overlayMatch?.cost ?? catalogCost,
     };
 }
 

@@ -1,5 +1,5 @@
 /** Static QR assets under `public/` when store.bankQrImage is empty */
-export const STORE_BANK_QR_BY_CODE = {
+const STORE_BANK_QR_BY_CODE = {
   HVB: "/bank-qr-hvb.jpg",
 };
 

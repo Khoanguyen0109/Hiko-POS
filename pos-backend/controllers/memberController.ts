@@ -9,6 +9,9 @@ import Store from "../models/storeModel.js";
 import bcrypt from "bcrypt";
 import { userRoles, isStoreManagerRole } from "../constants/user.js";
 
+// The user model accepts spaces in a phone, but login only finds the plain 10 digits.
+const normalizePhone = (phone) => phone?.replace(/\s/g, "");
+
 // Admin: Get all members (paginated)
 const getAllMembers = async (req, res, next) => {
     try {
@@ -124,10 +127,12 @@ const getMemberById = async (req, res, next) => {
 const createMember = async (req, res, next) => {
     try {
         const { name, email, phone, password, role, salary } = req.body;
+        const normalizedEmail = email?.trim().toLowerCase();
+        const normalizedPhone = normalizePhone(phone);
 
-        // Validate required fields
-        if (!name || !email || !phone || !password || !role) {
-            const error = createHttpError(400, "All fields are required!");
+        // Validate required fields; the email is optional, as in the user model
+        if (!name || !phone || !password || !role) {
+            const error = createHttpError(400, "Name, phone, password and role are required!");
             return next(error);
         }
 
@@ -143,15 +148,15 @@ const createMember = async (req, res, next) => {
         //     return next(error);
         // }
 
-        // Check if user already exists
-        const existingUser = await User.findOne({ email });
+        // Check if email already exists
+        const existingUser = normalizedEmail && await User.findOne({ email: normalizedEmail });
         if (existingUser) {
             const error = createHttpError(400, "User with this email already exists!");
             return next(error);
         }
 
         // Check if phone already exists
-        const existingPhone = await User.findOne({ phone });
+        const existingPhone = await User.findOne({ phone: normalizedPhone });
         if (existingPhone) {
             const error = createHttpError(400, "User with this phone number already exists!");
             return next(error);
@@ -160,8 +165,8 @@ const createMember = async (req, res, next) => {
         // Create new member
         const newMember = new User({
             name: name.trim(),
-            email: email.trim().toLowerCase(),
-            phone: phone.trim(),
+            email: normalizedEmail || undefined,
+            phone: normalizedPhone,
             password,
             role,
             salary: salary !== undefined ? salary : 0
@@ -188,6 +193,7 @@ const updateMember = async (req, res, next) => {
     try {
         const { id } = req.params;
         const { name, email, phone, role, salary } = req.body;
+        const normalizedPhone = normalizePhone(phone);
 
         if (!id) {
             const error = createHttpError(400, "Member ID is required!");
@@ -223,8 +229,8 @@ const updateMember = async (req, res, next) => {
         }
 
         // Check if new phone already exists (excluding current member)
-        if (phone && phone !== member.phone) {
-            const existingPhone = await User.findOne({ phone: phone.trim(), _id: { $ne: id } });
+        if (normalizedPhone && normalizedPhone !== member.phone) {
+            const existingPhone = await User.findOne({ phone: normalizedPhone, _id: { $ne: id } });
             if (existingPhone) {
                 const error = createHttpError(400, "Phone number already in use by another user!");
                 return next(error);
@@ -240,8 +246,9 @@ const updateMember = async (req, res, next) => {
         // Update fields
         const updateData: MongoFilter = {};
         if (name) updateData.name = name.trim();
-        if (email) updateData.email = email.trim().toLowerCase();
-        if (phone) updateData.phone = phone.trim();
+        if (email?.trim()) updateData.email = email.trim().toLowerCase();
+        else if (email !== undefined) updateData.$unset = { email: 1 };
+        if (phone) updateData.phone = normalizedPhone;
         if (role) updateData.role = role;
         if (salary !== undefined) updateData.salary = salary;
 
@@ -352,10 +359,11 @@ const getOwnProfile = async (req, res, next) => {
 const updateOwnProfile = async (req, res, next) => {
     try {
         const { name, email, phone } = req.body;
+        const normalizedPhone = normalizePhone(phone);
         const userId = req.user._id;
 
         // Validate required fields
-        if (!name && !email && !phone) {
+        if (!name && email === undefined && !phone) {
             const error = createHttpError(400, "At least one field is required to update!");
             return next(error);
         }
@@ -370,8 +378,8 @@ const updateOwnProfile = async (req, res, next) => {
         }
 
         // Check if new phone already exists
-        if (phone && phone !== req.user.phone) {
-            const existingPhone = await User.findOne({ phone: phone.trim(), _id: { $ne: userId } });
+        if (normalizedPhone && normalizedPhone !== req.user.phone) {
+            const existingPhone = await User.findOne({ phone: normalizedPhone, _id: { $ne: userId } });
             if (existingPhone) {
                 const error = createHttpError(400, "Phone number already in use by another user!");
                 return next(error);
@@ -381,8 +389,9 @@ const updateOwnProfile = async (req, res, next) => {
         // Update fields
         const updateData: MongoFilter = {};
         if (name) updateData.name = name.trim();
-        if (email) updateData.email = email.trim().toLowerCase();
-        if (phone) updateData.phone = phone.trim();
+        if (email?.trim()) updateData.email = email.trim().toLowerCase();
+        else if (email !== undefined) updateData.$unset = { email: 1 };
+        if (phone) updateData.phone = normalizedPhone;
 
         const updatedUser = await User.findByIdAndUpdate(
             userId,

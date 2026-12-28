@@ -1,52 +1,54 @@
+import { STORAGE_UNIT, CONTENT_UNIT } from "@/constants/storage";
+
 const UNIT_ALIASES = {
-  kilogram: "kg",
-  kilograms: "kg",
-  gram: "g",
-  grams: "g",
-  litre: "liter",
-  litres: "liter",
-  liters: "liter",
-  l: "liter",
-  milliliter: "ml",
-  milliliters: "ml",
-  pieces: "piece",
-  pcs: "piece",
-  packs: "pack",
-  boxes: "box",
-  bags: "bag",
+  kilogram: STORAGE_UNIT.KG,
+  kilograms: STORAGE_UNIT.KG,
+  gram: STORAGE_UNIT.G,
+  grams: STORAGE_UNIT.G,
+  litre: STORAGE_UNIT.LITER,
+  litres: STORAGE_UNIT.LITER,
+  liters: STORAGE_UNIT.LITER,
+  l: STORAGE_UNIT.LITER,
+  milliliter: STORAGE_UNIT.ML,
+  milliliters: STORAGE_UNIT.ML,
+  pieces: STORAGE_UNIT.PIECE,
+  pcs: STORAGE_UNIT.PIECE,
+  packs: STORAGE_UNIT.PACK,
+  boxes: STORAGE_UNIT.BOX,
+  bags: STORAGE_UNIT.BAG,
 };
 
 const BASE_UNIT = {
-  kg: "g",
-  g: "g",
-  liter: "ml",
-  ml: "ml",
-  piece: "piece",
-  pack: "pack",
-  box: "box",
-  bag: "bag",
+  [STORAGE_UNIT.KG]: STORAGE_UNIT.G,
+  [STORAGE_UNIT.G]: STORAGE_UNIT.G,
+  [STORAGE_UNIT.LITER]: STORAGE_UNIT.ML,
+  [STORAGE_UNIT.ML]: STORAGE_UNIT.ML,
+  [STORAGE_UNIT.PIECE]: STORAGE_UNIT.PIECE,
+  [STORAGE_UNIT.PACK]: STORAGE_UNIT.PACK,
+  [STORAGE_UNIT.BOX]: STORAGE_UNIT.BOX,
+  [STORAGE_UNIT.BAG]: STORAGE_UNIT.BAG,
 };
 
 const TO_BASE_FACTOR = {
-  kg: 1000,
-  g: 1,
-  liter: 1000,
-  ml: 1,
-  piece: 1,
-  pack: 1,
-  box: 1,
-  bag: 1,
+  [STORAGE_UNIT.KG]: 1000,
+  [STORAGE_UNIT.G]: 1,
+  [STORAGE_UNIT.LITER]: 1000,
+  [STORAGE_UNIT.ML]: 1,
+  [STORAGE_UNIT.PIECE]: 1,
+  [STORAGE_UNIT.PACK]: 1,
+  [STORAGE_UNIT.BOX]: 1,
+  [STORAGE_UNIT.BAG]: 1,
 };
 
-export const PACKAGING_UNITS = ["box", "pack", "bag"];
-export const RECIPE_UNIT_OPTIONS = ["ml", "liter", "g", "kg", "piece"];
+export const PACKAGING_UNITS = [STORAGE_UNIT.BOX, STORAGE_UNIT.PACK, STORAGE_UNIT.BAG];
+const RECIPE_UNIT_OPTIONS = Object.values(CONTENT_UNIT);
 
-export function normalizeUnit(unit = "") {
+function normalizeUnit(unit = "") {
   const trimmed = unit.trim().toLowerCase();
   return UNIT_ALIASES[trimmed] ?? trimmed;
 }
 
-export function hasPackageContent(item) {
+function hasPackageContent(item) {
   return Boolean(
     item?.contentQuantity > 0 &&
     item?.contentUnit &&
@@ -75,7 +77,7 @@ export function getRecipeUnitOptions(item) {
   return options.length > 0 ? options : RECIPE_UNIT_OPTIONS;
 }
 
-export function convertQuantity(quantity, fromUnit, toUnit) {
+function convertQuantity(quantity, fromUnit, toUnit) {
   const from = normalizeUnit(fromUnit);
   const to = normalizeUnit(toUnit);
 
@@ -94,7 +96,7 @@ export function convertQuantity(quantity, fromUnit, toUnit) {
   return baseQuantity / TO_BASE_FACTOR[to];
 }
 
-export function getCostPerRecipeUnit(item, recipeUnit) {
+function getCostPerRecipeUnit(item, recipeUnit) {
   if (!item) {
     return 0;
   }
@@ -140,16 +142,4 @@ export function formatPackageLabel(item) {
   }
 
   return `1 ${item.unit} = ${item.contentQuantity} ${item.contentUnit}`;
-}
-
-export function formatStorageItemOptionLabel(item, formatVND) {
-  const costLabel = formatVND(item.averageCost || 0);
-  const packageLabel = formatPackageLabel(item);
-
-  if (packageLabel) {
-    const perUnitCost = getCostPerRecipeUnit(item, item.contentUnit);
-    return `${item.name} (${item.code}) - ${costLabel}/${item.unit} · ${packageLabel} · ${formatVND(perUnitCost)}/${item.contentUnit}`;
-  }
-
-  return `${item.name} (${item.code}) - ${costLabel}/${item.unit}`;
 }

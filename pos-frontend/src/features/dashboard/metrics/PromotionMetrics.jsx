@@ -1,0 +1,304 @@
+import { useMemo } from 'react';
+import PropTypes from 'prop-types';
+import { skipToken } from '@reduxjs/toolkit/query/react';
+import { useGetPromotionAnalyticsQuery } from '@/redux/api/endpoints';
+import { 
+  MdLocalOffer as TagIcon, 
+  MdTrendingUp as TrendingUpIcon, 
+  MdPeople as UsersIcon, 
+  MdAttachMoney as MoneyIcon,
+  MdBarChart as ChartBarIcon
+} from 'react-icons/md';
+import { PROMOTION_TYPE, PROMOTION_TYPE_SHORT_LABEL } from '@/constants/promotion';
+import { getDateRangeByPeriod, getVietnamToday } from '@/shared/lib/date';
+
+const PromotionMetrics = ({ dateFilter, customDateRange }) => {
+  const analyticsParams = useMemo(() => {
+    const today = getVietnamToday();
+    let startDate;
+    let endDate;
+
+    switch (dateFilter) {
+      case 'today':
+        startDate = endDate = today;
+        break;
+      case 'week': {
+        const { start } = getDateRangeByPeriod('thisWeek');
+        startDate = start;
+        endDate = today;
+        break;
+      }
+      case 'month': {
+        const { start } = getDateRangeByPeriod('thisMonth');
+        startDate = start;
+        endDate = today;
+        break;
+      }
+      case 'custom':
+        if (customDateRange.startDate && customDateRange.endDate) {
+          startDate = customDateRange.startDate;
+          endDate = customDateRange.endDate;
+        }
+        break;
+      default:
+        startDate = endDate = today;
+    }
+
+    return startDate && endDate ? { startDate, endDate } : skipToken;
+  }, [dateFilter, customDateRange]);
+
+  const { data: analytics, isLoading: loading } = useGetPromotionAnalyticsQuery(analyticsParams);
+
+  // Format currency
+  const formatVND = (amount) => {
+    return new Intl.NumberFormat('vi-VN').format(amount) + '₫';
+  };
+
+  // Get type color
+  const getTypeColor = (type) => {
+    const colors = {
+      [PROMOTION_TYPE.ORDER_PERCENTAGE]: 'bg-blue-900/20 text-blue-400 border-blue-500/30',
+      [PROMOTION_TYPE.ORDER_FIXED]: 'bg-green-900/20 text-green-400 border-green-500/30',
+      [PROMOTION_TYPE.ITEM_PERCENTAGE]: 'bg-purple-900/20 text-purple-400 border-purple-500/30',
+      [PROMOTION_TYPE.ITEM_FIXED]: 'bg-yellow-900/20 text-yellow-400 border-yellow-500/30',
+      [PROMOTION_TYPE.HAPPY_HOUR]: 'bg-pink-900/20 text-pink-400 border-pink-500/30'
+    };
+    return colors[type] || 'bg-gray-900/20 text-gray-400 border-gray-500/30';
+  };
+
+  // Get type display name
+  const getTypeDisplayName = (type) => {
+    return PROMOTION_TYPE_SHORT_LABEL[type] || type;
+  };
+
+  if (loading) {
+    return (
+      <div className="bg-surface rounded-lg border border-line p-6">
+        <div className="flex items-center justify-center py-8">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand"></div>
+          <span className="ml-2 text-content-muted">Loading promotion metrics...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!analytics?.summary) {
+    return (
+      <div className="bg-surface rounded-lg border border-line p-6">
+        <div className="text-center py-8">
+          <TagIcon size={48} className="text-content-muted mx-auto mb-4" />
+          <h3 className="text-lg font-medium text-content mb-2">No promotion data</h3>
+          <p className="text-content-muted">Promotion metrics will appear here once you have active promotions.</p>
+        </div>
+      </div>
+    );
+  }
+
+  const { summary, discountByType, topPromotionsByDiscount } = analytics;
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center space-x-3 mb-6">
+        <TagIcon size={24} className="text-brand" />
+        <h2 className="text-xl font-semibold text-content">Promotion Metrics</h2>
+      </div>
+
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Total Discount Amount */}
+        <div className="bg-surface rounded-lg border border-line p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-content-muted text-sm font-medium mb-1">Total Discount Given</p>
+              <p className="text-2xl font-bold text-brand">
+                {formatVND(summary.totalDiscountAmount || 0)}
+              </p>
+              <p className="text-xs text-content-muted mt-1">
+                From {summary.totalOrdersWithPromotions || 0} orders
+              </p>
+            </div>
+            <div className="flex items-center justify-center w-12 h-12 bg-brand-20 rounded-full">
+              <MoneyIcon size={24} className="text-brand" />
+            </div>
+          </div>
+        </div>
+
+        {/* Active Promotions */}
+        <div className="bg-surface rounded-lg border border-line p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-content-muted text-sm font-medium mb-1">Active Promotions</p>
+              <p className="text-2xl font-bold text-green-400">
+                {summary.activePromotions || 0}
+              </p>
+              <p className="text-xs text-content-muted mt-1">
+                of {summary.totalPromotions || 0} total
+              </p>
+            </div>
+            <div className="flex items-center justify-center w-12 h-12 bg-green-400/20 rounded-full">
+              <TrendingUpIcon size={24} className="text-green-400" />
+            </div>
+          </div>
+        </div>
+
+        {/* Average Discount Per Order */}
+        <div className="bg-surface rounded-lg border border-line p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-content-muted text-sm font-medium mb-1">Avg Discount/Order</p>
+              <p className="text-2xl font-bold text-purple-400">
+                {formatVND(summary.averageDiscountPerOrder || 0)}
+              </p>
+              <p className="text-xs text-content-muted mt-1">
+                Per promoted order
+              </p>
+            </div>
+            <div className="flex items-center justify-center w-12 h-12 bg-purple-400/20 rounded-full">
+              <ChartBarIcon size={24} className="text-purple-400" />
+            </div>
+          </div>
+        </div>
+
+        {/* Total Usage */}
+        <div className="bg-surface rounded-lg border border-line p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-content-muted text-sm font-medium mb-1">Total Usage</p>
+              <p className="text-2xl font-bold text-blue-400">
+                {summary.totalUsage || 0}
+              </p>
+              <p className="text-xs text-content-muted mt-1">
+                Times used
+              </p>
+            </div>
+            <div className="flex items-center justify-center w-12 h-12 bg-blue-400/20 rounded-full">
+              <UsersIcon size={24} className="text-blue-400" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Discount by Type */}
+        <div className="bg-surface rounded-lg border border-line p-6">
+          <h3 className="text-lg font-medium text-content mb-4">Discount by Type</h3>
+          <div className="space-y-4">
+            {discountByType && discountByType.length > 0 ? (
+              discountByType.map((type) => (
+                <div key={type._id} className="flex items-center justify-between p-4 bg-surface-input rounded-lg border border-line">
+                  <div className="flex items-center space-x-3">
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getTypeColor(type._id)}`}>
+                      {getTypeDisplayName(type._id)}
+                    </span>
+                    <div>
+                      <p className="text-sm font-medium text-content">
+                        {type.orderCount} order{type.orderCount !== 1 ? 's' : ''}
+                      </p>
+                      <p className="text-xs text-content-muted">
+                        Avg: {formatVND(type.averageDiscount || 0)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm font-bold text-brand">{formatVND(type.totalDiscount || 0)}</p>
+                    <p className="text-xs text-content-muted">total saved</p>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="text-center py-8 text-content-muted">
+                <ChartBarIcon size={32} className="mx-auto mb-2 text-content-muted" />
+                <p>No discount data available</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Top Performing Promotions */}
+        <div className="bg-surface rounded-lg border border-line p-6">
+          <h3 className="text-lg font-medium text-content mb-4">Top Promotions by Savings</h3>
+          <div className="space-y-4">
+            {topPromotionsByDiscount && topPromotionsByDiscount.length > 0 ? (
+              topPromotionsByDiscount.map((promotion, index) => (
+                <div key={promotion._id} className="flex items-center justify-between p-4 bg-surface-input rounded-lg border border-line">
+                  <div className="flex items-center space-x-3">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
+                      index === 0 ? 'bg-yellow-400 text-content' : 
+                      index === 1 ? 'bg-gray-400 text-content' : 
+                      index === 2 ? 'bg-orange-400 text-content' : 'bg-line text-content-muted'
+                    }`}>
+                      {index + 1}
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-content">{promotion.name}</p>
+                      <div className="flex items-center space-x-2 mt-1">
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${getTypeColor(promotion.type)}`}>
+                          {getTypeDisplayName(promotion.type)}
+                        </span>
+                        <span className="text-xs text-content-muted">
+                          {promotion.usageCount} uses
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm font-bold text-brand">{formatVND(promotion.totalDiscount || 0)}</p>
+                    <p className="text-xs text-content-muted">total saved</p>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="text-center py-8 text-content-muted">
+                <TrendingUpIcon size={32} className="mx-auto mb-2 text-content-muted" />
+                <p>No promotion usage data available</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Insights */}
+      {summary.totalDiscountAmount > 0 && (
+        <div className="bg-brand-10 rounded-lg border border-brand-30 p-6">
+          <h4 className="text-sm font-medium text-brand mb-3 flex items-center gap-2">
+            <TrendingUpIcon size={16} />
+            💡 Promotion Insights
+          </h4>
+          <div className="text-sm text-content space-y-2">
+            {summary.totalDiscountAmount > 0 && (
+              <p>
+                • Total savings provided to customers: <span className="font-semibold text-brand">{formatVND(summary.totalDiscountAmount)}</span>
+              </p>
+            )}
+            {summary.totalOrdersWithPromotions > 0 && (
+              <p>
+                • {summary.totalOrdersWithPromotions} orders benefited from promotions
+              </p>
+            )}
+            {summary.averageDiscountPerOrder > 0 && (
+              <p>
+                • Average savings per promoted order: <span className="font-semibold text-brand">{formatVND(summary.averageDiscountPerOrder)}</span>
+              </p>
+            )}
+            {discountByType && discountByType.length > 0 && (
+              <p>
+                • Most effective promotion type: <span className="font-semibold text-brand">{getTypeDisplayName(discountByType[0]._id)}</span>
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+PromotionMetrics.propTypes = {
+  dateFilter: PropTypes.string.isRequired,
+  customDateRange: PropTypes.shape({
+    startDate: PropTypes.string,
+    endDate: PropTypes.string,
+  }).isRequired,
+};
+
+export default PromotionMetrics;
