@@ -25,8 +25,32 @@ const sharedRules = {
   ],
 }
 
+// `shared/` must stay usable by every feature, so it may never import from
+// `features/` (which would make it depend on the very code that depends on it).
+const noFeaturesImportFromShared = {
+  'no-restricted-imports': [
+    'error',
+    {
+      patterns: [
+        {
+          group: ['@/features/*', '@/features/**', '../features/*', '../features/**'],
+          message: 'shared/ must not import from features/ — move the shared code here instead, or keep it in its feature.',
+        },
+      ],
+    },
+  ],
+}
+
 export default [
   { ignores: ['dist'] },
+  {
+    files: ['src/shared/**/*.{js,jsx}'],
+    rules: noFeaturesImportFromShared,
+  },
+  {
+    files: ['src/shared/**/*.{ts,tsx}'],
+    rules: noFeaturesImportFromShared,
+  },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {
