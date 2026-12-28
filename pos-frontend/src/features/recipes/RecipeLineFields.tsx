@@ -1,7 +1,7 @@
 import type { ReactElement, Ref } from "react";
 import { useController, useFormContext, useFormState, useWatch } from "react-hook-form";
 import { MdDelete } from "react-icons/md";
-import Autocomplete from "@/components/shared/Autocomplete";
+import Autocomplete from "@/shared/ui/Autocomplete";
 import { findItem } from "@/features/storage/storageFormUtils";
 import {
   buildRecipeStorageItemOptions,

@@ -6,8 +6,8 @@ import { PasswordForm } from "@/features/account/PasswordForm";
 import { ProfileForm } from "@/features/account/ProfileForm";
 import { SalaryCalculatorSection } from "@/features/account/SalaryCalculatorSection";
 import { useAccountSettingsData } from "@/features/account/useAccountSettingsData";
-import BackButton from "@/components/shared/BackButton";
-import FullScreenLoader from "@/components/shared/FullScreenLoader";
+import BackButton from "@/shared/ui/BackButton";
+import FullScreenLoader from "@/shared/ui/FullScreenLoader";
 
 const AccountSettings = (): ReactElement => {
   const data = useAccountSettingsData();

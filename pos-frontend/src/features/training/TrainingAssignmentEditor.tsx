@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import type { ReactElement } from "react";
 import { FormProvider, useController, useWatch } from "react-hook-form";
 import { z } from "zod";
-import Autocomplete from "@/components/shared/Autocomplete";
+import Autocomplete from "@/shared/ui/Autocomplete";
 import { useGetTeamTrainingQuery, useUpdateTrainingAssignmentMutation } from "@/redux/api/endpoints";
 import { useNotify } from "@/shared/hooks/useNotify";
 import { Button } from "@/shared/ui/Button";

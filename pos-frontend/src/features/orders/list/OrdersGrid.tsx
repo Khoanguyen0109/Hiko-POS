@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import { MdFilterList } from "react-icons/md";
 import OrderCard from "@/features/orders/list/OrderCard";
-import EmptyState from "@/components/shared/EmptyState";
+import EmptyState from "@/shared/ui/EmptyState";
 import type { Order } from "@/types/order";
 import type { StatusButton } from "./useOrdersListData";
 

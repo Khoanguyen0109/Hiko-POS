@@ -1,7 +1,7 @@
 import type { ChangeEvent, ReactElement, ReactNode } from "react";
 import { MdWarning } from "react-icons/md";
-import ErrorBanner from "@/components/shared/ErrorBanner";
-import FullScreenLoader from "@/components/shared/FullScreenLoader";
+import ErrorBanner from "@/shared/ui/ErrorBanner";
+import FullScreenLoader from "@/shared/ui/FullScreenLoader";
 import { formatInstantDateTime } from "@/shared/lib/date";
 import type { CalendarDay } from "@/shared/lib/date";
 import { getErrorMessage } from "@/shared/lib/apiError";

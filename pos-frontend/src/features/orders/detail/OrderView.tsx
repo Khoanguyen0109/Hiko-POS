@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 import { MdDelete } from "react-icons/md";
 import OrderAddItemsModal from "./OrderAddItemsModal";
-import BackButton from "@/components/shared/BackButton";
+import BackButton from "@/shared/ui/BackButton";
 import BankingQrModal from "@/features/orders/menu/BankingQrModal";
 import { ORDER_STATUS } from "@/constants/order";
 import type { OrderStatus } from "@/constants/order";

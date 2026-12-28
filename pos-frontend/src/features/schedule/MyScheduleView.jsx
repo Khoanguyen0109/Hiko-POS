@@ -7,7 +7,7 @@ import PropTypes from "prop-types";
 import { useGetMySchedulesAllStoresQuery } from "@/redux/api/endpoints";
 import { unwrapList } from "@/redux/api/queryResult";
 import { ROUTES } from "@/constants";
-import LoadingState from "@/components/shared/LoadingState";
+import LoadingState from "@/shared/ui/LoadingState";
 import { formatCalendarDay, getVietnamToday, getWeekDays, toCalendarDay } from "@/shared/lib/date";
 
 const MyScheduleView = ({ year, week }) => {

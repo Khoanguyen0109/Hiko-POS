@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { MdAdd, MdChevronLeft, MdCreateNewFolder, MdMenuBook } from "react-icons/md";
-import BackButton from "@/components/shared/BackButton";
+import BackButton from "@/shared/ui/BackButton";
 import { Button } from "@/shared/ui/Button";
 import DocsActionsMenu from "./DocsActionsMenu";
 import DocsCreateMenu from "./DocsCreateMenu";

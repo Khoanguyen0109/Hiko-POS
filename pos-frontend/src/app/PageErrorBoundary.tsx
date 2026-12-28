@@ -1,6 +1,6 @@
 import { Component } from "react";
 import type { ReactNode } from "react";
-import LoadingState from "@/components/shared/LoadingState";
+import LoadingState from "@/shared/ui/LoadingState";
 import { logger } from "@/utils/logger";
 import { isServerReachable } from "./isServerReachable";
 import { PageLoadError } from "./lazyPage";

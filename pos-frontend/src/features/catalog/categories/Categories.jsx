@@ -9,9 +9,9 @@ import {
 } from "@/features/catalog/api";
 import { unwrapList } from "@/redux/api/queryResult";
 import CategoryModal from "./CategoryModal";
-import FullScreenLoader from "@/components/shared/FullScreenLoader";
+import FullScreenLoader from "@/shared/ui/FullScreenLoader";
 import PropTypes from "prop-types";
-import BackButton from "@/components/shared/BackButton";
+import BackButton from "@/shared/ui/BackButton";
 import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useEditedRecord } from "@/shared/hooks/useEditedRecord";
 import { useNotify } from "@/shared/hooks/useNotify";

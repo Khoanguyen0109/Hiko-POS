@@ -1,9 +1,9 @@
 import { memo } from "react";
 import type { ReactElement } from "react";
 import { MdOutput } from "react-icons/md";
-import EmptyState from "@/components/shared/EmptyState";
-import LoadingState from "@/components/shared/LoadingState";
-import RecordStatusBadge from "@/components/shared/RecordStatusBadge";
+import EmptyState from "@/shared/ui/EmptyState";
+import LoadingState from "@/shared/ui/LoadingState";
+import RecordStatusBadge from "@/shared/ui/RecordStatusBadge";
 import { STORAGE_RECORD_STATUS, EXPORT_REASON_LABEL } from "@/constants/storage";
 import { formatInstant } from "@/shared/lib/date";
 import type { StorageExportListItem } from "@/types/storage";

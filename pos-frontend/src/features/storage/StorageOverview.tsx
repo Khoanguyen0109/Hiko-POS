@@ -6,7 +6,7 @@ import ImportModal from "./ImportModal";
 import StoreItemSheet from "./StoreItemSheet";
 import { TransferMismatchesSection } from "./TransferMismatchesSection";
 import { useStorageOverviewData } from "./useStorageOverviewData";
-import FeaturePageHeader from "@/components/shared/FeaturePageHeader";
+import FeaturePageHeader from "@/shared/ui/FeaturePageHeader";
 
 const StorageOverview = (): ReactElement => {
   const data = useStorageOverviewData();

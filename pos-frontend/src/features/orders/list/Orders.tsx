@@ -1,7 +1,7 @@
 import { MdFilterList, MdPayment, MdPerson, MdStore } from "react-icons/md";
-import FeaturePageHeader from "@/components/shared/FeaturePageHeader";
-import FilterToggleButton from "@/components/shared/FilterToggleButton";
-import FullScreenLoader from "@/components/shared/FullScreenLoader";
+import FeaturePageHeader from "@/shared/ui/FeaturePageHeader";
+import FilterToggleButton from "@/shared/ui/FilterToggleButton";
+import FullScreenLoader from "@/shared/ui/FullScreenLoader";
 import OrdersFilterPanels from "./OrdersFilterPanels";
 import OrdersGrid from "./OrdersGrid";
 import OrdersPagination from "./OrdersPagination";

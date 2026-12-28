@@ -1,5 +1,5 @@
 import { MdPayment, MdPerson, MdStore } from "react-icons/md";
-import DateFilter from "@/components/shared/DateFilter";
+import DateFilter from "@/shared/ui/DateFilter";
 import { PAYMENT_METHOD_LABEL, VENDOR, VENDOR_LABEL } from "@/constants/order";
 import { toOptions } from "@/shared/lib/options";
 import type { DateRange } from "./useOrdersListData";

@@ -1,8 +1,8 @@
 import { memo } from "react";
 import type { ReactElement } from "react";
 import { MdInventory } from "react-icons/md";
-import EmptyState from "@/components/shared/EmptyState";
-import LoadingState from "@/components/shared/LoadingState";
+import EmptyState from "@/shared/ui/EmptyState";
+import LoadingState from "@/shared/ui/LoadingState";
 import StorageStockCard from "@/features/storage/StorageStockCard";
 import type { StorageItem } from "@/types/storage";
 

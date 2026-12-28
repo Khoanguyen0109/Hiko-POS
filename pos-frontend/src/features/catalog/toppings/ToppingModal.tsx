@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import type { ReactElement } from "react";
-import { saveStoreSettings } from "@/components/shared/useStoreChoices";
+import { saveStoreSettings } from "@/shared/hooks/useStoreChoices";
 import {
   useCreateToppingMutation,
   useSaveToppingStoresMutation,

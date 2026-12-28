@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 import { useGetStorageAnalyticsQuery } from "@/redux/api/endpoints";
 import { MdStorage, MdWarning, MdTrendingUp, MdTrendingDown } from "react-icons/md";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
-import LoadingState from "@/components/shared/LoadingState";
+import LoadingState from "@/shared/ui/LoadingState";
 import StoreSummariesTable from "./StoreSummariesTable";
 import { getDateRangeByPeriod, getVietnamToday } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";

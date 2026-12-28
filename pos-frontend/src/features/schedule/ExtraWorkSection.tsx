@@ -1,9 +1,9 @@
 import type { ChangeEvent, ReactElement } from "react";
 import { MdAccessTime, MdDelete, MdFilterList } from "react-icons/md";
-import Autocomplete from "@/components/shared/Autocomplete";
-import EmptyState from "@/components/shared/EmptyState";
-import HeaderActionButton from "@/components/shared/HeaderActionButton";
-import LoadingState from "@/components/shared/LoadingState";
+import Autocomplete from "@/shared/ui/Autocomplete";
+import EmptyState from "@/shared/ui/EmptyState";
+import HeaderActionButton from "@/shared/ui/HeaderActionButton";
+import LoadingState from "@/shared/ui/LoadingState";
 import ExtraWorkEntryCard from "./extrawork/ExtraWorkEntryCard";
 import { EXTRA_WORK_TYPE } from "@/constants/schedule";
 import type { ExtraWorkType } from "@/constants/schedule";

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import type { ReactElement } from "react";
 import { FormProvider, useWatch } from "react-hook-form";
 import { MdLogin, MdWarning } from "react-icons/md";
-import FullScreenLoader from "@/components/shared/FullScreenLoader";
+import FullScreenLoader from "@/shared/ui/FullScreenLoader";
 import { useSubmitShiftCheckoutMutation, useUpdateShiftCheckoutMutation } from "@/redux/api/endpoints";
 import { useNotify } from "@/shared/hooks/useNotify";
 import { formatVND } from "@/shared/lib/money";

@@ -1,6 +1,6 @@
 import PropTypes from "prop-types";
 import { useGetStorageVarianceMovementsQuery } from "@/redux/api/endpoints";
-import RecordStatusBadge from "@/components/shared/RecordStatusBadge";
+import RecordStatusBadge from "@/shared/ui/RecordStatusBadge";
 import {
   IMPORT_SOURCE,
   IMPORT_SOURCE_LABEL,

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { ReactElement } from "react";
 import { useWatch } from "react-hook-form";
-import { saveStoreSettings } from "@/components/shared/useStoreChoices";
+import { saveStoreSettings } from "@/shared/hooks/useStoreChoices";
 import {
   useCreateDishMutation,
   useGetCategoriesQuery,

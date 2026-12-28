@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { MdDelete, MdEdit, MdViewDay } from "react-icons/md";
-import EmptyState from "@/components/shared/EmptyState";
+import EmptyState from "@/shared/ui/EmptyState";
 import { formatVND } from "@/shared/lib/money";
 import type { DayShiftCheckout } from "@/types/shiftCheckout";
 import { getTotalBill } from "./checkoutTotals";

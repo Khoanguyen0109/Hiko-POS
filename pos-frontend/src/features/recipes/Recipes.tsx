@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { MdCalculate, MdLocalOffer, MdMenuBook, MdRestaurant } from "react-icons/md";
-import ErrorBanner from "@/components/shared/ErrorBanner";
-import FeaturePageHeader from "@/components/shared/FeaturePageHeader";
-import HeaderActionButton from "@/components/shared/HeaderActionButton";
+import ErrorBanner from "@/shared/ui/ErrorBanner";
+import FeaturePageHeader from "@/shared/ui/FeaturePageHeader";
+import HeaderActionButton from "@/shared/ui/HeaderActionButton";
 import { DishRecipeTable } from "./DishRecipeTable";
 import { FoodCostByCategoryGrid } from "./FoodCostByCategoryGrid";
 import RecipeEditor from "./RecipeEditor";

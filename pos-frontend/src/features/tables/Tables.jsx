@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import BackButton from "@/components/shared/BackButton";
+import BackButton from "@/shared/ui/BackButton";
 import TableCard from "./TableCard";
 import { useGetTablesQuery } from "@/redux/api/endpoints";
 import { unwrapList } from "@/redux/api/queryResult";

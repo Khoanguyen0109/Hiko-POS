@@ -6,7 +6,7 @@ import DishBottomSheet from "./DishBottomSheet";
 import { matchesFullTextSearch } from "@/utils/searchText";
 import { buildStandaloneToppingItem, POS_TOPPING_CATEGORY } from "@/utils/toppingOrderItem";
 import { addItems } from "@/redux/slices/cartSlice";
-import LoadingState from "@/components/shared/LoadingState";
+import LoadingState from "@/shared/ui/LoadingState";
 import {
   useGetCategoriesQuery,
   useGetDishesQuery,

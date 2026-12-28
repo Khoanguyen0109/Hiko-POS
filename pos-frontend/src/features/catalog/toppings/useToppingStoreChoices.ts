@@ -1,5 +1,5 @@
-import { useStoreChoices } from "@/components/shared/useStoreChoices";
-import type { StoreChoices } from "@/components/shared/useStoreChoices";
+import { useStoreChoices } from "@/shared/hooks/useStoreChoices";
+import type { StoreChoices } from "@/shared/hooks/useStoreChoices";
 import { useGetToppingStoreQuery, useGetToppingStoresQuery } from "@/features/catalog/api";
 import { useGetAllStoresQuery } from "@/features/stores/api";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";

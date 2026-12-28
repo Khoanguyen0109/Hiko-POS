@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 import { skipToken } from "@reduxjs/toolkit/query/react";
-import FullScreenLoader from "@/components/shared/FullScreenLoader";
+import FullScreenLoader from "@/shared/ui/FullScreenLoader";
 import { useGetMyShiftCheckoutsTodayQuery, useGetShiftCheckoutPreviewQuery } from "@/redux/api/endpoints";
 import { useNotify } from "@/shared/hooks/useNotify";
 import { BottomSheet } from "@/shared/ui/BottomSheet";

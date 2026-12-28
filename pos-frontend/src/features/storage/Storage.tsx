@@ -16,13 +16,13 @@ import {
   MdToday,
 } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
-import DateFilterBar from "@/components/shared/DateFilterBar";
-import EmptyState from "@/components/shared/EmptyState";
-import ErrorBanner from "@/components/shared/ErrorBanner";
-import FeaturePageHeader from "@/components/shared/FeaturePageHeader";
-import FilterToggleButton from "@/components/shared/FilterToggleButton";
-import FullScreenLoader from "@/components/shared/FullScreenLoader";
-import HeaderActionButton from "@/components/shared/HeaderActionButton";
+import DateFilterBar from "@/shared/ui/DateFilterBar";
+import EmptyState from "@/shared/ui/EmptyState";
+import ErrorBanner from "@/shared/ui/ErrorBanner";
+import FeaturePageHeader from "@/shared/ui/FeaturePageHeader";
+import FilterToggleButton from "@/shared/ui/FilterToggleButton";
+import FullScreenLoader from "@/shared/ui/FullScreenLoader";
+import HeaderActionButton from "@/shared/ui/HeaderActionButton";
 import ExportModal from "./ExportModal";
 import { ExportsSection } from "./ExportsSection";
 import ImportModal from "./ImportModal";

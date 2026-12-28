@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 import { useController, useFormContext } from "react-hook-form";
 import { MdInventory, MdStore } from "react-icons/md";
-import Autocomplete from "@/components/shared/Autocomplete";
+import Autocomplete from "@/shared/ui/Autocomplete";
 import type { Option } from "@/shared/lib/options";
 import { FieldFrame, SelectField } from "@/shared/ui/form";
 import type { FieldStyles } from "@/shared/ui/form";

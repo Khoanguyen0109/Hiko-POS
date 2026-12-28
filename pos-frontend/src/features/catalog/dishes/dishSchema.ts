@@ -8,7 +8,7 @@ import {
   requiredNumber,
   requiredText,
 } from "@/shared/ui/form";
-import type { StoreChoice } from "@/components/shared/useStoreChoices";
+import type { StoreChoice } from "@/shared/hooks/useStoreChoices";
 import type { Dish, DishSize, DishSizeVariant, DishStoreSettings } from "@/types/dish";
 
 const DECIMALS_ERROR = "Price can have at most 2 decimals";

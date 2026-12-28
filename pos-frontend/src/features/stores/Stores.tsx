@@ -1,8 +1,8 @@
 import type { ReactElement } from "react";
 import { MdAdd, MdRefresh, MdSearch, MdStore } from "react-icons/md";
-import FeaturePageHeader from "@/components/shared/FeaturePageHeader";
-import FullScreenLoader from "@/components/shared/FullScreenLoader";
-import HeaderActionButton from "@/components/shared/HeaderActionButton";
+import FeaturePageHeader from "@/shared/ui/FeaturePageHeader";
+import FullScreenLoader from "@/shared/ui/FullScreenLoader";
+import HeaderActionButton from "@/shared/ui/HeaderActionButton";
 import { StoreCard } from "@/features/stores/StoreCard";
 import StoreModal from "@/features/stores/StoreModal";
 import { useStoresData } from "@/features/stores/useStoresData";

@@ -1,8 +1,8 @@
 import type { ChangeEvent, ReactElement } from "react";
 import { MdInventory } from "react-icons/md";
-import EmptyState from "@/components/shared/EmptyState";
-import ErrorBanner from "@/components/shared/ErrorBanner";
-import FullScreenLoader from "@/components/shared/FullScreenLoader";
+import EmptyState from "@/shared/ui/EmptyState";
+import ErrorBanner from "@/shared/ui/ErrorBanner";
+import FullScreenLoader from "@/shared/ui/FullScreenLoader";
 import { cn } from "@/shared/lib/cn";
 import { getErrorMessage } from "@/shared/lib/apiError";
 import type { StorageOverviewCell, StorageOverviewItem, StorageOverviewStore } from "@/types/storage";

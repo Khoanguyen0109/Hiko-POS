@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import BackButton from "../components/shared/BackButton";
+import BackButton from "@/shared/ui/BackButton";
 import { useV2Ui } from "../hooks/useV2Ui";
 import { V2_UI_STORAGE_KEY } from "../utils/featureFlags";
 

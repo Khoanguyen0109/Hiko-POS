@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { MdEdit, MdLocalOffer } from "react-icons/md";
-import EmptyState from "@/components/shared/EmptyState";
-import LoadingState from "@/components/shared/LoadingState";
+import EmptyState from "@/shared/ui/EmptyState";
+import LoadingState from "@/shared/ui/LoadingState";
 import { cn } from "@/shared/lib/cn";
 import { formatInstant } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";

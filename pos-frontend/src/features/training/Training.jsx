@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { MdChecklist, MdGroups, MdPerson, MdSettings } from "react-icons/md";
 import { useGetTrainingContextQuery } from "@/redux/api/endpoints";
-import FeaturePageHeader from "@/components/shared/FeaturePageHeader";
-import LoadingState from "@/components/shared/LoadingState";
-import ErrorBanner from "@/components/shared/ErrorBanner";
+import FeaturePageHeader from "@/shared/ui/FeaturePageHeader";
+import LoadingState from "@/shared/ui/LoadingState";
+import ErrorBanner from "@/shared/ui/ErrorBanner";
 import MyTrainingTab from "./MyTrainingTab";
 import TrainingRosterTab from "./TrainingRosterTab";
 import ChecklistEditor from "./ChecklistEditor";

@@ -5,8 +5,8 @@ import {
   useToggleMemberTrainingItemMutation,
 } from "@/redux/api/endpoints";
 import { BottomSheet } from "@/shared/ui/BottomSheet";
-import LoadingState from "@/components/shared/LoadingState";
-import ErrorBanner from "@/components/shared/ErrorBanner";
+import LoadingState from "@/shared/ui/LoadingState";
+import ErrorBanner from "@/shared/ui/ErrorBanner";
 import MemberTrainingView from "./MemberTrainingView";
 import TrainingAssignmentEditor from "./TrainingAssignmentEditor";
 import TrainingAssignmentSummary from "./TrainingAssignmentSummary";

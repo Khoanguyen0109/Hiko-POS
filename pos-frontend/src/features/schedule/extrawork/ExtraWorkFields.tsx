@@ -2,7 +2,7 @@ import { useRef } from "react";
 import type { ReactElement } from "react";
 import { useController, useFormContext, useWatch } from "react-hook-form";
 import { MdAccessTime, MdAttachMoney } from "react-icons/md";
-import Autocomplete from "@/components/shared/Autocomplete";
+import Autocomplete from "@/shared/ui/Autocomplete";
 import type { Option } from "@/shared/lib/options";
 import { FieldFrame } from "@/shared/ui/form";
 import type { Member } from "@/types/member";

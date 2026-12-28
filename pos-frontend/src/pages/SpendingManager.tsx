@@ -8,9 +8,9 @@ import { SpendingRecordsSection } from "@/components/spending/SpendingRecordsSec
 import { useSpendingManagerData } from "@/components/spending/useSpendingManagerData";
 import VendorModal from "@/components/spending/VendorModal";
 import { VendorsSection } from "@/components/spending/VendorsSection";
-import FeaturePageHeader from "@/components/shared/FeaturePageHeader";
-import HeaderActionButton from "@/components/shared/HeaderActionButton";
-import LoadingState from "@/components/shared/LoadingState";
+import FeaturePageHeader from "@/shared/ui/FeaturePageHeader";
+import HeaderActionButton from "@/shared/ui/HeaderActionButton";
+import LoadingState from "@/shared/ui/LoadingState";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 
 const TABS: { id: string; label: string; icon: typeof MdAccountBalanceWallet }[] = [

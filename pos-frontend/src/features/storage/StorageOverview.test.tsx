@@ -34,7 +34,7 @@ const overview = {
 };
 
 vi.mock("notistack", () => ({ enqueueSnackbar }));
-vi.mock("@/components/shared/FeaturePageHeader", () => ({ default: () => null }));
+vi.mock("@/shared/ui/FeaturePageHeader", () => ({ default: () => null }));
 vi.mock("./ImportModal", () => ({ default: () => null }));
 vi.mock("./ExportModal", () => ({ default: () => null }));
 vi.mock("@/redux/api/endpoints", () => ({

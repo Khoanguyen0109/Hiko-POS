@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import BackButton from "@/components/shared/BackButton";
+import BackButton from "@/shared/ui/BackButton";
 import { MdRestaurantMenu } from "react-icons/md";
 import MenuContainer from "./MenuContainer";
 import CustomerInfo from "./CustomerInfo";

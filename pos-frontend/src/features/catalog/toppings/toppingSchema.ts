@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { hasMoreThanTwoDecimals, optionalNumber, requiredNumber, requiredText } from "@/shared/ui/form";
-import type { StoreChoice } from "@/components/shared/useStoreChoices";
+import type { StoreChoice } from "@/shared/hooks/useStoreChoices";
 import type { Topping, ToppingStoreSettings } from "@/types/topping";
 
 const DECIMALS_ERROR = "Price can have at most 2 decimals";

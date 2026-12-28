@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { MdAccountBalanceWallet, MdCheckCircle, MdDelete, MdEdit, MdRadioButtonUnchecked, MdSearch, MdVisibility } from "react-icons/md";
-import EmptyState from "@/components/shared/EmptyState";
-import LoadingState from "@/components/shared/LoadingState";
+import EmptyState from "@/shared/ui/EmptyState";
+import LoadingState from "@/shared/ui/LoadingState";
 import { SPENDING_PAYMENT_STATUS, SPENDING_PAYMENT_STATUS_LABEL } from "@/constants/spending";
 import { toOptions } from "@/shared/lib/options";
 import { formatInstantLocal } from "@/shared/lib/date";

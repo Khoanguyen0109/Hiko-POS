@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { MdAccountBalanceWallet, MdAnalytics, MdDateRange, MdPayment, MdReceipt } from "react-icons/md";
-import LoadingState from "@/components/shared/LoadingState";
+import LoadingState from "@/shared/ui/LoadingState";
 import { SPENDING_PAYMENT_STATUS } from "@/constants/spending";
 import { formatCalendarMonth } from "@/shared/lib/date";
 import { formatVND } from "@/shared/lib/money";

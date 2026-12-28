@@ -20,7 +20,7 @@ const item = {
 
 vi.mock("notistack", () => ({ enqueueSnackbar: vi.fn() }));
 vi.mock("@/shared/hooks/useConfirm", () => ({ useConfirm: () => vi.fn() }));
-vi.mock("@/components/shared/FeaturePageHeader", () => ({ default: () => null }));
+vi.mock("@/shared/ui/FeaturePageHeader", () => ({ default: () => null }));
 vi.mock("./StorageItemModal", () => ({ default: () => null }));
 vi.mock("@/redux/api/endpoints", () => ({
   useGetStorageItemsQuery: () => ({ data: [item], isLoading: false }),

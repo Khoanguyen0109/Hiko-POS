@@ -25,7 +25,7 @@ import ShiftCheckoutDashboard from "@/features/dashboard/metrics/ShiftCheckoutDa
 import { SpendingAnalyticsSection } from "@/features/dashboard/metrics/SpendingAnalyticsSection";
 import StorageAnalytics from "@/features/dashboard/metrics/StorageAnalytics";
 import { useDashboardSpending } from "@/features/dashboard/metrics/useDashboardSpending";
-import DateFilterBar from "@/components/shared/DateFilterBar";
+import DateFilterBar from "@/shared/ui/DateFilterBar";
 import { ROUTES } from "@/constants";
 import { useAuthRole } from "@/shared/hooks/useAuthRole";
 

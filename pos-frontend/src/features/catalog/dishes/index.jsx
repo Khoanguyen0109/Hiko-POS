@@ -1,8 +1,8 @@
 import { useState } from "react";
 import DishModal from "./DishModal";
 import RecipeEditor from "@/features/recipes/RecipeEditor";
-import BackButton from "@/components/shared/BackButton";
-import HeaderActionButton from "@/components/shared/HeaderActionButton";
+import BackButton from "@/shared/ui/BackButton";
+import HeaderActionButton from "@/shared/ui/HeaderActionButton";
 import DishList from "./DishList";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "@/constants";

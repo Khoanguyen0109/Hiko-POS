@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import type { ReactElement } from "react";
 import { useWatch } from "react-hook-form";
 import { MdStore } from "react-icons/md";
-import FullScreenLoader from "@/components/shared/FullScreenLoader";
+import FullScreenLoader from "@/shared/ui/FullScreenLoader";
 import { EXTRA_WORK_TYPE_LABEL } from "@/constants/schedule";
 import { useCreateExtraWorkMutation, useGetAllMembersQuery, useGetAllStoresQuery } from "@/redux/api/endpoints";
 import { unwrapList } from "@/redux/api/queryResult";

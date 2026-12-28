@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { MdAccountBalanceWallet } from "react-icons/md";
-import EmptyState from "@/components/shared/EmptyState";
+import EmptyState from "@/shared/ui/EmptyState";
 import type { MyShiftRow } from "@/types/shiftCheckout";
 import ShiftCheckoutCard from "./ShiftCheckoutCard";
 

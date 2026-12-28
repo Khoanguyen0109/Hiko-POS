@@ -5,7 +5,7 @@ import { DocsContentPanel } from "@/features/docs/DocsContentPanel";
 import { DocsTreePanel } from "@/features/docs/DocsTreePanel";
 import RenameNodeModal from "@/features/docs/RenameNodeModal";
 import { useDocsData } from "@/features/docs/useDocsData";
-import FullScreenLoader from "@/components/shared/FullScreenLoader";
+import FullScreenLoader from "@/shared/ui/FullScreenLoader";
 import { isFolderNode } from "@/constants/docs";
 
 const Docs = (): ReactElement => {

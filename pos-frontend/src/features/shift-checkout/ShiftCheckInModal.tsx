@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { skipToken } from "@reduxjs/toolkit/query/react";
 import { useWatch } from "react-hook-form";
 import { MdLogin } from "react-icons/md";
-import FullScreenLoader from "@/components/shared/FullScreenLoader";
+import FullScreenLoader from "@/shared/ui/FullScreenLoader";
 import { useGetMyShiftCheckoutsTodayQuery, useSubmitShiftCheckInMutation } from "@/redux/api/endpoints";
 import { useNotify } from "@/shared/hooks/useNotify";
 import { formatVND } from "@/shared/lib/money";

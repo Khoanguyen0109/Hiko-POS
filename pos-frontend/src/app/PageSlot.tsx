@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { ReactElement } from "react";
-import LoadingState from "@/components/shared/LoadingState";
+import LoadingState from "@/shared/ui/LoadingState";
 import { useAppSelector } from "@/redux/hooks";
 import type { LazyPage } from "./lazyPage";
 import { PageErrorBoundary } from "./PageErrorBoundary";

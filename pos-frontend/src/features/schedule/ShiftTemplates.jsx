@@ -10,10 +10,10 @@ import {
   MdToggleOff
 } from "react-icons/md";
 import PropTypes from "prop-types";
-import BackButton from "@/components/shared/BackButton";
+import BackButton from "@/shared/ui/BackButton";
 import ShiftTemplateModal from "./ShiftTemplateModal";
 import { DeleteConfirmationModal } from "@/shared/ui/DeleteConfirmationModal";
-import FullScreenLoader from "@/components/shared/FullScreenLoader";
+import FullScreenLoader from "@/shared/ui/FullScreenLoader";
 import {
   useGetAllShiftTemplatesQuery,
   useDeleteShiftTemplateMutation,

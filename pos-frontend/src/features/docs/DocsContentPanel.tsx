@@ -1,6 +1,6 @@
 import type { ChangeEvent, ReactElement, ReactNode } from "react";
 import { MdDelete, MdEdit, MdMenuBook, MdPublish, MdUnpublished } from "react-icons/md";
-import FullScreenLoader from "@/components/shared/FullScreenLoader";
+import FullScreenLoader from "@/shared/ui/FullScreenLoader";
 import { Button } from "@/shared/ui/Button";
 import type { DocNode } from "@/types/doc";
 import DocsEditor from "./DocsEditor";

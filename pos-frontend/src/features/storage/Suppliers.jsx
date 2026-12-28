@@ -9,10 +9,10 @@ import {
 } from "@/redux/api/endpoints";
 import { unwrapList } from "@/redux/api/queryResult";
 import SupplierModal from "./SupplierModal";
-import FullScreenLoader from "@/components/shared/FullScreenLoader";
-import FeaturePageHeader from "@/components/shared/FeaturePageHeader";
-import ErrorBanner from "@/components/shared/ErrorBanner";
-import HeaderActionButton from "@/components/shared/HeaderActionButton";
+import FullScreenLoader from "@/shared/ui/FullScreenLoader";
+import FeaturePageHeader from "@/shared/ui/FeaturePageHeader";
+import ErrorBanner from "@/shared/ui/ErrorBanner";
+import HeaderActionButton from "@/shared/ui/HeaderActionButton";
 import PropTypes from "prop-types";
 import { useConfirm } from "@/shared/hooks/useConfirm";
 import { useEditedRecord } from "@/shared/hooks/useEditedRecord";

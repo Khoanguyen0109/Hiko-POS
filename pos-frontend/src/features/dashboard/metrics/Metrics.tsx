@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import LoadingState from "@/components/shared/LoadingState";
+import LoadingState from "@/shared/ui/LoadingState";
 import { DishPerformancePanel } from "./DishPerformancePanel";
 import { MetricsCharts } from "./MetricsCharts";
 import { MetricsOverview } from "./MetricsOverview";
