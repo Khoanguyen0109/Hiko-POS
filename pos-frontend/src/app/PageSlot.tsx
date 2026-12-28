@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { ReactElement } from "react";
-import LoadingState from "@/shared/ui/LoadingState";
+import FullScreenLoader from "@/shared/ui/FullScreenLoader";
 import { useAppSelector } from "@/redux/hooks";
 import type { LazyPage } from "./lazyPage";
 import { PageErrorBoundary } from "./PageErrorBoundary";
@@ -21,7 +21,7 @@ export const PageSlot = ({ page }: PageSlotProps): ReactElement => {
 
   return (
     <PageErrorBoundary key={page.name} page={page} hasOpenOrder={hasOpenOrder}>
-      <Suspense fallback={<LoadingState message="Loading page..." />}>
+      <Suspense fallback={<FullScreenLoader />}>
         <page.Page />
       </Suspense>
     </PageErrorBoundary>
