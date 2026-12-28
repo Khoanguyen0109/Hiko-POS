@@ -262,7 +262,7 @@ const getScheduleById = async (req, res, next) => {
 
 const createSchedule = async (req, res, next) => {
     try {
-        const { date, shiftTemplateId, memberIds, notes, year, weekNumber } = req.body;
+        const { date, shiftTemplateId, memberIds, notes } = req.body;
 
         if (!date || !shiftTemplateId) {
             return next(createHttpError(400, "Date and shift template are required"));
@@ -321,13 +321,9 @@ const createSchedule = async (req, res, next) => {
             }
         }
 
-        let scheduleYear = year;
-        let scheduleWeekNumber = weekNumber;
-        if (!scheduleYear || !scheduleWeekNumber) {
-            const iso = getISOWeek(scheduleDate);
-            scheduleYear = iso.year;
-            scheduleWeekNumber = iso.weekNumber;
-        }
+        // Always derive the ISO week from the date. Client-sent year/weekNumber
+        // used the calendar year, which misfiles Jan 1-3 of a 53-week year.
+        const { year: scheduleYear, weekNumber: scheduleWeekNumber } = getISOWeek(scheduleDate);
 
         const schedule = new Schedule({
             store: req.store._id,
@@ -464,6 +460,9 @@ const updateSchedule = async (req, res, next) => {
             const scheduleDate = new Date(date);
             scheduleDate.setHours(0, 0, 0, 0);
             schedule.date = scheduleDate;
+            const iso = getISOWeek(scheduleDate);
+            schedule.year = iso.year;
+            schedule.weekNumber = iso.weekNumber;
         }
         if (shiftTemplateId) {
             const st = await ShiftTemplate.findById(shiftTemplateId);
