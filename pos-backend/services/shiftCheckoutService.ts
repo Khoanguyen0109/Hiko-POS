@@ -15,7 +15,11 @@ import {
   SHIFT_CHECKOUT_MIN_NOTES_LENGTH,
   SHIFT_CHECKOUT_TOLERANCE_VND,
 } from "../constants/shiftCheckout.js";
-import { getCurrentVietnamTime, getDateRangeVietnam } from "../utils/dateUtils.js";
+import {
+  getCurrentVietnamTime,
+  getDateRangeVietnam,
+  getStartOfDayVietnam,
+} from "../utils/dateUtils.js";
 import {
   aggregateShiftPayments,
   getShiftPeriod,
@@ -51,19 +55,29 @@ export async function getExpectedTotalsForSchedule(
     schedule.date,
     schedule.shiftTemplate
   );
+  const dayStart = getStartOfDayVietnam(schedule.date);
 
-  const orders = await Order.find({
+  // Banking is counted cumulatively for the day so far (members bank in the running
+  // total shown by their banking app), unlike cash, which is a physical drawer that
+  // only this shift's own collection is checked against.
+  const ordersSinceDayStart = await Order.find({
     store: storeId,
     orderStatus: "completed",
-    completedAt: { $gte: periodStart, $lte: periodEnd },
-  }).select("orderStatus paymentMethod thirdPartyVendor bills.totalWithTax");
+    completedAt: { $gte: dayStart, $lte: periodEnd },
+  }).select("orderStatus paymentMethod thirdPartyVendor bills.totalWithTax completedAt");
 
-  const totals = aggregateShiftPayments(orders);
+  const shiftOrders = ordersSinceDayStart.filter(
+    (order) => order.completedAt >= periodStart
+  );
+
+  const totals = aggregateShiftPayments(shiftOrders);
+  const { expectedBanking } = aggregateShiftPayments(ordersSinceDayStart);
 
   return {
     periodStart,
     periodEnd,
     ...totals,
+    expectedBanking,
   };
 }
 
