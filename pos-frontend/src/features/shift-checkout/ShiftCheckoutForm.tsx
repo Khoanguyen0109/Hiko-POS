@@ -181,6 +181,7 @@ export const ShiftCheckoutForm = ({
                 {...AMOUNT_PROPS}
                 name="countedBanking"
                 label="Counted banking"
+                hint="Running total for the day so far, including this shift"
                 onChange={checkNotes}
               />
             </div>
